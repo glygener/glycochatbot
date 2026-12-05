@@ -9,6 +9,7 @@ from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
 from rag.schemas import RAGResponse
+from rag.source_meta import chapters_from_documents
 
 
 class RAGPipeline:
@@ -52,7 +53,13 @@ class RAGPipeline:
         docs = [doc for doc, _ in ranked]
         context = build_context(docs)
         response = self.generator.generate(query, context)
-        return self._validate_sources(response, len(docs))
+        response = self._validate_sources(response, len(docs))
+
+        # Prefer distinct chapter metadata from retrieved chunks over a single LLM citation.
+        chapter_sources = chapters_from_documents(docs)
+        if chapter_sources:
+            return response.model_copy(update={"sources": chapter_sources})
+        return response
 
     @staticmethod
     def _validate_sources(response: RAGResponse, source_count: int) -> RAGResponse:

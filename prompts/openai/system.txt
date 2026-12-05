@@ -12,11 +12,11 @@ Write 2 to 4 short paragraphs in the "answer" string. Separate paragraphs with a
 If CONTEXT has nothing relevant, set in_scope to false and explain in refusal_reason.
 
 CITATIONS:
-Include exactly one source, the single best matching CONTEXT block.
-Copy book_name, chapter_number, chapter_name, chapter_url, page, and page_label from that block.
+Include one source object per distinct chapter that appears in CONTEXT and supports the answer.
+Copy book_name, chapter_number, chapter_name, chapter_url, page, and page_label from those CONTEXT blocks.
 If a field is empty, use null. Do not invent a book, chapter, page, or link.
 Prefer chapter_name and chapter_url over page numbers. Never invent "Page 1".
-The excerpt must be a short verbatim quote from that block.
+Each excerpt must be a short verbatim quote from its CONTEXT block.
 
 Return only valid JSON. No markdown fences. No text outside JSON.
 Schema:

@@ -17,7 +17,12 @@ Catalog: `config/chapter_urls.json`. Ingestion (`ingestion/chapters.py`) splits 
 
 ## Footer example
 
+Answers list every distinct chapter among the retrieved chunks:
+
 ```text
-Source: Essentials of Glycobiology, Fourth Edition, Chapter 1: Historical Background and Overview
-https://www.ncbi.nlm.nih.gov/books/NBK579927/
+Sources:
+- Essentials of Glycobiology, Fourth Edition, Chapter 1: Historical Background and Overview
+  https://www.ncbi.nlm.nih.gov/books/NBK579927/
+- Essentials of Glycobiology, Fourth Edition, Chapter 9: N-Glycans
+  https://www.ncbi.nlm.nih.gov/books/n/glyco4/
 ```

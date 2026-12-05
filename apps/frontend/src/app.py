@@ -49,17 +49,39 @@ def render_login(client: GlygenApiClient) -> None:
             st.rerun()
 
 
-def ensure_session(client: GlygenApiClient) -> str:
-    if "session_id" not in st.session_state:
-        session = client.create_session()
-        st.session_state.session_id = session["session_id"]
-        st.session_state.messages = []
-    return st.session_state.session_id
-
-
 def load_history(client: GlygenApiClient, session_id: str) -> None:
     data = client.get_messages(session_id)
     st.session_state.messages = data["messages"]
+
+
+def open_session(client: GlygenApiClient, session_id: str) -> None:
+    """Switch to an existing chat — never creates a new one."""
+    st.session_state.session_id = session_id
+    load_history(client, session_id)
+
+
+def resolve_session_id(client: GlygenApiClient) -> str | None:
+    """Reuse current or latest existing session. Do not create empties here."""
+    if st.session_state.get("session_id"):
+        return st.session_state.session_id
+
+    try:
+        sessions = client.list_sessions()
+    except Exception:
+        return None
+
+    if not sessions:
+        return None
+
+    # Prefer a session that already has a real title/preview.
+    for session in sessions:
+        preview = (session.get("preview") or "").strip()
+        if preview and preview != "New chat":
+            open_session(client, session["session_id"])
+            return session["session_id"]
+
+    open_session(client, sessions[0]["session_id"])
+    return sessions[0]["session_id"]
 
 
 def render_message(message: dict) -> None:
@@ -106,8 +128,7 @@ def render_chat(client: GlygenApiClient) -> None:
                     key=f"chat_{session['session_id']}",
                     use_container_width=True,
                 ):
-                    st.session_state.session_id = session["session_id"]
-                    load_history(client, session["session_id"])
+                    open_session(client, session["session_id"])
                     st.rerun()
             with cols[1]:
                 if st.button("🗑", key=f"del_{session['session_id']}", help="Delete chat"):
@@ -117,15 +138,25 @@ def render_chat(client: GlygenApiClient) -> None:
                         st.session_state.messages = []
                     st.rerun()
 
-    session_id = ensure_session(client)
+    session_id = resolve_session_id(client)
 
-    if "messages" not in st.session_state:
+    if session_id and "messages" not in st.session_state:
         load_history(client, session_id)
 
-    for message in st.session_state.messages:
-        render_message(message)
+    messages = st.session_state.get("messages") or []
+    if not session_id:
+        st.info("Click **New chat** to start, or pick a chat in the sidebar.")
+    else:
+        for message in messages:
+            render_message(message)
 
     if question := st.chat_input("Ask a question..."):
+        if not session_id:
+            session = client.create_session()
+            session_id = session["session_id"]
+            st.session_state.session_id = session_id
+            st.session_state.messages = []
+
         with st.chat_message("user"):
             st.markdown(question)
 

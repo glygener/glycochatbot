@@ -21,7 +21,7 @@ def _ensure_browser_id() -> str:
 
 
 def hydrate_auth_from_browser() -> None:
-    """Load token/user from localStorage into session_state once per tab."""
+    """Restore JWT from localStorage on refresh; keep login until Logout."""
     params = st.query_params
 
     browser_id = params.get("glyco_browser_id")
@@ -38,34 +38,38 @@ def hydrate_auth_from_browser() -> None:
         except (json.JSONDecodeError, TypeError, KeyError):
             pass
 
-    # Strip secrets from the address bar after reading.
-    dirty = False
-    for key in ("glyco_auth", "glyco_browser_id"):
-        if key in params:
+    # Clean secrets from the address bar after reading.
+    for key in ("glyco_auth", "glyco_browser_id", "glyco_restored"):
+        if key in st.query_params:
             del st.query_params[key]
-            dirty = True
 
-    if st.session_state.get("_auth_hydrated"):
+    if st.session_state.get("access_token"):
         if not st.session_state.get("browser_id"):
             _ensure_browser_id()
         return
 
-    # One-time bridge: copy localStorage into the URL, then Python reads it above.
+    # Cold start / refresh: pull auth from localStorage once via URL bridge.
+    # Do not use sessionStorage — that blocked restore after refresh.
+    if params.get("glyco_restored") == "1":
+        if not st.session_state.get("browser_id"):
+            _ensure_browser_id()
+        return
+
     components.html(
         f"""
         <script>
         (function() {{
-          if (window.sessionStorage.getItem("glyco_hydrated") === "1") {{
+          const url = new URL(window.parent.location.href);
+          if (url.searchParams.get("glyco_restored") === "1") {{
             return;
           }}
-          window.sessionStorage.setItem("glyco_hydrated", "1");
           let browserId = localStorage.getItem("{BROWSER_KEY}");
           if (!browserId) {{
             browserId = crypto.randomUUID();
             localStorage.setItem("{BROWSER_KEY}", browserId);
           }}
           const raw = localStorage.getItem("{AUTH_KEY}");
-          const url = new URL(window.parent.location.href);
+          url.searchParams.set("glyco_restored", "1");
           url.searchParams.set("glyco_browser_id", browserId);
           if (raw) {{
             url.searchParams.set("glyco_auth", raw);
@@ -76,11 +80,8 @@ def hydrate_auth_from_browser() -> None:
         """,
         height=0,
     )
-    st.session_state._auth_hydrated = True
     if not st.session_state.get("browser_id"):
         _ensure_browser_id()
-    if dirty:
-        st.rerun()
 
 
 def persist_auth(token: str, user: dict) -> None:
@@ -91,7 +92,6 @@ def persist_auth(token: str, user: dict) -> None:
         <script>
         localStorage.setItem("{AUTH_KEY}", {json.dumps(payload)});
         localStorage.setItem("{BROWSER_KEY}", {json.dumps(browser_id)});
-        window.sessionStorage.setItem("glyco_hydrated", "1");
         </script>
         """,
         height=0,
@@ -103,10 +103,9 @@ def clear_auth() -> None:
         f"""
         <script>
         localStorage.removeItem("{AUTH_KEY}");
-        window.sessionStorage.removeItem("glyco_hydrated");
         </script>
         """,
         height=0,
     )
-    for key in ("access_token", "user", "session_id", "messages", "_auth_hydrated"):
+    for key in ("access_token", "user", "session_id", "messages"):
         st.session_state.pop(key, None)
