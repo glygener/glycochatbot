@@ -1,21 +1,18 @@
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
-
-# Virtual environments
-.venv
+.venv/
 
 # Secrets
 .env
+env
 
-# Textbook / documents
+# Textbook / local data
 *.pdf
-
-# Local data (vectors, chat DB, extracts)
 data/
 !data/.gitkeep
 
@@ -24,3 +21,18 @@ data/
 .vscode/
 .DS_Store
 Thumbs.db
+~$*
+
+# Logs / local server output
+*.log
+backend-out.log
+backend-err.log
+
+# PPT / demo artifacts (generated)
+*.pptx
+ui-snapshots/
+architecture-flow.html
+architecture-flow-record.html
+build_glycochatbot_ppt.py
+chat_login_system_1.pptx
+GlycoChatbot_Architecture*.pptx
