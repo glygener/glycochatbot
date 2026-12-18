@@ -3,7 +3,7 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from browser_auth import clear_auth, hydrate_auth_from_browser, persist_auth
+from browser_auth import ensure_signed_in, remember_login, session_expired, sign_out
 from client import GlygenApiClient
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
@@ -32,19 +32,15 @@ def render_login(client: GlygenApiClient) -> None:
         username = st.text_input("Username")
         submitted = st.form_submit_button("Sign in", use_container_width=True)
     if submitted:
+        username = username.strip()
+        if not username:
+            st.error("Please enter your username.")
+            return
         try:
-            result = client.login(
-                username.strip(),
-                browser_id=st.session_state.get("browser_id"),
-            )
+            remember_login(client, username)
         except Exception as exc:
             st.error(str(exc))
         else:
-            st.session_state.access_token = result["access_token"]
-            st.session_state.user = result["user"]
-            persist_auth(result["access_token"], result["user"])
-            st.session_state.pop("session_id", None)
-            st.session_state.messages = []
             st.rerun()
 
 
@@ -99,7 +95,7 @@ def render_chat(client: GlygenApiClient) -> None:
         st.write(f"**{user['first_name']} {user['last_name']}**")
         st.caption(f"@{user['username']}")
         if st.button("Log out", use_container_width=True):
-            clear_auth()
+            sign_out()
             st.rerun()
 
         if st.button("New chat", use_container_width=True):
@@ -174,24 +170,20 @@ def render_chat(client: GlygenApiClient) -> None:
 
 
 def main() -> None:
-    hydrate_auth_from_browser()
     client = get_api_client()
 
-    token = st.session_state.get("access_token")
-    if token and "user" in st.session_state:
-        client.set_token(token)
-        try:
-            me = client.me()
-            st.session_state.user = me
-            persist_auth(token, me)
-        except Exception:
-            clear_auth()
-            render_login(client)
-            return
-        render_chat(client)
+    if not ensure_signed_in(client):
+        render_login(client)
         return
 
-    render_login(client)
+    client.set_token(st.session_state.access_token)
+    try:
+        st.session_state.user = client.me()
+    except Exception:
+        # Token rejected (expired or revoked): sign in again with the stored username.
+        session_expired(client)
+        st.rerun()
+    render_chat(client)
 
 
 if __name__ == "__main__":

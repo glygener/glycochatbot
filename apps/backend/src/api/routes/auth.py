@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from api.auth import create_access_token, get_current_user
@@ -58,9 +60,18 @@ def login(request: LoginRequest) -> AuthResponse:
     if user is None:
         raise HTTPException(status_code=401, detail="Username not found. Please register at /register.")
     _require_enabled(user)
-    if request.browser_id:
+    if request.browser_id and _is_uuid(request.browser_id):
+        # browser_id is stored as a UUID; a malformed one is ignored rather than failing login.
         store.touch_browser(request.browser_id, user.user_id)
     return _auth_response(user)
+
+
+def _is_uuid(value: str) -> bool:
+    try:
+        uuid.UUID(value)
+    except (ValueError, AttributeError, TypeError):
+        return False
+    return True
 
 
 @router.get("/me", response_model=UserResponse)

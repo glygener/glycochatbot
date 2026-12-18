@@ -1,111 +1,133 @@
-"""Persist login in the browser until the user logs out."""
+"""Keep users signed in across page refreshes until they log out.
+
+The browser stores only two values in localStorage:
+
+* ``glyco_username``: the signed-in username (removed on logout);
+* ``glyco_browser_id``: a random id for this browser, sent to the API on login.
+
+The access token and user details stay in the server-side Streamlit session and are never
+written to the browser. On a refresh the stored username is sent to the login API again,
+which returns a fresh token, so the user stays signed in and their chats reload.
+
+localStorage is read and written by a small component (``browser_storage/index.html``)
+that returns the result to Python, so each change is confirmed before the app moves on.
+"""
 
 from __future__ import annotations
 
-import json
-import uuid
+from pathlib import Path
+from typing import Any
 
 import streamlit as st
 import streamlit.components.v1 as components
 
-AUTH_KEY = "glyco_auth"
-BROWSER_KEY = "glyco_browser_id"
+_storage_component = components.declare_component(
+    "glyco_browser_storage",
+    path=str(Path(__file__).resolve().parent / "browser_storage"),
+)
+
+# Session keys cleared on logout.
+_AUTH_KEYS = ("access_token", "user", "session_id", "messages", "pending_username")
 
 
-def _ensure_browser_id() -> str:
-    if st.session_state.get("browser_id"):
-        return st.session_state.browser_id
-    browser_id = str(uuid.uuid4())
-    st.session_state.browser_id = browser_id
-    return browser_id
+def _storage(op: str, username: str | None = None) -> dict[str, Any] | None:
+    """Run one storage operation in the browser; None until the browser has answered.
+
+    Each request gets its own widget key (bumped on logout), so an answer from before a
+    logout is never reused afterwards.
+    """
+    nonce = st.session_state.setdefault("storage_nonce", 0)
+    key = f"glyco_storage_{op}_{nonce}_{username or ''}"
+    return _storage_component(op=op, username=username, key=key, default=None)
 
 
-def hydrate_auth_from_browser() -> None:
-    """Restore JWT from localStorage on refresh; keep login until Logout."""
-    params = st.query_params
-
-    browser_id = params.get("glyco_browser_id")
-    if browser_id:
-        st.session_state.browser_id = browser_id
-
-    raw = params.get("glyco_auth")
-    if raw and "access_token" not in st.session_state:
-        try:
-            data = json.loads(raw)
-            if data.get("access_token") and data.get("user"):
-                st.session_state.access_token = data["access_token"]
-                st.session_state.user = data["user"]
-        except (json.JSONDecodeError, TypeError, KeyError):
-            pass
-
-    # Clean secrets from the address bar after reading.
-    for key in ("glyco_auth", "glyco_browser_id", "glyco_restored"):
-        if key in st.query_params:
-            del st.query_params[key]
-
-    if st.session_state.get("access_token"):
-        if not st.session_state.get("browser_id"):
-            _ensure_browser_id()
-        return
-
-    # Cold start / refresh: pull auth from localStorage once via URL bridge.
-    # Do not use sessionStorage — that blocked restore after refresh.
-    if params.get("glyco_restored") == "1":
-        if not st.session_state.get("browser_id"):
-            _ensure_browser_id()
-        return
-
-    components.html(
-        f"""
-        <script>
-        (function() {{
-          const url = new URL(window.parent.location.href);
-          if (url.searchParams.get("glyco_restored") === "1") {{
-            return;
-          }}
-          let browserId = localStorage.getItem("{BROWSER_KEY}");
-          if (!browserId) {{
-            browserId = crypto.randomUUID();
-            localStorage.setItem("{BROWSER_KEY}", browserId);
-          }}
-          const raw = localStorage.getItem("{AUTH_KEY}");
-          url.searchParams.set("glyco_restored", "1");
-          url.searchParams.set("glyco_browser_id", browserId);
-          if (raw) {{
-            url.searchParams.set("glyco_auth", raw);
-          }}
-          window.parent.location.replace(url.toString());
-        }})();
-        </script>
-        """,
-        height=0,
-    )
-    if not st.session_state.get("browser_id"):
-        _ensure_browser_id()
+def _sign_in(client, username: str) -> None:
+    result = client.login(username, browser_id=st.session_state.get("browser_id"))
+    st.session_state.access_token = result["access_token"]
+    st.session_state.user = result["user"]
+    client.set_token(result["access_token"])
 
 
-def persist_auth(token: str, user: dict) -> None:
-    payload = json.dumps({"access_token": token, "user": user})
-    browser_id = st.session_state.get("browser_id") or _ensure_browser_id()
-    components.html(
-        f"""
-        <script>
-        localStorage.setItem("{AUTH_KEY}", {json.dumps(payload)});
-        localStorage.setItem("{BROWSER_KEY}", {json.dumps(browser_id)});
-        </script>
-        """,
-        height=0,
-    )
+def remember_login(client, username: str) -> None:
+    """Sign in from the login form; the username is saved to the browser on the next run."""
+    _sign_in(client, username)
+    st.session_state.pending_username = username
+    st.session_state.pop("session_id", None)
+    st.session_state.messages = []
 
 
-def clear_auth() -> None:
-    components.html(
-        f"""
-        <script>
-        localStorage.removeItem("{AUTH_KEY}");
-        </script>
-        """,
-        height=0,
-    )
-    for key in ("access_token", "user", "session_id", "messages"):
+def remember_registration(result: dict) -> None:
+    """Keep the session from /register and save the username to the browser."""
+    st.session_state.access_token = result["access_token"]
+    st.session_state.user = result["user"]
+    st.session_state.pending_username = result["user"]["username"]
+    st.session_state.pop("session_id", None)
+    st.session_state.messages = []
+
+
+def sign_out() -> None:
+    """Forget the session now; the stored username is removed on the next run."""
+    for key in _AUTH_KEYS:
         st.session_state.pop(key, None)
+    st.session_state.storage_nonce = st.session_state.get("storage_nonce", 0) + 1
+    st.session_state.logout_pending = True
+    st.session_state.storage_checked = False
+
+
+def _save_pending_username() -> None:
+    pending = st.session_state.get("pending_username")
+    if not pending:
+        return
+    result = _storage("set", pending)
+    if result is not None and (result.get("username") == pending or not result.get("ok")):
+        st.session_state.pop("pending_username", None)
+
+
+def ensure_signed_in(client) -> bool:
+    """True when the user is signed in, restoring the login from the browser if possible.
+
+    Returns False when the login form should be shown. While the browser has not answered
+    yet, it shows a short loading message and stops the script; the browser's answer
+    reruns it.
+    """
+    if st.session_state.get("logout_pending"):
+        result = _storage("clear")
+        if result is None:
+            st.caption("Signing out…")
+            st.stop()
+        st.session_state.pop("logout_pending", None)
+        st.session_state.storage_checked = True
+        st.session_state.browser_id = result.get("browser_id") or st.session_state.get("browser_id")
+        return False
+
+    if st.session_state.get("access_token") and st.session_state.get("user"):
+        _save_pending_username()
+        return True
+
+    if st.session_state.get("storage_checked"):
+        return False
+
+    stored = _storage("get")
+    if stored is None:
+        st.caption("Loading…")
+        st.stop()
+    st.session_state.storage_checked = True
+    st.session_state.browser_id = stored.get("browser_id") or st.session_state.get("browser_id")
+    username = stored.get("username")
+    if not username:
+        return False
+    try:
+        _sign_in(client, username)
+    except Exception:
+        # The stored user no longer exists or is disabled: forget it and ask again.
+        sign_out()
+        st.rerun()
+    return True
+
+
+def session_expired(client) -> None:
+    """The API rejected the token: sign in again with the stored username."""
+    for key in ("access_token", "user"):
+        st.session_state.pop(key, None)
+    client.set_token(None)
+    st.session_state.storage_checked = False

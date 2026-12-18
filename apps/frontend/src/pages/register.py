@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from browser_auth import hydrate_auth_from_browser, persist_auth
+from browser_auth import ensure_signed_in, remember_registration
 from client import GlygenApiClient
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
@@ -22,8 +22,8 @@ def get_api_client() -> GlygenApiClient:
     return GlygenApiClient()
 
 
-hydrate_auth_from_browser()
 client = get_api_client()
+signed_in = ensure_signed_in(client)
 
 st.title("Create an account")
 st.caption("Choose a unique username. You can sign in with that username on the home page.")
@@ -46,11 +46,7 @@ if submitted:
     except Exception as exc:
         st.error(str(exc))
     else:
-        st.session_state.access_token = result["access_token"]
-        st.session_state.user = result["user"]
-        persist_auth(result["access_token"], result["user"])
-        st.session_state.pop("session_id", None)
-        st.session_state.messages = []
+        remember_registration(result)
         st.success("Account created. You are signed in — open the Home page to chat.")
         st.rerun()
 

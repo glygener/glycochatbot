@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+// Minimal Streamlit component: reads/writes the chatbot's localStorage keys and returns
+// the result to Python. Only the username and a random browser id are ever stored.
+(function () {
+  const USERNAME_KEY = "glyco_username";
+  const BROWSER_KEY = "glyco_browser_id";
+  // Older builds stored the token and full user record in localStorage ("glyco_auth") and
+  // a restore flag in sessionStorage ("glyco_hydrated"). Both are removed on first load.
+  const LEGACY_KEYS = ["glyco_auth"];
+  const LEGACY_SESSION_KEYS = ["glyco_hydrated"];
+
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+  }
+
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  function newId() {
+    // crypto.randomUUID only exists on https/localhost pages; getRandomValues works everywhere.
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40; // version 4
+    b[8] = (b[8] & 0x3f) | 0x80; // RFC 4122 variant
+    const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  function browserId() {
+    let id = localStorage.getItem(BROWSER_KEY);
+    if (!id || !UUID_RE.test(id)) { // missing or malformed: the API expects a UUID
+      id = newId();
+      localStorage.setItem(BROWSER_KEY, id);
+    }
+    return id;
+  }
+
+  function migrateLegacy() {
+    // Keep users signed in across the upgrade, but drop everything except the username.
+    for (const key of LEGACY_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) continue;
+      try {
+        const data = JSON.parse(raw);
+        const name = data && data.user && data.user.username;
+        if (name && !localStorage.getItem(USERNAME_KEY)) localStorage.setItem(USERNAME_KEY, name);
+      } catch (e) { /* unreadable legacy value: just remove it */ }
+      localStorage.removeItem(key);
+    }
+    for (const key of LEGACY_SESSION_KEYS) {
+      try { sessionStorage.removeItem(key); } catch (e) { /* sessionStorage unavailable */ }
+    }
+  }
+
+  function run(args) {
+    let result;
+    try {
+      migrateLegacy();
+      if (args.op === "set" && args.username) {
+        localStorage.setItem(USERNAME_KEY, args.username);
+      } else if (args.op === "clear") {
+        localStorage.removeItem(USERNAME_KEY);
+      }
+      result = {
+        op: args.op,
+        username: localStorage.getItem(USERNAME_KEY),
+        browser_id: browserId(),
+        ok: true,
+      };
+    } catch (e) {
+      // Storage blocked (private mode, disabled cookies): behave as if nothing is stored.
+      result = { op: args.op, username: null, browser_id: null, ok: false, error: String(e) };
+    }
+    send("streamlit:setComponentValue", { value: result, dataType: "json" });
+  }
+
+  let lastArgs = null;
+  window.addEventListener("message", function (event) {
+    const msg = event.data;
+    if (!msg || msg.type !== "streamlit:render") return;
+    const args = msg.args || {};
+    const signature = JSON.stringify(args);
+    if (signature === lastArgs) return; // run each request once
+    lastArgs = signature;
+    run(args);
+  });
+
+  send("streamlit:componentReady", { apiVersion: 1 });
+  send("streamlit:setFrameHeight", { height: 0 });
+})();
+</script>
+</body>
+</html>
