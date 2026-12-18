@@ -73,6 +73,14 @@ class RAGConfig:
         return self.llm.max_chunks_per_chapter
 
     @property
+    def rewrite_follow_ups(self) -> bool:
+        return self.llm.rewrite_follow_ups
+
+    @property
+    def history_turns(self) -> int:
+        return self.llm.history_turns
+
+    @property
     def min_rerank_score(self) -> float:
         return self.llm.min_rerank_score
 

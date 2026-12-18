@@ -41,8 +41,26 @@ class RAGPipeline:
         self.gate = RetrievalGate(self.config)
         self.generator = AnswerGenerator(self.config)
 
-    def ask(self, user_query: str, routing_text: str | None = None) -> RAGResponse:
+    def ask(
+        self,
+        user_query: str,
+        routing_text: str | None = None,
+        history: str = "",
+        question: str | None = None,
+        condense: bool = False,
+    ) -> RAGResponse:
+        """Answer ``question`` (default: ``user_query``).
+
+        ``user_query`` drives retrieval (it may carry the previous question for
+        follow-ups); ``history`` is the recent conversation, shown to the model only to
+        resolve references such as "it" or "that".
+        """
         query = self.query_processor.process(user_query)
+        if condense and history and self.config.rewrite_follow_ups:
+            standalone = self.generator.condense(question or query, history)
+            logger.info("follow-up rewritten: %r -> %r", question or query, standalone)
+            query = self.query_processor.process(standalone)
+            routing_text = standalone
         # Route on the user's own question first; fall back to the enriched query so that
         # follow-ups ("tell me more about it") inherit the earlier question's chapter.
         routed = self.catalog.match_query(routing_text) if routing_text else []
@@ -71,7 +89,7 @@ class RAGPipeline:
 
         docs = [doc for doc, _ in ranked]
         context = build_context(docs, self.catalog)
-        response = self.generator.generate(query, context)
+        response = self.generator.generate(question or query, context, history)
         response = self._validate(response, len(docs))
         sources = build_citations(docs, response, self.catalog)
         return response.model_copy(update={"sources": sources})

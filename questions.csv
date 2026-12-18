@@ -1,0 +1,385 @@
+id,question,expected_chapter_number,expected_chapter_name
+1,What factors have deterred the integration of studies of the biology of glycans (“glycobiology”) into conventional molecular and cellular biology?,1,Historical Background and Overview
+2,Why has evolution repeatedly selected for glycans to be the dominant molecules on all cell surfaces?,1,Historical Background and Overview
+3,Explain how extracellular and nuclear/cytosolic glycans differ from one another.,1,Historical Background and Overview
+4,What are the various factors that can affect glycan composition and structure on cell-surface and secreted molecules?,1,Historical Background and Overview
+5,Discuss the various ways in which glycans participate in critical intracellular functions.,1,Historical Background and Overview
+6,What are the nine most common monosaccharides found in vertebrate glycans?,2,Monosaccharide Diversity
+7,"Define the following terms: D- and L-stereochemistry, epimer and anomer, axial and equatorial, reducing end and nonreducing end, and α- and β-linkages.",2,Monosaccharide Diversity
+8,"α-Glycosides of glucose position the aglycone group in the axial orientation, whereas α-glycosides of sialic acid position this group in the equatorial orientation. Explain this apparent discrepancy by applying the definitions of α- and β-anomeric stereochemistry to these two monosaccharides.",2,Monosaccharide Diversity
+9,"In nature, D-galactose can be converted to L-galactose in just two enzymatic steps. Using Fischer projections, show the chemical transformations that can accomplish this two-step interconversion.",2,Monosaccharide Diversity
+10,"Based on the atoms and functional groups within monosaccharides, describe the ways in which they might interact with proteins (e.g., electrostatic interactions, hydrogen bonding, van der Waals forces, and hydrophobic interactions).",2,Monosaccharide Diversity
+11,"If there are 21 amino acids and only 10 major monosaccharides in eukaryotes, why are there so many more possible combinations of monosaccharides in a hexasaccharide than amino acids in a hexapeptide?",3,Oligosaccharides and Polysaccharides
+12,What amino acid serves as the aglycone of an N-linked oligosaccharide?,3,Oligosaccharides and Polysaccharides
+13,What is the repeating unit of chondroitin sulfate?,3,Oligosaccharides and Polysaccharides
+14,What unique structural characteristic contributes to the flexibility of heparan sulfate but not chondroitin sulfate?,3,Oligosaccharides and Polysaccharides
+15,Name three types of bacterial polysaccharides that serve as antigens.,3,Oligosaccharides and Polysaccharides
+16,Consider the advantages and disadvantages of topologically restraining glycosylation to the ER/Golgi compartments.,4,Cellular Organization of Glycosylation
+17,What are the differences between physical and functional localization of glycan- modifying enzymes?,4,Cellular Organization of Glycosylation
+18,Describe mechanisms that determine Golgi localization of transferases.,4,Cellular Organization of Glycosylation
+19,Explain how localization of transferases can affect glycan composition of cell- surface and secreted molecules.,4,Cellular Organization of Glycosylation
+20,Propose functions for secreted soluble glycosyltransferases or sulfotransferases generated from membrane-bound enzymes.,4,Cellular Organization of Glycosylation
+21,“Essential” monosaccharides are defined as those that an organism cannot make de novo. Are there essential monosaccharides in mammals?,5,Glycosylation Precursors
+22,"Why do animals usually not require mannose, fucose, or galactose in the diet? In what situations would an individual require dietary supplementation of any of these sugars?",5,Glycosylation Precursors
+23,Why are nucleotide sugar transporters required in ER and Golgi membranes? What might be the outcome of congenital mutations of nucleotide sugar transporters?,5,Glycosylation Precursors
+24,Why would humans fail to metabolize cellulose as a source of energy? How do cows and other ruminants metabolize cellulose?,5,Glycosylation Precursors
+25,Multiglycosyltransferase complexes may exist in the Golgi apparatus. How might such multienzyme complexes affect glycan synthesis?,5,Glycosylation Precursors
+26,Explain how glycosyltransferases achieve a strict donor substrate specificity.,6,Glycosyltransferases and Glycan-Processing Enzymes
+27,Glycosyltransferases and glycosidases have been assigned to families in the CAZy database. What is the basis for assignment to a particular family?,6,Glycosyltransferases and Glycan-Processing Enzymes
+28,Give an example of a glycosyltransferase that recognizes acceptor substrates possessing a specific peptide sequence motif or protein domain. Explain why this glycosyltransferase may have evolved to possess such acceptor specificity.,6,Glycosyltransferases and Glycan-Processing Enzymes
+29,"What is meant by the terms “inverting” and “retaining” when used to describe a glycosidase or glycosyltransferase? In mechanistic terms, what do we know about how inverting glycosyltransferases catalyze their reactions?",6,Glycosyltransferases and Glycan-Processing Enzymes
+30,"Why is the Km of a glycosyltransferase, for both its donor and acceptor substrates, an important parameter in establishing what glycan structures are produced by a cell?",6,Glycosyltransferases and Glycan-Processing Enzymes
+31,What are the different ways in which glycans can mediate or modulate biological functions?,7,Biological Functions of Glycans
+32,Explain the difference between intrinsic and extrinsic functions of glycans.,7,Biological Functions of Glycans
+33,Why are the biological consequences of altering glycosylation in cultured cells and intact animals so variable?,7,Biological Functions of Glycans
+34,"Given intra- and interspecies variations in glycosylation, how can one narrow down critical functions?",7,Biological Functions of Glycans
+35,Why does it appear that some glycans may not have specific functions when their assembly is genetically determined?,7,Biological Functions of Glycans
+36,What is a sequence-based classification of glycosyltransferases?,8,A Genomic View of Glycobiology
+37,"Describe the ways in which gene sequences predict or fail to predict functionality in transferases, hydrolases, and glycan-binding proteins.",8,A Genomic View of Glycobiology
+38,Give examples of bifunctional enzymes involved in glycosylation. Suggest the driving force for the evolution of bifunctional transferases.,8,A Genomic View of Glycobiology
+39,What can you learn about the way of life of an organism (“ecology”) based on the relative number of glycosidase and glycosyltransferase genes in its genome?,8,A Genomic View of Glycobiology
+40,How could an organism effectively augment the number of glycosidases and glycosyltransferases at its disposal?,8,A Genomic View of Glycobiology
+41,What are some advantages for a glycoprotein in having a large number of N- glycosylation sites?,9,N-Glycans
+42,Consider the topology of N-glycosylation and provide possible explanations for segregating the formation of Man5GlcNAc2-Dol from the formation of Glc3Man9GlcNAc2-Dol.,9,N-Glycans
+43,"How is N-glycan biosynthesis different in yeast, invertebrates, plants, and mammals?",9,N-Glycans
+44,What is N-glycan microheterogeneity? What might be some advantages of N- glycan microheterogeneity?,9,N-Glycans
+45,Describe how the branching of N-glycans can regulate growth factor signaling.,9,N-Glycans
+46,What are the factors that determine the O-GalNAc glycan composition of a cell?,10,O-GalNAc Glycans
+47,What characteristics make a polypeptide a good acceptor for O-GalNAc glycosylation? Can you predict sites of O-GalNAc glycosylation based on these characteristics?,10,O-GalNAc Glycans
+48,How does the assembly of O-GalNAc glycans differ from the assembly of N- glycans?,10,O-GalNAc Glycans
+49,Explain the most important functional features of a typical secreted mucin.,10,O-GalNAc Glycans
+50,What are the advantages of having so many polypeptide-N- acetylgalactosaminyltransferases?,10,O-GalNAc Glycans
+51,"The lipid moiety of glycosphingolipids, ceramide, endows them with self- associating properties in the plane of the membrane. Explain why.",11,Glycosphingolipids
+52,Glycosphingolipids function via cis regulation and trans recognition. Explain these terms and provide examples of each.,11,Glycosphingolipids
+53,Some humans and experimental animals with mutations in the enzyme responsible for glucosylceramide breakdown suffer from dehydration. Explain why.,11,Glycosphingolipids
+54,Several human lysosomal storage diseases result from mutations in the enzymes responsible for breakdown of glycosphingolipids leading to toxic buildup of the uncleaved substrate. Similar buildup of glycosphingolipids sometimes occurs even when there is ample enzyme present. Explain why.,11,Glycosphingolipids
+55,The animal brain is enriched in glycosphingolipids compared to other glycan classes. Describe two distinct structural classes of brain glycosphingolipids and two examples of their physiological functions.,11,Glycosphingolipids
+56,What do GSLs and GPI anchors have in common? How do they differ?,12,Glycosylphosphatidylinositol Anchors
+57,Describe differences in the behavior of proteins that have transmembrane domains from those with GPI anchors.,12,Glycosylphosphatidylinositol Anchors
+58,Explain how GPI-anchored proteins might facilitate signal transduction across the plasma membrane.,12,Glycosylphosphatidylinositol Anchors
+59,Devise an assay to measure the distribution of GPI anchor intermediates across the ER membrane and the mechanism for flipping intermediates across the ER.,12,Glycosylphosphatidylinositol Anchors
+60,Why are clinical symptoms of diseases caused by glycosylphosphatidylinositol biosynthetic defects so variable?,12,Glycosylphosphatidylinositol Anchors
+61,How is the GPI biosynthetic pathway in Trypanosoma brucei or yeast different from that in humans? What implications does elucidation of these differences have for our understanding and manipulation of the GPI pathway?,12,Glycosylphosphatidylinositol Anchors
+62,Propose a mechanism that could explain how altering the glycosylation of Notch affects the binding of different Notch ligands.,13,Other Classes of Eukaryotic Glycans
+63,"Why do you think a protein like ADAMTS13, which has eight tandem TSRs, requires POFUT2 for proper folding?",13,Other Classes of Eukaryotic Glycans
+64,What advantage is there in the O-mannose matriglycan on α-dystroglycan compared to simpler O-mannose glycans?,13,Other Classes of Eukaryotic Glycans
+65,What effects could O-glycosylation of collagens have on their folding and/or structure?,13,Other Classes of Eukaryotic Glycans
+66,C-mannosylated tryptophan was first detected in human urine. Provide an explanation for why this amino acid glycoside was excreted into the urine rather than as free tryptophan and mannose.,13,Other Classes of Eukaryotic Glycans
+67,Propose a function for the allelic variation observed in the ABO blood group system. Nonprimates do not express the ABO locus—how does this affect your answer?,14,Structures Common to Different Glycans
+68,Hyperacute (graft) rejection (HAR) occurs after transplantation of organs from nonhuman donors into humans and results from an immediate reaction of circulating anti-Galα1-3Gal antibodies with the transplanted tissue. Suggest ways to modify the donor or recipient to prevent HAR.,14,Structures Common to Different Glycans
+69,Compare and contrast “LacNAc” and “LacdiNAc” units. How does the presence of these terminal disaccharides affect the addition of sialic acid and fucose?,14,Structures Common to Different Glycans
+70,"Based on what you know about terminal structures on follicle-stimulating hormone and lutropin, propose several glycan-based mechanisms that could account for infertility in humans.",14,Structures Common to Different Glycans
+71,Certain strains of Escherichia coli bind to P blood group antigens and cause urinary tract infections. What evolutionary advantage might exist for retaining the transferases that make a deleterious glycan?,14,Structures Common to Different Glycans
+72,Compare and contrast the structure of sialic acids with other monosaccharides.,15,Sialic Acids and Other Nonulosonic Acids
+73,What advantages does sialic acid diversity provide in vertebrate systems?,15,Sialic Acids and Other Nonulosonic Acids
+74,What are the unique features of the sialic acid biosynthetic pathways in comparison to those of other monosaccharides?,15,Sialic Acids and Other Nonulosonic Acids
+75,How would you determine if a previously unstudied organism contains sialic acids?,15,Sialic Acids and Other Nonulosonic Acids
+76,Contrast the addition of α2-6-linked sialic acids to O-GalNAc glycans and N- glycans and their recognition by sialic acid–binding lectins.,15,Sialic Acids and Other Nonulosonic Acids
+77,"Why do small molecules diffuse readily through a high-molecular-weight hyaluronan (HA) solution such as the vitreous of the eye, whereas larger macromolecules (e.g., certain proteins) do not?",16,Hyaluronan
+78,"What are some of the dominant physical and molecular factors that influence diffusion rate through HA solution, and how might the rate be different in a purely HA matrix or in a heterogeneous extracellular matrix consisting only partially of HA?",16,Hyaluronan
+79,"HA solutions have unusual viscoelastic properties; for example, HA acts like a gel, yet it can function as a lubricant. How do you explain these properties in terms of the molecular structure of the chains?",16,Hyaluronan
+80,"Why are HA-binding proteins considered lectins, but proteins that bind to sulfated glycosaminoglycans are not? How do these two classes of glycan-binding proteins differ?",16,Hyaluronan
+81,"How could a cell-surface HA receptor (e.g., CD44) respond differently to HA oligosaccharides with 6–10 sugar units compared to high-molecular-weight HA? Why might different responses need to be elicited through the same receptor?",16,Hyaluronan
+82,How would you demonstrate whether an HA chain assembles from the reducing end versus the nonreducing end?,16,Hyaluronan
+83,"How would you demonstrate hyaluronidase activity of a new putative hyaluronidase family member in vivo or in a cellular context? Specifically, how could you distinguish HA degradation from HA clearance if it occurred intracellularly?",16,Hyaluronan
+84,"High-molecular-weight HA has been shown to have tissue-protective effects in lung pathologies, but the presence of high-molecular-weight HA is also obstructive to lung function. How can these observations be reconciled? Is there a way to overcome these contrasting impacts of HA so it can be used effectively as a therapeutic?",16,Hyaluronan
+85,What factors can affect the fine structure of sulfated glycosaminoglycans in cells?,17,Proteoglycans and Sulfated Glycosaminoglycans
+86,Overexpression of Ext2 (which is part of the heparan sulfate copolymerase complex) increases the extent of sulfation of the chain. Provide an explanation for this finding.,17,Proteoglycans and Sulfated Glycosaminoglycans
+87,Compare and contrast the biological functions of GPI-anchored proteoglycans from those that contain transmembrane domains.,17,Proteoglycans and Sulfated Glycosaminoglycans
+88,Give examples of ways to modify the metabolism of glycosaminoglycans in cells and animals.,17,Proteoglycans and Sulfated Glycosaminoglycans
+89,What are the options for generating drugs based on glycosaminoglycan–protein interactions?,17,Proteoglycans and Sulfated Glycosaminoglycans
+90,What biochemical criteria would you require to demonstrate the attachment of a glycan to a specific nuclear or cytoplasmic protein?,18,Nucleocytoplasmic Glycosylation
+91,What conventional glycosylation pathways have steps that occur on the cytoplasmic side of membranes that could be a source of nucleocytoplasmic glycans?,18,Nucleocytoplasmic Glycosylation
+92,"Compare and contrast the initiating glycosylation reactions on mucins, proteoglycans, Notch, glycogenin, and Skp1.",18,Nucleocytoplasmic Glycosylation
+93,How would you demonstrate the presence of glycosaminoglycans in the nucleus?,18,Nucleocytoplasmic Glycosylation
+94,Give examples of glycoconjugates that are initially formed in the cytoplasm but later transit to and function at the cell surface or in the extracellular space.,18,Nucleocytoplasmic Glycosylation
+95,O-GlcNAc is now known to be the most common form of glycosylation in the cell. Why did it take so long for this fact to be appreciated? What was the serendipity involved in its discovery?,19,The O-GlcNAc Modification
+96,O-GlcNAc is thought to compete with phosphorylation for the same or similar sites on nuclear or cytoplasmic glycoproteins. What are the similarities and differences between O-GlcNAcylation and phosphorylation?,19,The O-GlcNAc Modification
+97,What are the mechanistic differences between O-GlcNAc glycosylation and cell- surface glycosylation?,19,The O-GlcNAc Modification
+98,How does O-GlcNAc act as a “metabolic sensor”?,19,The O-GlcNAc Modification
+99,Speculate as to how O-GlcNAc might contribute to “glucose toxicity” in diabetes.,19,The O-GlcNAc Modification
+100,"What processes could maintain glycan gene polymorphisms (i.e., structural heterogeneity) within populations?",20,Evolution of Glycan Diversity
+101,What changes in sialic acid biology occurred during human evolution?,20,Evolution of Glycan Diversity
+102,Is it possible to predict glycan function by examining glycan composition across phylogeny?,20,Evolution of Glycan Diversity
+103,What are the problems in using “comparative glycobiology” for determining evolutionary relationships (phylogeny)?,20,Evolution of Glycan Diversity
+104,Which glycosylation pathways support a common origin of eukaryotes?,20,Evolution of Glycan Diversity
+105,"Plants, bacteria, and yeast all have cell walls that provide resistance to osmotic pressure. Compare the composition and architecture of these barriers.",21,Eubacteria
+106,Both bacteria and animal cells utilize polyisoprenoids for the assembly of glycans. Compare and contrast these lipid intermediates.,21,Eubacteria
+107,Compare the structure of lipopolysaccharide to glycerolipids and gangliosides.,21,Eubacteria
+108,Cell wall biosynthesis in Gram-negative bacteria requires a coordinated synthesis of peptidoglycan and LPS. Propose potential regulatory mechanisms that ensure homeostasis.,21,Eubacteria
+109,Compare the architecture of the mycobacterial and Gram-negative cell wall.,21,Eubacteria
+110,"Compare and contrast the pathways of glycoprotein N-glycosylation in Archaea, Bacteria, and eukaryotes.",22,Archaea
+111,"All cells produce acidic glycans, but the source of the negative charge varies. What are the acidic groups on the glycans present in Escherichia coli, Archaea, yeast, and animal cells?",22,Archaea
+112,Compare the S-layer in Archaea with surface glycoproteins in eukaryotic cells.,22,Archaea
+113,Search for molecular similarities in the extracellular matrix of eukaryotes and the archaeal cell wall.,22,Archaea
+114,Compare the bacterial murein and the archaeal pseudomurein.,22,Archaea
+115,Compare the composition and structure of yeast cell walls and the envelope of Gram-negative bacteria.,23,Fungi
+116,"What changes in the yeast cell wall might occur in a mutant that produces less β- glucan? What effects might an abnormal cell wall have on the shape, growth, or viability of this mutant?",23,Fungi
+117,Compare and contrast N-glycan synthesis in yeast and mammals. What is the functional significance of the differences?,23,Fungi
+118,Describe a unique feature of GPI-linked proteins in fungi. How does this process change protein localization in these organisms?,23,Fungi
+119,A pharmaceutical company has hired you to assess glycan synthesis as a target for drug development to combat a newly described and highly virulent pathogenic fungus. Describe a set of reasonable targets and some important issues you need to consider.,23,Fungi
+120,"Why do plants that do not express sugars present in animal cells (e.g., sialic acids) have lectins that bind to glycans containing these sugars?",24,Viridiplantae and Algae
+121,Pectins in plants are sometimes compared to glycosaminoglycans in animals. How do they differ? How are they similar?,24,Viridiplantae and Algae
+122,Why are recombinant mammalian glycoproteins generated in plants immunogenic?,24,Viridiplantae and Algae
+123,"Compare the structures of glycoglycerolipids in plants, lipid A in bacteria, and glycosphingolipids in animals.",24,Viridiplantae and Algae
+124,"Elicitors and Nod factors are active at very low concentration, and therefore one might predict that their affinity for their signal-transducing receptors would be very high (in the pM range). Based on what you know about other glycan-binding proteins, how would such high affinity be achieved?",24,Viridiplantae and Algae
+125,"Propose some evolutionary forces driving the large expansion of some glycosyltransferase families in Caenorhabditis elegans (e.g., fucosyltransferases) compared with others (e.g., mannosyltransferases).",25,Nematoda
+126,Compare and contrast chondroitin proteoglycan synthesis in C. elegans and in vertebrates.,25,Nematoda
+127,How would you go about selecting mutants of C. elegans defective in N-glycan formation?,25,Nematoda
+128,"In contrast to vertebrate systems, O-GlcNAc addition to nuclear and cytoplasmic proteins is dispensable in C. elegans. How do you explain this finding?",25,Nematoda
+129,"Given the absence of sialic acids in C. elegans, what might you predict about the types and specificity of glycan-binding proteins in C. elegans?",25,Nematoda
+130,"Compare and contrast what happens to the first N-acetylglucosamine residue attached to the mannosyl core of an N-glycan in Drosophila, Caenorhabditis elegans, and vertebrates.",26,Arthropoda
+131,Compare the structural differences in the O-glycan modifications of Drosophila Notch with those of vertebrate Notch EGF repeats. Why is Notch glycosylation in Drosophila less complex than in vertebrates?,26,Arthropoda
+132,Compare the core structure of glycosphingolipids in Drosophila with those present in C. elegans and vertebrates. How do the outer chains differ?,26,Arthropoda
+133,"Transgenic expression of a β1-4 galactosyltransferase substitutes for Egghead (egh), which is a mannosyltransferase. What does this tell you about the function of the glycans present in Drosophila glycosphingolipids?",26,Arthropoda
+134,"Explain how the overexpression or deletion of dally, a glypican homolog, can reduce the diffusion of a morphogen, such as dpp.",26,Arthropoda
+135,"In studying the glycoproteins that mediate sperm–egg interactions during fertilization, why is it important to use several model animals?",27,Deuterostomes
+136,"If you were an enzymologist, how would you study the synthesis of fucose sulfate polymers?",27,Deuterostomes
+137,Sulfated fucans are also extremely potent inhibitors of coagulation and inflammation in mammalian systems. Propose a mechanism for this action based on the similarity of their structure to other bioactive glycans.,27,Deuterostomes
+138,Why do some glycan-related gene knockouts in laboratory mice exhibit no obvious phenotype?,27,Deuterostomes
+139,"If you were to discover a new glycan in humans, which model organism(s) would you pick for further studies and how would you manipulate it genetically?",27,Deuterostomes
+140,How are sulfated glycosaminoglycan-binding proteins distinguished from lectins?,28,Discovery and Classification of Glycan-Binding Proteins
+141,Suppose you discovered a new glycan-binding protein. How would you determine its classification?,28,Discovery and Classification of Glycan-Binding Proteins
+142,Compare and contrast the functions of soluble and membrane-bound lectins.,28,Discovery and Classification of Glycan-Binding Proteins
+143,Contrast the functions of animal lectins that recognize self and non-self glycans.,28,Discovery and Classification of Glycan-Binding Proteins
+144,Compare the methods for characterizing glycan-binding proteins in organisms with well-annotated whole genomes with those from organisms in which whole-genome sequences are unavailable.,28,Discovery and Classification of Glycan-Binding Proteins
+145,What determines the affinity of a glycan for a GBP?,29,Principles of Glycan Recognition
+146,"Many types of protein–glycan interactions are low affinity, and in some cases high avidity is achieved by clustering receptors and ligands. What are the advantages and disadvantages of achieving high-affinity interactions through multivalency?",29,Principles of Glycan Recognition
+147,How does the density of glycan ligands affect binding of a GBP? Is this relevant in vivo?,29,Principles of Glycan Recognition
+148,Provide examples of GBPs that bind with relatively low affinity to highly abundant glycans and other GBPs that bind with relatively high affinity to glycans that are scarce.,29,Principles of Glycan Recognition
+149,"To measure the binding kinetics and/or affinity of a GBP to a glycan, there are several techniques, including isothermal titration calorimetry and surface plasmon resonance. Choose one of these or other techniques and design an experiment to measure the Ka of binding, assuming the glycan is easy to derivatize, if needed, at its reducing end.",29,Principles of Glycan Recognition
+150,Cholera toxin binds to the ganglioside GM1 with high affinity (Kd ∼ 0.1 nM) relative to the binding of many other GBPs to their ligands (which exhibit Kd values in the range of 0.1 µm to 0.1 mm). How do you explain this observation?,30,Structural Biology of Glycan Recognition
+151,Name four types of molecular interactions important in carbohydrate recognition.,30,Structural Biology of Glycan Recognition
+152,What amino acid residues are likely to play important roles in binding highly sulfated glycosaminoglycans?,30,Structural Biology of Glycan Recognition
+153,What NMR experiment can return information on glycan geometry as it exists in the protein-bound state?,30,Structural Biology of Glycan Recognition
+154,Name a database in which you can find structures of GBPs.,30,Structural Biology of Glycan Recognition
+155,Describe the differences and similarities between Ricinus communis agglutinin-I and ricin.,31,R-Type Lectins
+156,"For ricin and other ribosome-inactivating toxins to kill cells, they must first gain access to the cytoplasm. How does this occur? How would you exploit this mechanism to deliver cargo to different sites in a cell?",31,R-Type Lectins
+157,Explain how a cell that becomes resistant to one type of toxic lectin could become sensitive to another.,31,R-Type Lectins
+158,What are the functions of R-type lectin domains found in enzymes such as glycosyltransferases and glycosidases?,31,R-Type Lectins
+159,Describe examples of animal lectins in cells that engage glycan ligands in both cis and trans topologies.,31,R-Type Lectins
+160,Describe possible functions for L-type plant lectins present in the seeds of leguminous plants.,32,L-Type Lectins
+161,"If L-type lectins are involved in defense, why does each plant produce only a very limited number of lectins?",32,L-Type Lectins
+162,Why are both plant seed lectins and GBPs involved in protein quality control classified as L-type lectins?,32,L-Type Lectins
+163,"Compare and contrast the “jelly-roll” fold in L-type lectins, the C-type lectin fold, and the link module.",32,L-Type Lectins
+164,Plant lectins are typically glycoproteins and therefore mature through the ER/Golgi secretory pathway. Propose a mechanism to prevent their interaction with other Golgi glycoproteins during their assembly and secretion.,32,L-Type Lectins
+165,Why was it important to use a double-labeled substrate donor [β-32P]UDP[3H]GlcNAc in studies of Man-6-P recognition marker biosynthesis?,33,P-Type Lectins
+166,Compare and contrast the process of assembling the Man-6-P recognition marker on lysosomal enzymes via formation of GlcNAc-P-Man and subsequent removal of the N-acetylglucosamine moiety versus a mannose-specific ATP-dependent kinase.,33,P-Type Lectins
+167,The Man-6-P recognition marker assembles mainly on lysosomal enzymes by selective recognition of peptide determinants in the substrate proteins by GlcNAc- P-transferase. Describe other examples of selective modification of glycans on subsets of glycoproteins. How do the recognition determinants differ?,33,P-Type Lectins
+168,How would the number of N-glycans on a lysosomal enzyme affect its affinity for one of the Man-6-P receptors?,33,P-Type Lectins
+169,Compare and contrast the packaging of the Man-6-P receptors into clathrin-coated vesicular carriers at the trans-Golgi network versus the cell surface.,33,P-Type Lectins
+170,"Many proteins that contain C-type lectin domains do not bind glycans, and the ones that do are called C-type lectins. What is the difference in structure that distinguishes these two classes of proteins?",34,C-Type Lectins
+171,Why is it difficult to predict the type of glycan to which a C-type lectin will bind?,34,C-Type Lectins
+172,"Some C-type lectins can form oligomers, which greatly increase the avidity of interactions with glycan ligands. Explain how oligomerization can also affect the specificity of the interaction.",34,C-Type Lectins
+173,"Some C-type lectins, notably the selectins, bind with higher affinity to some glycoproteins than to others on the same cell, even though several glycoproteins may display similar glycan structures. Consider mechanisms that confer such preferential binding.",34,C-Type Lectins
+174,Compare the interaction of P-selectin with PSGL-1 to the binding of a plant lectin to PSGL-1.,34,C-Type Lectins
+175,There are now more than a dozen human Siglecs known. Why were these and other sialic acid–binding proteins not discovered until relatively recently?,35,I-Type Lectins
+176,Compare the potential function of Siglecs with inhibitory motifs in their cytosolic tails with those that can recruit activating motifs.,35,I-Type Lectins
+177,Why are Siglec homologs found primarily in “higher” animals?,35,I-Type Lectins
+178,Explain the likely mechanisms and driving forces for the rapid evolution of some Siglecs.,35,I-Type Lectins
+179,Why do plants and invertebrates that do not express sialic acids have sialic acid– binding proteins?,35,I-Type Lectins
+180,"How do you explain the finding that galectins are not routinely found in large amounts in body fluids, even though most of them are soluble proteins and are often found extracellularly?",36,Galectins
+181,Why do changes in glycan branching pathways and sialylation have the potential to impact galectin function?,36,Galectins
+182,How do galectins achieve high-affinity binding to cell-surface glycans? How do galectins form lattices with cell-surface glycans?,36,Galectins
+183,"Explain how a galectin, as an innate immune effector, might act as a receptor to fight microbial infection.",36,Galectins
+184,Galectins bind to a variety of cells and trigger various responses in different cell types. How do galectins send signals through cell-surface receptors?,36,Galectins
+185,What kinds of cytoplasmic glycosylation events are associated with infection and pathology?,37,"Microbial Lectins: Hemagglutinins, Adhesins, and Toxins"
+186,Compare the carbohydrate-recognition domains of bacterial and viral adhesins to those of animals and plant lectins.,37,"Microbial Lectins: Hemagglutinins, Adhesins, and Toxins"
+187,What agents other than simple sugars could be used for anti-adhesion therapy of microbial diseases?,37,"Microbial Lectins: Hemagglutinins, Adhesins, and Toxins"
+188,A serious problem limiting the use of antibiotics is the rapid emergence of resistant bacteria. To what extent could this also become a problem with anti- adhesion therapy?,37,"Microbial Lectins: Hemagglutinins, Adhesins, and Toxins"
+189,Multivalent and polyvalent sugars are more powerful inhibitors of microbial lectins than simple monomeric ones. Explain the reasons for this phenomenon and discuss its applications.,37,"Microbial Lectins: Hemagglutinins, Adhesins, and Toxins"
+190,Proteins that bind to sulfated glycosaminoglycans (GAGs) are not considered lectins. Why?,38,Proteins That Bind Sulfated Glycosaminoglycans
+191,The extent of modification of heparin is much greater than that of heparan sulfate. How would this affect conformation and the interaction of GAG-binding proteins?,38,Proteins That Bind Sulfated Glycosaminoglycans
+192,What are the main types of bonding forces that contribute to GAG-protein interactions?,38,Proteins That Bind Sulfated Glycosaminoglycans
+193,Interactions between proteins and sulfated glycosaminoglycans are important in various physiological and pathophysiological settings. Are they specific?,38,Proteins That Bind Sulfated Glycosaminoglycans
+194,Explain how HS plays similar roles in promoting antithrombin–thrombin interactions and FGF–FGFR interactions?,38,Proteins That Bind Sulfated Glycosaminoglycans
+195,What are the prerequisites for protein-bound glycans to function as signaling molecules in protein folding and quality control?,39,Glycans in Glycoprotein Quality Control
+196,Describe the types of chaperones present in the ER.,39,Glycans in Glycoprotein Quality Control
+197,The addition and removal of glucose residues constitutes part of the quality control system for monitoring protein folding. What is the role of mannose trimming?,39,Glycans in Glycoprotein Quality Control
+198,How is the ER stress response (ERAD) coordinated with N-glycan synthesis?,39,Glycans in Glycoprotein Quality Control
+199,Compare the processing of N-glycans in the ER and Golgi with degradative pathways for N-glycans in lysosomes and in the cytoplasm.,39,Glycans in Glycoprotein Quality Control
+200,What are the advantages of using glycans derived from host organisms as signals of danger?,40,Free Glycans as Bioactive Molecules
+201,How can glycans mediate the interaction between nonglycan signals and their receptors?,40,Free Glycans as Bioactive Molecules
+202,Can you think of disadvantages of the use of glycans as pathogen-associated molecular patterns (PAMPs) by host immune systems?,40,Free Glycans as Bioactive Molecules
+203,What structural modifications of generic chitin oligosaccharide Nod factors provide host specificity in the bacterial–plant interactions that lead to root nodule formation and nitrogen fixation in legumes?,40,Free Glycans as Bioactive Molecules
+204,How can you explain the observation that different β-glucans trigger plant immune systems through different PRRs?,40,Free Glycans as Bioactive Molecules
+205,"If glycans have roles in almost every aspect of systemic physiology, why can loss of a glycosyltransferase and subsequent alteration of glycan structure in some cases have no obvious effect on development or physiology?",41,Glycans in Systemic Physiology
+206,Explain the evidence supporting the idea that glycans and GBPs are involved in immune responses.,41,Glycans in Systemic Physiology
+207,"How does differential glycosylation regulate the plasma half-life of glycoproteins, and where are these glycoproteins cleared?",41,Glycans in Systemic Physiology
+208,What are the different functions of glycans on mucins on different epithelial surfaces?,41,Glycans in Systemic Physiology
+209,How do glycans regulate neuronal growth and repair?,41,Glycans in Systemic Physiology
+210,How can bacteria benefit by coating their surface with a polysaccharide capsule?,42,Bacterial and Viral Infections
+211,How do pathogenic bacteria initially colonize tissues?,42,Bacterial and Viral Infections
+212,Would a mouse lacking Toll-like receptor 4 be more or be less susceptible to bacterial infection? What about susceptibility to lipopolysaccharide-induced sepsis?,42,Bacterial and Viral Infections
+213,How do influenza and herpes simplex virus engage the host cell surface to initiate infection?,42,Bacterial and Viral Infections
+214,Can one manipulate glycans to prevent or treat microbial infection?,42,Bacterial and Viral Infections
+215,Explain the role of glycoconjugates in the high fever typically associated with the pathogenesis of malaria.,43,Parasitic Infections
+216,How do African trypanosomes avoid destruction by the immune system after inoculation by the bite of the tsetse fly?,43,Parasitic Infections
+217,What is the mechanism by which the protozoan parasite Leishmania attaches and eventually detaches from its sandfly vector midgut during transmission?,43,Parasitic Infections
+218,"Many glycans made by the parasitic worm Schistosoma mansoni are highly antigenic in the infected hosts. What property of these glycans makes them so antigenic, and would this offer a possibility to make a vaccine?",43,Parasitic Infections
+219,What glycosyltransferases and sugar/nucleotide sugar transporters may be unique to parasites and therefore potential targets for chemotherapeutic intervention?,43,Parasitic Infections
+220,Predict which glycans and tissues/organs would be affected most if β- galactosidase was altered.,44,Genetic Disorders of Glycan Degradation
+221,"In lysosomal storage disorders, undegraded or partially degraded glycans and glycopeptides are often excreted in the urine. Propose a mechanism for how these partial degradation products escape from lysosomes and cells.",44,Genetic Disorders of Glycan Degradation
+222,Provide possible explanations for the accumulation of glycopeptides with O- glycans in the urine of patients deficient in α-N-acetylgalactosaminidase.,44,Genetic Disorders of Glycan Degradation
+223,How do multivesicular bodies arise and what purpose do they serve?,44,Genetic Disorders of Glycan Degradation
+224,It would seem counterintuitive to use an enzyme inhibitor as a molecular chaperone to restore enzyme activity in a lysosomal storage disorder. Explain the rationale behind this therapeutic approach.,44,Genetic Disorders of Glycan Degradation
+225,How do you define a “glycosylation” disorder? Describe the methods used today to identify a glycosylation disorder.,45,Congenital Disorders of Glycosylation
+226,"Serum transferrin has two N-glycosylation sites, and each glycan consists of biantennary sugar chains with sialic acid. What kinds of glycan patterns would you predict in patients with congenital disorders of glycosylation (CDGs)?",45,Congenital Disorders of Glycosylation
+227,What types of cells might be especially susceptible to loss of heterozygosity or spontaneous mutations that cause glycosylation disorders?,45,Congenital Disorders of Glycosylation
+228,Explain how “gain-of-function” mutations can cause a glycosylation disorder.,45,Congenital Disorders of Glycosylation
+229,How would you assess the genetic and environmental contributions to a glycosylation disorder?,45,Congenital Disorders of Glycosylation
+230,What are the common underlying mechanisms for the roles of selectins in various diseases?,46,Glycans in Acquired Human Diseases
+231,"Although heparin is primarily used as an anticoagulant, its use has been proposed in connection with several other diseases. How can one drug have relevance to so many different mechanisms?",46,Glycans in Acquired Human Diseases
+232,Give two examples in which altered glycosylation has resulted in acquired blood cell diseases involving the hematopoietic stem cell. Why is it possible for somatic mutations to give rise to a phenotype?,46,Glycans in Acquired Human Diseases
+233,"Describe the common underlying molecular mechanism that causes changes in O- glycans in blood cell diseases, in IgA nephropathy, and in the altered glycosylation of cancer.",46,Glycans in Acquired Human Diseases
+234,Describe how pathogens exploit host glycans in establishing gastrointestinal and urinary tract infections.,46,Glycans in Acquired Human Diseases
+235,Explain why many cancer-specific markers detected by monoclonal antibodies turn out to be directed against glycan epitopes.,47,Glycosylation Changes in Cancer
+236,"Many cancer cell types exhibit altered branching of N-glycans, excessive expression of mucins, changes in hyaluronan production and turnover, and decreased expression and sulfation of heparan sulfate. Discuss how these changes come about and how they would affect cancer growth and metastasis.",47,Glycosylation Changes in Cancer
+237,Sialyl-Tn expression is a prominent feature of many carcinomas. What explains the high frequency of this expression despite the fact that the enzyme responsible for its synthesis is not always up-regulated?,47,Glycosylation Changes in Cancer
+238,Consider the potential roles of selectins and selectin ligands in cancer progression and metastasis.,47,Glycosylation Changes in Cancer
+239,What are the potential ways in which alterations in glycan structure could be used advantageously for diagnosing or treating cancer?,47,Glycosylation Changes in Cancer
+240,What are the advantages and disadvantages of using monoclonal antibodies versus plant lectins for determining the presence or absence of glycans in a preparation?,48,Glycan-Recognizing Probes as Tools
+241,"What are important controls when using lectins or antiglycan antibodies to determine the presence or absence of a glycan in a tissue, on a cell, or in a mixture of glycans?",48,Glycan-Recognizing Probes as Tools
+242,"Select from the large number of available lectins a subset that would allow you to determine the relative amounts of oligomannosyl, hybrid, and complex type N- glycans in a preparation.",48,Glycan-Recognizing Probes as Tools
+243,Propose methods for using a monoclonal antibody to a glycan determinant for the isolation of a mutant cell line deficient in the expression of the glycan.,48,Glycan-Recognizing Probes as Tools
+244,"By observing gene homology, you suspect that insects produce a novel β- glucuronidase that acts on terminal glucuronic acid residues present in insect glycans. Propose a nonradioactive method to measure the activity of this enzyme in cell extracts.",48,Glycan-Recognizing Probes as Tools
+245,What are the advantages and disadvantages of isolating mutants in cultured cell lines compared to deriving cell lines from mutant animals or humans afflicted with glycosylation disorders?,49,Glycosylation Mutants of Cultured Mammalian Cells
+246,"Discuss the advantages and disadvantages of different schemes used to isolate mutants (i.e., selection with lectins or toxins, using gene editing strategies, selection by complement-mediated lysis, screening by replica plating, and sorting by flow cytometry).",49,Glycosylation Mutants of Cultured Mammalian Cells
+247,"How might you use ldlD cells, in the presence and absence of galactose and N- acetylgalactosamine, to test the role(s) of glycans in biological processes?",49,Glycosylation Mutants of Cultured Mammalian Cells
+248,Describe various types of gain-of-function glycosylation mutations. Consider mutations that create protein glycosylation sites as well as those that change the expression of glycosylation genes.,49,Glycosylation Mutants of Cultured Mammalian Cells
+249,Propose a method to identify animal cell mutants blocked in the synthesis of O- mannose glycans.,49,Glycosylation Mutants of Cultured Mammalian Cells
+250,Describe a selective way of removing N-glycans and a selective way of removing O-glycans from a glycoprotein.,50,Structural Analysis of Glycans
+251,"An oligosaccharide has a molecular weight of 972, and yet its NMR spectrum is that of a single monosaccharide of α-glucose. Methylation analysis yields a single product, methylated at the C-2, C-3, and C-6 positions. What is the glycan structure?",50,Structural Analysis of Glycans
+252,What characteristic in an NMR spectrum allows distinction of anomeric configuration in a linkage?,50,Structural Analysis of Glycans
+253,Describe a nonradioactive tagging procedure that allows sensitive detection of glycans in HPLC and TLC applications.,50,Structural Analysis of Glycans
+254,Name two types of ionization methods and two types of mass separation methods used in mass spectrometers.,50,Structural Analysis of Glycans
+255,What is the “glycome” of an organism? Does it differ for individual cells in that organism?,51,Glycomics and Glycoproteomics
+256,What information from the genome and the proteome might be useful in predicting a cell's glycome?,51,Glycomics and Glycoproteomics
+257,What is the difference between glycomics and glycoproteomics?,51,Glycomics and Glycoproteomics
+258,"Propose an experimental strategy to characterize the sequence and linkages of different glycan subtypes that comprise the glycome. For example, how might protein-associated N- and O-glycans be structurally characterized?",51,Glycomics and Glycoproteomics
+259,How can mass spectrometry help to characterize the sites of glycosylation on a protein?,51,Glycomics and Glycoproteomics
+260,What are the limitations of obtaining a complete database of glycan structures?,52,Glycoinformatics
+261,Why are standards initiatives such as MIRAGE (Minimum Information Required for A Glycomics Experiment) required for glycobioinformatics resources?,52,Glycoinformatics
+262,Is it possible to have different unique identifiers for the same monosaccharide composition?,52,Glycoinformatics
+263,What aspects of genomics and proteomics databases could be linked to glycomics databases?,52,Glycoinformatics
+264,What types of software tools are required for glycomics experimental data analysis?,52,Glycoinformatics
+265,"β-Glucosides are readily synthesized by exploiting protecting groups at C-2 capable of neighboring group participation. Without such protecting groups, the preferred product in most chemical glucosylation reactions is the α-glucoside. Explain this finding.",53,Chemical Synthesis of Glycans and Glycoconjugates
+266,Why are β-mannosides so difficult to generate chemically?,53,Chemical Synthesis of Glycans and Glycoconjugates
+267,"In solid phase synthesis of glycans, glycosidic bonds are most often constructed with the glycosyl acceptor bound to the solid support and the activated glycosyl donor in solution. Why is this situation preferred to the alternative approach in which the glycosyl donor is bound to the solid support?",53,Chemical Synthesis of Glycans and Glycoconjugates
+268,Benzyl groups are often used as protective groups to mask those alcohol functions that are unmodified in the final oligosaccharide/glycoconjugate synthesized. Explain why.,53,Chemical Synthesis of Glycans and Glycoconjugates
+269,"Using solid phase glycan synthesis, repeating oligosaccharides can be synthesized of a size exceeding the size that can be attained in solution. Explain why, also considering the intrinsic advantages solid phase peptide synthesis offers in comparison with solution phase peptide synthesis.",53,Chemical Synthesis of Glycans and Glycoconjugates
+270,We think of glycosidases as enzymes that cleave rather than synthesize glycosidic bonds. How are the substrates and reaction conditions of glycosidases manipulated to convert them from degrading enzymes to synthetic enzymes?,54,Chemoenzymatic Synthesis of Glycans and Glycoconjugates
+271,"Enzymatic synthesis of glycans can be far more efficient than chemical synthesis of the same structures, but production of large quantities of a glycan requires significant amounts of the required glycosyltransferases or glycosidases. Pick a source of enzymes and explain why you think it is more promising with respect to production of specific glycan products in large quantity.",54,Chemoenzymatic Synthesis of Glycans and Glycoconjugates
+272,"In a transglycosylation event, the equilibrium needs to be shifted from hydrolysis to glycosidic bond formation. Explain how this can be done, taking into consideration the reaction conditions (substrates, solvents).",54,Chemoenzymatic Synthesis of Glycans and Glycoconjugates
+273,Transglycosylation also happens in nature. Which of the two classes of glycosidases—inverting glycosidases or retaining glycosidases—would be more prone to give transglycosylation?,54,Chemoenzymatic Synthesis of Glycans and Glycoconjugates
+274,Solution phase glycan synthesis can be merged with enzymatic synthesis to arrive at complex glycan structures. What would be the requirements to combine solid phase glycan synthesis with enzymatic glycan synthesis?,54,Chemoenzymatic Synthesis of Glycans and Glycoconjugates
+275,Explain how an inhibitor of glutamine:fructose aminotransferase (GFAT) would affect glycosylation?,55,Chemical Tools for Inhibiting Glycosylation
+276,"From a mechanistic point of view, how can an alkaloid that inhibits a glycosidase also block a glycosyltransferase?",55,Chemical Tools for Inhibiting Glycosylation
+277,How would you go about obtaining an inhibitor of glycans that are initiated by the addition of O-fucose to EGF repeats in Notch?,55,Chemical Tools for Inhibiting Glycosylation
+278,Propose chemical modifications to galactose to create an inhibitor of sialyltransferases.,55,Chemical Tools for Inhibiting Glycosylation
+279,How can an enzyme inhibitor also act as a chemical chaperone?,55,Chemical Tools for Inhibiting Glycosylation
+280,Why are Chinese hamster ovary (CHO) cells the preferred cell line used by industry to produce recombinant glycoprotein drugs for human use?,56,Glycosylation Engineering
+281,List important design elements required for engineering cellular glycosylation.,56,Glycosylation Engineering
+282,"Describe differences between N-glycosylation in bacteria, yeast, insect, and mammalian cells that are important for glycosylation engineering.",56,Glycosylation Engineering
+283,Describe examples of glycosylation engineering in yeast and plant cells for enhanced delivery of lysosomal enzyme replacement.,56,Glycosylation Engineering
+284,Describe an example of glycoengineering of a recombinant antibody currently in clinical use that affects its function.,56,Glycosylation Engineering
+285,Describe the main principles of precise genetic editing technologies.,56,Glycosylation Engineering
+286,Explain the mechanism of action of influenza neuraminidase inhibitors.,57,Glycans in Biotechnology and the Pharmaceutical Industry
+287,Design a glycan-based therapeutic that acts by blocking the interaction of a naturally occurring glycan with GBPs on an intact (or live) microbe.,57,Glycans in Biotechnology and the Pharmaceutical Industry
+288,"A portion of erythropoietin (EPO) produced by CHO cells is not fully sialylated (i.e., some glycoforms have exposed galactose residues on their N-glycans). What sugars might be added to the cell culture media to increase the overall level of EPO sialylation?",57,Glycans in Biotechnology and the Pharmaceutical Industry
+289,Explain how increasing the extent of glycosylation of recombinant glycoproteins can increase their half-life in vivo.,57,Glycans in Biotechnology and the Pharmaceutical Industry
+290,Describe the potential deleterious effects of producing recombinant therapeutic proteins in cultured animal cells of nonhuman origin.,57,Glycans in Biotechnology and the Pharmaceutical Industry
+291,What is the difference between avidity and affinity? Why is this particularly relevant to glycoconjugates? Design a glycan-based therapeutic that acts by blocking the interaction of a naturally occurring glycan with GBPs on an intact (or live) microbe.,58,Glycans in Nanotechnology
+292,"Draw schematic representations for all the modes of multivalency that you can envisage between a protein and a glycan or glycoconjugate. Use these representations to show the different modes of interaction that glycodendrimers, glycopolymers, and glyconanoparticles might have with a protein.",58,Glycans in Nanotechnology
+293,"For each of these glycoconjugate types explain the acronym (where applicable) and then place in typical order of size: glycoQDs, glycoAuNPs, glycoMNPs, glyco-fullerenes, glycoCNTs, glyco-dendrimers. How might size affect the application of any of these in vivo or in vitro?",58,Glycans in Nanotechnology
+294,Give one example each (including key linker structures or bonding patterns) of how platforms in glyconanotechnology can be decorated with glycans either covalently or noncovalently.,58,Glycans in Nanotechnology
+295,Name some potential applications of glyconanotechnology to clinical problems.,58,Glycans in Nanotechnology
+296,What are the major uses by humans of plant glycans?,59,Glycans in Bioenergy and Materials Science
+297,Discuss the positive and negative impacts of fermenting the starch present in corn grains into bioethanol.,59,Glycans in Bioenergy and Materials Science
+298,What enzymes are likely required for the breakdown of biomass into sugars?,59,Glycans in Bioenergy and Materials Science
+299,What chemical modifications of cellulose would lead to polysaccharide derivatives with enhanced or new properties?,59,Glycans in Bioenergy and Materials Science
+300,Describe some uses for cellulose nanomaterials.,59,Glycans in Bioenergy and Materials Science
+301,Explain to a nonexpert why an understanding of glycosciences is critical to advances in the understanding and treatment of nearly every disease affecting humans.,60,Future Directions in Glycosciences
+302,Generalize about what the congenital diseases of glycosylation (CDGs) tell us about the roles of glycans in human development and biology.,60,Future Directions in Glycosciences
+303,Describe the possible future value of large-scale glycan arrays in the diagnosis of infectious diseases and in the study of other diseases.,60,Future Directions in Glycosciences
+304,Describe how advances in genomics and proteomics have accelerated progress in glycobiology.,60,Future Directions in Glycosciences
+305,At the end of this chapter there is a list of some major fundamental questions for the future of glycobiology. Can you think of at least one additional question that is not listed?,60,Future Directions in Glycosciences
+306,What does MGAT5 do?,9; 47,N-Glycans; Glycosylation Changes in Cancer
+307,What is ST6GAL1?,14; 30; 47,Structures Common to Different Glycans; Structural Biology of Glycan Recognition; Glycosylation Changes in Cancer
+308,What is PNGase F used for?,9; 50; 51,N-Glycans; Structural Analysis of Glycans; Glycomics and Glycoproteomics
+309,How does tunicamycin block glycosylation?,9; 55,N-Glycans; Chemical Tools for Inhibiting Glycosylation
+310,What do OGT and OGA do?,19,The O-GlcNAc Modification
+311,What is caused by mutations in PMM2?,45,Congenital Disorders of Glycosylation
+312,What is the Lewis x antigen?,10; 14; 57,O-GalNAc Glycans; Structures Common to Different Glycans; Glycans in Biotechnology and the Pharmaceutical Industry
+313,What does heparanase do?,17; 47,Proteoglycans and Sulfated Glycosaminoglycans; Glycosylation Changes in Cancer
+314,How are lysosomal enzymes tagged with mannose 6-phosphate?,33; 44,P-Type Lectins; Genetic Disorders of Glycan Degradation
+315,Where is chitin found?,23; 26; 40,Fungi; Arthropoda; Free Glycans as Bioactive Molecules
+316,What is oligosaccharyltransferase?,6; 9; 22,Glycosyltransferases and Glycan-Processing Enzymes; N-Glycans; Archaea
+317,How is UDP-GlcNAc made?,5; 19,Glycosylation Precursors; The O-GlcNAc Modification
+318,Why is dystroglycan glycosylation important?,13; 45,Other Classes of Eukaryotic Glycans; Congenital Disorders of Glycosylation
+319,What is O-fucose glycosylation of Notch?,13,Other Classes of Eukaryotic Glycans
+320,What is polysialic acid?,7; 15; 18,Biological Functions of Glycans; Sialic Acids and Other Nonulosonic Acids; Nucleocytoplasmic Glycosylation
+321,What is the Tn antigen?,10; 46; 48,O-GalNAc Glycans; Glycans in Acquired Human Diseases; Glycan-Recognizing Probes as Tools
+322,What does FUT8 do?,9; 47; 56,N-Glycans; Glycosylation Changes in Cancer; Glycosylation Engineering
+323,What is Kdo?,15; 21; 56,Sialic Acids and Other Nonulosonic Acids; Eubacteria; Glycosylation Engineering
+324,What is MALDI used for?,50; 51,Structural Analysis of Glycans; Glycomics and Glycoproteomics
+325,What is the glycocalyx?,1; 7; 43,Historical Background and Overview; Biological Functions of Glycans; Parasitic Infections
+326,What does swainsonine inhibit?,9; 44; 55,N-Glycans; Genetic Disorders of Glycan Degradation; Chemical Tools for Inhibiting Glycosylation
+327,What is Man9GlcNAc2?,9; 23; 39,N-Glycans; Fungi; Glycans in Glycoprotein Quality Control
+328,What is Fringe?,13; 26,Other Classes of Eukaryotic Glycans; Arthropoda
+329,What are sulfotransferases?,6; 17; 25,Glycosyltransferases and Glycan-Processing Enzymes; Proteoglycans and Sulfated Glycosaminoglycans; Nematoda
+330,what are n-glycans,9,N-Glycans
+331,what are o-glycans,10,O-GalNAc Glycans
+332,What are fungi,23,Fungi
+333,What is sialic acid?,15,Sialic Acids and Other Nonulosonic Acids
+334,How are GPI anchors made?,12,Glycosylphosphatidylinositol Anchors
+335,What are galectins?,36,Galectins
+336,What is hyaluronan?,16,Hyaluronan
+337,What are congenital disorders of glycosylation?,45,Congenital Disorders of Glycosylation
+338,What is O-GlcNAc?,19,The O-GlcNAc Modification
+339,How do selectins mediate leukocyte rolling?,34,C-Type Lectins
+340,What is the role of calnexin in protein folding?,39,Glycans in Glycoprotein Quality Control
+341,What are glycosaminoglycans?,17,Proteoglycans and Sulfated Glycosaminoglycans
+342,How does influenza virus use sialic acids to infect cells?,42,Bacterial and Viral Infections
+343,What are glycosyltransferases?,6,Glycosyltransferases and Glycan-Processing Enzymes
+344,How does glycosylation change in cancer?,47,Glycosylation Changes in Cancer
+345,What is the dolichol pathway?,9,N-Glycans
+346,What are mucins?,10,O-GalNAc Glycans
+347,How do bacteria build peptidoglycan?,21,Eubacteria
+348,What is mass spectrometry used for in glycan analysis?,50,Structural Analysis of Glycans
+349,What are N-glycans?,9,N-Glycans
+350,"What are the three types you mentioned, and how do they differ?",9,N-Glycans
+351,Which enzyme starts the first step of their synthesis?,9,N-Glycans
+352,What is hyaluronan?,16,Hyaluronan
+353,Tell me more about it,16,Hyaluronan
+354,Where in the body is it most abundant?,16,Hyaluronan
+355,What are galectins?,36,Galectins
+356,What do they bind to?,36,Galectins
+357,How is that different from C-type lectins?,36,Galectins
+358,What is sialic acid?,15,Sialic Acids and Other Nonulosonic Acids
+359,Why is it important for influenza?,15,Sialic Acids and Other Nonulosonic Acids
+360,Summarize your last answer in one sentence.,15,Sialic Acids and Other Nonulosonic Acids
+361,What are congenital disorders of glycosylation?,45,Congenital Disorders of Glycosylation
+362,What is the most common one?,45,Congenital Disorders of Glycosylation
+363,How is it diagnosed?,45,Congenital Disorders of Glycosylation
+364,What is O-GlcNAc?,19,The O-GlcNAc Modification
+365,Which enzymes add and remove it?,19,The O-GlcNAc Modification
+366,How does it relate to phosphorylation?,19,The O-GlcNAc Modification
+367,What are glycosaminoglycans?,17,Proteoglycans and Sulfated Glycosaminoglycans
+368,Give an example of one,17,Proteoglycans and Sulfated Glycosaminoglycans
+369,What proteins bind it?,17,Proteoglycans and Sulfated Glycosaminoglycans
+370,What are GPI anchors?,12,Glycosylphosphatidylinositol Anchors
+371,How are they attached to proteins?,12,Glycosylphosphatidylinositol Anchors
+372,What happens when that process fails in humans?,12,Glycosylphosphatidylinositol Anchors
+373,What are mucins?,10,O-GalNAc Glycans
+374,What kind of glycans do they carry?,10,O-GalNAc Glycans
+375,How do those change in cancer?,10,O-GalNAc Glycans
+376,How does glycosylation change in cancer?,47,Glycosylation Changes in Cancer
+377,Can you explain the second change you mentioned in more detail?,47,Glycosylation Changes in Cancer
+378,Are any of these used as biomarkers?,47,Glycosylation Changes in Cancer
+379,What are selectins?,34,C-Type Lectins
+380,What ligands do they recognize?,34,C-Type Lectins
+381,Why is that important for inflammation?,34,C-Type Lectins
+382,What is the role of calnexin?,39,Glycans in Glycoprotein Quality Control
+383,What happens to proteins that fail this?,39,Glycans in Glycoprotein Quality Control
+384,Tell me more about it,39,Glycans in Glycoprotein Quality Control

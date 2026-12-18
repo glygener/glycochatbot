@@ -6,9 +6,16 @@ from session.store import MessageRecord, SessionRecord
 
 
 _FOLLOW_UP_RE = re.compile(
-    r"\b(?:that|this|these|those|it|its|they|them|more about|elaborate|tell me more)\b",
+    r"\b(?:that|this|these|those|it|its|they|them|their|theirs|one|ones|former|latter"
+    r"|above|previous|earlier|last answer|you mentioned|you said|mentioned"
+    r"|summari[sz]e|elaborate|tell me more|more detail|more about|for example|an example)\b",
     re.I,
 )
+
+
+def is_follow_up_question(question: str) -> bool:
+    """True when the question probably depends on earlier turns ("it", "the one you mentioned")."""
+    return bool(_FOLLOW_UP_RE.search(question))
 
 
 def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> str:
@@ -56,3 +63,37 @@ def extract_name_from_history(messages: list[MessageRecord]) -> str | None:
         if name:
             return name
     return None
+
+
+HISTORY_ANSWER_CHARS = 700
+
+
+def build_conversation_history(
+    messages: list[MessageRecord],
+    max_turns: int = 3,
+) -> list[tuple[str, str]]:
+    """Last ``max_turns`` (question, answer) pairs, oldest first, for the LLM prompt.
+
+    The source footer ("---" + Sources) is removed from stored answers and long answers
+    are trimmed, so the history stays short and the model is not tempted to cite it.
+    """
+    if max_turns <= 0:
+        return []
+    pairs: list[tuple[str, str]] = []
+    pending_question: str | None = None
+    for message in messages:
+        if message.role == "user":
+            pending_question = message.content.strip()
+        elif message.role == "assistant" and pending_question:
+            answer = message.content.split("\n---\n", 1)[0].strip()
+            if len(answer) > HISTORY_ANSWER_CHARS:
+                answer = answer[:HISTORY_ANSWER_CHARS].rsplit(" ", 1)[0] + " ..."
+            pairs.append((pending_question, answer))
+            pending_question = None
+    return pairs[-max_turns:]
+
+
+def format_history(pairs: list[tuple[str, str]]) -> str:
+    if not pairs:
+        return "(no earlier messages)"
+    return "\n\n".join(f"User: {q}\nAssistant: {a}" for q, a in pairs)

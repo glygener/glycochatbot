@@ -2,6 +2,7 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from .config import IngestionConfig
+from .sections import build_section_documents
 
 # Repeated running header printed on every page of the converted text corpus.
 _RUNNING_HEADER = "Essentials of Glycobiology, Fourth Edition"
@@ -20,6 +21,9 @@ def chunk_header(metadata: dict) -> str:
         label = f"Chapter {number}: {name}"
         if section == "study_guide":
             label += " (study questions)"
+        section_title = metadata.get("section_title")
+        if section_title:
+            label += f" > {section_title}"
         return f"[{label}]"
     if name:
         return f"[{name}]"
@@ -30,6 +34,12 @@ def chunk_documents(
     documents: list[Document],
     config: IngestionConfig,
 ) -> list[Document]:
+    if getattr(config, "chunking", "page") == "section":
+        documents = build_section_documents(
+            documents,
+            captions=getattr(config, "captions", "inline"),
+            drop_back_matter=getattr(config, "drop_back_matter", True),
+        )
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,

@@ -14,6 +14,19 @@ from rag.schemas import RAGResponse
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 2
+
+CONDENSE_PROMPT = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You rewrite a user's latest message to a glycobiology textbook tutor as one "
+        "standalone search question. Use the conversation to replace references such as "
+        "\"it\", \"they\", \"that\", \"the one you mentioned\" or \"your last answer\" with "
+        "the actual topic. Keep the user's intent (for example a request to summarize or "
+        "give an example) and keep it short. If the message is already standalone, return "
+        "it unchanged. Do not answer it. Return JSON only: {{\"question\": \"...\"}}",
+    ),
+    ("human", "CONVERSATION:\n{history}\n\nLATEST MESSAGE:\n{question}"),
+])
 FORMAT_ERROR_ANSWER = (
     "Sorry, I could not put together a well-formed answer for that question. "
     "Please try asking it again, or rephrase it."
@@ -45,8 +58,12 @@ class AnswerGenerator:
         except Exception:
             return None
 
-    def generate(self, question: str, context: str) -> RAGResponse:
-        messages = self.prompt.invoke({"context": context, "question": question})
+    def generate(self, question: str, context: str, history: str = "") -> RAGResponse:
+        messages = self.prompt.invoke({
+            "context": context,
+            "question": question,
+            "history": history or "(no earlier messages)",
+        })
         last_content = ""
         for attempt in range(1, MAX_ATTEMPTS + 1):
             message = self._invoke(messages)
@@ -62,6 +79,23 @@ class AnswerGenerator:
                     attempt, MAX_ATTEMPTS, exc,
                 )
         return self._fallback(last_content)
+
+    def condense(self, question: str, history: str) -> str:
+        """Rewrite a follow-up as a standalone question for retrieval.
+
+        "Which enzyme starts the first step of their synthesis?" after a question about
+        N-glycans becomes "Which enzyme starts the first step of N-glycan synthesis?".
+        Falls back to the original question on any error.
+        """
+        messages = CONDENSE_PROMPT.invoke({"history": history, "question": question})
+        try:
+            message = self._invoke(messages)
+            data = self._pick_payload(self._message_text(message))
+            standalone = " ".join(str(data.get("question") or "").split())
+        except Exception as exc:  # retrieval must not fail because of the rewrite
+            logger.warning("Follow-up rewrite failed (%s); using the original question.", exc)
+            return question
+        return standalone if 3 <= len(standalone) <= 400 else question
 
     def _invoke(self, messages):
         if self._json_llm is not None:

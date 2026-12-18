@@ -5,7 +5,7 @@ from langchain_core.documents import Document
 from rag.chapter_catalog import ChapterCatalog
 
 # Chunk heading added at ingestion time, e.g. "[Chapter 9: N-Glycans]".
-_CHUNK_HEADER = re.compile(r"^\[[^\]\n]{1,160}\]\n")
+_CHUNK_HEADER = re.compile(r"^\[[^\]\n]{1,400}\]\n")
 
 
 def source_label(doc: Document, catalog: ChapterCatalog | None = None) -> str:
@@ -17,6 +17,9 @@ def source_label(doc: Document, catalog: ChapterCatalog | None = None) -> str:
         label = f"Chapter {number}: {name}"
         if doc.metadata.get("section") == "study_guide":
             label += " (study questions)"
+        section_title = doc.metadata.get("section_title")
+        if section_title:
+            label += f" > {section_title}"
         return label
     if name:
         return str(name)

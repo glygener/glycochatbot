@@ -54,6 +54,9 @@ class IngestionConfig:
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     chunk_size: int = 1000
     chunk_overlap: int = 200
+    chunking: str = "page"  # "page" or "section" (see ingestion/sections.py)
+    captions: str = "inline"
+    drop_back_matter: bool = True
 
     @classmethod
     def from_env(cls, start: Path | None = None) -> "IngestionConfig":
@@ -71,6 +74,9 @@ class IngestionConfig:
             embedding_model=ingest.embedding_model,
             chunk_size=ingest.chunk_size,
             chunk_overlap=ingest.chunk_overlap,
+            chunking=ingest.chunking,
+            captions=ingest.captions,
+            drop_back_matter=ingest.drop_back_matter,
         )
 
     @property

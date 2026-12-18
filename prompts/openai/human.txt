@@ -1,3 +1,6 @@
+CONVERSATION SO FAR:
+{history}
+
 CONTEXT:
 {context}
 

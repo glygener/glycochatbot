@@ -10,10 +10,13 @@ from rag.pipeline import RAGPipeline
 from rag.schemas import RAGResponse
 from session.helpers import (
     build_name_question_answer,
+    build_conversation_history,
     build_name_statement_answer,
     enrich_query_with_history,
     extract_display_name,
     extract_name_from_history,
+    format_history,
+    is_follow_up_question,
 )
 from session.memory import build_recap_answer, is_name_statement
 from session.router import QuestionType, classify_question
@@ -171,7 +174,19 @@ class ChatOrchestrator:
             self.store.update_display_name(session_id, name)
 
         enriched = enrich_query_with_history(question, prior_messages)
-        rag_response = self.rag.ask(enriched, routing_text=question)
+        history = build_conversation_history(prior_messages, self.config.history_turns)
+        if history:
+            # The model sees the conversation, so it gets the user's own words; retrieval
+            # still uses the enriched query.
+            rag_response = self.rag.ask(
+                enriched,
+                routing_text=question,
+                history=format_history(history),
+                question=question,
+                condense=is_follow_up_question(question),
+            )
+        else:
+            rag_response = self.rag.ask(enriched, routing_text=question)
         return rag_to_chat(
             session_id,
             question,

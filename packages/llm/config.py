@@ -26,6 +26,8 @@ class LLMOption:
     top_k_routed: int = 4
     max_chunks_per_chapter: int = 3
     request_timeout: float = 60.0
+    history_turns: int = 3
+    rewrite_follow_ups: bool = True
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,9 @@ class IngestSettings:
     chunk_size: int
     chunk_overlap: int
     reranker_model: str
+    chunking: str = "page"
+    captions: str = "inline"
+    drop_back_matter: bool = True
 
 
 def llm_config_path(project_root: Path) -> Path:
@@ -88,6 +93,8 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         top_k_routed=int(data.get("top_k_routed", 4)),
         max_chunks_per_chapter=int(data.get("max_chunks_per_chapter", 3)),
         request_timeout=float(data.get("request_timeout", 60.0)),
+        history_turns=int(data.get("history_turns", 3)),
+        rewrite_follow_ups=bool(data.get("rewrite_follow_ups", True)),
     )
 
 
@@ -103,4 +110,7 @@ def load_ingest_settings(project_root: Path) -> IngestSettings:
         chunk_size=int(ingest.get("chunk_size", 1000)),
         chunk_overlap=int(ingest.get("chunk_overlap", 200)),
         reranker_model=str(reranker.get("model") or "cross-encoder/ms-marco-MiniLM-L-6-v2"),
+        chunking=str(ingest.get("chunking") or "page").lower(),
+        captions=str(ingest.get("captions") or "inline").lower(),
+        drop_back_matter=bool(ingest.get("drop_back_matter", True)),
     )
