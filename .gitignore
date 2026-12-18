@@ -36,3 +36,11 @@ architecture-flow-record.html
 build_glycochatbot_ppt.py
 chat_login_system_1.pptx
 GlycoChatbot_Architecture*.pptx
+
+# Team photos / local images (do not commit)
+Images/
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
