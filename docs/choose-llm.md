@@ -13,7 +13,7 @@ LLM_OPTION=free
 | Value | Model | Key required |
 |-------|--------|----------------|
 | `free` (default if unset or empty) | Groq `openai/gpt-oss-20b` | `GROQ_API_KEY` |
-| `openai` | OpenAI `gpt-4o-mini` | `OPENAI_API_KEY` |
+| `openai` | OpenAI `gpt-6-luna` | `OPENAI_API_KEY` |
 
 Restart the backend after changing `LLM_OPTION`. Ingestion does not need a restart for this value.
 

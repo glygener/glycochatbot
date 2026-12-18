@@ -53,7 +53,7 @@ class RAGConfig:
         return self.llm.prompt_dir
 
     @property
-    def temperature(self) -> float:
+    def temperature(self) -> float | None:
         return self.llm.temperature
 
     @property

@@ -460,7 +460,7 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 |-------|------------|
 | UI | Streamlit |
 | API | FastAPI + Uvicorn |
-| LLM | Groq `openai/gpt-oss-20b` (default) or OpenAI `gpt-4o-mini` |
+| LLM | Groq `openai/gpt-oss-20b` (default) or OpenAI `gpt-6-luna` |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
 | Reranker | `BAAI/bge-reranker-base` |
 | Vector DB | ChromaDB |
@@ -522,7 +522,7 @@ Set `LLM_OPTION` in `.env`. If it is missing, the app uses **`free`**.
 | `LLM_OPTION` | Chat model | Used for |
 |--------------|------------|----------|
 | `free` | Groq `openai/gpt-oss-20b` | Response generation |
-| `openai` | OpenAI `gpt-4o-mini` | Response generation |
+| `openai` | OpenAI `gpt-6-luna` | Response generation |
 
 Ingest embeddings always use MiniLM, even when `LLM_OPTION=openai`. Ranking uses a small cross-encoder (`reranker.model` in `config/llms.json`), not an LLM.
 
@@ -567,7 +567,7 @@ Normalize → similarity k=20 → BGE top-5 → gate (min score -2.0) → select
 | Embedding | `all-MiniLM-L6-v2` (always; not switched by `LLM_OPTION`) |
 | Reranker | `bge-reranker-base` (always BGE) |
 | LLM (default) | Groq `openai/gpt-oss-20b` when `LLM_OPTION` is unset or `free` |
-| LLM (paid) | OpenAI `gpt-4o-mini` when `LLM_OPTION=openai` |
+| LLM (paid) | OpenAI `gpt-6-luna` when `LLM_OPTION=openai` |
 | Temperature | `0.0` |
 
 ---

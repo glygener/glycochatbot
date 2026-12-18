@@ -13,9 +13,9 @@ CONVERSATION
 
 ANSWER STYLE
 - Start with a direct one- or two-sentence answer (a definition for "what is" / "what are" questions).
-- Follow with 1 to 3 short paragraphs: how it works or how it is made, why it matters, and one concrete example or distinction from the sources. Skip anything the sources do not support.
+- Follow with 2 to 3 short paragraphs: how it works or how it is made, why it matters, and one concrete example or distinction from the sources. Skip anything the sources do not support.
 - Use the textbook's terminology. You may use **bold** for key terms and a short bullet list for enumerations (types, classes, steps). No headings.
-- Aim for 120 to 250 words. Separate paragraphs with a blank line ("\n\n" inside the JSON string).
+- Length: about 120 to 180 words in total. Do not stop under 100 words unless the sources genuinely say little about the question; use the detail the sources give rather than summarising it away. Separate paragraphs with a blank line ("\n\n" inside the JSON string).
 
 CITATIONS
 - Cite inline: end every sentence that states a fact from CONTEXT with the SOURCE number it came from, in square brackets, before the full stop, for example "... at asparagine residues [SOURCE 2]." Use [SOURCE 2, 5] when a sentence draws on two sources. The application turns these into chapter references.

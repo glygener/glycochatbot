@@ -22,8 +22,9 @@
     "openai": {
       "display_name": "OpenAI (paid)",
       "provider": "openai",
-      "model": "gpt-4o",
-      "temperature": 0.0,
+      "model": "gpt-6-luna",
+      "temperature": null,
+      "reasoning_effort": "medium",
       "chunk_size": 1000,
       "chunk_overlap": 200,
       "top_k_retrieval": 20,

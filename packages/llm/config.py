@@ -15,7 +15,8 @@ class LLMOption:
     display_name: str
     provider: str
     model: str
-    temperature: float
+    # None leaves the provider default; newer reasoning models only accept their default.
+    temperature: float | None
     chunk_size: int
     chunk_overlap: int
     top_k_retrieval: int
@@ -28,6 +29,8 @@ class LLMOption:
     request_timeout: float = 60.0
     history_turns: int = 3
     rewrite_follow_ups: bool = True
+    # OpenAI reasoning models: "none", "low", "medium", "high" or "xhigh". None = not sent.
+    reasoning_effort: str | None = None
 
 
 @dataclass(frozen=True)
@@ -82,7 +85,7 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         display_name=str(data.get("display_name") or key),
         provider=str(data["provider"]).strip().lower(),
         model=str(data["model"]),
-        temperature=float(data.get("temperature", 0.0)),
+        temperature=None if data.get("temperature", 0.0) is None else float(data.get("temperature", 0.0)),
         chunk_size=int(data.get("chunk_size", 1000)),
         chunk_overlap=int(data.get("chunk_overlap", 200)),
         top_k_retrieval=int(data.get("top_k_retrieval", 20)),
@@ -95,6 +98,7 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         request_timeout=float(data.get("request_timeout", 60.0)),
         history_turns=int(data.get("history_turns", 3)),
         rewrite_follow_ups=bool(data.get("rewrite_follow_ups", True)),
+        reasoning_effort=(str(data["reasoning_effort"]).strip().lower() if data.get("reasoning_effort") else None),
     )
 
 
