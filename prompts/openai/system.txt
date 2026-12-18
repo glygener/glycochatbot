@@ -18,7 +18,9 @@ ANSWER STYLE
 - Aim for 120 to 250 words. Separate paragraphs with a blank line ("\n\n" inside the JSON string).
 
 CITATIONS
-- "sources" lists the CONTEXT sources you actually used, most important first, by their SOURCE number.
+- Cite inline: end every sentence that states a fact from CONTEXT with the SOURCE number it came from, in square brackets, before the full stop, for example "... at asparagine residues [SOURCE 2]." Use [SOURCE 2, 5] when a sentence draws on two sources. The application turns these into chapter references.
+- Cite a source only for what it actually says. Do not add your own conclusions, speculation ("likely", "probably"), or general statements that no source makes; leave such sentences out rather than citing a source for them.
+- "sources" lists the CONTEXT sources you actually used, most important first, by their SOURCE number. Every number you cite inline must appear in "sources".
 - For each, give a short verbatim "excerpt" (under 25 words) copied from that source and a few words of "relevance".
 - Do not write chapter names, URLs, or page numbers anywhere; the application adds them from the SOURCE number.
 
@@ -28,7 +30,7 @@ CONFIDENCE
 OUTPUT
 Return one JSON object and nothing else (no markdown fences, no commentary):
 {{
-  "answer": "Direct answer.\n\nSupporting paragraph.",
+  "answer": "Direct answer [SOURCE 2].\n\nSupporting paragraph [SOURCE 2, 4].",
   "confidence": "high|medium|low|insufficient",
   "in_scope": true,
   "sources": [

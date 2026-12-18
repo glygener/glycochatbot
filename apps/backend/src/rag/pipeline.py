@@ -11,8 +11,8 @@ from rag.generator import AnswerGenerator
 from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
-from rag.schemas import RAGResponse
-from rag.source_meta import build_citations
+from rag.schemas import RAGResponse, SourceCitation
+from rag.source_meta import build_citations, inline_source_ids, link_inline_citations
 
 logger = logging.getLogger(__name__)
 
@@ -90,9 +90,27 @@ class RAGPipeline:
         docs = [doc for doc, _ in ranked]
         context = build_context(docs, self.catalog)
         response = self.generator.generate(question or query, context, history)
-        response = self._validate(response, len(docs))
+        response = self._validate(self._with_inline_sources(response), len(docs))
         sources = build_citations(docs, response, self.catalog)
-        return response.model_copy(update={"sources": sources})
+        answer = link_inline_citations(response.answer, docs, self.catalog)
+        return response.model_copy(update={"sources": sources, "answer": answer})
+
+    @staticmethod
+    def _with_inline_sources(response: RAGResponse) -> RAGResponse:
+        """Make sure every SOURCE cited inline is also listed in ``sources``.
+
+        Otherwise a chapter shown as "(Ch. 10)" in the text could end up under
+        "Related chapters" instead of "Sources".
+        """
+        listed = {s.source_id for s in response.sources}
+        extra = [
+            SourceCitation(source_id=n, relevance="Cited in the answer.")
+            for n in inline_source_ids(response.answer)
+            if n not in listed
+        ]
+        if not extra:
+            return response
+        return response.model_copy(update={"sources": [*response.sources, *extra]})
 
     @staticmethod
     def _validate(response: RAGResponse, source_count: int) -> RAGResponse:

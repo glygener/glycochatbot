@@ -86,6 +86,9 @@ def build_conversation_history(
             pending_question = message.content.strip()
         elif message.role == "assistant" and pending_question:
             answer = message.content.split("\n---\n", 1)[0].strip()
+            # Chapter references like "(Ch. 9)" are added by the server; keep them out of the
+            # prompt so the model cites the new passages instead of copying old references.
+            answer = re.sub(r"\s*\((?:Ch\. [\d, ]+|Glossary)(?:; [^)]*)?\)", "", answer)
             if len(answer) > HISTORY_ANSWER_CHARS:
                 answer = answer[:HISTORY_ANSWER_CHARS].rsplit(" ", 1)[0] + " ..."
             pairs.append((pending_question, answer))

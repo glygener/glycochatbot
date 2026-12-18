@@ -1,3 +1,5 @@
+import re
+
 from langchain_core.documents import Document
 
 from rag.chapter_catalog import ChapterCatalog
@@ -102,3 +104,97 @@ def _excerpt(doc: Document) -> str:
         text = text[: EXCERPT_CHARS - 3].rstrip() + "..."
     return text
 
+
+
+# Inline citations -----------------------------------------------------------------------
+#
+# The model cites passages inline as [SOURCE 2] or [SOURCE 2, 5]. Those numbers only mean
+# something inside the prompt, so they are replaced with the chapter the passage came from,
+# e.g. "(Ch. 9)", which matches the chapter list under "Sources".
+
+_NUM_LIST = r"\d+(?:\s*(?:,|;|&|and)\s*(?:SOURCES?\s*)?\d+)*"
+_BRACKETED = (
+    rf"(?:\[\s*SOURCES?\s*{_NUM_LIST}\s*(?:\|[^\]]*)?\]"
+    rf"|\(\s*SOURCES?\s*{_NUM_LIST}\s*\))"
+)
+# One or more bracketed markers in a row, e.g. "[SOURCE 1][SOURCE 3]".
+_MARKER_RUN = re.compile(rf"\s*{_BRACKETED}(?:\s*{_BRACKETED})*", re.I)
+# A marker written as words, e.g. "According to SOURCE 3, ...".
+_BARE_MARKER = re.compile(rf"\bSOURCES?\s+({_NUM_LIST})\b", re.I)
+
+
+def inline_source_ids(answer: str) -> list[int]:
+    """SOURCE numbers cited in the answer text, in order of first appearance."""
+    ids: list[int] = []
+    for match in list(_MARKER_RUN.finditer(answer)) + list(_BARE_MARKER.finditer(answer)):
+        for number in re.findall(r"\d+", match.group(0)):
+            if int(number) not in ids:
+                ids.append(int(number))
+    return ids
+
+
+def _chapter_labels(numbers: list[int], docs: list[Document], catalog: ChapterCatalog) -> list[str]:
+    chapters: list[int] = []
+    other: list[str] = []
+    for number in numbers:
+        if not 1 <= number <= len(docs):
+            continue  # points outside the context: drop it
+        meta = docs[number - 1].metadata
+        chapter = meta.get("chapter_number")
+        if isinstance(chapter, int) or (isinstance(chapter, str) and chapter.isdigit()):
+            if int(chapter) not in chapters:
+                chapters.append(int(chapter))
+        else:
+            name = meta.get("chapter_name") or ""
+            label = "Glossary" if name and name == catalog.glossary_name else name
+            if label and label not in other:
+                other.append(label)
+    labels = []
+    if chapters:
+        labels.append("Ch. " + ", ".join(str(c) for c in chapters))
+    return labels + other
+
+
+def link_inline_citations(answer: str, docs: list[Document], catalog: ChapterCatalog) -> str:
+    """Replace [SOURCE n] markers with chapter references such as "(Ch. 9)" or "(Ch. 9, 10)"."""
+
+    def bracketed(match: re.Match) -> str:
+        labels = _chapter_labels([int(n) for n in re.findall(r"\d+", match.group(0))], docs, catalog)
+        return f" ({'; '.join(labels)})" if labels else ""
+
+    def bare(match: re.Match) -> str:
+        labels = _chapter_labels([int(n) for n in re.findall(r"\d+", match.group(1))], docs, catalog)
+        if not labels:
+            return "the textbook"
+        return "; ".join(label.replace("Ch. ", "Chapter ", 1) for label in labels)
+
+    text = _MARKER_RUN.sub(bracketed, answer)
+    text = _BARE_MARKER.sub(bare, text)
+    text = re.sub(r"(\(Ch\. [\d, ]+\))(\s*\1)+", r"\1", text)  # "(Ch. 9) (Ch. 9)" -> "(Ch. 9)"
+    text = re.sub(r"[ \t]+([.,;:!?])", r"\1", text)  # no space before punctuation
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = "\n\n".join(_collapse_repeats(p) for p in text.split("\n\n"))
+    return text.strip()
+
+
+_REF = re.compile(r" \((?:Ch\. [\d, ]+|Glossary)(?:; [^)]*)?\)")
+
+
+def _collapse_repeats(paragraph: str) -> str:
+    """Within a paragraph, keep a reference only at the end of a run of identical ones.
+
+    "A (Ch. 36). B (Ch. 36). C (Ch. 9)." -> "A. B (Ch. 36). C (Ch. 9)."
+    """
+    refs = list(_REF.finditer(paragraph))
+    drop = {
+        i for i in range(len(refs) - 1) if refs[i].group(0) == refs[i + 1].group(0)
+    }
+    if not drop:
+        return paragraph
+    out, last = [], 0
+    for i, ref in enumerate(refs):
+        if i in drop:
+            out.append(paragraph[last:ref.start()])
+            last = ref.end()
+    out.append(paragraph[last:])
+    return "".join(out)
