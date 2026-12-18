@@ -9,10 +9,13 @@
       "chunk_size": 1000,
       "chunk_overlap": 200,
       "top_k_retrieval": 20,
-      "top_k_rerank": 5,
-      "min_rerank_score": -2.0,
-      "ranking_strategy": "bge",
-      "prompt_dir": "prompts/free"
+      "top_k_rerank": 6,
+      "min_rerank_score": -5.0,
+      "ranking_strategy": "cross_encoder",
+      "prompt_dir": "prompts/free",
+      "top_k_routed": 4,
+      "max_chunks_per_chapter": 3,
+      "request_timeout": 60
     },
     "openai": {
       "display_name": "OpenAI (paid)",
@@ -22,10 +25,13 @@
       "chunk_size": 1000,
       "chunk_overlap": 200,
       "top_k_retrieval": 20,
-      "top_k_rerank": 5,
-      "min_rerank_score": -2.0,
-      "ranking_strategy": "bge",
-      "prompt_dir": "prompts/openai"
+      "top_k_rerank": 6,
+      "min_rerank_score": -5.0,
+      "ranking_strategy": "cross_encoder",
+      "prompt_dir": "prompts/openai",
+      "top_k_routed": 4,
+      "max_chunks_per_chapter": 3,
+      "request_timeout": 60
     }
   },
   "ingest": {
@@ -35,8 +41,8 @@
     "note": "Always used for embedding generation. Ignores LLM_OPTION."
   },
   "reranker": {
-    "model": "BAAI/bge-reranker-base",
-    "strategy": "bge",
-    "note": "Ranking stays on BGE. Chat LLM is not used for ranking."
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "strategy": "cross_encoder",
+    "note": "Small cross-encoder (~90 MB) loaded lazily on the first question. BAAI/bge-reranker-base ranks better but needs ~1.1 GB RAM; set it here if the host has memory. Set an option's ranking_strategy to 'none' to skip reranking. min_rerank_score -5.0 was calibrated on ms-marco scores (in-scope questions scored >= +2.4, off-topic <= -9); re-check it if you change the model."
   }
 }

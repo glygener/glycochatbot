@@ -2,66 +2,476 @@
   "book_name": "Essentials of Glycobiology, Fourth Edition",
   "book_url": "https://www.ncbi.nlm.nih.gov/books/NBK579918/",
   "online_edition": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/",
+  "_source": "Chapter accessions (NBK ids) from NCBI PubMed E-utilities esummary for 'Essentials of Glycobiology' 4th edition (PMIDs 35536922-35536985). 'aliases' are lowercase query terms used to route retrieval to a chapter.",
+  "glossary": {
+    "name": "Glossary",
+    "url": "https://www.ncbi.nlm.nih.gov/books/NBK579967/"
+  },
   "chapters": {
-    "1": {"name": "Historical Background and Overview", "url": "https://www.ncbi.nlm.nih.gov/books/NBK579927/"},
-    "2": {"name": "Monosaccharide Diversity", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "3": {"name": "Oligosaccharides and Polysaccharides", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "4": {"name": "Cellular Organization of Glycosylation", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "5": {"name": "Glycosylation Precursors", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "6": {"name": "Glycosyltransferases and Glycan-Processing Enzymes", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "7": {"name": "Biological Functions of Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "8": {"name": "A Genomic View of Glycobiology", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "9": {"name": "N-Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "10": {"name": "O-GalNAc Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "11": {"name": "Glycosphingolipids", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "12": {"name": "Glycosylphosphatidylinositol Anchors", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "13": {"name": "Other Classes of Eukaryotic Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "14": {"name": "Structures Common to Different Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "15": {"name": "Sialic Acids and Other Nonulosonic Acids", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "16": {"name": "Hyaluronan", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "17": {"name": "Proteoglycans and Sulfated Glycosaminoglycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "18": {"name": "Nucleocytoplasmic Glycosylation", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "19": {"name": "The O-GlcNAc Modification", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "20": {"name": "Evolution of Glycan Diversity", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "21": {"name": "Eubacteria", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "22": {"name": "Archaea", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "23": {"name": "Fungi", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "24": {"name": "Viridiplantae and Algae", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "25": {"name": "Nematoda", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "26": {"name": "Arthropoda", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "27": {"name": "Deuterostomes", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "28": {"name": "Discovery and Classification of Glycan-Binding Proteins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "29": {"name": "Principles of Glycan Recognition", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "30": {"name": "Structural Biology of Glycan Recognition", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "31": {"name": "R-Type Lectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "32": {"name": "L-Type Lectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "33": {"name": "P-Type Lectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "34": {"name": "C-Type Lectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "35": {"name": "I-Type Lectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "36": {"name": "Galectins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "37": {"name": "Microbial Lectins: Hemagglutinins, Adhesins, and Toxins", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "38": {"name": "Proteins That Bind Sulfated Glycosaminoglycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "39": {"name": "Glycans in Glycoprotein Quality Control", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "40": {"name": "Free Glycans as Bioactive Molecules", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "41": {"name": "Glycans in Systemic Physiology", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "42": {"name": "Bacterial and Viral Infections", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "43": {"name": "Parasitic Infections", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "44": {"name": "Genetic Disorders of Glycan Degradation", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "45": {"name": "Congenital Disorders of Glycosylation", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "46": {"name": "Glycans in Acquired Human Diseases", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "47": {"name": "Glycosylation Changes in Cancer", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "48": {"name": "Glycan-Recognizing Probes as Tools", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "49": {"name": "Glycosylation Mutants of Cultured Mammalian Cells", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "50": {"name": "Structural Analysis of Glycans", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "51": {"name": "Glycomics and Glycoproteomics", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "52": {"name": "Glycoinformatics", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "53": {"name": "Chemical Synthesis of Glycans and Glycoconjugates", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "54": {"name": "Chemoenzymatic Synthesis of Glycans and Glycoconjugates", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "55": {"name": "Chemical Tools for Inhibiting Glycosylation", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "56": {"name": "Glycosylation Engineering", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "57": {"name": "Glycans in Biotechnology and the Pharmaceutical Industry", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "58": {"name": "Glycans in Nanotechnology", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "59": {"name": "Glycans in Bioenergy and Materials Science", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"},
-    "60": {"name": "Future Directions in Glycosciences", "url": "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"}
+    "1": {
+      "name": "Historical Background and Overview",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579927/",
+      "aliases": [
+        "glycobiology",
+        "glycoconjugate",
+        "glycoconjugates"
+      ]
+    },
+    "2": {
+      "name": "Monosaccharide Diversity",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579981/",
+      "aliases": [
+        "monosaccharide",
+        "monosaccharides"
+      ]
+    },
+    "3": {
+      "name": "Oligosaccharides and Polysaccharides",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579972/",
+      "aliases": [
+        "oligosaccharide",
+        "oligosaccharides",
+        "polysaccharide",
+        "polysaccharides",
+        "glycosidic linkage"
+      ]
+    },
+    "4": {
+      "name": "Cellular Organization of Glycosylation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579926/"
+    },
+    "5": {
+      "name": "Glycosylation Precursors",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579932/",
+      "aliases": [
+        "nucleotide sugar",
+        "nucleotide sugars",
+        "sugar donors"
+      ]
+    },
+    "6": {
+      "name": "Glycosyltransferases and Glycan-Processing Enzymes",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579908/",
+      "aliases": [
+        "glycosyltransferase",
+        "glycosyltransferases",
+        "glycosidase",
+        "glycosidases"
+      ]
+    },
+    "7": {
+      "name": "Biological Functions of Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579984/"
+    },
+    "8": {
+      "name": "A Genomic View of Glycobiology",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579993/"
+    },
+    "9": {
+      "name": "N-Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579964/",
+      "aliases": [
+        "n-glycan",
+        "n-glycans",
+        "n-linked",
+        "n-glycosylation",
+        "n linked glycan",
+        "n-linked glycans"
+      ]
+    },
+    "10": {
+      "name": "O-GalNAc Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579921/",
+      "aliases": [
+        "o-glycan",
+        "o-glycans",
+        "o-galnac",
+        "o-linked",
+        "mucin",
+        "mucins",
+        "mucin-type",
+        "o-glycosylation"
+      ]
+    },
+    "11": {
+      "name": "Glycosphingolipids",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579905/",
+      "aliases": [
+        "glycosphingolipid",
+        "glycosphingolipids",
+        "ganglioside",
+        "gangliosides"
+      ]
+    },
+    "12": {
+      "name": "Glycosylphosphatidylinositol Anchors",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579963/",
+      "aliases": [
+        "gpi anchor",
+        "gpi anchors",
+        "gpi-anchored",
+        "glycosylphosphatidylinositol"
+      ]
+    },
+    "13": {
+      "name": "Other Classes of Eukaryotic Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579906/"
+    },
+    "14": {
+      "name": "Structures Common to Different Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579929/"
+    },
+    "15": {
+      "name": "Sialic Acids and Other Nonulosonic Acids",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579976/",
+      "aliases": [
+        "sialic acid",
+        "sialic acids",
+        "neu5ac",
+        "sialylation"
+      ]
+    },
+    "16": {
+      "name": "Hyaluronan",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579913/",
+      "aliases": [
+        "hyaluronan",
+        "hyaluronic acid"
+      ]
+    },
+    "17": {
+      "name": "Proteoglycans and Sulfated Glycosaminoglycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579925/",
+      "aliases": [
+        "proteoglycan",
+        "proteoglycans",
+        "glycosaminoglycan",
+        "glycosaminoglycans",
+        "heparan sulfate",
+        "chondroitin sulfate"
+      ]
+    },
+    "18": {
+      "name": "Nucleocytoplasmic Glycosylation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579979/"
+    },
+    "19": {
+      "name": "The O-GlcNAc Modification",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579950/",
+      "aliases": [
+        "o-glcnac",
+        "o-glcnacylation"
+      ]
+    },
+    "20": {
+      "name": "Evolution of Glycan Diversity",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579955/"
+    },
+    "21": {
+      "name": "Eubacteria",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579948/",
+      "aliases": [
+        "bacteria",
+        "bacterial glycans",
+        "peptidoglycan",
+        "lipopolysaccharide"
+      ]
+    },
+    "22": {
+      "name": "Archaea",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579933/",
+      "aliases": [
+        "archaea",
+        "archaeal"
+      ]
+    },
+    "23": {
+      "name": "Fungi",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579942/",
+      "aliases": [
+        "fungi",
+        "fungal",
+        "yeast"
+      ]
+    },
+    "24": {
+      "name": "Viridiplantae and Algae",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579936/",
+      "aliases": [
+        "plants",
+        "plant glycans",
+        "algae",
+        "pectin",
+        "cellulose"
+      ]
+    },
+    "25": {
+      "name": "Nematoda",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579985/",
+      "aliases": [
+        "nematode",
+        "nematodes",
+        "c. elegans"
+      ]
+    },
+    "26": {
+      "name": "Arthropoda",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579931/",
+      "aliases": [
+        "arthropod",
+        "arthropods",
+        "drosophila",
+        "insects"
+      ]
+    },
+    "27": {
+      "name": "Deuterostomes",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579969/",
+      "aliases": [
+        "deuterostome",
+        "deuterostomes",
+        "vertebrate glycans"
+      ]
+    },
+    "28": {
+      "name": "Discovery and Classification of Glycan-Binding Proteins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579947/",
+      "aliases": [
+        "glycan-binding protein",
+        "glycan-binding proteins",
+        "lectin",
+        "lectins"
+      ]
+    },
+    "29": {
+      "name": "Principles of Glycan Recognition",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579944/"
+    },
+    "30": {
+      "name": "Structural Biology of Glycan Recognition",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579970/"
+    },
+    "31": {
+      "name": "R-Type Lectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579951/",
+      "aliases": [
+        "r-type lectin",
+        "r-type lectins",
+        "ricin"
+      ]
+    },
+    "32": {
+      "name": "L-Type Lectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579988/",
+      "aliases": [
+        "l-type lectin",
+        "l-type lectins",
+        "legume lectins"
+      ]
+    },
+    "33": {
+      "name": "P-Type Lectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579952/",
+      "aliases": [
+        "p-type lectin",
+        "p-type lectins",
+        "mannose 6-phosphate receptor"
+      ]
+    },
+    "34": {
+      "name": "C-Type Lectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579916/",
+      "aliases": [
+        "c-type lectin",
+        "c-type lectins",
+        "selectin",
+        "selectins"
+      ]
+    },
+    "35": {
+      "name": "I-Type Lectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579966/",
+      "aliases": [
+        "i-type lectin",
+        "i-type lectins",
+        "siglec",
+        "siglecs"
+      ]
+    },
+    "36": {
+      "name": "Galectins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579987/",
+      "aliases": [
+        "galectin",
+        "galectins"
+      ]
+    },
+    "37": {
+      "name": "Microbial Lectins: Hemagglutinins, Adhesins, and Toxins",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579924/",
+      "aliases": [
+        "hemagglutinin",
+        "adhesin",
+        "adhesins",
+        "toxins",
+        "microbial lectins"
+      ]
+    },
+    "38": {
+      "name": "Proteins That Bind Sulfated Glycosaminoglycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579914/"
+    },
+    "39": {
+      "name": "Glycans in Glycoprotein Quality Control",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579973/",
+      "aliases": [
+        "quality control",
+        "calnexin",
+        "calreticulin",
+        "erad"
+      ]
+    },
+    "40": {
+      "name": "Free Glycans as Bioactive Molecules",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579912/"
+    },
+    "41": {
+      "name": "Glycans in Systemic Physiology",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579943/"
+    },
+    "42": {
+      "name": "Bacterial and Viral Infections",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579946/",
+      "aliases": [
+        "virus",
+        "viral infection",
+        "bacterial infection",
+        "influenza"
+      ]
+    },
+    "43": {
+      "name": "Parasitic Infections",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579956/",
+      "aliases": [
+        "parasite",
+        "parasites",
+        "parasitic"
+      ]
+    },
+    "44": {
+      "name": "Genetic Disorders of Glycan Degradation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579991/",
+      "aliases": [
+        "lysosomal storage",
+        "glycan degradation"
+      ]
+    },
+    "45": {
+      "name": "Congenital Disorders of Glycosylation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579928/",
+      "aliases": [
+        "congenital disorders of glycosylation",
+        "cdg",
+        "cdgs"
+      ]
+    },
+    "46": {
+      "name": "Glycans in Acquired Human Diseases",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579930/"
+    },
+    "47": {
+      "name": "Glycosylation Changes in Cancer",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579911/",
+      "aliases": [
+        "cancer",
+        "tumor",
+        "tumour"
+      ]
+    },
+    "48": {
+      "name": "Glycan-Recognizing Probes as Tools",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579992/"
+    },
+    "49": {
+      "name": "Glycosylation Mutants of Cultured Mammalian Cells",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579983/"
+    },
+    "50": {
+      "name": "Structural Analysis of Glycans",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579945/",
+      "aliases": [
+        "mass spectrometry",
+        "nmr",
+        "glycan analysis"
+      ]
+    },
+    "51": {
+      "name": "Glycomics and Glycoproteomics",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579904/",
+      "aliases": [
+        "glycomics",
+        "glycoproteomics"
+      ]
+    },
+    "52": {
+      "name": "Glycoinformatics",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579995/",
+      "aliases": [
+        "glycoinformatics",
+        "glycan databases",
+        "glygen"
+      ]
+    },
+    "53": {
+      "name": "Chemical Synthesis of Glycans and Glycoconjugates",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579957/",
+      "aliases": [
+        "chemical synthesis"
+      ]
+    },
+    "54": {
+      "name": "Chemoenzymatic Synthesis of Glycans and Glycoconjugates",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579923/",
+      "aliases": [
+        "chemoenzymatic synthesis"
+      ]
+    },
+    "55": {
+      "name": "Chemical Tools for Inhibiting Glycosylation",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579965/"
+    },
+    "56": {
+      "name": "Glycosylation Engineering",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579915/",
+      "aliases": [
+        "glycoengineering",
+        "glycosylation engineering"
+      ]
+    },
+    "57": {
+      "name": "Glycans in Biotechnology and the Pharmaceutical Industry",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579960/",
+      "aliases": [
+        "biotechnology",
+        "biopharmaceuticals",
+        "therapeutic glycoproteins"
+      ]
+    },
+    "58": {
+      "name": "Glycans in Nanotechnology",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579980/",
+      "aliases": [
+        "nanotechnology",
+        "nanoparticles"
+      ]
+    },
+    "59": {
+      "name": "Glycans in Bioenergy and Materials Science",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579971/"
+    },
+    "60": {
+      "name": "Future Directions in Glycosciences",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK579939/"
+    }
   }
 }

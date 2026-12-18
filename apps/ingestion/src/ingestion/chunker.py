@@ -3,6 +3,28 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from .config import IngestionConfig
 
+# Repeated running header printed on every page of the converted text corpus.
+_RUNNING_HEADER = "Essentials of Glycobiology, Fourth Edition"
+
+
+def chunk_header(metadata: dict) -> str:
+    """Short heading prepended to every chunk so its chapter is part of the embedding.
+
+    Questions such as "what are N-glycans?" then match chunks from Chapter 9: N-Glycans
+    even when the passage itself never repeats the chapter title.
+    """
+    number = metadata.get("chapter_number")
+    name = metadata.get("chapter_name")
+    section = metadata.get("section")
+    if number is not None and name:
+        label = f"Chapter {number}: {name}"
+        if section == "study_guide":
+            label += " (study questions)"
+        return f"[{label}]"
+    if name:
+        return f"[{name}]"
+    return ""
+
 
 def chunk_documents(
     documents: list[Document],
@@ -13,4 +35,19 @@ def chunk_documents(
         chunk_overlap=config.chunk_overlap,
         separators=["\n\n", "\n", ". ", " ", ""],
     )
-    return splitter.split_documents(documents)
+    cleaned = [
+        Document(page_content=_strip_running_header(doc.page_content), metadata=doc.metadata)
+        for doc in documents
+    ]
+    chunks = splitter.split_documents(cleaned)
+    for index, chunk in enumerate(chunks):
+        header = chunk_header(chunk.metadata)
+        if header:
+            chunk.page_content = f"{header}\n{chunk.page_content}"
+        chunk.metadata["chunk_index"] = index
+    return [chunk for chunk in chunks if chunk.page_content.strip()]
+
+
+def _strip_running_header(text: str) -> str:
+    lines = [line for line in text.splitlines() if line.strip() != _RUNNING_HEADER]
+    return "\n".join(lines)

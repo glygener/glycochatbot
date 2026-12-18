@@ -15,8 +15,8 @@ class RAGConfig:
     llm: LLMOption
     collection_name: str = "glyco_corpus"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
-    reranker_model: str = "BAAI/bge-reranker-base"
-    ranking_strategy: str = "bge"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    ranking_strategy: str = "cross_encoder"
 
     @classmethod
     def from_env(cls, start: Path | None = None) -> "RAGConfig":
@@ -33,7 +33,7 @@ class RAGConfig:
             llm=llm,
             embedding_model=ingest.embedding_model,
             reranker_model=ingest.reranker_model,
-            ranking_strategy=llm.ranking_strategy or "bge",
+            ranking_strategy=llm.ranking_strategy or "cross_encoder",
         )
 
     @property
@@ -63,6 +63,14 @@ class RAGConfig:
     @property
     def top_k_rerank(self) -> int:
         return self.llm.top_k_rerank
+
+    @property
+    def top_k_routed(self) -> int:
+        return self.llm.top_k_routed
+
+    @property
+    def max_chunks_per_chapter(self) -> int:
+        return self.llm.max_chunks_per_chapter
 
     @property
     def min_rerank_score(self) -> float:

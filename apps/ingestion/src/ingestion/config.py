@@ -19,7 +19,15 @@ def resolve_corpus_path(project_root: Path, data_dir: Path) -> Path:
         resolved = Path(env_path)
         if resolved.exists() and resolved.is_file():
             return resolved
-        raise FileNotFoundError(f"Corpus file not found: {resolved}")
+        hint = ""
+        if resolved.is_dir():
+            # Docker creates an empty directory when a bind-mounted file is missing on the host.
+            hint = (
+                " (it is a directory: the file was probably missing on the host when the "
+                "container started; place the textbook PDF at the project root or set "
+                "CORPUS_FILE in .env)"
+            )
+        raise FileNotFoundError(f"Corpus file not found: {resolved}{hint}")
 
     pdf_path = project_root / DEFAULT_PDF_NAME
     if pdf_path.exists() and pdf_path.is_file():

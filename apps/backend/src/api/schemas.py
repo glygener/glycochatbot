@@ -74,8 +74,9 @@ class SessionMessagesResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
-    chroma_ready: bool
-    database_ready: bool
+    # None until the first background dependency check has finished.
+    chroma_ready: bool | None = None
+    database_ready: bool | None = None
 
 
 class StatusResponse(BaseModel):

@@ -74,7 +74,17 @@ class ChatOrchestrator:
     @staticmethod
     def _prepare_display_response(response: ChatResponse) -> ChatResponse:
         trimmed_sources = best_source(response.sources)
-        display_answer = format_display_answer(response.answer, trimmed_sources)
+        # Only textbook answers get a source footer; refusals and session replies do not.
+        is_textbook_answer = (
+            response.question_type == QuestionType.TEXTBOOK_RAG.value and response.in_scope
+        )
+        if not response.in_scope:
+            trimmed_sources = []
+        display_answer = format_display_answer(
+            response.answer,
+            trimmed_sources,
+            show_book_fallback=is_textbook_answer,
+        )
         return response.model_copy(update={
             "answer": display_answer,
             "sources": trimmed_sources,
@@ -161,7 +171,7 @@ class ChatOrchestrator:
             self.store.update_display_name(session_id, name)
 
         enriched = enrich_query_with_history(question, prior_messages)
-        rag_response = self.rag.ask(enriched)
+        rag_response = self.rag.ask(enriched, routing_text=question)
         return rag_to_chat(
             session_id,
             question,

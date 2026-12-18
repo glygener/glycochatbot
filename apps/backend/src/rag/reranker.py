@@ -1,21 +1,123 @@
+import logging
+import threading
+
 from langchain_core.documents import Document
 
 from rag.config import RAGConfig
 
+logger = logging.getLogger(__name__)
+
+# Strategies that load a cross-encoder. "none" keeps retrieval order.
+CROSS_ENCODER_STRATEGIES = {"bge", "cross_encoder", "cross-encoder"}
+
+# Added to the cross-encoder score of chunks from a chapter the question names.
+CHAPTER_BOOST = 3.0
+
 
 class BGEReranker:
-    """Keep retrieval order. The BGE cross-encoder is not loaded.
+    """Cross-encoder reranking with chapter boosting and chapter diversity.
 
-    Loading BAAI/bge-reranker-base exhausted Windows memory and froze the API,
-    which made Streamlit time out on ordinary session calls.
+    The model named in config/llms.json -> reranker.model is loaded lazily on the first
+    question. The default is the small ``cross-encoder/ms-marco-MiniLM-L-6-v2`` (~90 MB);
+    ``BAAI/bge-reranker-base`` (~1.1 GB) ranks better but exhausted memory on small hosts.
+    Set ``ranking_strategy`` to ``"none"`` to skip the model entirely. If the model cannot
+    be loaded, retrieval order is kept and the error is logged, so chat keeps working.
     """
 
     def __init__(self, config: RAGConfig) -> None:
         self.config = config
+        self._model = None
+        self._load_failed = False
+        self._lock = threading.Lock()
 
-    def rerank(self, query: str, documents: list[Document]) -> list[tuple[Document, float]]:
-        del query
+    @property
+    def enabled(self) -> bool:
+        return (
+            self.config.ranking_strategy.lower() in CROSS_ENCODER_STRATEGIES
+            and not self._load_failed
+        )
+
+    def _get_model(self):
+        if self._model is not None or not self.enabled:
+            return self._model
+        with self._lock:
+            if self._model is None and not self._load_failed:
+                try:
+                    from sentence_transformers import CrossEncoder
+
+                    self._model = CrossEncoder(self.config.reranker_model, max_length=512)
+                    logger.info("Loaded reranker %s", self.config.reranker_model)
+                except Exception:
+                    self._load_failed = True
+                    logger.exception(
+                        "Could not load reranker %s; keeping retrieval order.",
+                        self.config.reranker_model,
+                    )
+        return self._model
+
+    def rerank(
+        self,
+        query: str,
+        documents: list[Document],
+        routed_chapters: list[int] | None = None,
+    ) -> list[tuple[Document, float]]:
         if not documents:
             return []
-        # Score 0 stays above the retrieval gate (min_rerank_score is negative).
-        return [(doc, 0.0) for doc in documents[: self.config.top_k_rerank]]
+        routed = set(routed_chapters or [])
+
+        model = self._get_model()
+        if model is None:
+            # No model: keep retrieval order with a rank-based score (always passes the gate).
+            scored = [(doc, -index / 100.0) for index, doc in enumerate(documents)]
+        else:
+            pairs = [(query, doc.page_content) for doc in documents]
+            scores = model.predict(pairs, show_progress_bar=False)
+            scored = [(doc, float(score)) for doc, score in zip(documents, scores)]
+
+        if routed:
+            scored = [
+                (doc, score + (CHAPTER_BOOST if _chapter(doc) in routed else 0.0))
+                for doc, score in scored
+            ]
+        scored.sort(key=lambda item: item[1], reverse=True)
+        return _diversify(scored, self.config.top_k_rerank, self.config.max_chunks_per_chapter)
+
+    @property
+    def gate_applies(self) -> bool:
+        """The score threshold is only meaningful for real cross-encoder scores."""
+        return self._model is not None
+
+
+def _chapter(doc: Document):
+    value = doc.metadata.get("chapter_number")
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _diversify(
+    scored: list[tuple[Document, float]],
+    limit: int,
+    max_per_chapter: int,
+) -> list[tuple[Document, float]]:
+    """Take the best chunks, at most ``max_per_chapter`` from any one chapter.
+
+    Without a cap the top 5 chunks can all come from one long chapter, which hides other
+    relevant chapters from both the answer and the source list.
+    """
+    if max_per_chapter <= 0:
+        return scored[:limit]
+    picked: list[tuple[Document, float]] = []
+    overflow: list[tuple[Document, float]] = []
+    counts: dict[object, int] = {}
+    for doc, score in scored:
+        key = _chapter(doc)
+        if key is not None and counts.get(key, 0) >= max_per_chapter:
+            overflow.append((doc, score))
+            continue
+        counts[key] = counts.get(key, 0) + 1
+        picked.append((doc, score))
+        if len(picked) >= limit:
+            return picked
+    return (picked + overflow)[:limit]

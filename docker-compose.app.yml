@@ -11,6 +11,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U glyco -d glycochat"]
       interval: 5s
@@ -24,6 +25,7 @@ services:
       - "8001:8000"
     volumes:
       - chroma_data:/chroma/chroma
+    restart: unless-stopped
     environment:
       IS_PERSISTENT: "TRUE"
       ANONYMIZED_TELEMETRY: "FALSE"
@@ -65,17 +67,18 @@ services:
     volumes:
       - chat_data:/app/data
       - hf_cache:/root/.cache/huggingface
-    command: uvicorn api.server:app --host 0.0.0.0 --port 8000
+    command: uvicorn api.server:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 30
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\"",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)\"",
         ]
-      interval: 10s
+      interval: 15s
       timeout: 5s
-      retries: 30
-      start_period: 40s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
 
   streamlit:
     build:
@@ -85,9 +88,10 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "8501:8501"
+      - "9980:8501"
     environment:
       GLYGEN_API_URL: http://backend:8000
+    restart: unless-stopped
 
 volumes:
   chroma_data:

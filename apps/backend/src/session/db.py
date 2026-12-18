@@ -36,9 +36,16 @@ def _row_as_dict(cursor) -> dict | None:
     return rows[0] if rows else None
 
 
+DEFAULT_CONNECT_TIMEOUT = float(os.getenv("DATABASE_CONNECT_TIMEOUT", "10"))
+
+
 @contextmanager
-def connect():
-    conn = pg8000.dbapi.connect(**_connect_kwargs())
+def connect(timeout: float | None = None):
+    # A timeout keeps a stalled Postgres from blocking request threads indefinitely.
+    conn = pg8000.dbapi.connect(
+        **_connect_kwargs(),
+        timeout=timeout if timeout is not None else DEFAULT_CONNECT_TIMEOUT,
+    )
     try:
         yield conn
         conn.commit()

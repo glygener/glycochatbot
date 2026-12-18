@@ -1,6 +1,14 @@
+import re
+
 from session.memory import extract_display_name
 from session.router import QuestionType
 from session.store import MessageRecord, SessionRecord
+
+
+_FOLLOW_UP_RE = re.compile(
+    r"\b(?:that|this|these|those|it|its|they|them|more about|elaborate|tell me more)\b",
+    re.I,
+)
 
 
 def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> str:
@@ -15,8 +23,10 @@ def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> s
     if not last_textbook_question:
         return question
 
-    lowered = question.lower()
-    if any(token in lowered for token in ("that", "this", "it", "more about", "elaborate")):
+    # Whole-word match only. The old substring test matched "it" inside words such as
+    # "with", "site" or "units", so most questions were silently polluted with the
+    # previous question, which pulled retrieval toward the wrong chapter.
+    if _FOLLOW_UP_RE.search(question):
         return f"{question}\n\nContext from earlier in this session: {last_textbook_question}"
     return question
 

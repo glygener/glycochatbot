@@ -1,7 +1,7 @@
 CONTEXT:
 {context}
 
-USER QUESTION:
+QUESTION:
 {question}
 
-Return a single JSON object only. No markdown fences. No commentary.
+Respond with the JSON object only.

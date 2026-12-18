@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import streamlit as st
@@ -91,10 +90,10 @@ def render_message(message: dict) -> None:
 
 def render_chat(client: GlygenApiClient) -> None:
     user = st.session_state.user
-    api_url = os.getenv("GLYGEN_API_URL", "http://127.0.0.1:8000")
 
     st.title(f"Hello, {user['first_name']}!")
-    st.caption(f"Signed in as @{user['username']} · Backend: {api_url}")
+    # The internal backend URL (issue #43) is not shown to users.
+    st.caption(f"Signed in as @{user['username']}")
 
     with st.sidebar:
         st.write(f"**{user['first_name']} {user['last_name']}**")

@@ -1,5 +1,8 @@
 from rag.schemas import SourceCitation
 
+DEFAULT_BOOK = "Essentials of Glycobiology, Fourth Edition"
+BOOK_URL = "https://www.ncbi.nlm.nih.gov/books/NBK579918/"
+
 
 def _source_value(source: SourceCitation | dict, name: str):
     if isinstance(source, dict):
@@ -7,43 +10,63 @@ def _source_value(source: SourceCitation | dict, name: str):
     return getattr(source, name, None)
 
 
-def format_display_answer(answer: str, sources: list[SourceCitation] | list[dict]) -> str:
-    if not sources:
-        return (
-            f"{answer.strip()}\n\n---\n"
-            "**Source:** *Essentials of Glycobiology, Fourth Edition*\n"
-            "https://www.ncbi.nlm.nih.gov/books/NBK579918/"
-        )
+def _label(source: SourceCitation | dict) -> str:
+    book_name = _source_value(source, "book_name") or DEFAULT_BOOK
+    chapter_number = _source_value(source, "chapter_number")
+    chapter_name = _source_value(source, "chapter_name")
+    if chapter_number not in (None, "") and chapter_name:
+        return f"*{book_name}*, Chapter {chapter_number}: {chapter_name}"
+    if chapter_name:
+        return f"*{book_name}*, {chapter_name}"
+    if chapter_number not in (None, ""):
+        return f"*{book_name}*, Chapter {chapter_number}"
+    page_text = _source_value(source, "page_label") or _source_value(source, "page")
+    if page_text and str(page_text) not in {"extracted", "0", "?", "None", "Front matter"}:
+        return f"*{book_name}*, {page_text}"
+    return f"*{book_name}*"
 
-    lines = ["**Sources:**"]
+
+def _lines(title: str, sources: list) -> list[str]:
+    lines = [f"**{title}:**"]
     for source in sources:
-        book_name = _source_value(source, "book_name") or (
-            "Essentials of Glycobiology, Fourth Edition"
+        lines.append(f"- {_label(source)}")
+        url = _source_value(source, "chapter_url")
+        if url:
+            lines.append(f"  {url}")
+    return lines
+
+
+def format_display_answer(
+    answer: str,
+    sources: list[SourceCitation] | list[dict],
+    show_book_fallback: bool = True,
+) -> str:
+    """Append the source footer shown in the chat UI.
+
+    Cited chapters are listed under "Sources"; other chapters among the retrieved passages
+    under "Related chapters". ``show_book_fallback`` adds the book link when a textbook
+    answer has no chapter metadata; it is off for refusals and session replies.
+    """
+    answer = answer.strip()
+    if not sources:
+        if not show_book_fallback:
+            return answer
+        return (
+            f"{answer}\n\n---\n"
+            f"**Source:** *{DEFAULT_BOOK}*\n"
+            f"{BOOK_URL}"
         )
-        chapter_number = _source_value(source, "chapter_number")
-        chapter_name = _source_value(source, "chapter_name")
-        chapter_url = _source_value(source, "chapter_url")
 
-        if chapter_number and chapter_name:
-            label = f"*{book_name}*, Chapter {chapter_number}: {chapter_name}"
-        elif chapter_name:
-            label = f"*{book_name}*, {chapter_name}"
-        elif chapter_number:
-            label = f"*{book_name}*, Chapter {chapter_number}"
-        else:
-            page_label = _source_value(source, "page_label")
-            page = _source_value(source, "page")
-            page_text = page_label or page
-            if page_text and str(page_text) not in {"extracted", "0", "?", "None"}:
-                label = f"*{book_name}*, {page_text}"
-            else:
-                label = f"*{book_name}*"
+    cited = [s for s in sources if _source_value(s, "cited") is not False]
+    related = [s for s in sources if _source_value(s, "cited") is False]
+    if not cited:  # nothing explicitly cited: show all retrieved chapters as sources
+        cited, related = related, []
 
-        lines.append(f"- {label}")
-        if chapter_url:
-            lines.append(f"  {chapter_url}")
-
-    return f"{answer.strip()}\n\n---\n" + "\n".join(lines)
+    lines = _lines("Sources", cited)
+    if related:
+        lines.append("")
+        lines.extend(_lines("Related chapters", related))
+    return f"{answer}\n\n---\n" + "\n".join(lines)
 
 
 def best_source(sources: list[SourceCitation]) -> list[SourceCitation]:

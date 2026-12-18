@@ -1,28 +1,40 @@
+import re
+
 from langchain_core.documents import Document
 
+from rag.chapter_catalog import ChapterCatalog
 
-def build_context(docs: list[Document]) -> str:
+# Chunk heading added at ingestion time, e.g. "[Chapter 9: N-Glycans]".
+_CHUNK_HEADER = re.compile(r"^\[[^\]\n]{1,160}\]\n")
+
+
+def source_label(doc: Document, catalog: ChapterCatalog | None = None) -> str:
+    """Human-readable chapter label for a retrieved chunk, e.g. "Chapter 9: N-Glycans"."""
+    number = doc.metadata.get("chapter_number")
+    chapter = catalog.get(number) if catalog is not None else None
+    name = (chapter.name if chapter else None) or doc.metadata.get("chapter_name")
+    if number not in (None, "") and name:
+        label = f"Chapter {number}: {name}"
+        if doc.metadata.get("section") == "study_guide":
+            label += " (study questions)"
+        return label
+    if name:
+        return str(name)
+    return "Front matter"
+
+
+def chunk_text(doc: Document) -> str:
+    """Chunk content without the ingestion-time chapter heading."""
+    return _CHUNK_HEADER.sub("", doc.page_content.strip(), count=1).strip()
+
+
+def build_context(docs: list[Document], catalog: ChapterCatalog | None = None) -> str:
+    """Number each chunk and label it with its chapter.
+
+    Chapter links and page indexes are left out on purpose: the model cites by SOURCE
+    number and the application attaches verified chapter names and links afterwards.
+    """
     blocks: list[str] = []
     for index, doc in enumerate(docs, start=1):
-        page = doc.metadata.get("page")
-        page_label = doc.metadata.get("page_label", "?")
-        book_name = doc.metadata.get("book_name") or ""
-        chapter_number = doc.metadata.get("chapter_number") or ""
-        chapter_name = doc.metadata.get("chapter_name") or ""
-        chapter_url = doc.metadata.get("chapter_url") or ""
-        blocks.append(
-            "[SOURCE {index} | page_index={page} | page_label={page_label}"
-            " | book_name={book_name} | chapter_number={chapter_number}"
-            " | chapter_name={chapter_name} | chapter_url={chapter_url}]\n"
-            "{content}".format(
-                index=index,
-                page=page,
-                page_label=page_label,
-                book_name=book_name,
-                chapter_number=chapter_number,
-                chapter_name=chapter_name,
-                chapter_url=chapter_url,
-                content=doc.page_content.strip(),
-            )
-        )
+        blocks.append(f"[SOURCE {index} | {source_label(doc, catalog)}]\n{chunk_text(doc)}")
     return "\n\n".join(blocks)

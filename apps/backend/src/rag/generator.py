@@ -1,6 +1,9 @@
 import json
+import logging
+import re
 
 from langchain_core.prompts import ChatPromptTemplate
+from pydantic import ValidationError
 
 from llm.prompts import load_chat_prompts
 from llm.registry import create_chat_llm
@@ -8,11 +11,20 @@ from rag.config import RAGConfig
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
 from rag.schemas import RAGResponse
 
+logger = logging.getLogger(__name__)
+
+MAX_ATTEMPTS = 2
+FORMAT_ERROR_ANSWER = (
+    "Sorry, I could not put together a well-formed answer for that question. "
+    "Please try asking it again, or rephrase it."
+)
+
 
 class AnswerGenerator:
-    def __init__(self, config: RAGConfig) -> None:
+    def __init__(self, config: RAGConfig, llm=None) -> None:
         self.config = config
-        self.llm = create_chat_llm(config.llm)
+        self.llm = llm if llm is not None else create_chat_llm(config.llm)
+        self._json_llm = self._bind_json_mode(self.llm)
         try:
             system_prompt, human_prompt = load_chat_prompts(
                 config.project_root,
@@ -25,12 +37,61 @@ class AnswerGenerator:
             ("human", human_prompt),
         ])
 
+    @staticmethod
+    def _bind_json_mode(llm):
+        """Ask the provider for a JSON object (OpenAI and Groq both support this)."""
+        try:
+            return llm.bind(response_format={"type": "json_object"})
+        except Exception:
+            return None
+
     def generate(self, question: str, context: str) -> RAGResponse:
         messages = self.prompt.invoke({"context": context, "question": question})
-        raw = self._message_text(self.llm.invoke(messages))
-        data = self._pick_payload(raw)
-        self._fill_empty_answer(data)
-        return RAGResponse.model_validate(data)
+        last_content = ""
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            message = self._invoke(messages)
+            last_content = self._content_text(message)
+            raw = self._message_text(message)
+            try:
+                data = self._normalize_payload(self._pick_payload(raw))
+                self._fill_empty_answer(data)
+                return RAGResponse.model_validate(data)
+            except (ValueError, ValidationError) as exc:
+                logger.warning(
+                    "LLM returned an unusable payload (attempt %d/%d): %s",
+                    attempt, MAX_ATTEMPTS, exc,
+                )
+        return self._fallback(last_content)
+
+    def _invoke(self, messages):
+        if self._json_llm is not None:
+            try:
+                return self._json_llm.invoke(messages)
+            except Exception as exc:
+                message = str(exc).lower()
+                if "response_format" in message or "not supported" in message:
+                    # The model rejects JSON mode: use plain mode from now on.
+                    logger.warning("JSON mode not supported (%s); using plain mode.", exc)
+                    self._json_llm = None
+                elif "json_validate_failed" in message:
+                    # Groq rejects output that is not valid JSON; retry this call in plain mode.
+                    logger.warning("JSON-mode output failed validation; retrying in plain mode.")
+                else:
+                    raise
+        return self.llm.invoke(messages)
+
+    @staticmethod
+    def _content_text(message) -> str:
+        content = getattr(message, "content", "")
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            return "\n".join(
+                item if isinstance(item, str) else str(item.get("text") or "")
+                for item in content
+                if isinstance(item, (str, dict))
+            )
+        return ""
 
     @staticmethod
     def _message_text(message) -> str:
@@ -91,6 +152,31 @@ class AnswerGenerator:
         return objects
 
     @staticmethod
+    def _normalize_payload(data: dict) -> dict:
+        """Accept small schema slips (bare ids, string ids, missing fields)."""
+        if "answer" not in data and "sources" not in data:
+            raise ValueError("JSON object has no answer.")
+        sources = []
+        for item in data.get("sources") or []:
+            if isinstance(item, (int, str)) and str(item).strip().isdigit():
+                sources.append({"source_id": int(str(item).strip())})
+            elif isinstance(item, dict):
+                try:
+                    item = dict(item)
+                    item["source_id"] = int(str(item.get("source_id")).strip())
+                except (TypeError, ValueError):
+                    continue
+                for key in ("excerpt", "relevance"):
+                    item[key] = str(item.get(key) or "")
+                sources.append(item)
+        data["sources"] = sources
+        data["confidence"] = str(data.get("confidence") or "medium").lower()
+        if data.get("in_scope") is None:
+            data["in_scope"] = bool(str(data.get("answer") or "").strip())
+        data["answer"] = str(data.get("answer") or "")
+        return data
+
+    @staticmethod
     def _fill_empty_answer(data: dict) -> None:
         if str(data.get("answer") or "").strip():
             return
@@ -104,3 +190,19 @@ class AnswerGenerator:
         fallback = " ".join(part for part in excerpts if part).strip()
         if fallback:
             data["answer"] = fallback
+        elif data.get("in_scope") is False and data.get("refusal_reason"):
+            data["answer"] = str(data["refusal_reason"])
+
+    @staticmethod
+    def _fallback(content: str) -> RAGResponse:
+        """Return prose the model wrote instead of failing the request with a 500."""
+        text = re.sub(r"^```(?:json)?|```$", "", (content or "").strip(), flags=re.M).strip()
+        if len(text) >= 40 and not text.lstrip().startswith("{"):
+            return RAGResponse(answer=text, confidence="low", in_scope=True, sources=[])
+        return RAGResponse(
+            answer=FORMAT_ERROR_ANSWER,
+            confidence="insufficient",
+            in_scope=False,
+            sources=[],
+            refusal_reason="The language model did not return a usable answer.",
+        )

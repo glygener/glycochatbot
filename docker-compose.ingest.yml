@@ -35,9 +35,13 @@ services:
       HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN}
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
-      PDF_PATH: /app/data/converted/glycobiology.txt
+      # Ingest the full textbook PDF. The old default (data/converted/glycobiology.txt)
+      # only contained chapters 1-6, so chapters 7-60 were never indexed or cited.
+      # Override CORPUS_FILE in .env to use a different file under the project root.
+      PDF_PATH: /app/data/corpus/${CORPUS_FILE:-Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf}
       DATA_DIR: /app/data
     volumes:
+      - ./${CORPUS_FILE:-Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf}:/app/data/corpus/${CORPUS_FILE:-Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf}:ro
       - ./data/converted:/app/data/converted:ro
       - hf_cache:/root/.cache/huggingface
     command: python -m ingestion.pipeline

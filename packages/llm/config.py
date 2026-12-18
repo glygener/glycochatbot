@@ -23,6 +23,9 @@ class LLMOption:
     min_rerank_score: float
     ranking_strategy: str
     prompt_dir: str
+    top_k_routed: int = 4
+    max_chunks_per_chapter: int = 3
+    request_timeout: float = 60.0
 
 
 @dataclass(frozen=True)
@@ -80,8 +83,11 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         top_k_retrieval=int(data.get("top_k_retrieval", 20)),
         top_k_rerank=int(data.get("top_k_rerank", 5)),
         min_rerank_score=float(data.get("min_rerank_score", -2.0)),
-        ranking_strategy=str(data.get("ranking_strategy") or "bge"),
+        ranking_strategy=str(data.get("ranking_strategy") or "cross_encoder"),
         prompt_dir=str(data.get("prompt_dir") or f"prompts/{key}"),
+        top_k_routed=int(data.get("top_k_routed", 4)),
+        max_chunks_per_chapter=int(data.get("max_chunks_per_chapter", 3)),
+        request_timeout=float(data.get("request_timeout", 60.0)),
     )
 
 
@@ -96,5 +102,5 @@ def load_ingest_settings(project_root: Path) -> IngestSettings:
         ),
         chunk_size=int(ingest.get("chunk_size", 1000)),
         chunk_overlap=int(ingest.get("chunk_overlap", 200)),
-        reranker_model=str(reranker.get("model") or "BAAI/bge-reranker-base"),
+        reranker_model=str(reranker.get("model") or "cross-encoder/ms-marco-MiniLM-L-6-v2"),
     )

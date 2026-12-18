@@ -14,7 +14,9 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY packages /app/packages
 COPY apps/ingestion /app/apps/ingestion
 COPY config /app/config
-COPY data/converted /app/data/converted
+# The corpus (PDF or converted text) is mounted at run time by docker-compose.ingest.yml;
+# it is not baked into the image (data/ and *.pdf are not in git).
+RUN mkdir -p /app/data/converted /app/data/corpus
 
 WORKDIR /app/apps/ingestion/src
 ENV PYTHONPATH=/app/packages:/app/apps/ingestion/src

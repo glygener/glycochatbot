@@ -318,10 +318,14 @@ docker compose -f docker-compose.ingest.yml up --build
 What this does:
 
 - Starts ChromaDB on host port **8001**
-- Mounts your PDF into the ingestion container
-- Runs `python -m Ingestion.pipeline` once
+- Mounts the PDF from the project root into the ingestion container (set `CORPUS_FILE` in `.env` to use a different file name)
+- Runs `python -m ingestion.pipeline` once
+- Detects all 60 chapters plus the glossary and study guide, and drops the table of contents and index
+- Prints `chapter coverage: N/60`. **If N is below 60, the corpus is incomplete** and questions on the missing chapters cannot be answered or cited
 - Writes embeddings into volume `glygen_chroma_data`
 - Ingestion container exits when finished (`restart: "no"`)
+
+> **Re-ingest after upgrading to this version.** Older setups indexed `data/converted/glycobiology.txt`, which only contains chapters 1–6, so chapters 7–60 (for example Chapter 9 N-Glycans, Chapter 10 O-GalNAc Glycans and Chapter 23 Fungi) were never searchable. See [`docs/response-quality.md`](docs/response-quality.md).
 
 First run may take a long time (image build + model download + ~1300 pages).
 
@@ -503,7 +507,8 @@ glycochatbot/
 | `LLM_OPTION` | No (default `free`) | Backend | Key in `config/llms.json`: `free` or `openai` |
 | `GLYGEN_API_URL` | Streamlit | UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
 | `CHROMA_HOST` / `CHROMA_PORT` | Docker | Ingest, Backend | Set by compose; omit for local embedded Chroma |
-| `PDF_PATH` | Docker ingest | Ingestion | PDF path inside container |
+| `CORPUS_FILE` | No | Docker ingest | File name of the textbook under the project root (default `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf`) |
+| `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_FILE`) |
 | `DATA_DIR` | Docker app | Backend | SQLite / data directory |
 
 See [`docs/choose-llm.md`](docs/choose-llm.md) for the JSON catalog and prompt folders.
@@ -519,7 +524,7 @@ Set `LLM_OPTION` in `.env`. If it is missing, the app uses **`free`**.
 | `free` | Groq `openai/gpt-oss-20b` | Response generation |
 | `openai` | OpenAI `gpt-4o-mini` | Response generation |
 
-Ingest embeddings always use MiniLM, even when `LLM_OPTION=openai`. Ranking stays BGE (not an LLM).
+Ingest embeddings always use MiniLM, even when `LLM_OPTION=openai`. Ranking uses a small cross-encoder (`reranker.model` in `config/llms.json`), not an LLM.
 
 Change models, temperatures, or prompt paths in `config/llms.json` without editing Python.
 

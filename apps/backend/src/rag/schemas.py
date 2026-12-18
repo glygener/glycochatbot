@@ -9,13 +9,16 @@ class SourceCitation(BaseModel):
     chapter_number: int | str | None = None
     chapter_name: str | None = None
     chapter_url: str | None = None
-    excerpt: str
-    relevance: str
+    excerpt: str = ""
+    relevance: str = ""
+    # True when the model cited this source; False for other chapters among the retrieved
+    # passages ("Related chapters"). Defaults to True so stored citations keep loading.
+    cited: bool = True
 
 
 class RAGResponse(BaseModel):
     answer: str
-    confidence: str = Field(description="high | medium | low | insufficient")
-    in_scope: bool
-    sources: list[SourceCitation]
+    confidence: str = Field(default="medium", description="high | medium | low | insufficient")
+    in_scope: bool = True
+    sources: list[SourceCitation] = Field(default_factory=list)
     refusal_reason: str | None = None

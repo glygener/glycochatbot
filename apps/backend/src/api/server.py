@@ -1,8 +1,17 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.routes import auth, chat, health, sessions, status
 from session.db import init_db
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger("api")
 
 app = FastAPI(
     title="GlyGen Chatbot API",
@@ -14,6 +23,13 @@ app = FastAPI(
 @app.on_event("startup")
 def startup() -> None:
     init_db()
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+    # Log the full traceback (visible in `docker logs`) instead of a bare 500.
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
 
 @app.get("/")

@@ -1,5 +1,8 @@
+import logging
+
 from langchain_huggingface import HuggingFaceEmbeddings
 
+from rag.chapter_catalog import load_catalog
 from rag.chroma_store import load_vectorstore
 from rag.config import RAGConfig
 from rag.context_builder import build_context
@@ -9,13 +12,21 @@ from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
 from rag.schemas import RAGResponse
-from rag.source_meta import chapters_from_documents
+from rag.source_meta import build_citations
+
+logger = logging.getLogger(__name__)
+
+NOT_FOUND_ANSWER = (
+    "I could not find sufficient information in the textbook to answer this question. "
+    "Try naming the specific glycan class, enzyme, organism, or disease you are asking about."
+)
 
 
 class RAGPipeline:
     def __init__(self, config: RAGConfig | None = None) -> None:
         self.config = config or RAGConfig.from_env()
         self.query_processor = QueryProcessor()
+        self.catalog = load_catalog(str(self.config.project_root))
 
         # Retrieval embeddings always use MiniLM from ingest settings, not LLM_OPTION.
         # HF_TOKEN is already in the environment from RAGConfig.from_env().
@@ -30,17 +41,25 @@ class RAGPipeline:
         self.gate = RetrievalGate(self.config)
         self.generator = AnswerGenerator(self.config)
 
-    def ask(self, user_query: str) -> RAGResponse:
+    def ask(self, user_query: str, routing_text: str | None = None) -> RAGResponse:
         query = self.query_processor.process(user_query)
-        candidates = self.retriever.retrieve(query)
-        ranked = self.reranker.rerank(query, candidates)
+        # Route on the user's own question first; fall back to the enriched query so that
+        # follow-ups ("tell me more about it") inherit the earlier question's chapter.
+        routed = self.catalog.match_query(routing_text) if routing_text else []
+        if not routed:
+            routed = self.catalog.match_query(query)
+        candidates = self.retriever.retrieve(query, routed_chapters=routed)
+        ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
+        logger.info(
+            "query=%r routed=%s ranked=%s",
+            query[:120],
+            routed,
+            [(d.metadata.get("chapter_number"), round(s, 2)) for d, s in ranked],
+        )
 
-        if not self.gate.passes(ranked):
+        if not self.gate.passes(ranked, scores_are_calibrated=self.reranker.gate_applies):
             return RAGResponse(
-                answer=(
-                    "I could not find sufficient information in the textbook "
-                    "to answer this question."
-                ),
+                answer=NOT_FOUND_ANSWER,
                 confidence="insufficient",
                 in_scope=False,
                 sources=[],
@@ -51,27 +70,22 @@ class RAGPipeline:
             )
 
         docs = [doc for doc, _ in ranked]
-        context = build_context(docs)
+        context = build_context(docs, self.catalog)
         response = self.generator.generate(query, context)
-        response = self._validate_sources(response, len(docs))
-
-        # Prefer distinct chapter metadata from retrieved chunks over a single LLM citation.
-        chapter_sources = chapters_from_documents(docs)
-        if chapter_sources:
-            return response.model_copy(update={"sources": chapter_sources})
-        return response
+        response = self._validate(response, len(docs))
+        sources = build_citations(docs, response, self.catalog)
+        return response.model_copy(update={"sources": sources})
 
     @staticmethod
-    def _validate_sources(response: RAGResponse, source_count: int) -> RAGResponse:
-        valid_sources = [
-            source for source in response.sources if 1 <= source.source_id <= source_count
-        ]
-        if not valid_sources and response.in_scope:
-            return RAGResponse(
-                answer=response.answer,
-                confidence="low",
-                in_scope=False,
-                sources=[],
-                refusal_reason="Generated citations could not be verified against context.",
-            )
-        return response.model_copy(update={"sources": valid_sources})
+    def _validate(response: RAGResponse, source_count: int) -> RAGResponse:
+        """Drop citations that point outside the context.
+
+        An in-scope answer whose citations are all invalid is kept (the retrieved chapters
+        are still listed as related sources) but its confidence is lowered. Previously such
+        answers were flipped to out-of-scope while still being shown, which was confusing.
+        """
+        valid = [s for s in response.sources if 1 <= s.source_id <= source_count]
+        update: dict = {"sources": valid}
+        if response.in_scope and not valid and response.confidence in ("high", "medium"):
+            update["confidence"] = "low"
+        return response.model_copy(update=update)
