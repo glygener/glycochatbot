@@ -1,4 +1,5 @@
 import json
+import re
 
 from langchain_core.documents import Document
 from glyco_chroma.settings import find_project_root
@@ -7,6 +8,22 @@ BOOK_NAME = "Essentials of Glycobiology, Fourth Edition"
 BOOK_URL = "https://www.ncbi.nlm.nih.gov/books/NBK579918/"
 ONLINE_URL = "https://www.ncbi.nlm.nih.gov/books/n/glyco4/"
 MAX_CHAPTER = 60
+
+# Section banners that appear above TOC chapter lists (not chapter titles).
+_SECTION_HEADERS = {
+    "GENERAL PRINCIPLES",
+    "STRUCTURE AND BIOSYNTHESIS",
+    "GLYCANS IN EVOLUTION AND DEVELOPMENT",
+    "GLYCAN-BINDING PROTEINS",
+    "GLYCOSYLATION AND DISEASE",
+    "METHODS AND APPLICATIONS",
+    "CONTENTS",
+}
+
+_CHAPTER_LINE = re.compile(
+    r"^(?:Chapter\s+)?(\d{1,2})\s*$",
+    re.IGNORECASE,
+)
 
 
 def _load_catalog() -> dict:
@@ -21,13 +38,15 @@ def annotate_documents(documents: list[Document]) -> list[Document]:
     """Split corpus on chapter headings and attach NCBI chapter metadata."""
     catalog = _load_catalog()
     titles = _learn_titles(documents)
-    # Prefer catalog titles when TOC parsing is thin
+    # Catalog titles win — TOC/body OCR can be noisy.
     for number, info in (catalog.get("chapters") or {}).items():
         try:
             n = int(number)
         except ValueError:
             continue
-        titles.setdefault(n, info.get("name") or "")
+        name = (info.get("name") or "").strip()
+        if name:
+            titles[n] = name
 
     annotated: list[Document] = []
     current_number: int | None = None
@@ -54,7 +73,6 @@ def annotate_documents(documents: list[Document]) -> list[Document]:
                 )
             else:
                 metadata["chapter_url"] = catalog.get("book_url") or BOOK_URL
-            # Prefer chapter citation over fake page labels from txt loader
             if metadata.get("page_label") == "extracted":
                 metadata["page_label"] = (
                     f"Chapter {number}" if number is not None else "Front matter"
@@ -104,7 +122,7 @@ def _segments(
             heading = titles.get(chapter_number)
             nxt = _next_text(lines, index + 1)
             previous = _previous_text(lines, index - 1)
-            if heading and nxt == heading and previous == BOOK_NAME:
+            if _is_chapter_boundary(chapter_number, heading, nxt, previous, titles):
                 emitted = flush()
                 if emitted is not None:
                     yield emitted
@@ -118,11 +136,54 @@ def _segments(
         yield emitted
 
 
+def _is_chapter_boundary(
+    chapter_number: int,
+    heading: str | None,
+    nxt: str | None,
+    previous: str | None,
+    titles: dict[int, str],
+) -> bool:
+    """True when this digit line starts a new chapter segment.
+
+    Accepts:
+    1) Formal body header: BOOK_NAME / N / Title
+    2) TOC / section list: N / Title (title must match catalog/learned heading)
+    Rejects journal citations like Glycobiology / 9 / : 747–755.
+    """
+    if not heading or not nxt:
+        return False
+    if nxt != heading:
+        return False
+    if nxt.startswith(":") or nxt.lower().startswith("doi"):
+        return False
+
+    prev = (previous or "").strip()
+
+    if prev == BOOK_NAME:
+        return True
+    if prev.upper() in _SECTION_HEADERS:
+        return True
+    if prev in {BOOK_NAME, "Essentials of Glycobiology", "Contents"}:
+        return True
+    # TOC: previous entry was authors or the prior chapter title.
+    # Author lists often wrap onto a second line starting with "and …".
+    prev_l = prev.lower()
+    if "," in prev or " and " in prev_l or prev_l.startswith("and "):
+        return True
+    if prev in set(titles.values()):
+        return True
+    if not prev and chapter_number == 1:
+        return True
+
+    return False
+
+
 def _chapter_number(raw: str) -> int | None:
     text = raw.strip()
-    if not text.isdigit():
+    match = _CHAPTER_LINE.match(text)
+    if not match:
         return None
-    value = int(text)
+    value = int(match.group(1))
     if 1 <= value <= MAX_CHAPTER:
         return value
     return None
