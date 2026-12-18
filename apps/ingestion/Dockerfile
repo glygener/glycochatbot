@@ -8,6 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# CPU-only PyTorch: the containers run without a GPU, and the default PyPI build of torch
+# pulls several GB of NVIDIA CUDA libraries (images ~11 GB). Installed in its own layer
+# before the requirements, so sentence-transformers reuses it and edits to requirements.txt
+# do not re-download it.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
 COPY apps/ingestion/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
