@@ -16,8 +16,9 @@ def build_citations(
 ) -> list[SourceCitation]:
     """One citation per distinct chapter among the retrieved chunks.
 
-    * Chapters the model cited come first (``cited=True``), in the model's order, using the
-      model's verbatim excerpt.
+    * Chapters the model cited come first (``cited=True``), in the model's order. The model
+      returns source numbers only (writing excerpts doubled its output and added about a
+      second per answer); the excerpt is taken from the passage unless the model gives one.
     * Every other chapter among the retrieved chunks follows (``cited=False``), so the
       reader still sees all chapters the answer was drawn from (issue #40 comment).
     * Chapter name and link come from config/chapter_urls.json, never from the model.

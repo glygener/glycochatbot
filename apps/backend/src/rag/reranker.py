@@ -61,19 +61,40 @@ class BGEReranker:
         documents: list[Document],
         routed_chapters: list[int] | None = None,
     ) -> list[tuple[Document, float]]:
-        if not documents:
+        return self.rerank_many([query], [documents], routed_chapters)[0]
+
+    def rerank_many(
+        self,
+        queries: list[str],
+        document_lists: list[list[Document]],
+        routed_chapters: list[int] | None = None,
+    ) -> list[list[tuple[Document, float]]]:
+        """Rerank several queries' candidates with one model call (faster on CPU)."""
+        model = self._get_model()
+        scores: list[float] = []
+        if model is not None:
+            pairs = [(q, doc.page_content) for q, docs in zip(queries, document_lists) for doc in docs]
+            if pairs:
+                scores = [float(s) for s in model.predict(pairs, show_progress_bar=False)]
+        results, start = [], 0
+        for documents in document_lists:
+            if model is None:
+                # No model: keep retrieval order with a rank-based score (always passes the gate).
+                scored = [(doc, -index / 100.0) for index, doc in enumerate(documents)]
+            else:
+                scored = list(zip(documents, scores[start:start + len(documents)]))
+                start += len(documents)
+            results.append(self._finish(scored, routed_chapters))
+        return results
+
+    def _finish(
+        self,
+        scored: list[tuple[Document, float]],
+        routed_chapters: list[int] | None,
+    ) -> list[tuple[Document, float]]:
+        if not scored:
             return []
         routed = set(routed_chapters or [])
-
-        model = self._get_model()
-        if model is None:
-            # No model: keep retrieval order with a rank-based score (always passes the gate).
-            scored = [(doc, -index / 100.0) for index, doc in enumerate(documents)]
-        else:
-            pairs = [(query, doc.page_content) for doc in documents]
-            scores = model.predict(pairs, show_progress_bar=False)
-            scored = [(doc, float(score)) for doc, score in zip(documents, scores)]
-
         if routed:
             scored = [
                 (doc, score + (CHAPTER_BOOST if _chapter(doc) in routed else 0.0))

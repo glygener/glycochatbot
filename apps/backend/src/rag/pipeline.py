@@ -1,5 +1,7 @@
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
+from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from rag.chapter_catalog import load_catalog
@@ -40,6 +42,9 @@ class RAGPipeline:
         self.reranker = BGEReranker(self.config)
         self.gate = RetrievalGate(self.config)
         self.generator = AnswerGenerator(self.config)
+        # Runs the sub-question split while the main search is underway, and the
+        # sub-question searches in parallel.
+        self._executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="plan")
 
     def ask(
         self,
@@ -66,6 +71,10 @@ class RAGPipeline:
         routed = self.catalog.match_query(routing_text) if routing_text else []
         if not routed:
             routed = self.catalog.match_query(query)
+        plan = None
+        if self.config.sub_queries > 0:
+            plan_text = routing_text if condense and routing_text else (question or query)
+            plan = self._executor.submit(self.generator.plan_queries, plan_text)
         candidates = self.retriever.retrieve(query, routed_chapters=routed)
         ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
         logger.info(
@@ -88,12 +97,60 @@ class RAGPipeline:
             )
 
         docs = [doc for doc, _ in ranked]
+        if plan is not None:
+            docs = docs + self._sub_query_chunks(plan.result(), routed, docs)
         context = build_context(docs, self.catalog)
         response = self.generator.generate(question or query, context, history)
         response = self._validate(self._with_inline_sources(response), len(docs))
         sources = build_citations(docs, response, self.catalog)
         answer = link_inline_citations(response.answer, docs, self.catalog)
         return response.model_copy(update={"sources": sources, "answer": answer})
+
+    def _sub_query_chunks(
+        self,
+        sub_queries: list[str],
+        routed: list[int],
+        have: list[Document],
+    ) -> list[Document]:
+        """The best new chunks for each part of the question.
+
+        The main search ranks chunks against the whole question, so for "why" and
+        multi-part questions the chunks about one part can all outrank the others. Each
+        part is searched on its own and its best ``sub_query_chunks`` chunks not already
+        shown are added, at most ``max_extra_chunks`` in all, after the main results.
+        """
+        seen = {doc.page_content.strip() for doc in have}
+        extra: list[Document] = []
+        texts = [self.query_processor.process(q) for q in sub_queries]
+
+        def search(text: str) -> list[Document]:
+            try:
+                return self.retriever.retrieve(
+                    text, routed_chapters=routed, k=self.config.sub_query_candidates
+                )
+            except Exception:  # a failed part must not break the answer
+                logger.exception("Sub-query search failed for %r", text)
+                return []
+
+        # Searches run in parallel; their candidates are reranked in one model call.
+        found = list(self._executor.map(search, texts))
+        try:
+            ranked_lists = self.reranker.rerank_many(texts, found, routed_chapters=routed)
+        except Exception:
+            logger.exception("Sub-query reranking failed")
+            return []
+        for ranked in ranked_lists:
+            for doc, _ in ranked[: self.config.sub_query_chunks]:
+                key = doc.page_content.strip()
+                if key not in seen:
+                    seen.add(key)
+                    extra.append(doc)
+        logger.info(
+            "sub_queries=%s added=%s",
+            sub_queries,
+            [d.metadata.get("chapter_number") for d in extra[: self.config.max_extra_chunks]],
+        )
+        return extra[: self.config.max_extra_chunks]
 
     @staticmethod
     def _with_inline_sources(response: RAGResponse) -> RAGResponse:

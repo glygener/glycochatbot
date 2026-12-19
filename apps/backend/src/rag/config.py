@@ -81,6 +81,22 @@ class RAGConfig:
         return self.llm.history_turns
 
     @property
+    def sub_queries(self) -> int:
+        return self.llm.sub_queries
+
+    @property
+    def sub_query_chunks(self) -> int:
+        return self.llm.sub_query_chunks
+
+    @property
+    def sub_query_candidates(self) -> int:
+        return self.llm.sub_query_candidates
+
+    @property
+    def max_extra_chunks(self) -> int:
+        return self.llm.max_extra_chunks
+
+    @property
     def min_rerank_score(self) -> float:
         return self.llm.min_rerank_score
 

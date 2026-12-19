@@ -21,8 +21,13 @@ class VectorRetriever:
         self.vectorstore = vectorstore
         self.config = config
 
-    def retrieve(self, query: str, routed_chapters: list[int] | None = None) -> list[Document]:
-        general = self.vectorstore.similarity_search(query, k=self.config.top_k_retrieval)
+    def retrieve(
+        self,
+        query: str,
+        routed_chapters: list[int] | None = None,
+        k: int | None = None,
+    ) -> list[Document]:
+        general = self.vectorstore.similarity_search(query, k=k or self.config.top_k_retrieval)
 
         routed: list[Document] = []
         for number in routed_chapters or []:

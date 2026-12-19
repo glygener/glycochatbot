@@ -31,6 +31,14 @@ class LLMOption:
     rewrite_follow_ups: bool = True
     # OpenAI reasoning models: "none", "low", "medium", "high" or "xhigh". None = not sent.
     reasoning_effort: str | None = None
+    # Sub-question search: split the question into up to this many search queries and add
+    # the best chunks found for each. 0 turns it off.
+    sub_queries: int = 0
+    sub_query_chunks: int = 3
+    # Candidates reranked per sub-query; fewer keeps the CPU reranker fast.
+    sub_query_candidates: int = 10
+    max_extra_chunks: int = 6
+    planner_reasoning_effort: str | None = "low"
 
 
 @dataclass(frozen=True)
@@ -99,6 +107,14 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         history_turns=int(data.get("history_turns", 3)),
         rewrite_follow_ups=bool(data.get("rewrite_follow_ups", True)),
         reasoning_effort=(str(data["reasoning_effort"]).strip().lower() if data.get("reasoning_effort") else None),
+        sub_queries=int(data.get("sub_queries", 0)),
+        sub_query_chunks=int(data.get("sub_query_chunks", 3)),
+        sub_query_candidates=int(data.get("sub_query_candidates", 10)),
+        max_extra_chunks=int(data.get("max_extra_chunks", 6)),
+        planner_reasoning_effort=(
+            str(data.get("planner_reasoning_effort", "low")).strip().lower()
+            if data.get("planner_reasoning_effort", "low") else None
+        ),
     )
 
 

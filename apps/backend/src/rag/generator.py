@@ -1,6 +1,8 @@
+import dataclasses
 import json
 import logging
 import re
+import threading
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import ValidationError
@@ -27,6 +29,16 @@ CONDENSE_PROMPT = ChatPromptTemplate.from_messages([
     ),
     ("human", "CONVERSATION:\n{history}\n\nLATEST MESSAGE:\n{question}"),
 ])
+PLAN_PROMPT = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "Split a glycobiology study question into 2 to {limit} short search queries, one "
+        "for each distinct part, concept, step, or side of a comparison it asks about, so a "
+        "textbook search can find every part. Use the textbook's terms. Do not answer it. "
+        "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}",
+    ),
+    ("human", "QUESTION:\n{question}"),
+])
 FORMAT_ERROR_ANSWER = (
     "Sorry, I could not put together a well-formed answer for that question. "
     "Please try asking it again, or rephrase it."
@@ -38,6 +50,8 @@ class AnswerGenerator:
         self.config = config
         self.llm = llm if llm is not None else create_chat_llm(config.llm)
         self._json_llm = self._bind_json_mode(self.llm)
+        self._planner = None
+        self._planner_lock = threading.Lock()
         try:
             system_prompt, human_prompt = load_chat_prompts(
                 config.project_root,
@@ -96,6 +110,44 @@ class AnswerGenerator:
             logger.warning("Follow-up rewrite failed (%s); using the original question.", exc)
             return question
         return standalone if 3 <= len(standalone) <= 400 else question
+
+    def plan_queries(self, question: str) -> list[str]:
+        """Split ``question`` into search queries, one per part it asks about.
+
+        "Compare N- and O-glycosylation" becomes queries for N-glycan attachment and
+        O-glycan attachment, so a search can find both sides, not only the one closest to
+        the whole question. Returns [] when turned off or on any error.
+        """
+        limit = self.config.sub_queries
+        if limit <= 0:
+            return []
+        messages = PLAN_PROMPT.invoke({"question": question, "limit": max(2, limit)})
+        try:
+            message = self._get_planner().invoke(messages)
+            data = self._pick_payload(self._content_text(message))
+        except Exception as exc:  # the answer must not fail because of the split
+            logger.warning("Sub-question split failed (%s); using the question only.", exc)
+            return []
+        queries = []
+        for item in data.get("queries") or []:
+            text = " ".join(str(item).split()) if isinstance(item, str) else ""
+            if 3 <= len(text) <= 300 and text not in queries:
+                queries.append(text)
+        return queries[:limit]
+
+    def _get_planner(self):
+        """A low-effort copy of the answer model, in JSON mode, for splitting questions."""
+        if self._planner is None:
+            with self._planner_lock:
+                if self._planner is None:
+                    option = self.config.llm
+                    if option.provider == "openai" and option.planner_reasoning_effort:
+                        option = dataclasses.replace(
+                            option, reasoning_effort=option.planner_reasoning_effort
+                        )
+                    llm = create_chat_llm(option)
+                    self._planner = self._bind_json_mode(llm) or llm
+        return self._planner
 
     def _invoke(self, messages):
         if self._json_llm is not None:
