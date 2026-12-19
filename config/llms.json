@@ -17,7 +17,9 @@
       "max_chunks_per_chapter": 3,
       "request_timeout": 60,
       "history_turns": 3,
-      "rewrite_follow_ups": true
+      "rewrite_follow_ups": true,
+      "related_score_margin": 4.0,
+      "max_related_chapters": 3
     },
     "openai": {
       "display_name": "OpenAI (paid)",
@@ -37,6 +39,8 @@
       "request_timeout": 60,
       "history_turns": 3,
       "rewrite_follow_ups": true,
+      "related_score_margin": 4.0,
+      "max_related_chapters": 3,
       "sub_queries": 3,
       "sub_query_chunks": 3,
       "sub_query_candidates": 10,

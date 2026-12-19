@@ -39,6 +39,10 @@ class LLMOption:
     sub_query_candidates: int = 10
     max_extra_chunks: int = 6
     planner_reasoning_effort: str | None = "low"
+    # "Related chapters": keep a chapter only if its best chunk scored within this margin
+    # of the top chunk, and show at most max_related_chapters. None keeps them all.
+    related_score_margin: float | None = None
+    max_related_chapters: int | None = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +118,12 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         planner_reasoning_effort=(
             str(data.get("planner_reasoning_effort", "low")).strip().lower()
             if data.get("planner_reasoning_effort", "low") else None
+        ),
+        related_score_margin=(
+            float(data["related_score_margin"]) if data.get("related_score_margin") is not None else None
+        ),
+        max_related_chapters=(
+            int(data["max_related_chapters"]) if data.get("max_related_chapters") is not None else None
         ),
     )
 

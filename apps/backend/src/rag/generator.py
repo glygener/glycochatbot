@@ -34,7 +34,9 @@ PLAN_PROMPT = ChatPromptTemplate.from_messages([
         "system",
         "Split a glycobiology study question into 2 to {limit} short search queries, one "
         "for each distinct part, concept, step, or side of a comparison it asks about, so a "
-        "textbook search can find every part. Use the textbook's terms. Do not answer it. "
+        "textbook search can find every part. If the question asks why or how, or asks to "
+        "explain, make one query about the underlying rule, definition, or mechanism. Use "
+        "the textbook's terms. Do not answer it. "
         "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}",
     ),
     ("human", "QUESTION:\n{question}"),

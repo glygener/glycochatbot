@@ -97,12 +97,21 @@ class RAGPipeline:
             )
 
         docs = [doc for doc, _ in ranked]
+        score_of = {id(doc): score for doc, score in ranked}
         if plan is not None:
-            docs = docs + self._sub_query_chunks(plan.result(), routed, docs)
+            docs = docs + self._sub_query_chunks(plan.result(), routed, docs, score_of)
         context = build_context(docs, self.catalog)
         response = self.generator.generate(question or query, context, history)
         response = self._validate(self._with_inline_sources(response), len(docs))
-        sources = build_citations(docs, response, self.catalog)
+        scores = [score_of.get(id(doc), float("-inf")) for doc in docs]
+        sources = build_citations(
+            docs,
+            response,
+            self.catalog,
+            scores=scores if self.reranker.gate_applies else None,
+            related_margin=self.config.related_score_margin,
+            max_related=self.config.max_related_chapters,
+        )
         answer = link_inline_citations(response.answer, docs, self.catalog)
         return response.model_copy(update={"sources": sources, "answer": answer})
 
@@ -111,6 +120,7 @@ class RAGPipeline:
         sub_queries: list[str],
         routed: list[int],
         have: list[Document],
+        score_of: dict[int, float] | None = None,
     ) -> list[Document]:
         """The best new chunks for each part of the question.
 
@@ -140,11 +150,13 @@ class RAGPipeline:
             logger.exception("Sub-query reranking failed")
             return []
         for ranked in ranked_lists:
-            for doc, _ in ranked[: self.config.sub_query_chunks]:
+            for doc, score in ranked[: self.config.sub_query_chunks]:
                 key = doc.page_content.strip()
                 if key not in seen:
                     seen.add(key)
                     extra.append(doc)
+                    if score_of is not None:
+                        score_of[id(doc)] = score
         logger.info(
             "sub_queries=%s added=%s",
             sub_queries,

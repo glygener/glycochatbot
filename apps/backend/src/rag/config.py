@@ -97,6 +97,14 @@ class RAGConfig:
         return self.llm.max_extra_chunks
 
     @property
+    def related_score_margin(self) -> float | None:
+        return self.llm.related_score_margin
+
+    @property
+    def max_related_chapters(self) -> int | None:
+        return self.llm.max_related_chapters
+
+    @property
     def min_rerank_score(self) -> float:
         return self.llm.min_rerank_score
 

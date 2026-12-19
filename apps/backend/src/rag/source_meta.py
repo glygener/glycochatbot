@@ -13,6 +13,9 @@ def build_citations(
     docs: list[Document],
     response: RAGResponse,
     catalog: ChapterCatalog,
+    scores: list[float] | None = None,
+    related_margin: float | None = None,
+    max_related: int | None = None,
 ) -> list[SourceCitation]:
     """One citation per distinct chapter among the retrieved chunks.
 
@@ -22,6 +25,10 @@ def build_citations(
     * Every other chapter among the retrieved chunks follows (``cited=False``), so the
       reader still sees all chapters the answer was drawn from (issue #40 comment).
     * Chapter name and link come from config/chapter_urls.json, never from the model.
+    * With ``scores`` (the reranker score of each chunk, aligned with ``docs``), a related
+      chapter is kept only if its best chunk scored within ``related_margin`` of the top
+      chunk, and at most ``max_related`` are kept. With 12+ passages per answer, listing
+      every uncited chapter showed unrelated ones such as Fungi or Archaea (run 2 grading).
     * Refusals get no sources.
     """
     if not response.in_scope or not docs:
@@ -55,7 +62,35 @@ def build_citations(
     if not citations and fallback is not None:
         return [fallback]
     # Cited chapters first, then related ones; stable within each group.
-    return sorted(citations, key=lambda c: not c.cited)
+    citations = sorted(citations, key=lambda c: not c.cited)
+    if scores is None or len(scores) != len(docs):
+        return citations
+    return [c for c in citations if c.cited] + _strong_related(
+        [c for c in citations if not c.cited], docs, scores, catalog, related_margin, max_related
+    )
+
+
+def _strong_related(
+    related: list[SourceCitation],
+    docs: list[Document],
+    scores: list[float],
+    catalog: ChapterCatalog,
+    margin: float | None,
+    limit: int | None,
+) -> list[SourceCitation]:
+    """Related chapters whose best chunk scored close to the top chunk, best first."""
+    best: dict[str, float] = {}
+    for doc, score in zip(docs, scores):
+        key = _chapter_key(_citation(doc, 0, False, None, catalog))
+        if key is not None and score > best.get(key, float("-inf")):
+            best[key] = score
+    top = max(scores) if scores else 0.0
+    kept = [
+        c for c in related
+        if margin is None or best.get(_chapter_key(c), float("-inf")) >= top - margin
+    ]
+    kept.sort(key=lambda c: best.get(_chapter_key(c), float("-inf")), reverse=True)
+    return kept if limit is None else kept[:limit]
 
 
 def _chapter_key(citation: SourceCitation) -> str | None:
@@ -114,8 +149,10 @@ def _excerpt(doc: Document) -> str:
 # e.g. "(Ch. 9)", which matches the chapter list under "Sources".
 
 _NUM_LIST = r"\d+(?:\s*(?:,|;|&|and)\s*(?:SOURCES?\s*)?\d+)*"
+# "SOURCE" is optional inside square brackets: the model sometimes writes "[1, 10]" instead
+# of "[SOURCE 1, 10]", and those numbers reached the reader unconverted (run 2, Q10).
 _BRACKETED = (
-    rf"(?:\[\s*SOURCES?\s*{_NUM_LIST}\s*(?:\|[^\]]*)?\]"
+    rf"(?:\[\s*(?:SOURCES?\s*)?{_NUM_LIST}\s*(?:\|[^\]]*)?\]"
     rf"|\(\s*SOURCES?\s*{_NUM_LIST}\s*\))"
 )
 # One or more bracketed markers in a row, e.g. "[SOURCE 1][SOURCE 3]".
@@ -174,7 +211,8 @@ def link_inline_citations(answer: str, docs: list[Document], catalog: ChapterCat
     text = re.sub(r"(\(Ch\. [\d, ]+\))(\s*\1)+", r"\1", text)  # "(Ch. 9) (Ch. 9)" -> "(Ch. 9)"
     text = re.sub(r"[ \t]+([.,;:!?])", r"\1", text)  # no space before punctuation
     text = re.sub(r"[ \t]{2,}", " ", text)
-    text = "\n\n".join(_collapse_repeats(p) for p in text.split("\n\n"))
+    # Lines, not paragraphs: each list item keeps its own reference (run 2, Q1 lost them).
+    text = "\n".join(_collapse_repeats(line) for line in text.split("\n"))
     return text.strip()
 
 
@@ -182,7 +220,9 @@ _REF = re.compile(r" \((?:Ch\. [\d, ]+|Glossary)(?:; [^)]*)?\)")
 
 
 def _collapse_repeats(paragraph: str) -> str:
-    """Within a paragraph, keep a reference only at the end of a run of identical ones.
+    """Within a line, keep a reference only at the end of a run of identical ones.
+
+    A reference therefore appears wherever the chapter changes.
 
     "A (Ch. 36). B (Ch. 36). C (Ch. 9)." -> "A. B (Ch. 36). C (Ch. 9)."
     """
