@@ -66,6 +66,47 @@ st.markdown(MOBILE_CSS, unsafe_allow_html=True)
 st.markdown('<style>[data-testid="stDialog"] { display: none !important; }</style>',
             unsafe_allow_html=True)
 
+# Phones: Streamlit follows new chat messages only while the view is already at the very
+# bottom. Opening and closing the on-screen keyboard resizes the page, so after sending a
+# question the view often stays where it was. On phone-sized or touch screens these scripts
+# scroll explicitly instead: "question" closes the keyboard and shows the question just sent;
+# "answer" puts that question at the top with the start of the answer below it. Desktop keeps
+# Streamlit's own behaviour.
+SCROLL_JS = """
+<script>
+(() => {
+  const target = "%(target)s";  // run %(run)d
+  if (!window.matchMedia("(max-width: 640px), (pointer: coarse)").matches) return;
+  const doc = window.document;
+  if (target === "question" && doc.activeElement) doc.activeElement.blur();
+  const scroll = () => {
+    const box = doc.querySelector('[data-testid="stAppScrollToBottomContainer"]');
+    const users = doc.querySelectorAll('[data-testid="stChatMessageAvatarUser"]');
+    if (!box || !users.length) return;
+    const message = users[users.length - 1].closest('[data-testid="stChatMessage"]');
+    if (!message) return;
+    const top = message.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const header = doc.querySelector('[data-testid="stHeader"]');  // overlays the top
+    const covered = header ? header.getBoundingClientRect().height : 0;
+    if (target === "answer") {
+      box.scrollTop += top - covered - 8;  // question just below the top bar, answer below
+    } else {
+      box.scrollTop = box.scrollHeight;  // question (and "Thinking...") in view
+    }
+  };
+  // Content keeps laying out for a moment after a rerun; repeat so the position holds.
+  [0, 150, 400, 900].forEach((ms) => setTimeout(scroll, ms));
+})();
+</script>
+"""
+
+
+def scroll_chat(target: str) -> None:
+    run = st.session_state.get("_scroll_run", 0) + 1
+    st.session_state["_scroll_run"] = run  # new text each time, so the script runs again
+    st.html(SCROLL_JS % {"target": target, "run": run}, unsafe_allow_javascript=True)
+
+
 LOGIN = "login"
 BROWSER_HISTORY = "browser_history"
 SINGLE_CHAT = "single_chat"
@@ -247,6 +288,7 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
 
         with st.chat_message("user"):
             st.markdown(question)
+        scroll_chat("question")
 
         with st.spinner("Thinking..."):
             try:
@@ -262,7 +304,11 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
             st.markdown(result["answer"])
 
         load_history(client, session_id)
+        st.session_state["scroll_to_answer"] = True
         st.rerun()
+
+    if st.session_state.pop("scroll_to_answer", False):
+        scroll_chat("answer")
 
 
 def main() -> None:
