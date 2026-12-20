@@ -8,6 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import ValidationError
 
 from llm.prompts import load_chat_prompts
+from llm.pool import llm_slot
 from llm.registry import create_chat_llm
 from rag.config import RAGConfig
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
@@ -125,7 +126,8 @@ class AnswerGenerator:
             return []
         messages = PLAN_PROMPT.invoke({"question": question, "limit": max(2, limit)})
         try:
-            message = self._get_planner().invoke(messages)
+            with llm_slot():
+                message = self._get_planner().invoke(messages)
             data = self._pick_payload(self._content_text(message))
         except Exception as exc:  # the answer must not fail because of the split
             logger.warning("Sub-question split failed (%s); using the question only.", exc)
@@ -152,6 +154,10 @@ class AnswerGenerator:
         return self._planner
 
     def _invoke(self, messages):
+        with llm_slot():
+            return self._invoke_unlimited(messages)
+
+    def _invoke_unlimited(self, messages):
         if self._json_llm is not None:
             try:
                 return self._json_llm.invoke(messages)

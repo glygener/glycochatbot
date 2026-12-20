@@ -1,4 +1,6 @@
 import logging
+import os
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.documents import Document
@@ -24,6 +26,13 @@ NOT_FOUND_ANSWER = (
 )
 
 
+def _env_int(name: str, default: int) -> int:
+    try:
+        return max(1, int(os.getenv(name, default)))
+    except ValueError:
+        return default
+
+
 class RAGPipeline:
     def __init__(self, config: RAGConfig | None = None) -> None:
         self.config = config or RAGConfig.from_env()
@@ -42,9 +51,15 @@ class RAGPipeline:
         self.reranker = BGEReranker(self.config)
         self.gate = RetrievalGate(self.config)
         self.generator = AnswerGenerator(self.config)
-        # Runs the sub-question split while the main search is underway, and the
-        # sub-question searches in parallel.
-        self._executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="plan")
+        # Runs the sub-question searches in parallel (several per question, for all users).
+        self._executor = ThreadPoolExecutor(
+            max_workers=_env_int("RAG_SEARCH_THREADS", 16), thread_name_prefix="search"
+        )
+        # Embedding + reranking use every CPU core for one question, so running many at
+        # once only makes each slower (measured: ~5 questions/s on 16 cores whether 4 or
+        # 32 run together). Questions beyond RAG_CPU_SLOTS wait their turn here, in order,
+        # instead of slowing everyone down.
+        self._cpu_slots = threading.BoundedSemaphore(_env_int("RAG_CPU_SLOTS", 4))
 
     def ask(
         self,
@@ -71,12 +86,9 @@ class RAGPipeline:
         routed = self.catalog.match_query(routing_text) if routing_text else []
         if not routed:
             routed = self.catalog.match_query(query)
-        plan = None
-        if self.config.sub_queries > 0:
-            plan_text = routing_text if condense and routing_text else (question or query)
-            plan = self._executor.submit(self.generator.plan_queries, plan_text)
-        candidates = self.retriever.retrieve(query, routed_chapters=routed)
-        ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
+        with self._cpu_slots:
+            candidates = self.retriever.retrieve(query, routed_chapters=routed)
+            ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
         logger.info(
             "query=%r routed=%s ranked=%s",
             query[:120],
@@ -98,8 +110,11 @@ class RAGPipeline:
 
         docs = [doc for doc, _ in ranked]
         score_of = {id(doc): score for doc, score in ranked}
-        if plan is not None:
-            docs = docs + self._sub_query_chunks(plan.result(), routed, docs, score_of)
+        if self.config.sub_queries > 0:
+            # Planned only after the refusal check, so refused questions make no LLM call.
+            plan_text = routing_text if condense and routing_text else (question or query)
+            sub_queries = self.generator.plan_queries(plan_text)
+            docs = docs + self._sub_query_chunks(sub_queries, routed, docs, score_of)
         context = build_context(docs, self.catalog)
         response = self.generator.generate(question or query, context, history)
         response = self._validate(self._with_inline_sources(response), len(docs))
@@ -143,12 +158,14 @@ class RAGPipeline:
                 return []
 
         # Searches run in parallel; their candidates are reranked in one model call.
-        found = list(self._executor.map(search, texts))
-        try:
-            ranked_lists = self.reranker.rerank_many(texts, found, routed_chapters=routed)
-        except Exception:
-            logger.exception("Sub-query reranking failed")
-            return []
+        # The slot is held by this request thread only (the searches never take one).
+        with self._cpu_slots:
+            found = list(self._executor.map(search, texts))
+            try:
+                ranked_lists = self.reranker.rerank_many(texts, found, routed_chapters=routed)
+            except Exception:
+                logger.exception("Sub-query reranking failed")
+                return []
         for ranked in ranked_lists:
             for doc, score in ranked[: self.config.sub_query_chunks]:
                 key = doc.page_content.strip()

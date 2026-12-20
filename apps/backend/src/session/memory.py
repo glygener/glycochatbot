@@ -1,10 +1,11 @@
 import re
 
+# A name starts with a letter and may contain digits ("Sam2"); "I am 25" is not a name.
 NAME_STATEMENT_PATTERNS = [
-    re.compile(r"\bmy name is\s+([A-Za-z][A-Za-z'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
-    re.compile(r"\bi am\s+([A-Za-z][A-Za-z'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
-    re.compile(r"\bi'm\s+([A-Za-z][A-Za-z'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
-    re.compile(r"\bcall me\s+([A-Za-z][A-Za-z'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
+    re.compile(r"\bmy name is\s+([A-Za-z][A-Za-z0-9'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
+    re.compile(r"\bi am\s+([A-Za-z][A-Za-z0-9'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
+    re.compile(r"\bi'm\s+([A-Za-z][A-Za-z0-9'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
+    re.compile(r"\bcall me\s+([A-Za-z][A-Za-z0-9'-]{0,30})(?:\s+and\b|[.,!?]|$)", re.I),
 ]
 
 NAME_QUESTION_PATTERNS = [

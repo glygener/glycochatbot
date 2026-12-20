@@ -17,6 +17,13 @@ class UserRecord:
     email: str | None
     created_at: str
     is_enabled: bool = True
+    account_type: str = "user"  # "user" or "browser" (see browser_username)
+
+
+def browser_username(browser_id: str) -> str:
+    """Account name for a browser id. Longer than the 32 characters /register allows, so it
+    can never clash with a registered username."""
+    return "browser_" + uuid.UUID(browser_id).hex
 
 
 def _format_ts(value) -> str:
@@ -34,6 +41,7 @@ def _row_to_user(row: dict) -> UserRecord:
         email=row["email"],
         created_at=_format_ts(row["created_at"]),
         is_enabled=bool(row.get("is_enabled", True)),
+        account_type=row.get("account_type") or "user",
     )
 
 
@@ -97,7 +105,8 @@ class UserStore:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT user_id, username, first_name, last_name, email, is_enabled, created_at
+                SELECT user_id, username, first_name, last_name, email, is_enabled, account_type,
+                       created_at
                 FROM users
                 WHERE username = %s
                 """,
@@ -111,7 +120,8 @@ class UserStore:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT user_id, username, first_name, last_name, email, is_enabled, created_at
+                SELECT user_id, username, first_name, last_name, email, is_enabled, account_type,
+                       created_at
                 FROM users
                 WHERE user_id = %s::uuid
                 """,
@@ -147,3 +157,34 @@ class UserStore:
                     """,
                     (now, user_id, browser_id),
                 )
+
+    def get_or_create_browser_user(self, browser_id: str) -> UserRecord:
+        """The account that owns a browser's chats when sign-in is skipped."""
+        username = browser_username(browser_id)
+        with connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                INSERT INTO users
+                    (user_id, username, first_name, last_name, email, is_enabled, account_type,
+                     created_at)
+                VALUES (%s::uuid, %s, 'Browser', 'user', NULL, TRUE, 'browser', %s)
+                ON CONFLICT (username) DO NOTHING
+                """,
+                (str(uuid.uuid4()), username, datetime.now(timezone.utc)),
+            )
+        user = self.get_by_username(username)
+        if user is None:  # pragma: no cover - the row was just inserted or already existed
+            raise RuntimeError("Could not create the browser account.")
+        return user
+
+    def is_browser_blocked(self, browser_id: str) -> bool:
+        """True when an administrator has turned off this browser id (is_active = FALSE)."""
+        with connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT is_active FROM browser_uuids WHERE browser_id = %s::uuid",
+                (browser_id,),
+            )
+            row = fetchone(cursor)
+        return row is not None and not row["is_active"]

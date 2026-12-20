@@ -1,4 +1,5 @@
-"""Register page — open manually at /register (not linked from login)."""
+"""Register page — open manually at /register (not linked from login). Only in login mode;
+in the sign-in-free modes it sends the browser to the home page."""
 
 from pathlib import Path
 
@@ -17,12 +18,22 @@ for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parent
 st.set_page_config(page_title="Register · GlyGen Chatbot", page_icon="🧬", layout="centered")
 
 
-@st.cache_resource
 def get_api_client() -> GlygenApiClient:
-    return GlygenApiClient()
+    # One client per browser tab: the client holds that tab's access token.
+    if "api_client" not in st.session_state:
+        st.session_state.api_client = GlygenApiClient()
+    return st.session_state.api_client
 
 
 client = get_api_client()
+try:
+    mode = client.access_mode()["mode"]
+except Exception:
+    mode = "login"  # the form below reports the error if the API is down
+if mode != "login":
+    # No accounts in the sign-in-free modes: /register is not a page there.
+    st.switch_page("app.py")
+
 signed_in = ensure_signed_in(client)
 
 st.title("Create an account")

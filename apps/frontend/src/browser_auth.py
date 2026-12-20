@@ -5,6 +5,10 @@ The browser stores only two values in localStorage:
 * ``glyco_username``: the signed-in username (removed on logout);
 * ``glyco_browser_id``: a random id for this browser, sent to the API on login.
 
+When the server's CHAT_ACCESS_MODE skips sign-in (``browser_history`` or ``single_chat``),
+only the browser id is used: ``ensure_browser_session`` exchanges it for a token, and no
+username is ever stored.
+
 The access token and user details stay in the server-side Streamlit session and are never
 written to the browser. On a refresh the stored username is sent to the login API again,
 which returns a fresh token, so the user stays signed in and their chats reload.
@@ -18,8 +22,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import uuid
+
 import streamlit as st
 import streamlit.components.v1 as components
+
+from client import ApiError
 
 _storage_component = components.declare_component(
     "glyco_browser_storage",
@@ -27,7 +35,19 @@ _storage_component = components.declare_component(
 )
 
 # Session keys cleared on logout.
-_AUTH_KEYS = ("access_token", "user", "session_id", "messages", "pending_username")
+_AUTH_KEYS = ("access_token", "user", "session_id", "messages", "pending_username", "access_error")
+
+# API answers that mean "you may not use the chatbot": shown as a message, not a login form.
+BLOCKING_CODES = ("user_disabled", "browser_blocked")
+
+
+def blocked(exc: Exception) -> bool:
+    return isinstance(exc, ApiError) and exc.code in BLOCKING_CODES
+
+
+def show_blocked(exc: ApiError) -> None:
+    """Remember an access error; the app shows it instead of the chat."""
+    st.session_state.access_error = {"code": exc.code, "message": exc.message}
 
 
 def _storage(op: str, username: str | None = None) -> dict[str, Any] | None:
@@ -118,8 +138,12 @@ def ensure_signed_in(client) -> bool:
         return False
     try:
         _sign_in(client, username)
-    except Exception:
-        # The stored user no longer exists or is disabled: forget it and ask again.
+    except Exception as exc:
+        if blocked(exc):
+            # Keep the stored username: once it is enabled again, a refresh signs in.
+            show_blocked(exc)
+            return False
+        # The stored user no longer exists: forget it and ask again.
         sign_out()
         st.rerun()
     return True
@@ -131,3 +155,34 @@ def session_expired(client) -> None:
         st.session_state.pop(key, None)
     client.set_token(None)
     st.session_state.storage_checked = False
+
+
+def ensure_browser_session(client) -> bool:
+    """Sign-in-free modes: get a token for this browser's id. False when access is blocked.
+
+    The browser id comes from localStorage. If storage is unavailable (for example a private
+    window that blocks it), a temporary id is used for this page only.
+    """
+    if st.session_state.get("access_error"):
+        return False
+    if st.session_state.get("access_token") and st.session_state.get("user"):
+        return True
+
+    if not st.session_state.get("browser_id"):
+        stored = _storage("get")
+        if stored is None:
+            st.caption("Loading…")
+            st.stop()
+        st.session_state.browser_id = stored.get("browser_id") or str(uuid.uuid4())
+
+    try:
+        result = client.browser_login(st.session_state.browser_id)
+    except Exception as exc:
+        if blocked(exc):
+            show_blocked(exc)
+            return False
+        raise
+    st.session_state.access_token = result["access_token"]
+    st.session_state.user = result["user"]
+    client.set_token(result["access_token"])
+    return True

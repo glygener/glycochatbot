@@ -1,11 +1,14 @@
 import logging
+import os
 
+import anyio.to_thread
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.routes import auth, chat, health, sessions, status
-from session.db import init_db
+from llm.pool import LLMBusy
+from session.db import PoolTimeout, get_pool, init_db
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,9 +23,42 @@ app = FastAPI(
 )
 
 
+def _api_threads() -> int:
+    try:
+        return max(1, int(os.getenv("API_THREADS", "100")))
+    except ValueError:
+        return 100
+
+
 @app.on_event("startup")
-def startup() -> None:
-    init_db()
+async def startup() -> None:
+    # Synchronous endpoints run in this thread pool (default 40). A chat request holds its
+    # thread while it waits for the LLM, so a bigger pool keeps quick requests (sign-in,
+    # chat list) from queueing behind slow answers. CPU-heavy search is capped separately
+    # (RAG_CPU_SLOTS) and database connections by DATABASE_POOL_SIZE.
+    anyio.to_thread.current_default_thread_limiter().total_tokens = _api_threads()
+    await anyio.to_thread.run_sync(init_db)
+    logger.info(
+        "request threads=%d, database pool size=%d",
+        _api_threads(),
+        get_pool().max_size,
+    )
+
+
+@app.on_event("shutdown")
+def shutdown() -> None:
+    get_pool().close_all()
+
+
+@app.exception_handler(PoolTimeout)
+@app.exception_handler(LLMBusy)
+async def pool_timeout(request: Request, exc: Exception) -> JSONResponse:
+    logger.warning("%s on %s %s", exc, request.method, request.url.path)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "The chatbot is very busy right now. Please try again in a moment."},
+        headers={"Retry-After": "5"},
+    )
 
 
 @app.exception_handler(Exception)

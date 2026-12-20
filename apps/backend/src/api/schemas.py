@@ -15,6 +15,15 @@ class LoginRequest(BaseModel):
     browser_id: str | None = None
 
 
+class BrowserLoginRequest(BaseModel):
+    browser_id: str = Field(min_length=1, max_length=64)
+
+
+class AccessModeResponse(BaseModel):
+    mode: str  # login | browser_history | single_chat
+    show_history: bool
+
+
 class UserResponse(BaseModel):
     user_id: str
     username: str
@@ -77,6 +86,9 @@ class HealthResponse(BaseModel):
     # None until the first background dependency check has finished.
     chroma_ready: bool | None = None
     database_ready: bool | None = None
+    # Live pool usage: database connections and LLM call slots (in_use / waiting / size).
+    database_pool: dict | None = None
+    llm_slots: dict | None = None
 
 
 class StatusResponse(BaseModel):

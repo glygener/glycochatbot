@@ -3,7 +3,15 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from browser_auth import ensure_signed_in, remember_login, session_expired, sign_out
+from browser_auth import (
+    blocked,
+    ensure_browser_session,
+    ensure_signed_in,
+    remember_login,
+    session_expired,
+    show_blocked,
+    sign_out,
+)
 from client import GlygenApiClient
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
@@ -18,10 +26,77 @@ st.set_page_config(
     layout="centered",
 )
 
+# Phones: keep the "Ask a question" box and its send button compact. The text stays at 16px
+# because iOS zooms the whole page when a smaller input gets focus.
+MOBILE_CSS = """
+<style>
+@media (max-width: 640px) {
+  [data-testid="stBottomBlockContainer"] {
+    padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+  }
+  [data-testid="stChatInput"] > div {
+    padding: 0.25rem 0.375rem 0.25rem 0.75rem;
+  }
+  [data-testid="stChatInput"] textarea {
+    font-size: 16px;
+    line-height: 1.3;
+    min-height: 2.25rem !important;
+    max-height: 6.5rem;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+  [data-testid="stChatInputSubmitButton"] {
+    width: 2rem;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0;
+  }
+  [data-testid="stChatInputSubmitButton"] svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+</style>
+"""
+st.markdown(MOBILE_CSS, unsafe_allow_html=True)
 
-@st.cache_resource
+# An unknown path such as /foo already opens this home page; hide Streamlit's "Page not found"
+# pop-up that comes with it. The app has no dialogs of its own (don't add st.dialog without
+# removing this).
+st.markdown('<style>[data-testid="stDialog"] { display: none !important; }</style>',
+            unsafe_allow_html=True)
+
+LOGIN = "login"
+BROWSER_HISTORY = "browser_history"
+SINGLE_CHAT = "single_chat"
+
+
 def get_api_client() -> GlygenApiClient:
-    return GlygenApiClient()
+    # One client per browser tab: the client holds that tab's access token.
+    if "api_client" not in st.session_state:
+        st.session_state.api_client = GlygenApiClient()
+    return st.session_state.api_client
+
+
+def get_access_mode(client: GlygenApiClient) -> str:
+    """The server's CHAT_ACCESS_MODE, asked once per page load."""
+    if "access_mode" not in st.session_state:
+        st.session_state.access_mode = client.access_mode()["mode"]
+    return st.session_state.access_mode
+
+
+def render_blocked() -> None:
+    error = st.session_state.access_error
+    st.title("GlyGen Chatbot")
+    if error.get("code") == "browser_blocked":
+        st.subheader("This browser is blocked")
+    else:
+        st.subheader("Your username is not enabled")
+    st.warning(error.get("message") or "Access to the chatbot is not available.")
+    if error.get("code") == "user_disabled" and st.session_state.get("access_mode") == LOGIN:
+        if st.button("Sign in with a different username", use_container_width=True):
+            sign_out()
+            st.rerun()
 
 
 def render_login(client: GlygenApiClient) -> None:
@@ -39,6 +114,9 @@ def render_login(client: GlygenApiClient) -> None:
         try:
             remember_login(client, username)
         except Exception as exc:
+            if blocked(exc):
+                show_blocked(exc)
+                st.rerun()
             st.error(str(exc))
         else:
             st.rerun()
@@ -55,10 +133,12 @@ def open_session(client: GlygenApiClient, session_id: str) -> None:
     load_history(client, session_id)
 
 
-def resolve_session_id(client: GlygenApiClient) -> str | None:
+def resolve_session_id(client: GlygenApiClient, mode: str) -> str | None:
     """Reuse current or latest existing session. Do not create empties here."""
     if st.session_state.get("session_id"):
         return st.session_state.session_id
+    if mode == SINGLE_CHAT:
+        return None  # one conversation per page load; it starts with the first question
 
     try:
         sessions = client.list_sessions()
@@ -84,19 +164,18 @@ def render_message(message: dict) -> None:
         st.markdown(message["content"])
 
 
-def render_chat(client: GlygenApiClient) -> None:
+def render_sidebar(client: GlygenApiClient, mode: str) -> None:
+    """Login mode: user, Log out, chats. browser_history: chats only. single_chat: none."""
+    if mode == SINGLE_CHAT:
+        return
     user = st.session_state.user
-
-    st.title(f"Hello, {user['first_name']}!")
-    # The internal backend URL (issue #43) is not shown to users.
-    st.caption(f"Signed in as @{user['username']}")
-
     with st.sidebar:
-        st.write(f"**{user['first_name']} {user['last_name']}**")
-        st.caption(f"@{user['username']}")
-        if st.button("Log out", use_container_width=True):
-            sign_out()
-            st.rerun()
+        if mode == LOGIN:
+            st.write(f"**{user['first_name']} {user['last_name']}**")
+            st.caption(f"@{user['username']}")
+            if st.button("Log out", use_container_width=True):
+                sign_out()
+                st.rerun()
 
         if st.button("New chat", use_container_width=True):
             session = client.create_session()
@@ -133,13 +212,27 @@ def render_chat(client: GlygenApiClient) -> None:
                         st.session_state.messages = []
                     st.rerun()
 
-    session_id = resolve_session_id(client)
+
+def render_chat(client: GlygenApiClient, mode: str) -> None:
+    user = st.session_state.user
+
+    if mode == LOGIN:
+        st.title(f"Hello, {user['first_name']}!")
+        # The internal backend URL (issue #43) is not shown to users.
+        st.caption(f"Signed in as @{user['username']}")
+    else:
+        st.title("GlyGen Chatbot")
+        st.caption("Ask a question about Essentials of Glycobiology.")
+
+    render_sidebar(client, mode)
+
+    session_id = resolve_session_id(client, mode)
 
     if session_id and "messages" not in st.session_state:
         load_history(client, session_id)
 
     messages = st.session_state.get("messages") or []
-    if not session_id:
+    if not session_id and mode != SINGLE_CHAT:
         st.info("Click **New chat** to start, or pick a chat in the sidebar.")
     else:
         for message in messages:
@@ -159,6 +252,9 @@ def render_chat(client: GlygenApiClient) -> None:
             try:
                 result = client.chat(session_id, question)
             except Exception as exc:
+                if blocked(exc):
+                    show_blocked(exc)
+                    st.rerun()
                 st.error(f"Something went wrong: {exc}")
                 st.stop()
 
@@ -171,19 +267,47 @@ def render_chat(client: GlygenApiClient) -> None:
 
 def main() -> None:
     client = get_api_client()
+    try:
+        mode = get_access_mode(client)
+    except Exception:
+        st.title("GlyGen Chatbot")
+        st.error("The chatbot is not available right now. Please try again in a few minutes.")
+        return
 
-    if not ensure_signed_in(client):
+    if mode == LOGIN:
+        signed_in = ensure_signed_in(client)
+    else:
+        signed_in = ensure_browser_session(client)
+    if st.session_state.get("access_error"):
+        render_blocked()
+        return
+    if not signed_in:
         render_login(client)
         return
 
     client.set_token(st.session_state.access_token)
     try:
         st.session_state.user = client.me()
-    except Exception:
-        # Token rejected (expired or revoked): sign in again with the stored username.
-        session_expired(client)
+    except Exception as exc:
+        if blocked(exc):
+            # Turned off since the last request: show why instead of the chat.
+            show_blocked(exc)
+            st.rerun()
+        if st.session_state.get("reauth_failed"):
+            # A fresh token was rejected too: stop instead of retrying in a loop.
+            st.title("GlyGen Chatbot")
+            st.error("The chatbot is not available right now. Please try again in a few minutes.")
+            return
+        st.session_state.reauth_failed = True
+        if mode == LOGIN:
+            # Token rejected (expired or revoked): sign in again with the stored username.
+            session_expired(client)
+        else:
+            for key in ("access_token", "user"):
+                st.session_state.pop(key, None)
         st.rerun()
-    render_chat(client)
+    st.session_state.pop("reauth_failed", None)
+    render_chat(client, mode)
 
 
 if __name__ == "__main__":

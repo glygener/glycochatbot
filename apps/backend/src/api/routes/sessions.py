@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 
+from api import access
 from api.auth import get_current_user
 from api.dependencies import get_session_store
 from api.schemas import (
@@ -21,6 +22,8 @@ def create_session(user: UserRecord = Depends(get_current_user)) -> SessionCreat
 
 @router.get("", response_model=list[SessionSummaryResponse])
 def list_sessions(user: UserRecord = Depends(get_current_user)) -> list[SessionSummaryResponse]:
+    if not access.shows_history():
+        return []  # single_chat: past chats are kept but never shown
     store = get_session_store()
     return [
         SessionSummaryResponse(

@@ -213,7 +213,45 @@ GROQ_API_KEY=gsk_your_groq_key_here
 OPENAI_API_KEY=sk_your_openai_key_here
 LLM_OPTION=free
 GLYGEN_API_URL=http://127.0.0.1:8000
+# How users reach the chat (issue #36). Use the number or the name:
+#   0 = login           - sign in with a username; chats follow the username (default)
+#   1 = browser_history - no sign-in; chats are kept per browser and shown after a refresh
+#   2 = single_chat     - no sign-in and no history; a refresh starts an empty chat
+# Example: CHAT_ACCESS_MODE=1 and CHAT_ACCESS_MODE=browser_history mean the same.
+CHAT_ACCESS_MODE=login
+
+# Pools and concurrency (optional). Remove a line to use the default in
+# docker-compose.app.yml (the values below are those defaults).
+API_THREADS=100
+DATABASE_POOL_SIZE=20
+DATABASE_POOL_TIMEOUT=10
+DATABASE_POOL_MAX_LIFETIME=1800
+RAG_CPU_SLOTS=4
+RAG_SEARCH_THREADS=16
+LLM_MAX_CONCURRENCY=32
+LLM_SLOT_TIMEOUT=60
+LLM_MAX_CONNECTIONS=100
+BACKEND_WORKERS=1
+POSTGRES_MAX_CONNECTIONS=200
+GLYGEN_API_POOL_SIZE=100
 ```
+
+`CHAT_ACCESS_MODE` chooses how users reach the chat. Set either the number or the name:
+
+| Number | Name | Sign-in | Past chats |
+|--------|------|---------|------------|
+| `0` | `login` (default) | Username | Kept per user, shown in the sidebar |
+| `1` | `browser_history` | None | Kept per browser, shown after a refresh |
+| `2` | `single_chat` | None | None: one conversation; a refresh starts an empty chat |
+
+`CHAT_ACCESS_MODE=1` and `CHAT_ACCESS_MODE=browser_history` mean the same. An unknown value
+falls back to `login`. See [docs/auth-sessions.md](docs/auth-sessions.md).
+
+The pool settings control how many database connections, request threads, CPU search
+slots and LLM calls the backend uses at once. The defaults suit one server; a value set in
+`.env` overrides the default in `docker-compose.app.yml`. What each one does is listed in
+[Configuration Reference](#configuration-reference); how to size them for more users is in
+[docs/pools.md](docs/pools.md).
 
 ### Step 5 — Add the textbook PDF
 
@@ -300,6 +338,10 @@ Edit `.env` with keys from:
 
 - [HuggingFace tokens](https://huggingface.co/settings/tokens)
 - [Groq API keys](https://console.groq.com/keys)
+
+The access mode and the pool settings in `.env` are optional: compose uses its own defaults
+for any that are missing (see [Step 4](#step-4--get-api-keys-and-create-env) and
+[Configuration Reference](#configuration-reference)).
 
 Place the PDF at project root:
 
@@ -510,6 +552,26 @@ glycochatbot/
 | `CORPUS_FILE` | No | Docker ingest | File name of the textbook under the project root (default `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf`) |
 | `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_FILE`) |
 | `DATA_DIR` | Docker app | Backend | SQLite / data directory |
+| `DATABASE_URL` | Set by compose | Backend | Postgres connection URL (local default `postgresql://glyco:glyco@127.0.0.1:5433/glycochat`) |
+| `AUTH_SECRET` | Yes in production | Backend | Secret that signs sign-in tokens; set a long random value |
+| `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history` or `2` / `single_chat` (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
+
+**Pools and concurrency** (all optional; a value in `.env` overrides the compose default — see [`docs/pools.md`](docs/pools.md)):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `API_THREADS` | `100` | Threads that run API requests; a chat holds one while it waits for the LLM |
+| `DATABASE_POOL_SIZE` | `20` | Postgres connections kept open and reused, per backend process |
+| `DATABASE_POOL_TIMEOUT` | `10` | Seconds a request waits for a free connection before HTTP 503 ("very busy") |
+| `DATABASE_POOL_MAX_LIFETIME` | `1800` | Seconds before a pooled connection is closed and replaced |
+| `RAG_CPU_SLOTS` | `4` | Questions searched/reranked at once; others wait their turn (CPU-bound) |
+| `RAG_SEARCH_THREADS` | `16` | Threads for sub-question searches |
+| `LLM_MAX_CONCURRENCY` | `32` | LLM calls running at once; keep under your provider's rate limit |
+| `LLM_SLOT_TIMEOUT` | `60` | Seconds a call waits for a free LLM slot before HTTP 503 |
+| `LLM_MAX_CONNECTIONS` | `100` | Keep-alive HTTPS connections to OpenAI, shared by all model clients |
+| `BACKEND_WORKERS` | `1` | uvicorn processes; each loads its own models (~1.3 GB) and pools |
+| `POSTGRES_MAX_CONNECTIONS` | `200` | Postgres connection limit; keep above `BACKEND_WORKERS` × `DATABASE_POOL_SIZE` + 10 |
+| `GLYGEN_API_POOL_SIZE` | `100` | Keep-alive connections from the Streamlit UI to the backend |
 
 See [`docs/choose-llm.md`](docs/choose-llm.md) for the JSON catalog and prompt folders.
 
