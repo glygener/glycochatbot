@@ -71,6 +71,7 @@ class IngestionConfig:
             project_root=project_root,
             pdf_path=resolved_pdf,
             chroma_dir=data_dir / "chroma",
+            collection_name=os.getenv("CHROMA_COLLECTION", "glyco_corpus"),
             embedding_model=ingest.embedding_model,
             chunk_size=ingest.chunk_size,
             chunk_overlap=ingest.chunk_overlap,

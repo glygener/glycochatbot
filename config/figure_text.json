@@ -1,0 +1,6 @@
+{
+  "note": "Text for figures whose content exists only as an image in the PDF. Ingestion adds each entry as its own chunk in the chapter and section where the figure's caption appears. Write only what the figure shows; the key is the figure number as printed (FIGURE 2.4.).",
+  "figures": {
+    "2.4": "Figure 2.4 shows the structures of the nine common monosaccharides found in vertebrates: D-glucose (Glc), N-acetyl-D-glucosamine (GlcNAc), D-galactose (Gal), N-acetyl-D-galactosamine (GalNAc), D-mannose (Man), D-xylose (Xyl), D-glucuronic acid (GlcA), L-fucose (Fuc), and N-acetylneuraminic acid (NeuAc). N-Acetylneuraminic acid is the most common form of sialic acid."
+  }
+}

@@ -30,6 +30,7 @@ class RAGConfig:
         return cls(
             project_root=project_root,
             chroma_dir=data_dir / "chroma",
+            collection_name=os.getenv("CHROMA_COLLECTION", "glyco_corpus"),
             llm=llm,
             embedding_model=ingest.embedding_model,
             reranker_model=ingest.reranker_model,

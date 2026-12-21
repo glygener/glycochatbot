@@ -11,7 +11,8 @@ from rag.chroma_store import load_vectorstore
 from rag.config import RAGConfig
 from rag.context_builder import build_context
 from rag.gate import RetrievalGate
-from rag.generator import AnswerGenerator
+from rag.generator import AnswerGenerator, requested_count
+from rag.overlap import trim_overlaps
 from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
@@ -24,6 +25,9 @@ NOT_FOUND_ANSWER = (
     "I could not find sufficient information in the textbook to answer this question. "
     "Try naming the specific glycan class, enzyme, organism, or disease you are asking about."
 )
+
+
+LIST_ITEM_CANDIDATES = 5  # candidates per item search for "list N items" questions
 
 
 def _env_int(name: str, default: int) -> int:
@@ -114,7 +118,23 @@ class RAGPipeline:
             # Planned only after the refusal check, so refused questions make no LLM call.
             plan_text = routing_text if condense and routing_text else (question or query)
             sub_queries = self.generator.plan_queries(plan_text)
-            docs = docs + self._sub_query_chunks(sub_queries, routed, docs, score_of)
+            items = requested_count(plan_text)
+            if items:
+                # One search per expected item: each adds its best new chunk, so every
+                # item can bring its own supporting passage.
+                # Each item search keeps one chunk, so a few book-wide candidates are
+                # enough (fewer passages for the reranker to score).
+                extra = self._sub_query_chunks(
+                    sub_queries, [], docs, score_of,
+                    per_query=1, max_extra=max(self.config.max_extra_chunks, items),
+                    candidates=LIST_ITEM_CANDIDATES,
+                )
+            else:
+                extra = self._sub_query_chunks(sub_queries, routed, docs, score_of)
+            docs = docs + extra
+        # Text shared by two chunks (chunk overlap, repeated passages) is shown once.
+        docs, origin = trim_overlaps(docs)
+        score_of = {id(doc): score_of.get(id(origin[id(doc)]), float("-inf")) for doc in docs}
         context = build_context(docs, self.catalog)
         response = self.generator.generate(question or query, context, history)
         response = self._validate(self._with_inline_sources(response), len(docs))
@@ -136,6 +156,9 @@ class RAGPipeline:
         routed: list[int],
         have: list[Document],
         score_of: dict[int, float] | None = None,
+        per_query: int | None = None,
+        max_extra: int | None = None,
+        candidates: int | None = None,
     ) -> list[Document]:
         """The best new chunks for each part of the question.
 
@@ -144,6 +167,8 @@ class RAGPipeline:
         part is searched on its own and its best ``sub_query_chunks`` chunks not already
         shown are added, at most ``max_extra_chunks`` in all, after the main results.
         """
+        take = per_query or self.config.sub_query_chunks
+        cap = max_extra or self.config.max_extra_chunks
         seen = {doc.page_content.strip() for doc in have}
         extra: list[Document] = []
         texts = [self.query_processor.process(q) for q in sub_queries]
@@ -151,7 +176,7 @@ class RAGPipeline:
         def search(text: str) -> list[Document]:
             try:
                 return self.retriever.retrieve(
-                    text, routed_chapters=routed, k=self.config.sub_query_candidates
+                    text, routed_chapters=routed, k=candidates or self.config.sub_query_candidates
                 )
             except Exception:  # a failed part must not break the answer
                 logger.exception("Sub-query search failed for %r", text)
@@ -167,7 +192,7 @@ class RAGPipeline:
                 logger.exception("Sub-query reranking failed")
                 return []
         for ranked in ranked_lists:
-            for doc, score in ranked[: self.config.sub_query_chunks]:
+            for doc, score in ranked[:take]:
                 key = doc.page_content.strip()
                 if key not in seen:
                     seen.add(key)
@@ -177,9 +202,9 @@ class RAGPipeline:
         logger.info(
             "sub_queries=%s added=%s",
             sub_queries,
-            [d.metadata.get("chapter_number") for d in extra[: self.config.max_extra_chunks]],
+            [d.metadata.get("chapter_number") for d in extra[:cap]],
         )
-        return extra[: self.config.max_extra_chunks]
+        return extra[:cap]
 
     @staticmethod
     def _with_inline_sources(response: RAGResponse) -> RAGResponse:

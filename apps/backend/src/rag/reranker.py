@@ -4,6 +4,7 @@ import threading
 from langchain_core.documents import Document
 
 from rag.config import RAGConfig
+from rag.overlap import drop_near_duplicates
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +102,8 @@ class BGEReranker:
                 for doc, score in scored
             ]
         scored.sort(key=lambda item: item[1], reverse=True)
+        # A chunk that mostly repeats a better one would waste a slot (rag/overlap.py).
+        scored = drop_near_duplicates(scored)
         return _diversify(scored, self.config.top_k_rerank, self.config.max_chunks_per_chapter)
 
     @property

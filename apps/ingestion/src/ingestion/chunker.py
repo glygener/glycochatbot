@@ -1,3 +1,7 @@
+import json
+import re
+from pathlib import Path
+
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -40,6 +44,9 @@ def chunk_documents(
             captions=getattr(config, "captions", "inline"),
             drop_back_matter=getattr(config, "drop_back_matter", True),
         )
+    documents = documents + figure_text_documents(
+        documents, load_figure_text(getattr(config, "project_root", None))
+    )
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,
@@ -61,3 +68,33 @@ def chunk_documents(
 def _strip_running_header(text: str) -> str:
     lines = [line for line in text.splitlines() if line.strip() != _RUNNING_HEADER]
     return "\n".join(lines)
+
+
+def load_figure_text(project_root: Path | None) -> dict[str, str]:
+    """Figure descriptions from config/figure_text.json ({} when the file is absent)."""
+    if project_root is None:
+        return {}
+    path = Path(project_root) / "config" / "figure_text.json"
+    if not path.exists():
+        return {}
+    return dict(json.loads(path.read_text()).get("figures", {}))
+
+
+def figure_text_documents(documents: list[Document], figures: dict[str, str]) -> list[Document]:
+    """One document per described figure, placed where the figure's caption is.
+
+    Some figures (for example the list of common monosaccharides in Figure 2.4) carry
+    information that appears only in the image. Their description is added as its own
+    document with the metadata (chapter, section, page) of the text holding the caption.
+    """
+    out = []
+    for number, text in figures.items():
+        caption = re.compile(rf"FIGURE\s+{re.escape(number)}\.\s")
+        home = next((doc for doc in documents if caption.search(doc.page_content)), None)
+        if home is None:
+            continue
+        metadata = dict(home.metadata)
+        metadata["content_type"] = "figure_text"
+        metadata["figure"] = number
+        out.append(Document(page_content=text, metadata=metadata))
+    return out

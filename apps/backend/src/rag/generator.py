@@ -38,10 +38,55 @@ PLAN_PROMPT = ChatPromptTemplate.from_messages([
         "textbook search can find every part. If the question asks why or how, or asks to "
         "explain, make one query about the underlying rule, definition, or mechanism. Use "
         "the textbook's terms. Do not answer it. "
+        "If the question asks for a number of items (for example \"the nine most common "
+        "monosaccharides\" or \"four classes of\"), instead make one query per item you "
+        "expect, each naming that item by its full name and abbreviation together with the "
+        "question's topic, for example \"N-acetylgalactosamine (GalNAc) vertebrate "
+        "glycans\". These are search terms only, used to find each item in the textbook. "
         "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}",
     ),
     ("human", "QUESTION:\n{question}"),
 ])
+_NUMBER_WORDS = {
+    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}
+_COUNT_RE = re.compile(
+    r"\b(" + "|".join(_NUMBER_WORDS) + r"|\d{1,2})\s+(?:[\w-]+\s+){0,4}?"
+    r"(?:types?|kinds?|classes|families|forms|steps|stages|examples|monosaccharides|sugars|"
+    r"enzymes|residues|receptors|building blocks|components|features|functions|roles|"
+    r"mechanisms|groups|categories|ways|parts|members|glycans|lectins)\b",
+    re.I,
+)
+MAX_LIST_QUERIES = 10
+
+
+def requested_count(question: str) -> int:
+    """How many items a question asks for ("the nine most common monosaccharides" -> 9).
+
+    0 when it names no number of items. Capped at MAX_LIST_QUERIES.
+    """
+    match = _COUNT_RE.search(question or "")
+    if not match:
+        return 0
+    word = match.group(1).lower()
+    count = int(word) if word.isdigit() else _NUMBER_WORDS[word]
+    return min(count, MAX_LIST_QUERIES) if count >= 2 else 0
+
+
+SAFETY_BLOCK_ANSWER = (
+    "Sorry, I can't answer that question as it is worded. Please try rephrasing it, "
+    "for example by asking about the underlying glycobiology concept."
+)
+# Error codes the model provider uses when its safety filter rejects a request.
+SAFETY_BLOCK_CODES = ("bio_policy", "content_policy_violation", "content_filter")
+
+
+def _is_safety_block(exc: Exception) -> bool:
+    code = str(getattr(exc, "code", "") or "")
+    return code in SAFETY_BLOCK_CODES or any(c in str(exc) for c in SAFETY_BLOCK_CODES)
+
+
 FORMAT_ERROR_ANSWER = (
     "Sorry, I could not put together a well-formed answer for that question. "
     "Please try asking it again, or rephrase it."
@@ -83,7 +128,21 @@ class AnswerGenerator:
         })
         last_content = ""
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            message = self._invoke(messages)
+            try:
+                message = self._invoke(messages)
+            except Exception as exc:
+                if not _is_safety_block(exc):
+                    raise
+                # The provider's safety filter refused the request: answer politely
+                # instead of failing with a 500.
+                logger.warning("LLM request refused by the provider's safety filter: %s", exc)
+                return RAGResponse(
+                    answer=SAFETY_BLOCK_ANSWER,
+                    confidence="insufficient",
+                    in_scope=False,
+                    sources=[],
+                    refusal_reason="The language model provider declined this request.",
+                )
             last_content = self._content_text(message)
             raw = self._message_text(message)
             try:
@@ -124,6 +183,8 @@ class AnswerGenerator:
         limit = self.config.sub_queries
         if limit <= 0:
             return []
+        # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
+        limit = max(limit, requested_count(question))
         messages = PLAN_PROMPT.invoke({"question": question, "limit": max(2, limit)})
         try:
             with llm_slot():
