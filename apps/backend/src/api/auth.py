@@ -7,6 +7,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from api import access
+from session.owner import ChatOwner
 from session.users import UserRecord, UserStore
 
 ALGORITHM = "HS256"
@@ -18,15 +19,21 @@ def auth_secret() -> str:
     return os.getenv("AUTH_SECRET", "glycochat-dev-secret-change-me-32b")
 
 
-def create_access_token(user: UserRecord, browser_id: str | None = None) -> str:
+def create_access_token(user: UserRecord | None, browser_id: str | None = None) -> str:
+    """Token for a signed-in user, or (``user=None``, browser modes) for a browser."""
+    now = datetime.now(timezone.utc)
     payload = {
-        "sub": user.user_id,
-        "username": user.username,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
-        "exp": datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS),
-        "iat": datetime.now(timezone.utc),
+        "exp": now + timedelta(hours=TOKEN_HOURS),
+        "iat": now,
+        "mode": access.access_mode(),
     }
+    if user is not None:
+        payload |= {
+            "sub": user.user_id,
+            "username": user.username,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+        }
     if browser_id:
         # Lets every request re-check whether this browser has been blocked.
         payload["bid"] = browser_id
@@ -40,28 +47,39 @@ def decode_token(token: str) -> dict:
         raise HTTPException(status_code=401, detail="Invalid or expired token.") from exc
 
 
-def check_access(user: UserRecord, browser_id: str | None, store: UserStore) -> None:
+def check_access(user: UserRecord | None, browser_id: str | None, store: UserStore) -> None:
     """Raise a 403 when the browser id or the username has been turned off."""
-    if browser_id and store.is_browser_blocked(browser_id):
+    if browser_id and store.browser_active(browser_id) is False:
         raise access.browser_blocked(browser_id)
-    if not user.is_enabled:
-        if user.account_type == "browser" and browser_id:
-            raise access.browser_blocked(browser_id)
+    if user is not None and not user.is_enabled:
         raise access.user_disabled(user.username)
 
 
-def get_current_user(
+def get_current_owner(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
-) -> UserRecord:
+) -> ChatOwner:
+    """Who is asking: the signed-in user, or the browser when the server skips sign-in.
+
+    A token from another access mode is refused, so changing CHAT_ACCESS_MODE takes effect at
+    once; the UI then signs in again the way the new mode needs.
+    """
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(status_code=401, detail="Authentication required.")
     payload = decode_token(credentials.credentials)
-    user_id = payload.get("sub")
-    if not user_id:
-        raise HTTPException(status_code=401, detail="Invalid token payload.")
+    user_id, browser_id = payload.get("sub"), payload.get("bid")
+    mode = access.access_mode()
+    if payload.get("mode", access.LOGIN) != mode:  # tokens from before "mode" were for login
+        raise HTTPException(status_code=401, detail="Please reload the page.")
     store = UserStore()
-    user = store.get_by_id(str(user_id))
-    if user is None:
-        raise HTTPException(status_code=401, detail="User not found.")
-    check_access(user, payload.get("bid"), store)
-    return user
+    if access.uses_login(mode):
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Please sign in.")
+        user = store.get_by_id(str(user_id))
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found.")
+        check_access(user, browser_id, store)
+        return ChatOwner(mode, user=user, browser_id=browser_id)
+    if user_id or not browser_id or store.browser_active(browser_id) is None:
+        raise HTTPException(status_code=401, detail="Please reload the page.")
+    check_access(None, browser_id, store)
+    return ChatOwner(mode, browser_id=browser_id)

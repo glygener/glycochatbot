@@ -1,0 +1,139 @@
+{
+ "test": "chat",
+ "levels": [
+  1,
+  5,
+  10,
+  20
+ ],
+ "results": [
+  {
+   "concurrency": 1,
+   "requests": 1,
+   "ok": 1,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 6.617,
+   "p95_s": 6.617,
+   "max_s": 6.617,
+   "throughput_rps": 0.15,
+   "wall_s": 6.62,
+   "pg_conn_max": 1,
+   "backend_threads_max": 153,
+   "containers_after": {
+    "backend": {
+     "cpu": "0.18%",
+     "mem": "1.37GiB"
+    },
+    "streamlit": {
+     "cpu": "0.58%",
+     "mem": "67.32MiB"
+    },
+    "postgres": {
+     "cpu": "1.24%",
+     "mem": "35.9MiB"
+    },
+    "chromadb": {
+     "cpu": "0.21%",
+     "mem": "263.7MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 5,
+   "requests": 5,
+   "ok": 5,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 10.476,
+   "p95_s": 11.07,
+   "max_s": 11.07,
+   "throughput_rps": 0.45,
+   "wall_s": 11.08,
+   "pg_conn_max": 2,
+   "backend_threads_max": 262,
+   "containers_after": {
+    "backend": {
+     "cpu": "0.13%",
+     "mem": "1.815GiB"
+    },
+    "streamlit": {
+     "cpu": "0.41%",
+     "mem": "67.32MiB"
+    },
+    "postgres": {
+     "cpu": "0.02%",
+     "mem": "35.8MiB"
+    },
+    "chromadb": {
+     "cpu": "0.16%",
+     "mem": "266.6MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 10,
+   "requests": 10,
+   "ok": 10,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 9.998,
+   "p95_s": 29.84,
+   "max_s": 29.84,
+   "throughput_rps": 0.34,
+   "wall_s": 29.85,
+   "pg_conn_max": 6,
+   "backend_threads_max": 342,
+   "containers_after": {
+    "backend": {
+     "cpu": "0.21%",
+     "mem": "1.434GiB"
+    },
+    "streamlit": {
+     "cpu": "0.66%",
+     "mem": "67.32MiB"
+    },
+    "postgres": {
+     "cpu": "0.03%",
+     "mem": "35.95MiB"
+    },
+    "chromadb": {
+     "cpu": "0.25%",
+     "mem": "233MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 20,
+   "requests": 20,
+   "ok": 20,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 15.78,
+   "p95_s": 21.628,
+   "max_s": 22.372,
+   "throughput_rps": 0.89,
+   "wall_s": 22.38,
+   "pg_conn_max": 11,
+   "backend_threads_max": 502,
+   "containers_after": {
+    "backend": {
+     "cpu": "0.14%",
+     "mem": "1.75GiB"
+    },
+    "streamlit": {
+     "cpu": "0.45%",
+     "mem": "67.32MiB"
+    },
+    "postgres": {
+     "cpu": "1.42%",
+     "mem": "35.9MiB"
+    },
+    "chromadb": {
+     "cpu": "4.30%",
+     "mem": "228.5MiB"
+    }
+   }
+  }
+ ]
+}

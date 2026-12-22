@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from session.db import connect, fetchall, fetchone, init_db
+from session.owner import ChatOwner
+from session.tokens import count_tokens
 
 
 def _utc_now():
@@ -27,8 +29,6 @@ class SessionSummary:
 class SessionRecord:
     id: str
     created_at: str
-    user_display_name: str | None
-    user_id: str | None = None
     title: str | None = None
 
 
@@ -38,16 +38,16 @@ class MessageRecord:
     session_id: str
     role: str
     content: str
-    question_type: str | None
     citations_json: str | None
     created_at: str
+    token_count: int = 0
 
 
 class SessionStore:
     def __init__(self) -> None:
         init_db()
 
-    def create_session(self, user_id: str) -> SessionRecord:
+    def create_session(self, owner: ChatOwner) -> SessionRecord:
         session_id = str(uuid.uuid4())
         created_at = _utc_now()
         with connect() as conn:
@@ -55,86 +55,70 @@ class SessionStore:
             cursor.execute(
                 """
                 INSERT INTO chat_sessions
-                    (session_id, user_id, title, user_display_name, is_active, created_at)
-                VALUES (%s::uuid, %s::uuid, %s, NULL, TRUE, %s)
+                    (session_id, user_id, browser_id, access_mode, title, is_active, created_at)
+                VALUES (
+                    %s::uuid, %s::uuid,
+                    (SELECT browser_id FROM browser_uuids WHERE browser_id = %s::uuid),
+                    %s, %s, TRUE, %s
+                )
                 """,
-                (session_id, user_id, "New chat", created_at),
+                (session_id, owner.user_id, owner.browser_id, owner.access_mode, "New chat",
+                 created_at),
             )
-        return SessionRecord(
-            id=session_id,
-            created_at=_format_ts(created_at),
-            user_display_name=None,
-            user_id=user_id,
-            title="New chat",
-        )
+        return SessionRecord(id=session_id, created_at=_format_ts(created_at), title="New chat")
 
-    def get_session(self, session_id: str, user_id: str | None = None) -> SessionRecord | None:
-        query = """
-            SELECT session_id, user_id, title, user_display_name, created_at, is_active
-            FROM chat_sessions
-            WHERE session_id = %s::uuid AND is_active = TRUE
-        """
-        params: list = [session_id]
-        if user_id is not None:
-            query += " AND user_id = %s::uuid"
-            params.append(user_id)
-
+    def get_session(self, session_id: str, owner: ChatOwner) -> SessionRecord | None:
+        condition, values = owner.where("chat_sessions")
         with connect() as conn:
             cursor = conn.cursor()
-            cursor.execute(query, params)
+            cursor.execute(
+                f"""
+                SELECT session_id, title, created_at
+                FROM chat_sessions
+                WHERE session_id = %s::uuid AND is_active = TRUE AND {condition}
+                """,
+                [session_id, *values],
+            )
             row = fetchone(cursor)
         if row is None:
             return None
         return SessionRecord(
             id=str(row["session_id"]),
             created_at=_format_ts(row["created_at"]),
-            user_display_name=row["user_display_name"],
-            user_id=str(row["user_id"]),
             title=row["title"],
         )
 
-    def delete_session(self, session_id: str, user_id: str) -> bool:
+    def delete_session(self, session_id: str, owner: ChatOwner) -> bool:
+        condition, values = owner.where("chat_sessions")
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                """
+                f"""
                 UPDATE chat_sessions
                 SET is_active = FALSE, ended_at = NOW()
-                WHERE session_id = %s::uuid AND user_id = %s::uuid AND is_active = TRUE
+                WHERE session_id = %s::uuid AND is_active = TRUE AND {condition}
                 """,
-                (session_id, user_id),
+                [session_id, *values],
             )
             return cursor.rowcount > 0
-
-    def update_display_name(self, session_id: str, name: str) -> None:
-        with connect() as conn:
-            cursor = conn.cursor()
-            cursor.execute(
-                """
-                UPDATE chat_sessions
-                SET user_display_name = %s
-                WHERE session_id = %s::uuid
-                """,
-                (name, session_id),
-            )
 
     def add_message(
         self,
         session_id: str,
         role: str,
         content: str,
-        question_type: str | None = None,
         citations: list | None = None,
     ) -> MessageRecord:
         message_id = str(uuid.uuid4())
         created_at = _utc_now()
         citations_json = json.dumps(citations) if citations else None
+        token_count = count_tokens(content)
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
                 INSERT INTO messages
-                    (message_id, session_id, role, content, question_type, citations_json, created_at)
+                    (message_id, session_id, role, content, token_count, citations_json, created_at)
                 VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s)
                 """,
                 (
@@ -142,7 +126,7 @@ class SessionStore:
                     session_id,
                     role,
                     content,
-                    question_type,
+                    token_count,
                     citations_json,
                     created_at,
                 ),
@@ -162,9 +146,9 @@ class SessionStore:
             session_id=session_id,
             role=role,
             content=content,
-            question_type=question_type,
             citations_json=citations_json,
             created_at=_format_ts(created_at),
+            token_count=token_count,
         )
 
     def get_messages(self, session_id: str) -> list[MessageRecord]:
@@ -172,7 +156,7 @@ class SessionStore:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT message_id, session_id, role, content, question_type,
+                SELECT message_id, session_id, role, content, token_count,
                        citations_json, created_at
                 FROM messages
                 WHERE session_id = %s::uuid
@@ -187,9 +171,9 @@ class SessionStore:
                 session_id=str(row["session_id"]),
                 role=row["role"],
                 content=row["content"],
-                question_type=row["question_type"],
                 citations_json=row["citations_json"],
                 created_at=_format_ts(row["created_at"]),
+                token_count=row["token_count"],
             )
             for row in rows
         ]
@@ -201,11 +185,14 @@ class SessionStore:
             if message.role == "user"
         ]
 
-    def list_sessions(self, user_id: str, limit: int = 30) -> list[SessionSummary]:
+    def list_sessions(self, owner: ChatOwner, limit: int = 30) -> list[SessionSummary]:
+        """The owner's chats, the one they last wrote in first (a new, empty chat counts from
+        when it was created). Opening a chat does not move it."""
+        condition, values = owner.where("s")
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
-                """
+                f"""
                 SELECT s.session_id, s.created_at, s.title,
                        (
                            SELECT m.content
@@ -215,11 +202,18 @@ class SessionStore:
                            LIMIT 1
                        ) AS first_user_message
                 FROM chat_sessions s
-                WHERE s.user_id = %s::uuid AND s.is_active = TRUE
-                ORDER BY s.created_at DESC
+                WHERE {condition} AND s.is_active = TRUE
+                ORDER BY COALESCE(
+                    (
+                        SELECT MAX(m.created_at)
+                        FROM messages m
+                        WHERE m.session_id = s.session_id AND m.role = 'user'
+                    ),
+                    s.created_at
+                ) DESC
                 LIMIT %s
                 """,
-                (user_id, limit),
+                [*values, limit],
             )
             rows = fetchall(cursor)
 

@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 
 from api import access
-from api.auth import check_access, create_access_token, get_current_user
+from api.auth import check_access, create_access_token, get_current_owner
 from api.schemas import (
     AccessModeResponse,
     AuthResponse,
@@ -12,12 +12,16 @@ from api.schemas import (
     RegisterRequest,
     UserResponse,
 )
+from session.browser_info import describe_browser
+from session.owner import ChatOwner
 from session.users import UserRecord, UserStore
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 
 
-def _user_response(user: UserRecord) -> UserResponse:
+def _user_response(user: UserRecord | None) -> UserResponse:
+    if user is None:
+        return UserResponse()  # browser modes: nobody is signed in
     return UserResponse(
         user_id=user.user_id,
         username=user.username,
@@ -28,7 +32,7 @@ def _user_response(user: UserRecord) -> UserResponse:
     )
 
 
-def _auth_response(user: UserRecord, browser_id: str | None = None) -> AuthResponse:
+def _auth_response(user: UserRecord | None, browser_id: str | None = None) -> AuthResponse:
     return AuthResponse(
         access_token=create_access_token(user, browser_id),
         user=_user_response(user),
@@ -46,8 +50,11 @@ def mode() -> AccessModeResponse:
 def register(request: RegisterRequest) -> AuthResponse:
     if not access.uses_login():
         raise access.login_off()
+    store = UserStore()
+    browser_id = _known_browser_id(request.browser_id)
+    check_access(None, browser_id, store)  # before the account is created
     try:
-        user = UserStore().register(
+        user = store.register(
             username=request.username,
             first_name=request.first_name,
             last_name=request.last_name,
@@ -55,7 +62,11 @@ def register(request: RegisterRequest) -> AuthResponse:
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return _auth_response(user)
+    if browser_id:
+        store.touch_browser(
+            browser_id, user.user_id, browser_info=describe_browser(request.user_agent)
+        )
+    return _auth_response(user, browser_id)
 
 
 @router.post("/login", response_model=AuthResponse)
@@ -64,13 +75,14 @@ def login(request: LoginRequest) -> AuthResponse:
         raise access.login_off()
     store = UserStore()
     user = store.get_by_username(request.username)
-    if user is None or user.account_type != "user":
+    if user is None:
         raise access.user_not_found()
-    # browser_id is stored as a UUID; a malformed one is ignored rather than failing login.
-    browser_id = request.browser_id if request.browser_id and _is_uuid(request.browser_id) else None
+    browser_id = _known_browser_id(request.browser_id)
     check_access(user, browser_id, store)
     if browser_id:
-        store.touch_browser(browser_id, user.user_id)
+        store.touch_browser(
+            browser_id, user.user_id, browser_info=describe_browser(request.user_agent)
+        )
     return _auth_response(user, browser_id)
 
 
@@ -83,12 +95,14 @@ def browser_login(request: BrowserLoginRequest) -> AuthResponse:
         raise HTTPException(status_code=400, detail="browser_id must be a UUID.")
     browser_id = str(uuid.UUID(request.browser_id))
     store = UserStore()
-    if store.is_browser_blocked(browser_id):
-        raise access.browser_blocked(browser_id)
-    store.touch_browser(browser_id)  # keeps the last signed-in user, if any
-    user = store.get_or_create_browser_user(browser_id)
-    check_access(user, browser_id, store)
-    return _auth_response(user, browser_id)
+    check_access(None, browser_id, store)
+    store.touch_browser(browser_id, browser_info=describe_browser(request.user_agent))
+    return _auth_response(None, browser_id)
+
+
+def _known_browser_id(value: str | None) -> str | None:
+    """The browser id if it is a UUID; a malformed one is ignored rather than failing."""
+    return value if value and _is_uuid(value) else None
 
 
 def _is_uuid(value: str) -> bool:
@@ -100,5 +114,5 @@ def _is_uuid(value: str) -> bool:
 
 
 @router.get("/me", response_model=UserResponse)
-def me(user: UserRecord = Depends(get_current_user)) -> UserResponse:
-    return _user_response(user)
+def me(owner: ChatOwner = Depends(get_current_owner)) -> UserResponse:
+    return _user_response(owner.user)

@@ -8,15 +8,19 @@ class RegisterRequest(BaseModel):
     last_name: str = Field(min_length=1, max_length=120)
     username: str = Field(min_length=3, max_length=32)
     email: str | None = None
+    browser_id: str | None = None
+    user_agent: str | None = None  # stored as browser_uuids.browser_info
 
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=3, max_length=32)
     browser_id: str | None = None
+    user_agent: str | None = None  # stored as browser_uuids.browser_info
 
 
 class BrowserLoginRequest(BaseModel):
     browser_id: str = Field(min_length=1, max_length=64)
+    user_agent: str | None = None
 
 
 class AccessModeResponse(BaseModel):
@@ -25,10 +29,12 @@ class AccessModeResponse(BaseModel):
 
 
 class UserResponse(BaseModel):
-    user_id: str
-    username: str
-    first_name: str
-    last_name: str
+    """The signed-in user; the names and id are empty in the modes without sign-in."""
+
+    user_id: str | None = None
+    username: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
     email: str | None = None
     is_enabled: bool = True
 
@@ -70,14 +76,12 @@ class MessageItem(BaseModel):
     id: str
     role: str
     content: str
-    question_type: str | None = None
     sources: list[SourceCitation] = Field(default_factory=list)
     created_at: str
 
 
 class SessionMessagesResponse(BaseModel):
     session_id: str
-    user_display_name: str | None = None
     messages: list[MessageItem]
 
 

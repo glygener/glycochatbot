@@ -1,0 +1,172 @@
+{
+ "test": "db",
+ "levels": [
+  1,
+  10,
+  40,
+  80,
+  160
+ ],
+ "results": [
+  {
+   "concurrency": 1,
+   "requests": 60,
+   "ok": 60,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 0.004,
+   "p95_s": 0.007,
+   "max_s": 0.018,
+   "throughput_rps": 210.2,
+   "wall_s": 0.29,
+   "pg_conn_max": 2,
+   "backend_threads_max": 22,
+   "containers_after": {
+    "streamlit": {
+     "cpu": "0.51%",
+     "mem": "53.18MiB"
+    },
+    "backend": {
+     "cpu": "4.18%",
+     "mem": "145.6MiB"
+    },
+    "postgres": {
+     "cpu": "0.05%",
+     "mem": "39.43MiB"
+    },
+    "chromadb": {
+     "cpu": "3.85%",
+     "mem": "227.9MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 10,
+   "requests": 60,
+   "ok": 60,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 0.028,
+   "p95_s": 0.075,
+   "max_s": 0.079,
+   "throughput_rps": 271.88,
+   "wall_s": 0.22,
+   "pg_conn_max": 11,
+   "backend_threads_max": 31,
+   "containers_after": {
+    "streamlit": {
+     "cpu": "4.61%",
+     "mem": "53.47MiB"
+    },
+    "backend": {
+     "cpu": "0.18%",
+     "mem": "152.4MiB"
+    },
+    "postgres": {
+     "cpu": "1.42%",
+     "mem": "58.44MiB"
+    },
+    "chromadb": {
+     "cpu": "0.23%",
+     "mem": "227.8MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 40,
+   "requests": 160,
+   "ok": 160,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 0.109,
+   "p95_s": 0.183,
+   "max_s": 0.273,
+   "throughput_rps": 319.23,
+   "wall_s": 0.5,
+   "pg_conn_max": 11,
+   "backend_threads_max": 56,
+   "containers_after": {
+    "streamlit": {
+     "cpu": "0.70%",
+     "mem": "53.41MiB"
+    },
+    "backend": {
+     "cpu": "0.16%",
+     "mem": "159.7MiB"
+    },
+    "postgres": {
+     "cpu": "1.61%",
+     "mem": "79.21MiB"
+    },
+    "chromadb": {
+     "cpu": "0.21%",
+     "mem": "227.9MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 80,
+   "requests": 320,
+   "ok": 320,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 0.212,
+   "p95_s": 0.761,
+   "max_s": 1.209,
+   "throughput_rps": 253.81,
+   "wall_s": 1.26,
+   "pg_conn_max": 21,
+   "backend_threads_max": 101,
+   "containers_after": {
+    "streamlit": {
+     "cpu": "0.54%",
+     "mem": "53.41MiB"
+    },
+    "backend": {
+     "cpu": "0.15%",
+     "mem": "164.7MiB"
+    },
+    "postgres": {
+     "cpu": "0.03%",
+     "mem": "78.34MiB"
+    },
+    "chromadb": {
+     "cpu": "4.17%",
+     "mem": "227.8MiB"
+    }
+   }
+  },
+  {
+   "concurrency": 160,
+   "requests": 640,
+   "ok": 640,
+   "errors": 0,
+   "error_kinds": [],
+   "p50_s": 0.433,
+   "p95_s": 0.859,
+   "max_s": 1.282,
+   "throughput_rps": 287.6,
+   "wall_s": 2.23,
+   "pg_conn_max": 21,
+   "backend_threads_max": 121,
+   "containers_after": {
+    "streamlit": {
+     "cpu": "0.36%",
+     "mem": "53.37MiB"
+    },
+    "backend": {
+     "cpu": "0.14%",
+     "mem": "169.8MiB"
+    },
+    "postgres": {
+     "cpu": "0.05%",
+     "mem": "79.12MiB"
+    },
+    "chromadb": {
+     "cpu": "0.17%",
+     "mem": "228MiB"
+    }
+   }
+  }
+ ]
+}

@@ -241,93 +241,17 @@ def connect_direct(timeout: float | None = None):
 
 
 @lru_cache
-def _ensure_schema() -> bool:
-    with connect() as conn:
-        cursor = conn.cursor()
-        # Several worker processes start at once: let one create the schema at a time.
-        cursor.execute("SELECT pg_advisory_xact_lock(724100)")
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                user_id UUID PRIMARY KEY,
-                username VARCHAR(64) NOT NULL UNIQUE,
-                first_name VARCHAR(120) NOT NULL,
-                last_name VARCHAR(120) NOT NULL,
-                email VARCHAR(255) UNIQUE,
-                is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-            )
-            """
-        )
-        cursor.execute(
-            """
-            ALTER TABLE users
-            ADD COLUMN IF NOT EXISTS is_enabled BOOLEAN NOT NULL DEFAULT TRUE
-            """
-        )
-        # "user" = registered username; "browser" = account standing in for one browser id
-        # when CHAT_ACCESS_MODE skips sign-in.
-        cursor.execute(
-            """
-            ALTER TABLE users
-            ADD COLUMN IF NOT EXISTS account_type VARCHAR(16) NOT NULL DEFAULT 'user'
-            """
-        )
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS browser_uuids (
-                browser_id UUID PRIMARY KEY,
-                user_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
-                browser_info VARCHAR(500),
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                is_active BOOLEAN NOT NULL DEFAULT TRUE
-            )
-            """
-        )
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS chat_sessions (
-                session_id UUID PRIMARY KEY,
-                user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
-                title VARCHAR(500),
-                user_display_name VARCHAR(255),
-                is_active BOOLEAN NOT NULL DEFAULT TRUE,
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                ended_at TIMESTAMPTZ
-            )
-            """
-        )
-        cursor.execute(
-            """
-            CREATE TABLE IF NOT EXISTS messages (
-                message_id UUID PRIMARY KEY,
-                session_id UUID NOT NULL REFERENCES chat_sessions(session_id) ON DELETE CASCADE,
-                role VARCHAR(32) NOT NULL,
-                content TEXT NOT NULL,
-                question_type VARCHAR(64),
-                citations_json TEXT,
-                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-            )
-            """
-        )
-        cursor.execute(
-            """
-            CREATE INDEX IF NOT EXISTS idx_sessions_user
-                ON chat_sessions(user_id, created_at DESC)
-            """
-        )
-        cursor.execute(
-            """
-            CREATE INDEX IF NOT EXISTS idx_messages_session
-                ON messages(session_id, created_at)
-            """
-        )
-    return True
-
-
 def init_db() -> None:
-    _ensure_schema()
+    """Stop with a clear message if the schema is out of date.
+
+    The app never changes the schema itself; ``python -m session.migrate`` does, before the
+    app starts (the ``migrate`` service in docker-compose.app.yml).
+    """
+    from session.migrations import check_version, current_version
+
+    with connect() as conn:
+        version = current_version(conn)
+    check_version(version)
 
 
 def fetchone(cursor) -> dict | None:

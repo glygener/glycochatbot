@@ -1,0 +1,46 @@
+{
+ "test": "ui",
+ "levels": [
+  50,
+  200,
+  500
+ ],
+ "results": [
+  {
+   "sessions": 50,
+   "opened": 50,
+   "failed": 0,
+   "failure_kinds": [],
+   "first_paint_p50_s": 0.548,
+   "first_paint_p95_s": 0.549,
+   "wall_s": 0.98,
+   "mem_before": "67.32MiB",
+   "mem_after": "82.33MiB",
+   "cpu_after": "0.67%"
+  },
+  {
+   "sessions": 200,
+   "opened": 200,
+   "failed": 0,
+   "failure_kinds": [],
+   "first_paint_p50_s": 0.663,
+   "first_paint_p95_s": 0.778,
+   "wall_s": 2.67,
+   "mem_before": "81.81MiB",
+   "mem_after": "102.3MiB",
+   "cpu_after": "0.56%"
+  },
+  {
+   "sessions": 500,
+   "opened": 500,
+   "failed": 0,
+   "failure_kinds": [],
+   "first_paint_p50_s": 0.91,
+   "first_paint_p95_s": 1.194,
+   "wall_s": 8.84,
+   "mem_before": "101.2MiB",
+   "mem_after": "142MiB",
+   "cpu_after": "0.45%"
+  }
+ ]
+}

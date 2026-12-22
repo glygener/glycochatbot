@@ -10,6 +10,7 @@ __pycache__
 .ruff_cache
 
 # Secrets and local data
+backups/
 .env
 data/chroma
 data/chat.db

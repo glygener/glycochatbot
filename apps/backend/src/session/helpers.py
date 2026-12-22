@@ -1,8 +1,8 @@
 import re
 
 from session.memory import extract_display_name
-from session.router import QuestionType
-from session.store import MessageRecord, SessionRecord
+from session.router import QuestionType, classify_question
+from session.store import MessageRecord
 
 
 _FOLLOW_UP_RE = re.compile(
@@ -23,7 +23,7 @@ def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> s
     for message in reversed(messages):
         if message.role != "user":
             continue
-        if message.question_type in (None, QuestionType.TEXTBOOK_RAG.value):
+        if classify_question(message.content) == QuestionType.TEXTBOOK_RAG:
             last_textbook_question = message.content
             break
 
@@ -45,18 +45,16 @@ def build_name_statement_answer(name: str) -> str:
     )
 
 
-def build_name_question_answer(
-    session: SessionRecord,
-    messages: list[MessageRecord],
-) -> tuple[str, bool]:
-    name = session.user_display_name or extract_name_from_history(messages)
+def build_name_question_answer(messages: list[MessageRecord]) -> tuple[str, bool]:
+    name = extract_name_from_history(messages)
     if name:
         return f"Your name is {name}.", True
     return "You have not told me your name in this session yet.", False
 
 
 def extract_name_from_history(messages: list[MessageRecord]) -> str | None:
-    for message in messages:
+    """The name the user gave in this chat; the latest one if they changed it."""
+    for message in reversed(messages):
         if message.role != "user":
             continue
         name = extract_display_name(message.content)

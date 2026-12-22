@@ -122,7 +122,12 @@ def get_api_client() -> GlygenApiClient:
 def get_access_mode(client: GlygenApiClient) -> str:
     """The server's CHAT_ACCESS_MODE, asked once per page load."""
     if "access_mode" not in st.session_state:
-        st.session_state.access_mode = client.access_mode()["mode"]
+        mode = client.access_mode()["mode"]
+        if st.session_state.get("last_access_mode") not in (None, mode):
+            # The server was switched to another mode: this chat belongs to the old one.
+            for key in ("session_id", "messages"):
+                st.session_state.pop(key, None)
+        st.session_state.access_mode = st.session_state.last_access_mode = mode
     return st.session_state.access_mode
 
 
@@ -345,6 +350,7 @@ def main() -> None:
             st.error("The chatbot is not available right now. Please try again in a few minutes.")
             return
         st.session_state.reauth_failed = True
+        st.session_state.pop("access_mode", None)  # ask again: the mode may have changed
         if mode == LOGIN:
             # Token rejected (expired or revoked): sign in again with the stored username.
             session_expired(client)

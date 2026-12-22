@@ -43,6 +43,20 @@ services:
       retries: 20
       start_period: 10s
 
+  # Runs once before the backend starts and brings the database schema up to date
+  # (apps/backend/src/session/migrations.py). Does nothing when it already is.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://glyco:glyco@postgres:5432/glycochat
+    command: python -m session.migrate
+    restart: "no"
+
   backend:
     build:
       context: .
@@ -50,6 +64,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       chromadb:
         condition: service_healthy
     env_file:

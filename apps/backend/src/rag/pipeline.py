@@ -127,7 +127,7 @@ class RAGPipeline:
                 extra = self._sub_query_chunks(
                     sub_queries, [], docs, score_of,
                     per_query=1, max_extra=max(self.config.max_extra_chunks, items),
-                    candidates=LIST_ITEM_CANDIDATES,
+                    candidates=LIST_ITEM_CANDIDATES, replace_seen=False,
                 )
             else:
                 extra = self._sub_query_chunks(sub_queries, routed, docs, score_of)
@@ -159,6 +159,7 @@ class RAGPipeline:
         per_query: int | None = None,
         max_extra: int | None = None,
         candidates: int | None = None,
+        replace_seen: bool = True,
     ) -> list[Document]:
         """The best new chunks for each part of the question.
 
@@ -166,6 +167,9 @@ class RAGPipeline:
         multi-part questions the chunks about one part can all outrank the others. Each
         part is searched on its own and its best ``sub_query_chunks`` chunks not already
         shown are added, at most ``max_extra_chunks`` in all, after the main results.
+        The parts take turns, so the limit never leaves the last part out. A chunk that is
+        already shown is replaced by the part's next best one, unless ``replace_seen`` is
+        off (searches for list items, where one good chunk per item is enough).
         """
         take = per_query or self.config.sub_query_chunks
         cap = max_extra or self.config.max_extra_chunks
@@ -191,14 +195,18 @@ class RAGPipeline:
             except Exception:
                 logger.exception("Sub-query reranking failed")
                 return []
-        for ranked in ranked_lists:
-            for doc, score in ranked[:take]:
-                key = doc.page_content.strip()
-                if key not in seen:
+        queues = [iter(ranked if replace_seen else ranked[:take]) for ranked in ranked_lists]
+        for _ in range(take):
+            for queue in queues:
+                for doc, score in queue:
+                    key = doc.page_content.strip()
+                    if key in seen:
+                        continue
                     seen.add(key)
                     extra.append(doc)
                     if score_of is not None:
                         score_of[id(doc)] = score
+                    break
         logger.info(
             "sub_queries=%s added=%s",
             sub_queries,

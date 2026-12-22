@@ -69,7 +69,9 @@ docker compose -f docker-compose.ingest.yml up --build
 docker compose -f docker-compose.app.yml up --build
 ```
 
-Open **http://localhost:8501**
+Instead of the last command you can run `scripts/update_server.sh --no-pull`, which starts the app in the background ([details](#alternative-start-or-update-with-the-script)).
+
+Open **http://localhost:9980**
 
 ### Option B — Local (no Docker)
 
@@ -86,6 +88,7 @@ python -m ingestion.pipeline
 
 # Terminal 1 — backend
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"
+python -m session.migrate   # creates or updates the database tables
 python -m api.server
 
 # Terminal 2 — UI
@@ -279,6 +282,7 @@ This loads the PDF or `data/converted/` text, chunks it (~1000 chars / 200 overl
 
 ```bash
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"
+python -m session.migrate   # creates or updates the database tables
 python -m api.server
 ```
 
@@ -379,18 +383,61 @@ docker compose -f docker-compose.app.yml up --build
 
 | URL | Service |
 |-----|---------|
-| http://localhost:8501 | Streamlit UI |
+| http://localhost:9980 | Streamlit UI |
 | http://localhost:8000 | FastAPI backend |
 | http://localhost:8000/docs | Interactive API docs |
 | http://localhost:8001 | ChromaDB (debug) |
 
 Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker.
 
+The one-time `migrate` container creates or updates the database tables before the backend starts, then exits.
+
+To run this step with a script instead, see [below](#alternative-start-or-update-with-the-script).
+
 ### Step 5 — Re-ingest after PDF updates
 
 ```bash
 docker compose -f docker-compose.ingest.yml up ingestion --build
 ```
+
+### Alternative: start or update with the script
+
+`scripts/update_server.sh` replaces the Docker commands of Step 4, both for the first start and for every later update. Ingestion (Steps 3 and 5) and stopping (Step 6) still use the Docker commands.
+
+```bash
+scripts/update_server.sh
+```
+
+| Command | What it does |
+|---------|--------------|
+| `scripts/update_server.sh` | Gets the latest code (`git pull`), then builds, updates the database and starts the app |
+| `scripts/update_server.sh --no-pull` | The same, with the code already in the folder |
+| `scripts/update_server.sh --check` | Only reports whether the database needs an update; run it after the images have been built |
+| `scripts/update_server.sh --help` | Shows the options |
+
+What it does, in order:
+
+1. Gets the latest code of the current branch.
+2. Builds the images while the app keeps running.
+3. Checks whether the database tables match this version.
+4. Only if they need an update: stops the app, saves a backup in `backups/`, and updates the tables.
+5. Starts the app in the background and waits until it is ready.
+
+How it compares with the Docker commands:
+
+| | `docker compose ... up --build` | `scripts/update_server.sh` |
+|---|---|---|
+| Gets the latest code | No, run `git pull` first | Yes |
+| Updates the database tables | Yes | Yes |
+| Backs up the database before updating it | No | Yes |
+| Starts the previous version again if the database update fails | No | Yes |
+| Runs in the background | Only with `-d` | Yes |
+
+- It needs Docker running and a `.env` file. On Windows, run it in Git Bash or WSL.
+- It never changes `.env` or deletes chats.
+- Backups contain users' chats, so keep them private. Git ignores the `backups/` folder; delete old backups yourself.
+- To see the logs: `docker compose -f docker-compose.app.yml logs -f backend`
+- To go back to an earlier version, see [docs/auth-sessions.md](docs/auth-sessions.md#updating-a-server).
 
 ### Step 6 — Stop containers
 
@@ -412,7 +459,8 @@ docker compose -f docker-compose.app.yml down -v
 | File | Purpose |
 |------|---------|
 | `docker-compose.ingest.yml` | ChromaDB + ingestion job |
-| `docker-compose.app.yml` | ChromaDB + backend + Streamlit |
+| `docker-compose.app.yml` | Postgres + ChromaDB + database update + backend + Streamlit |
+| `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
 | `apps/frontend/Dockerfile` | Streamlit UI image |
@@ -530,6 +578,8 @@ glycochatbot/
 │   └── openai/                   # OpenAI system/human prompts
 ├── docs/
 │   └── choose-llm.md             # how to switch models
+├── scripts/
+│   └── update_server.sh          # start or update the Docker app, with a database backup
 ├── docker-compose.ingest.yml
 ├── docker-compose.app.yml
 ├── data/                         # local only (gitignored except .gitkeep)
@@ -601,6 +651,7 @@ Change models, temperatures, or prompt paths in `config/llms.json` without editi
 | You say | Behavior |
 |---------|----------|
 | "My name is Alex" | Saves name (no LLM) |
+| "Who are you?", "What can you do?" | Introduces the tutor (no LLM) |
 | "What is glycosylation?" | Full RAG + page citation |
 | "Tell me more about that" | Follow-up with prior context |
 | "What did I ask?" | Session recap |

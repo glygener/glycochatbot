@@ -1,0 +1,501 @@
+{
+ "settings": {
+  "model": "gpt-6-luna",
+  "top_k_rerank": 12,
+  "max_chunks_per_chapter": 6,
+  "sub_queries": 3,
+  "overrides": [],
+  "system_prompt": "(built in)",
+  "started": "2026-12-20 22:34:01"
+ },
+ "graded": [
+  {
+   "id": 1,
+   "level": "easy",
+   "answer": "The nine common monosaccharide building blocks found in vertebrate glycans are (Ch. 2):\n\n1. D-Glucose (Glc), a hexose (Ch. 2, 1).\n2. N-acetyl-D-glucosamine (GlcNAc), a hexosamine (Ch. 2, 1).\n3. D-Galactose (Gal) (Ch. 2).\n4. N-acetyl-D-galactosamine (GalNAc), a hexosamine (Ch. 2, 1).\n5. D-Mannose (Man) (Ch. 2).\n6. D-Xylose (Xyl), a pentose (Ch. 2, 1).\n7. D-Glucuronic acid (GlcA), a uronic acid (Ch. 2, 1).\n8. L-Fucose (Fuc), a 6-deoxyhexose (Ch. 2, 1).\n9. N-acetylneuraminic acid (NeuAc; also Neu5Ac), a nonulosonic acid and sialic acid (Ch. 2, 1).\n\nNeuAc is the most common form of sialic acid. After incorporation into glycans, monosaccharides can be modified; for example, GlcA can be epimerized at C-5 to form iduronic acid (IdoA) (Ch. 2, 1).",
+   "secs": 14.2,
+   "words": 121,
+   "cited_chapters": [
+    1,
+    2
+   ],
+   "key_chapters": [
+    2
+   ],
+   "key_cited": 1,
+   "extra_cited": 1,
+   "book_grade": 9.4,
+   "book_marks": [
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "partly"
+   ],
+   "errors": [],
+   "holistic_grade": 10,
+   "holistic_missed": "None; all nine monosaccharides are listed, and the answer also notes that GlcA can be epimerized to IdoA."
+  },
+  {
+   "id": 2,
+   "level": "easy",
+   "answer": "N-linked glycans attach to the side-chain nitrogen of asparagine (Asn) in the consensus sequence Asn-X-Ser/Thr, where X can be any amino acid except proline (Pro) (Ch. 9, 3).\n\nCommon mucin-type O-linked glycans attach through N-acetylgalactosamine (GalNAc) to the hydroxyl oxygen of serine (Ser) or threonine (Thr) (Ch. 1, 10; Glossary). Unlike N-linked glycans, they do not have a specific consensus sequence; O-GalNAc acceptor regions are often rich in Ser, Thr, proline (Pro), glycine (Gly), and alanine (Ala) (Ch. 6).",
+   "secs": 10.5,
+   "words": 79,
+   "cited_chapters": [
+    1,
+    3,
+    6,
+    9,
+    10
+   ],
+   "key_chapters": [
+    9,
+    10
+   ],
+   "key_cited": 2,
+   "extra_cited": 3,
+   "book_grade": 5.6,
+   "book_marks": [
+    "partly",
+    "covered",
+    "missed",
+    "covered",
+    "partly",
+    "missed",
+    "covered",
+    "partly"
+   ],
+   "errors": [],
+   "holistic_grade": 8,
+   "holistic_missed": "Omits the β linkage for N-linked glycans, the rare Asn-X-Cys sequon, the α/β linkage detail for O-linked glycans, and occasional O-linkage to hydroxylysine or hydroxyproline in collagen. The core residue and consensus-sequence distinctions are correct."
+  },
+  {
+   "id": 3,
+   "level": "easy",
+   "answer": "A glycosyltransferase forms a glycosidic linkage by transferring a sugar from an activated donor to an acceptor, releasing the donor’s leaving group; the enzyme’s active site selects the donor and acceptor and controls linkage regioselectivity. A glycosidase breaks a glycosidic linkage by hydrolysis, using water to release the sugar as a hemiacetal (Ch. 54).\n\nThe key difference is therefore transfer to an acceptor versus cleavage by water. Either reaction can involve retention or inversion of configuration at the anomeric center, so stereochemical outcome alone does not define the difference (Ch. 54).",
+   "secs": 8.0,
+   "words": 91,
+   "cited_chapters": [
+    54
+   ],
+   "key_chapters": [
+    6
+   ],
+   "key_cited": 0,
+   "extra_cited": 1,
+   "book_grade": 6.2,
+   "book_marks": [
+    "covered",
+    "partly",
+    "missed",
+    "partly",
+    "missed",
+    "covered",
+    "covered",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 9,
+   "holistic_missed": "Does not specify nucleotide-sugar or lipid-linked donors, or give examples of acceptors such as sugars, proteins, or lipids."
+  },
+  {
+   "id": 4,
+   "level": "easy",
+   "answer": "The final glycan structure is shaped by the cell’s glycosylation machinery and conditions, rather than read from a genomic template. Glycosyltransferases build glycosidic linkages, glycosidases hydrolyze them, and other enzymes can add modifications such as acetyl, methyl, phosphate, or sulfate groups (Ch. 54, 6).\n\nWhich enzymes are expressed, and their sequential or competing actions, affects the structures assembled; enzyme expression varies by cell type, tissue, time, differentiation state, and physiological environment (Ch. 1, 8). Glycan synthesis is also spatially organized: enzymes acting at different stages occupy distinct, overlapping secretory-pathway compartments, and each reaction requires the enzyme, glycan acceptor, and nucleotide-sugar donor in the same compartment (Ch. 4, 5). Transport of nucleotide sugars into the ER–Golgi lumen supplies these donors (Ch. 1). Cellular metabolism and environmental cues also influence glycan production, so even extensive knowledge of gene expression cannot precisely predict the glycans a cell will make (Ch. 1, 52).",
+   "secs": 12.6,
+   "words": 149,
+   "cited_chapters": [
+    1,
+    4,
+    5,
+    6,
+    8,
+    52,
+    54
+   ],
+   "key_chapters": [
+    1,
+    4
+   ],
+   "key_cited": 2,
+   "extra_cited": 5,
+   "book_grade": 5.1,
+   "book_marks": [
+    "partly",
+    "covered",
+    "partly",
+    "covered",
+    "covered",
+    "partly",
+    "partly",
+    "partly",
+    "missed"
+   ],
+   "errors": [
+    "The claim that each reaction requires a nucleotide-sugar donor is incorrect: glycosidase reactions, for example, do not use nucleotide-sugar donors."
+   ],
+   "holistic_grade": 7,
+   "holistic_missed": "Does not mention secretory-pathway transit rate or the scaffold’s tertiary structure and steric accessibility; enzyme substrate specificities are also not stated explicitly."
+  },
+  {
+   "id": 5,
+   "level": "easy",
+   "answer": "A **lectin** is a protein that specifically recognizes and binds glycans without catalyzing a modification of them (Glossary). Its glycan-binding activity is typically carried by a discrete carbohydrate-recognition domain (CRD), which can occur alone or alongside other functional domains (Ch. 28).\n\nThis distinguishes a lectin from an enzyme by function: a lectin binds a glycan but does not catalyze its modification (Glossary). A glycan-specific antibody can also bind carbohydrates, but antibodies are excluded from the definition of lectins (Ch. 28; Glossary).",
+   "secs": 9.5,
+   "words": 81,
+   "cited_chapters": [
+    28
+   ],
+   "key_chapters": [
+    28
+   ],
+   "key_cited": 1,
+   "extra_cited": 0,
+   "book_grade": 7.5,
+   "book_marks": [
+    "covered",
+    "partly",
+    "partly",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "missed"
+   ],
+   "errors": [],
+   "holistic_grade": 7,
+   "holistic_missed": "Does not state that lectins are of non-immune origin and encoded directly in the germline, unlike antibodies generated by V(D)J recombination and clonal selection; also omits reversible binding."
+  },
+  {
+   "id": 6,
+   "level": "medium",
+   "answer": "The α/β designation describes configuration at the anomeric center; it does not universally mean that the aglycone is axial or equatorial. In D-glucose, the α configuration places the aglycone axial, whereas in Neu5Ac the anomeric center is C-2 and the α configuration is associated with an axial C-1 carboxyl group, so the aglycone is equatorial (Ch. 2, 15).\n\nThe apparent discrepancy comes from applying the same stereochemical label to sugars with different structures and reference groups. Thus, α identifies the anomeric configuration in each sugar, while axial or equatorial describes the particular group’s orientation in the ring; the two descriptors are not interchangeable (Ch. 1, 15).",
+   "secs": 23.6,
+   "words": 106,
+   "cited_chapters": [
+    1,
+    2,
+    15
+   ],
+   "key_chapters": [
+    2
+   ],
+   "key_cited": 1,
+   "extra_cited": 2,
+   "book_grade": 4.4,
+   "book_marks": [
+    "partly",
+    "missed",
+    "partly",
+    "partly",
+    "missed",
+    "missed",
+    "covered",
+    "partly",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 6,
+   "holistic_missed": "Omits the formal IUPAC rule: α/β is assigned by comparing the anomeric oxygen’s cis/trans relationship with the reference substituent at C5 in glucose or C8 in Neu5Ac. Also omits the 4C1 and 2C5 chair conformations that explain the axial/equatorial orientations."
+  },
+  {
+   "id": 7,
+   "level": "medium",
+   "answer": "Dolichol phosphate (Dol-P) provides the ER-membrane carrier on which the Glc3Man9GlcNAc2 precursor is assembled; addition of the first N-acetylglucosamine phosphate creates the dolichol pyrophosphate (Dol-P-P) linkage that holds the growing glycan (Ch. 9).\n\nOn the cytoplasmic face of the ER, ALG7 (DPAGT1 in mammals) transfers GlcNAc-1-P from UDP-GlcNAc to Dol-P. A second GlcNAc and five mannose residues are then added from UDP-GlcNAc and GDP-Man, forming Man5GlcNAc2-P-P-Dol. The lipid-linked oligosaccharide flips across the ER membrane to the lumenal face; in yeast, the RFT1-encoded flippase mediates this step. Dol-P-Man and Dol-P-Glc donors are made on the cytoplasmic side and also flipped across the membrane; in the lumen, they donate four mannose and three glucose residues, respectively, completing Glc3Man9GlcNAc2-P-P-Dol (Ch. 9).\n\nThe completed 14-sugar glycan is transferred by oligosaccharyltransferase (OST) to an Asn in an Asn-X-Ser/Thr sequon on a nascent protein entering the ER, and OST releases Dol-P-P during transfer (Ch. 9).",
+   "secs": 10.5,
+   "words": 149,
+   "cited_chapters": [
+    9
+   ],
+   "key_chapters": [
+    9
+   ],
+   "key_cited": 1,
+   "extra_cited": 0,
+   "book_grade": 10.0,
+   "book_marks": [
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 9,
+   "holistic_missed": "Does not specify that the flippase-mediated flip is ATP-independent."
+  },
+  {
+   "id": 8,
+   "level": "medium",
+   "answer": "Calnexin (CNX), calreticulin (CRT), and UDP-glucose:glycoprotein glucosyltransferase (UGGT) create a glycan-based quality-control cycle: CNX and CRT bind selected N-glycans to retain glycoproteins in the ER, while UGGT returns incompletely folded glycoproteins to that cycle (Ch. 39).\n\nAs a newly made protein enters the ER, oligosaccharyltransferase attaches an N-glycan; α-glucosidases I and II then remove glucose residues sequentially, leaving a monoglucosylated glycan that CNX and/or CRT recognize (Ch. 39). CNX is membrane-bound, whereas CRT is soluble in the ER lumen; both are calcium-dependent lectin chaperones that recognize the glycan rather than directly binding the folding protein itself (Ch. 32, 39). Their binding keeps the glycoprotein in the ER and improves folding by limiting aggregation and premature oligomerization or degradation and by facilitating native disulfide-bond formation through the associated oxidoreductase ERp57 (Ch. 39).\n\nRemoval of the final glucose by glucosidase II releases the glycoprotein from CNX/CRT. If it is properly folded, glucosidase II removes the remaining glucose, UGGT does not recognize it, and it can be transported toward the Golgi (Ch. 39). If it remains misfolded or aggregated, UGGT recognizes exposed hydrophobic surfaces and uses UDP-glucose to reglucosylate its N-glycan, allowing CNX or CRT to bind again (Ch. 32, 39). Repeated glucose removal and addition provides further opportunities for folding; glycoproteins that remain misfolded are eventually retrotranslocated to the cytoplasm, deglycosylated, and degraded by the proteasome through ER-associated degradation (Ch. 39).",
+   "secs": 9.5,
+   "words": 229,
+   "cited_chapters": [
+    32,
+    39
+   ],
+   "key_chapters": [
+    39
+   ],
+   "key_cited": 1,
+   "extra_cited": 1,
+   "book_grade": 7.5,
+   "book_marks": [
+    "partly",
+    "covered",
+    "partly",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "partly"
+   ],
+   "errors": [
+    "The claim that calnexin and calreticulin recognize the glycan rather than directly binding the folding protein is too categorical; they can also interact directly with substrate polypeptide regions."
+   ],
+   "holistic_grade": 10,
+   "holistic_missed": "None; the answer covers the key folding cycle and ERAD outcome."
+  },
+  {
+   "id": 9,
+   "level": "medium",
+   "answer": "Newly synthesized acid hydrolases travel from the endoplasmic reticulum through the Golgi, where modifications to their oligomannose N-glycans create the M6P sorting tag (Ch. 33, 9). In the cis-Golgi, N-acetylglucosamine-1-phosphotransferase, a GNPTAB–GNPTG heterodimer, transfers GlcNAc-1-phosphate to the C-6 position of mannose residues, forming a GlcNAc-phosphodiester on the glycan (Ch. 9). This modification occurs on mannose residues of the arm bearing the α1-6-linked mannose, and Golgi mannosidases also remove some mannose residues during processing (Ch. 33).\n\nIn the trans-Golgi network, the phosphodiester glycosidase NAGPA removes the outer GlcNAc, exposing the M6P recognition marker shortly before the hydrolase loads onto an M6P receptor (Ch. 33, 9). The cation-independent M6P receptor (CI-MPR) binds M6P without cations and can also recognize glycans that still carry the GlcNAc-phosphodiester; the cation-dependent M6P receptor (CD-MPR) requires divalent cations for optimal binding and recognizes exposed M6P. Both receptors bind most strongly to glycans bearing two M6P residues, while binding to a glycan with one M6P is intermediate in affinity; mannose removal by Golgi mannosidases enhances receptor binding (Ch. 33).\n\nAt the terminal Golgi, receptor recognition segregates the tagged hydrolases from other glycoproteins and directs them toward lysosomes (Ch. 33). M6P receptors transport the hydrolases to an acidified compartment that ultimately fuses with the lysosome, where the enzymes function as acid hydrolases (Ch. 9, 33).",
+   "secs": 11.0,
+   "words": 216,
+   "cited_chapters": [
+    9,
+    33
+   ],
+   "key_chapters": [
+    33
+   ],
+   "key_cited": 1,
+   "extra_cited": 1,
+   "book_grade": 7.8,
+   "book_marks": [
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "partly",
+    "partly"
+   ],
+   "errors": [
+    "The answer calls the GNPTAB–GNPTG complex a heterodimer; it is a multisubunit complex, with GNPTAB producing the α/β subunits and GNPTG supplying the γ subunits."
+   ],
+   "holistic_grade": 7,
+   "holistic_missed": "Omits phosphotransferase recognition of conserved conformational lysine-rich patches; does not specify clathrin-coated vesicles to late endosomes, low-pH hydrolase dissociation, or M6P-receptor recycling. The routing description is therefore less precise than the key."
+  },
+  {
+   "id": 10,
+   "level": "medium",
+   "answer": "O-GlcNAcylation occurs mainly inside cells—in the nucleus, including chromatin and nuclear pore complexes, and also in the cytoplasm and mitochondria—whereas classical secretory-pathway glycoconjugates are found on cell surfaces, on the luminal surfaces of intracellular organelles, or on secreted molecules (Ch. 19, 1). OGT and OGA are soluble proteins in the nucleus and cytosol (Ch. 4).\n\nStructurally, O-GlcNAc is a single O-linked β-N-acetylglucosamine residue on a protein (Ch. 19). Secretory-pathway glycosylation involves pathways with enzymes that catalyze sequential reactions, including reactions that modify N-linked and O-linked glycans (Ch. 4). A distinct ER enzyme, EOGT, adds O-GlcNAc to EGF repeats; this modification is static and can be extended with galactose (Ch. 19).\n\nIntracellular O-GlcNAc is dynamically added by OGT and removed by OGA. This cycle distinguishes it from the static O-GlcNAc modification of EGF repeats made by EOGT in the ER (Ch. 19).",
+   "secs": 13.2,
+   "words": 141,
+   "cited_chapters": [
+    1,
+    4,
+    19
+   ],
+   "key_chapters": [
+    19
+   ],
+   "key_cited": 1,
+   "extra_cited": 2,
+   "book_grade": 5.6,
+   "book_marks": [
+    "missed",
+    "partly",
+    "partly",
+    "covered",
+    "covered",
+    "missed",
+    "partly",
+    "partly",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 7,
+   "holistic_missed": "Does not state that O-GlcNAcylation is restricted to the nucleus, cytoplasm, and mitochondria or that it modifies Ser/Thr residues; omits the branched complexity and usual persistence of classical secretory-pathway glycans. “Mainly” is less precise than the key’s “exclusively.”"
+  },
+  {
+   "id": 11,
+   "level": "hard",
+   "answer": "Humans lost endogenous Neu5Gc synthesis through a fixed single-exon deletion in CMAH, the gene for the hydroxylase that converts CMP-Neu5Ac to CMP-Neu5Gc; this loss arose in the hominid lineage about 3 million years ago (Ch. 15, 20). Because some pathogens use sialic acids and specifically target Neu5Gc, pathogen pressure may have favored the CMAH-null state. The loss provides resistance to some Neu5Gc-binding animal pathogens, such as E. coli K99, while Neu5Ac-preferring pathogens associated exclusively with human hosts include the malarial parasite Plasmodium falciparum and the toxin from Salmonella Typhi. Anti-Neu5Gc antibodies that developed in CMAH-null females may also have reduced fertility with CMAH-positive males by killing their sperm, potentially contributing to reproductive separation between populations (Ch. 15).\n\nAlthough humans cannot make Neu5Gc, they can metabolically incorporate it from food, particularly red meat, into glycans; traces occur in normal tissues and Neu5Gc is also found in human tumors. Most healthy humans have circulating anti-Neu5Gc antibodies, so their interaction with dietary Neu5Gc incorporated into tissues may contribute to inflammation associated with conditions such as atherosclerosis and epithelial cancers (Ch. 15).",
+   "secs": 11.2,
+   "words": 178,
+   "cited_chapters": [
+    15,
+    20
+   ],
+   "key_chapters": [
+    15
+   ],
+   "key_cited": 1,
+   "extra_cited": 1,
+   "book_grade": 9.5,
+   "book_marks": [
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "partly"
+   ],
+   "errors": [],
+   "holistic_grade": 7,
+   "holistic_missed": "Does not mention the excess of cell-surface Neu5Ac or the key ancestral Neu5Gc-dependent pathogen example, Plasmodium reichenowi. It omits influenza A and Vibrio cholerae as Neu5Ac-preferring pathogens, substituting less-supported examples. The fertility/reproductive-separation claim is tangential to the question."
+  },
+  {
+   "id": 12,
+   "level": "hard",
+   "answer": "GT-A enzymes have a conserved core containing Rossmann-fold elements, whereas GT-B enzymes have two distinct domains. GT-A enzymes typically use a divalent metal cation in catalysis; GT-B enzymes are metal-ion-independent and lack the DXD motif (Ch. 6).\n\nThe GT-A core is about 231 amino acids long and includes a generally conserved DXD motif that binds a divalent cation, usually Mn²⁺ or Mg²⁺. The bound metal interacts with the donor’s diphosphate and electrostatically stabilizes the extra negative charge that develops on the terminal phosphate as the sugar-phosphate bond breaks and UDP leaves. In GT-B enzymes, the carboxy-terminal domain primarily binds the nucleotide-sugar donor, while acceptor substrates typically bind in the cleft between the two domains; both domains contain Rossmann-fold elements. Some GT-B enzymes use positively charged side chains to stabilize the leaving group (Ch. 6).",
+   "secs": 6.2,
+   "words": 134,
+   "cited_chapters": [
+    6
+   ],
+   "key_chapters": [
+    6
+   ],
+   "key_cited": 1,
+   "extra_cited": 0,
+   "book_grade": 8.9,
+   "book_marks": [
+    "covered",
+    "missed",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 7,
+   "holistic_missed": "Does not specify that GT-A’s two Rossmann-like domains abut to form a continuous central β-sheet and single active-site pocket. GT-B’s domains should be described as flexibly linked and facing across a deep catalytic cleft; the answer only partly captures this. It omits helix dipoles as a GT-B leaving-group stabilization mechanism and says only that some GT-B enzymes use positively charged side chains."
+  },
+  {
+   "id": 13,
+   "level": "hard",
+   "answer": "Leukocyte extravasation proceeds through selectin-mediated tethering and rolling, integrin-mediated slowing and arrest, and then movement across the endothelium into tissue. High-affinity P-selectin binding depends on a specific combination of sulfated tyrosines and a sialyl-Lewis x-bearing O-glycan on PSGL-1 (Ch. 34).\n\nAt inflamed vessels, endothelial selectins capture circulating leukocytes, causing them to tether and roll as selectin–ligand bonds form and dissociate rapidly; rolling lets leukocytes encounter endothelial chemokines. PSGL-1 is a major leukocyte ligand for P-selectin and is a disulfide-bonded homodimeric mucin. Its P-selectin-binding determinants lie at its extreme amino terminus: sulfated tyrosines sit adjacent to sialyl-Lewis x (sLex) on a core-2 O-glycan, whose glycosylated threonine and fucosylated structure are important for binding. Removing the first ten amino acids or mutating the amino-terminal glycosylated threonine and/or three tyrosines disrupts P-selectin binding (Ch. 34).\n\nIn the P-selectin interaction, at least two of the three sulfated tyrosines make contacts with the lectin domain, alongside other PSGL-1 amino acids; the contacts include hydrophobic and electrostatic interactions. Hydroxyl groups on sLex fucose ligate the Ca++ bound to the lectin domain, while galactose hydroxyl groups and the Neu5Ac carboxyl group make additional contacts. After rolling, signaling through selectin ligands cooperates with chemokine-receptor signaling to activate leukocyte integrins. Integrins such as LFA-1 and Mac-1 bind endothelial ICAM-1 and ICAM-2, slowing rolling and promoting arrest; leukocytes then crawl and pass through or between endothelial cells by diapedesis (Ch. 34).",
+   "secs": 10.4,
+   "words": 231,
+   "cited_chapters": [
+    34
+   ],
+   "key_chapters": [
+    34
+   ],
+   "key_cited": 1,
+   "extra_cited": 0,
+   "book_grade": 8.0,
+   "book_marks": [
+    "partly",
+    "partly",
+    "covered",
+    "covered",
+    "covered",
+    "partly",
+    "partly",
+    "covered",
+    "covered",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 8,
+   "holistic_missed": "Does not mention P-selectin mobilization from Weibel-Palade bodies or give the sLex tetrasaccharide structure. It also omits the key role of basic P-selectin residues in engaging negatively charged sialic acid and tyrosine sulfates."
+  },
+  {
+   "id": 14,
+   "level": "hard",
+   "answer": "The key difference is when the defect occurs: N-glycans are assembled on lipid-linked oligosaccharides (LLOs), transferred to proteins in the ER, and then trimmed or extended as the proteins move through the ER and Golgi (Ch. 4, 1).\n\nIn CDG-I, mutations disrupt LLO assembly or its transfer to proteins. The resulting LLO may be structurally incomplete, and oligosaccharyltransferase (OST) favors full-sized LLOs; transfer is therefore inefficient, leaving some N-glycan sites unoccupied. Intermediate LLOs can sometimes be transferred, but at much lower efficiency. In CDG-II, the defect is in processing after the glycan has been transferred, so glycan remains attached at the site but is incompletely processed, truncated, or otherwise abnormal (Ch. 45).",
+   "secs": 8.9,
+   "words": 112,
+   "cited_chapters": [
+    1,
+    4,
+    45
+   ],
+   "key_chapters": [
+    45
+   ],
+   "key_cited": 1,
+   "extra_cited": 2,
+   "book_grade": 8.3,
+   "book_marks": [
+    "covered",
+    "covered",
+    "covered",
+    "partly",
+    "covered",
+    "covered",
+    "covered",
+    "partly",
+    "partly"
+   ],
+   "errors": [],
+   "holistic_grade": 9,
+   "holistic_missed": "Does not name the complete glucosylated LLO precursor or explicitly mention hybrid/high-mannose outcomes; otherwise captures the occupancy distinction and OST’s reduced transfer of incomplete intermediates."
+  },
+  {
+   "id": 15,
+   "level": "hard",
+   "answer": "Permethylation is commonly used because it protects glycan hydroxyl groups and produces more useful tandem-MS fragmentation; it also makes glycans more hydrophobic, aiding purification and improving sensitivity and linkage determination (Ch. 50, 51). It does destroy acetyl esters and other base-labile groups during derivatization (Ch. 50).\n\nIn MS/MS, permethylated glycans produce abundant fragments from cleavage at susceptible glycosidic linkages, especially on the reducing side of each N-acetylhexosamine (HexNAc) residue. These favored cleavages reveal antenna sequences, helping distinguish N-glycan branching isomers (Ch. 50). The fragment patterns also contribute to linkage determination, but collision-induced fragments may only partly resolve a glycan’s structure, so complete assignments can require complementary analyses (Ch. 51).",
+   "secs": 8.3,
+   "words": 109,
+   "cited_chapters": [
+    50,
+    51
+   ],
+   "key_chapters": [
+    50,
+    51
+   ],
+   "key_cited": 2,
+   "extra_cited": 0,
+   "book_grade": 3.3,
+   "book_marks": [
+    "partly",
+    "missed",
+    "missed",
+    "missed",
+    "partly",
+    "covered"
+   ],
+   "errors": [],
+   "holistic_grade": 5,
+   "holistic_missed": "Does not explain that permethylation neutralizes acidic sialic acids, limits sialic-acid or fucose loss/migration, or improves ionization consistency. Most importantly, it omits the diagnostic unmethylated hydroxyl scar and +14 Da methylation differences used to identify linkage positions and distinguish isomeric branches through cross-ring and B/Y-ion patterns. Linkage determination is asserted but not explained."
+  }
+ ],
+ "summary": {
+  "graded_book_grade": 7.14,
+  "graded_book_8_plus": 6,
+  "graded_holistic_grade": 7.733,
+  "graded_holistic_8_plus": 7,
+  "graded_errors": 3,
+  "graded_median_secs": 10.5,
+  "graded_median_words": 134,
+  "graded_key_chapter_cited": 0.944,
+  "graded_extra_cited": 1.267
+ }
+}

@@ -8,18 +8,19 @@ from api.schemas import ChatResponse, MessageItem, SessionMessagesResponse, rag_
 from rag.config import RAGConfig
 from rag.pipeline import RAGPipeline
 from rag.schemas import RAGResponse
+from session.about import ABOUT_ANSWER
 from session.helpers import (
     build_name_question_answer,
     build_conversation_history,
     build_name_statement_answer,
     enrich_query_with_history,
     extract_display_name,
-    extract_name_from_history,
     format_history,
     is_follow_up_question,
 )
 from session.memory import build_recap_answer, is_name_statement
 from session.router import QuestionType, classify_question
+from session.owner import ChatOwner
 from session.store import SessionStore
 
 
@@ -38,8 +39,8 @@ class ChatOrchestrator:
             self.config = self._rag.config
         return self._rag
 
-    def chat(self, session_id: str, question: str, user_id: str) -> ChatResponse:
-        session = self.store.get_session(session_id, user_id=user_id)
+    def chat(self, session_id: str, question: str, owner: ChatOwner) -> ChatResponse:
+        session = self.store.get_session(session_id, owner)
         if session is None:
             raise HTTPException(status_code=404, detail="Session not found.")
 
@@ -51,13 +52,14 @@ class ChatOrchestrator:
             session_id,
             role="user",
             content=question,
-            question_type=question_type.value,
         )
 
         if question_type == QuestionType.SESSION_NAME:
             response = self._handle_name(session_id, question, prior_messages)
         elif question_type == QuestionType.SESSION_RECAP:
             response = self._handle_recap(session_id, question)
+        elif question_type == QuestionType.ABOUT_TUTOR:
+            response = self._handle_about(session_id, question)
         elif question_type == QuestionType.OUT_OF_SCOPE:
             response = self._handle_out_of_scope(session_id, question)
         else:
@@ -69,7 +71,6 @@ class ChatOrchestrator:
             session_id,
             role="assistant",
             content=response.answer,
-            question_type=response.question_type,
             citations=citations,
         )
         return response
@@ -105,7 +106,6 @@ class ChatOrchestrator:
                 rag = self._refusal("I could not parse the name from your message.")
                 return rag_to_chat(session_id, question, QuestionType.SESSION_NAME.value, rag)
 
-            self.store.update_display_name(session_id, name)
             return ChatResponse(
                 session_id=session_id,
                 question=question,
@@ -116,15 +116,7 @@ class ChatOrchestrator:
                 sources=[],
             )
 
-        session = self.store.get_session(session_id)
-        assert session is not None
-        answer, found = build_name_question_answer(session, prior_messages)
-
-        if found and not session.user_display_name:
-            name = extract_name_from_history(prior_messages)
-            if name:
-                self.store.update_display_name(session_id, name)
-
+        answer, found = build_name_question_answer(prior_messages)
         return ChatResponse(
             session_id=session_id,
             question=question,
@@ -150,6 +142,17 @@ class ChatOrchestrator:
             sources=[],
         )
 
+    def _handle_about(self, session_id: str, question: str) -> ChatResponse:
+        return ChatResponse(
+            session_id=session_id,
+            question=question,
+            question_type=QuestionType.ABOUT_TUTOR.value,
+            answer=ABOUT_ANSWER,
+            confidence="high",
+            in_scope=True,
+            sources=[],
+        )
+
     def _handle_out_of_scope(self, session_id: str, question: str) -> ChatResponse:
         rag = RAGResponse(
             answer=(
@@ -169,10 +172,6 @@ class ChatOrchestrator:
         question: str,
         prior_messages: list,
     ) -> ChatResponse:
-        name = extract_display_name(question)
-        if name:
-            self.store.update_display_name(session_id, name)
-
         enriched = enrich_query_with_history(question, prior_messages)
         history = build_conversation_history(prior_messages, self.config.history_turns)
         if history:
@@ -204,8 +203,8 @@ class ChatOrchestrator:
             refusal_reason=reason,
         )
 
-    def get_session_messages(self, session_id: str, user_id: str) -> SessionMessagesResponse:
-        session = self.store.get_session(session_id, user_id=user_id)
+    def get_session_messages(self, session_id: str, owner: ChatOwner) -> SessionMessagesResponse:
+        session = self.store.get_session(session_id, owner)
         if session is None:
             raise HTTPException(status_code=404, detail="Session not found.")
 
@@ -219,7 +218,6 @@ class ChatOrchestrator:
                     id=message.id,
                     role=message.role,
                     content=message.content,
-                    question_type=message.question_type,
                     sources=sources,
                     created_at=message.created_at,
                 )
@@ -227,7 +225,6 @@ class ChatOrchestrator:
 
         return SessionMessagesResponse(
             session_id=session_id,
-            user_display_name=session.user_display_name,
             messages=items,
         )
 

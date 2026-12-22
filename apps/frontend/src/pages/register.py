@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-from browser_auth import ensure_signed_in, remember_registration
+from browser_auth import ensure_signed_in, remember_registration, user_agent
 from client import GlygenApiClient
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
@@ -53,6 +53,9 @@ if submitted:
             last_name=last_name.strip(),
             username=username.strip(),
             email=email.strip() or None,
+            # Lets the API refuse a blocked browser here too, not only at sign-in.
+            browser_id=st.session_state.get("browser_id"),
+            user_agent=user_agent(),
         )
     except Exception as exc:
         st.error(str(exc))

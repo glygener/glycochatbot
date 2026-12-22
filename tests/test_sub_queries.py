@@ -1,0 +1,218 @@
+import dataclasses
+import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
+
+from langchain_core.documents import Document
+
+from llm.config import resolve_llm_option
+from rag.chapter_catalog import load_catalog
+from rag.config import RAGConfig
+from rag.generator import AnswerGenerator
+from rag.pipeline import RAGPipeline
+from rag.processor import QueryProcessor
+from rag.schemas import RAGResponse
+
+from conftest import ROOT
+
+
+class FakeLLM:
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.prompts = []
+
+    def bind(self, **kwargs):
+        return self
+
+    def invoke(self, messages):
+        self.prompts.append(messages)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return SimpleNamespace(content=reply, additional_kwargs={})
+
+
+def config_with(**changes):
+    config = RAGConfig.from_env(ROOT)
+    return dataclasses.replace(config, llm=dataclasses.replace(config.llm, **changes))
+
+
+def generator(replies, **changes):
+    gen = AnswerGenerator(config_with(**changes), llm=FakeLLM([]))
+    gen._planner = FakeLLM(replies)
+    return gen
+
+
+def test_openai_option_turns_on_wider_context_and_sub_queries(monkeypatch):
+    monkeypatch.setenv("LLM_OPTION", "openai")
+    option = resolve_llm_option(ROOT)
+    assert (option.top_k_rerank, option.max_chunks_per_chapter) == (12, 6)
+    assert (option.sub_queries, option.sub_query_chunks, option.max_extra_chunks) == (3, 3, 6)
+    assert option.sub_query_candidates == 10
+    assert option.planner_reasoning_effort == "low"
+    assert (option.related_score_margin, option.max_related_chapters) == (4.0, 3)
+
+
+def test_free_option_keeps_sub_queries_off(monkeypatch):
+    monkeypatch.setenv("LLM_OPTION", "free")
+    option = resolve_llm_option(ROOT)
+    assert option.sub_queries == 0
+    assert (option.top_k_rerank, option.max_chunks_per_chapter) == (6, 3)
+
+
+def test_plan_queries_parses_cleans_and_limits():
+    reply = json.dumps({"queries": ["N-glycan  attachment", "O-glycan attachment", "", 7,
+                                    "N-glycan  attachment", "consensus sequon", "extra"]})
+    gen = generator([reply], sub_queries=3)
+    assert gen.plan_queries("Compare N- and O-glycosylation") == [
+        "N-glycan attachment", "O-glycan attachment", "consensus sequon",
+    ]
+
+
+def test_plan_queries_is_off_or_safe_on_errors():
+    gen = generator([], sub_queries=0)
+    assert gen.plan_queries("q") == []
+    assert generator([RuntimeError("timeout")], sub_queries=4).plan_queries("q") == []
+    assert generator(["not json"], sub_queries=4).plan_queries("q") == []
+
+
+def test_planner_uses_low_effort_copy_of_the_model(monkeypatch):
+    seen = []
+    monkeypatch.setattr("rag.generator.create_chat_llm", lambda option: seen.append(option) or FakeLLM([]))
+    gen = AnswerGenerator(config_with(provider="openai", reasoning_effort="medium"), llm=FakeLLM([]))
+    gen._get_planner()
+    gen._get_planner()
+    assert len(seen) == 1 and seen[0].reasoning_effort == "low"
+    assert gen.config.llm.reasoning_effort == "medium"  # the answer model is unchanged
+
+
+def doc(text, chapter):
+    return Document(page_content=text, metadata={"chapter_number": chapter})
+
+
+class FakeRetriever:
+    def __init__(self, results):
+        self.results = results
+        self.queries = []
+
+    def retrieve(self, query, routed_chapters=None, k=None):
+        self.queries.append((query, k))
+        return self.results[query]
+
+
+class FakeReranker:
+    gate_applies = True
+
+    def __init__(self):
+        self.calls = 0
+
+    def rerank(self, query, documents, routed_chapters=None):
+        return [(d, 5.0 - i) for i, d in enumerate(documents)]
+
+    def rerank_many(self, queries, document_lists, routed_chapters=None):
+        self.calls += 1
+        return [self.rerank(q, docs) for q, docs in zip(queries, document_lists)]
+
+
+class FakeGenerator:
+    def __init__(self, sub_queries):
+        self.sub_queries = sub_queries
+        self.context = None
+
+    def plan_queries(self, question):
+        return self.sub_queries
+
+    def generate(self, question, context, history=""):
+        self.context = context
+        return RAGResponse(answer="A [SOURCE 1].", in_scope=True, sources=[])
+
+
+def make_pipeline(results, plan, **changes):
+    pipeline = RAGPipeline.__new__(RAGPipeline)
+    pipeline.config = config_with(**changes)
+    pipeline.query_processor = QueryProcessor()
+    pipeline.catalog = load_catalog(ROOT)
+    pipeline.retriever = FakeRetriever(results)
+    pipeline.reranker = FakeReranker()
+    pipeline.gate = SimpleNamespace(passes=lambda ranked, scores_are_calibrated: bool(ranked))
+    pipeline.generator = FakeGenerator(plan)
+    pipeline._executor = ThreadPoolExecutor(max_workers=1)
+    pipeline._cpu_slots = threading.BoundedSemaphore(1)
+    return pipeline
+
+
+def test_sub_query_chunks_are_new_capped_and_after_main_results():
+    main = [doc("m1", 9), doc("m2", 9)]
+    results = {
+        "q": main,
+        "part a": [doc("m1", 9), doc("a1", 10), doc("a2", 10), doc("a3", 10), doc("a4", 10)],
+        "part b": [doc("b1", 11), doc("a1", 10), doc("b2", 11)],
+    }
+    pipeline = make_pipeline(results, ["part a", "part b"], sub_queries=4, sub_query_chunks=3,
+                             max_extra_chunks=4)
+    added = pipeline._sub_query_chunks(["part a", "part b"], [], main)
+    # The parts take turns; m1 is already shown, so part a moves on to its next best chunks.
+    assert [d.page_content for d in added] == ["a1", "b1", "a2", "b2"]
+    # each part is searched with the smaller candidate count, and reranked in one call
+    assert ("part a", 10) in pipeline.retriever.queries and pipeline.reranker.calls == 1
+
+    pipeline.config = config_with(sub_queries=4, sub_query_chunks=3, max_extra_chunks=3)
+    assert len(pipeline._sub_query_chunks(["part a", "part b"], [], main)) == 3
+
+
+def test_ask_adds_sub_query_chunks_to_the_context():
+    results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4)
+    pipeline.ask("q")
+    context = pipeline.generator.context
+    assert context.index("main chunk") < context.index("part chunk")
+    assert "[SOURCE 2" in context
+
+
+def test_ask_skips_sub_queries_when_turned_off():
+    results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=0)
+    pipeline.ask("q")
+    assert "part chunk" not in pipeline.generator.context
+    assert pipeline.retriever.queries == [("q", None)]
+
+
+def test_failed_sub_query_search_does_not_break_the_answer():
+    results = {"q": [doc("main chunk", 9)]}  # "missing" raises KeyError in the fake retriever
+    pipeline = make_pipeline(results, ["missing"], sub_queries=4)
+    response = pipeline.ask("q")
+    assert response.in_scope and "main chunk" in pipeline.generator.context
+
+
+def test_rerank_many_scores_all_queries_in_one_model_call():
+    from rag.reranker import BGEReranker
+
+    class Model:
+        calls = []
+
+        def predict(self, pairs, show_progress_bar=False):
+            self.calls.append(list(pairs))
+            return [len(text) for _, text in pairs]
+
+    reranker = BGEReranker(config_with(top_k_rerank=2, max_chunks_per_chapter=0))
+    reranker._model = Model()
+    lists = [[doc("aa", 1), doc("aaaa", 2), doc("a", 3)], [doc("bbb", 4)], []]
+    ranked = reranker.rerank_many(["q1", "q2", "q3"], lists)
+    assert len(Model.calls) == 1 and len(Model.calls[0]) == 4
+    assert [[d.page_content for d, _ in r] for r in ranked] == [["aaaa", "aa"], ["bbb"], []]
+    assert [d.page_content for d, _ in reranker.rerank("q", lists[0])] == ["aaaa", "aa"]
+
+
+def test_refused_question_makes_no_planner_call():
+    class CountingGenerator(FakeGenerator):
+        calls = 0
+
+        def plan_queries(self, question):
+            CountingGenerator.calls += 1
+            return self.sub_queries
+
+    pipeline = make_pipeline({"q": []}, ["part"], sub_queries=4)  # nothing found -> refused
+    pipeline.generator = CountingGenerator(["part"])
+    response = pipeline.ask("q")
+    assert not response.in_scope and CountingGenerator.calls == 0

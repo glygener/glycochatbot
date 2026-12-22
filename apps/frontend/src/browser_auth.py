@@ -61,8 +61,18 @@ def _storage(op: str, username: str | None = None) -> dict[str, Any] | None:
     return _storage_component(op=op, username=username, key=key, default=None)
 
 
+def user_agent() -> str | None:
+    """The visitor's browser details, saved with the browser id for administrators."""
+    try:
+        return st.context.headers.get("User-Agent")
+    except Exception:  # details are optional: never block sign-in
+        return None
+
+
 def _sign_in(client, username: str) -> None:
-    result = client.login(username, browser_id=st.session_state.get("browser_id"))
+    result = client.login(
+        username, browser_id=st.session_state.get("browser_id"), user_agent=user_agent()
+    )
     st.session_state.access_token = result["access_token"]
     st.session_state.user = result["user"]
     client.set_token(result["access_token"])
@@ -176,7 +186,7 @@ def ensure_browser_session(client) -> bool:
         st.session_state.browser_id = stored.get("browser_id") or str(uuid.uuid4())
 
     try:
-        result = client.browser_login(st.session_state.browser_id)
+        result = client.browser_login(st.session_state.browser_id, user_agent=user_agent())
     except Exception as exc:
         if blocked(exc):
             show_blocked(exc)

@@ -12,6 +12,7 @@ wheels/
 env
 
 # Textbook / local data
+backups/
 *.pdf
 data/
 !data/.gitkeep

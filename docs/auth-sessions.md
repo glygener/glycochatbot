@@ -9,7 +9,7 @@ Username-only login, or no sign-in at all (see Access modes), with Postgres-back
 3. Login fails if `is_enabled=false` (Contact Administrator message).  
 4. Browser **localStorage** keeps the username (never the token) until **Log out**; reopening the app signs in again with it.  
 5. Chat UI shows **Hello, {first_name}!**  
-6. Sidebar lists **only that user’s** sessions  
+6. Sidebar lists **only that user’s** sessions, the one they last asked a question in first  
 7. **New chat** / **Delete** per session  
 8. Session memory (“My name is XYZ”) stays on that session only  
 
@@ -25,11 +25,85 @@ Set in `.env` for the backend; the UI asks the backend (`GET /api/v1/auth/mode`)
 | `browser_history` (or `1`) | None | Yes, in this browser after a refresh | New chat only | This browser's id |
 | `single_chat` (or `2`) | None | No; a refresh starts an empty chat | Neither | This browser's id |
 
-The browser id is the random `glyco_browser_id` kept in localStorage. In the two browser modes the
-backend keeps one account per browser id (`users.account_type = 'browser'`, username
-`browser_<id>`), so chats are still stored and linked to the browser; `single_chat` only hides them.
-`/login` and `/register` are refused in the browser modes, and `/api/v1/auth/browser` is refused in
-`login` mode.
+The browser id is the random `glyco_browser_id` kept in localStorage. In the two browser modes chats
+belong to the browser id itself; no user is created. `single_chat` chats are stored but never shown,
+not even after switching to `browser_history`. `/login` and `/register` are refused in the browser
+modes, and `/api/v1/auth/browser` is refused in `login` mode. A token works only in the mode it was
+issued in, so open pages sign in again after the server's mode changes.
+
+## Tables
+
+```
+browser_uuids --< browser_users >-- users
+      |                               |
+      +--------< chat_sessions >------+
+                      |
+                      +--< messages
+```
+
+**`users`**: people who registered. `user_id` (key), `username`, `first_name`, `last_name`, `email`,
+`is_enabled`, `created_at`.
+
+**`browser_uuids`**: one row per browser, in every mode.
+
+| Column | Type | Notes |
+|---|---|---|
+| `browser_id` | UUID, key | |
+| `browser_info` | VARCHAR(500) | Browser, system, device type and User-Agent, e.g. `Chrome 143, macOS, computer \| Mozilla/5.0 ...`. Updated on each page load; empty for browsers not seen since this was added. An iPad may appear as a Mac. |
+| `is_active` | BOOLEAN | `FALSE` blocks the browser in every mode |
+| `created_at`, `last_seen_at` | TIMESTAMPTZ | |
+
+**`browser_users`**: who signed in from which browser (login mode only). Key: `browser_id` +
+`user_id`; also `first_seen_at`, `last_seen_at`.
+
+**`chat_sessions`**: one row per chat.
+
+| Column | Type | Notes |
+|---|---|---|
+| `session_id` | UUID, key | |
+| `access_mode` | VARCHAR(16) | `login`, `browser_history` or `single_chat` |
+| `user_id` | UUID | Owner in `login` mode; empty in the browser modes |
+| `browser_id` | UUID | Owner in the browser modes. In `login` mode, the browser the chat was started in (empty for chats from before this column) |
+| `title` | VARCHAR(500) | |
+| `is_active`, `ended_at` | | `FALSE` and the time, once the user deletes the chat |
+| `created_at` | TIMESTAMPTZ | Needed to place a new chat that has no messages yet |
+
+A check (`chat_sessions_owner`) makes sure every chat has the owner its mode needs. Because of it a
+browser with chats from the browser modes cannot be deleted; block it instead.
+
+**`messages`**: `message_id` (key), `session_id`, `role`, `content`, `token_count`, `citations_json`,
+`created_at`. `token_count` is the length of the stored text in tokens (`o200k_base`). It is not the
+billed usage of an answer, which also includes the prompt, book passages and reasoning.
+
+**`schema_migrations`**: which schema updates this database has.
+
+## Updating a server
+
+```bash
+scripts/update_server.sh            # pull, build, back up, update the schema if needed, restart
+scripts/update_server.sh --check    # only report whether the schema needs an update
+```
+
+The backup goes to `backups/` (it contains users' chats: keep it private). If the update fails, the
+database is unchanged and the previous version starts again. A plain
+`docker compose -f docker-compose.app.yml up --build -d` also updates the schema, through the
+`migrate` service, but makes no backup.
+
+To change the schema, add a function to the end of `MIGRATIONS` in
+`apps/backend/src/session/migrations.py`. Never edit one that has been released.
+
+To go back to the version before an update, restore its backup and start the old code:
+
+```bash
+docker compose -f docker-compose.app.yml stop streamlit backend
+docker compose -f docker-compose.app.yml exec -T postgres psql -U glyco -d postgres -c "DROP DATABASE glycochat WITH (FORCE)" -c "CREATE DATABASE glycochat"
+docker compose -f docker-compose.app.yml exec -T postgres pg_restore -U glyco -d glycochat < backups/NAME.dump
+git checkout PREVIOUS_COMMIT
+docker compose -f docker-compose.app.yml up --build -d
+```
+
+Chats written after the backup are lost. Without Docker, run `python -m session.migrate` before
+starting the API.
 
 ## Turning access off
 
@@ -42,6 +116,8 @@ UPDATE users SET is_enabled = FALSE WHERE username = 'alice';
 -- a browser (the id is shown to the user on the blocked screen)
 UPDATE browser_uuids SET is_active = FALSE WHERE browser_id = '3f2b8c1e-9d4a-4e6b-8a1f-2c3d4e5f6a7b';
 ```
+
+A blocked browser can neither sign in nor register a new account, in any mode.
 
 Blocked requests return 403 with `detail = {"code": ..., "message": ...}` and the UI shows the
 message instead of the chat:
@@ -83,9 +159,10 @@ docker compose -f docker-compose.app.yml up -d postgres
 # Terminal 1 — Postgres (Docker)
 docker compose -f docker-compose.app.yml up -d postgres
 
-# Terminal 2 — API
+# Terminal 2 — API (session.migrate creates or updates the tables)
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"
 $env:DATABASE_URL = "postgresql://glyco:glyco@127.0.0.1:5433/glycochat"
+.\.venv\Scripts\python.exe -m session.migrate
 .\.venv\Scripts\python.exe -m api.server
 
 # Terminal 3 — UI

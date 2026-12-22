@@ -1,0 +1,20 @@
+{
+ "test": "ui",
+ "levels": [
+  500
+ ],
+ "results": [
+  {
+   "sessions": 500,
+   "opened": 500,
+   "failed": 0,
+   "failure_kinds": [],
+   "first_paint_p50_s": 0.943,
+   "first_paint_p95_s": 1.519,
+   "wall_s": 8.42,
+   "mem_before": "53.88MiB",
+   "mem_after": "179.9MiB",
+   "cpu_after": "0.58%"
+  }
+ ]
+}

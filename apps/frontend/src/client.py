@@ -84,6 +84,8 @@ class GlygenApiClient:
         last_name: str,
         username: str,
         email: str | None = None,
+        browser_id: str | None = None,
+        user_agent: str | None = None,
     ) -> dict:
         payload = {
             "first_name": first_name,
@@ -92,6 +94,10 @@ class GlygenApiClient:
         }
         if email:
             payload["email"] = email
+        if browser_id:
+            payload["browser_id"] = browser_id
+        if user_agent:
+            payload["user_agent"] = user_agent
         response = _http().post(
             self._url("/api/v1/auth/register"),
             json=payload,
@@ -99,10 +105,17 @@ class GlygenApiClient:
         )
         return _check(response).json()
 
-    def login(self, username: str, browser_id: str | None = None) -> dict:
+    def login(
+        self,
+        username: str,
+        browser_id: str | None = None,
+        user_agent: str | None = None,
+    ) -> dict:
         payload: dict = {"username": username}
         if browser_id:
             payload["browser_id"] = browser_id
+        if user_agent:
+            payload["user_agent"] = user_agent
         response = _http().post(
             self._url("/api/v1/auth/login"),
             json=payload,
@@ -114,10 +127,10 @@ class GlygenApiClient:
         """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool}"""
         return _check(_http().get(self._url("/api/v1/auth/mode"), timeout=10)).json()
 
-    def browser_login(self, browser_id: str) -> dict:
+    def browser_login(self, browser_id: str, user_agent: str | None = None) -> dict:
         response = _http().post(
             self._url("/api/v1/auth/browser"),
-            json={"browser_id": browser_id},
+            json={"browser_id": browser_id, "user_agent": user_agent},
             timeout=15,
         )
         return _check(response).json()

@@ -1,0 +1,326 @@
+# GlyGen Chatbot: features, upgrades and scores
+
+This file covers:
+- every major change, the commit it landed in and the files it touched;
+- the evaluation runs that measured each change;
+- a narrative of how the chatbot improved.
+
+Keep it updated when a change lands or a full evaluation run finishes. Scores come from the files in `evaluation/results/`; method comparisons come from the research paper drafts (`workspace/research-paper/v1/`).
+
+## 1. The story in brief
+
+The chatbot began as a working retrieval-augmented generation (RAG) prototype: a PDF of *Essentials of Glycobiology* split into page chunks, a BGE reranker, gpt-4o, and a Streamlit page. Between August and early December it gained a proper structure: backend, frontend, ingestion and shared packages. It also gained user accounts, saved conversations, and chapter metadata, so every passage knew its chapter and NCBI link.
+
+The main quality work came in a two-day sprint on December 18–19, measured at every step:
+
+1. **Find the right part of the book.** Retrieval was rebuilt to do this:
+   - Chunks follow the book's own section headings, not page breaks.
+   - A question that names a chapter is routed to that chapter.
+   - A small cross-encoder reranks the candidates.
+   - No single chapter can crowd out the rest.
+2. **Answer like a tutor, from the book only.** The model moved to gpt-6-luna, which judges preferred to gpt-4o at about 1/13 the cost. The prompt was rewritten to state facts directly, cite chapters inline and never use outside knowledge.
+3. **Give the model enough evidence.** The context doubled from 6 to 12 passages. A low-effort planner adds sub-question searches for multi-part questions. This was the single largest gain: the book-key grade rose from 5.95 to 7.33.
+4. **Polish the answer.** These changes made answers faster and more complete:
+   - Quoted excerpts were removed from the model output (2.4 s faster).
+   - Citations were fixed.
+   - Prompt rules ask for the governing rule before the mechanism, full names with abbreviations, and reader-friendly lists.
+
+Measured by an independent grader, the mean grade on the 15 graded questions rose from **6.9 to 8.2 out of 10** across these steps, and answers graded 7 or higher went from 11 to 14 of 15.
+
+On December 20 the work turned to **running at scale and controlling access**:
+- Postgres, OpenAI and frontend connection pools roughly tripled request throughput.
+- Refused questions no longer call the LLM.
+- Three access modes were added: login, browser history and single chat.
+- A mobile scrolling fix was added.
+
+The latest, not yet committed, round targets **completeness**. Its goal is that list questions find every item and the model sees more distinct information in the same space:
+- one search per expected list item;
+- removal of repeated text between chunks;
+- an "include everything the sources support" rule;
+- text for figures whose content exists only as an image.
+
+## 2. Features by phase
+
+### Phase 1: Foundation (July – December 10, 2026)
+
+| Commit | Date | Feature | Main files |
+|---|---|---|---|
+| 61747a7, 4841c69 | Jul 2–10 | First prototype: ingestion, retrieval and Streamlit app with Docker setup | `src/glygen-chatbot/` |
+| 0565d58 | Aug 13 | Docker images for ingestion and the app; startup and import fixes | `docker-compose.*.yml`, `docker/` |
+| 4fe320a | Sep 23 | Restructured into `apps/backend`, `apps/frontend`, `apps/ingestion` and shared `packages/` | whole repository |
+| f4f76f0 | Oct 1 | Robust JSON answer parsing (including Groq gpt-oss output), reranker clean-up, Groq (free) model option | `rag/generator.py`, `rag/reranker.py`, `packages/llm/groq.py`, prompts |
+| bee4d97 | Nov 12 | User accounts and saved chat sessions in Postgres | `session/db.py`, `session/users.py`, `session/store.py`, `api/routes/auth.py` |
+| 6faa6b6 | Nov 24 | Browser sign-in that survives refresh; registration page; chapter detection and NCBI chapter links | `browser_auth.py`, `pages/register.py`, `ingestion/chapters.py`, `config/chapter_urls.json` |
+| 79cdc8d | Dec 4 | Correct chapter and source metadata in answers | `rag/source_meta.py`, `api/formatting.py` |
+
+### Phase 2: Retrieval and grounding (December 18)
+
+| Commit | Feature | Main files | Evidence |
+|---|---|---|---|
+| 5b9da03 | MiniLM cross-encoder replaces the BGE reranker; chapter routing with a +3.0 boost for named chapters; at most 3 chunks per chapter; refusal gate on reranker score; NCBI links for all 60 chapters | `rag/reranker.py`, `rag/retriever.py`, `ingestion/chapters.py`, `config/llms.json` | Routing plus MiniLM ranked the expected chapter first for 18/19 questions vs 15/19 with vector search alone, at +22 ms; BGE was no better, 5× slower and 1.1 GB |
+| f0296fc | Section chunking (each chapter split on its own outline headings, back matter dropped); follow-up questions rewritten using the last 3 turns | `ingestion/sections.py`, `ingestion/chunker.py`, `rag/generator.py`, `session/helpers.py` | Correct chapter ranked first 41 more times vs 19 fewer on 348 questions (p = 0.006); follow-up refusals 5 → 0 of 24 |
+| 18f579b | Inline chapter citations converted from source numbers | `rag/source_meta.py`, `rag/pipeline.py`, prompts | — |
+| 41e55c0 | Login, logout and refresh behaviour | `browser_auth.py`, `browser_storage/index.html` | interface only |
+
+### Phase 3: Model and voice (December 18)
+
+| Commit | Feature | Main files | Evidence |
+|---|---|---|---|
+| d5e5e89 | gpt-4o replaced by gpt-6-luna (no temperature, medium reasoning) | `packages/llm/openai.py`, `config/llms.json` | gpt-6-luna preferred in 29 of 36 decisive comparisons (p ≈ 0.0003) at about 1/13 the cost |
+| 8861e48 | Tutor voice: state facts directly, never mention "the passages" or what is missing; CPU-only PyTorch images | `prompts/openai/system.txt`, Dockerfiles | Smaller images; no GPU needed |
+
+### Phase 4: More evidence per answer (December 18)
+
+| Commit | Feature | Main files | Evidence |
+|---|---|---|---|
+| 1a068fc | 12 passages instead of 6 (6 per chapter); planner writes 3 sub-questions, each searched in parallel and reranked in one batch; high reasoning effort; answer outputs source numbers only (no quoted excerpts); completeness-first prompt (answer every part, numbered lists for "N items", mechanisms for "why") | `rag/pipeline.py`, `rag/generator.py`, `rag/reranker.py`, `config/llms.json`, prompt | Book-key grade 5.95 → 7.33; broad "answers the question" 4.11 → 4.55; chapter cited 83.3% → 88.3%; +0.4 s for sub-queries; no excerpts −2.4 s; high vs medium reasoning +0.37 book key |
+
+### Phase 5: Citations and answer rules (December 19)
+
+| Commit | Feature | Main files | Evidence |
+|---|---|---|---|
+| df51ce2 | Related chapters listed when they score close to the top; citation parser handles "[1, 10]"; one reference per list item; prompt rules: state the governing rule first, give reasons for exclusions, full name + abbreviation + class for named items | `rag/source_meta.py`, `rag/pipeline.py`, prompt, `config/llms.json` | Independent grade C2 → C3: 7.73 → 7.93 |
+| b6b04e5 | Lists only for "N items" or ordered steps; each list item written as full name, abbreviation and what the book says about it | prompt | Independent grade C3 → C4: 7.93 → 8.20; automated book key 7.36 (2-run mean) |
+
+### Phase 6: Scale, access and mobile (December 20)
+
+| Commit | Feature | Main files | Evidence |
+|---|---|---|---|
+| 34cf934 | Connection pools: Postgres (thread-safe pool, 503 when full), shared OpenAI HTTP client with a concurrency limit, shared frontend HTTP session; health checks report pool state; planner now runs after the refusal check; names may contain digits; access modes `login`, `browser_history`, `single_chat` | `session/db.py`, `packages/llm/pool.py`, `api/access.py`, `api/routes/health.py`, `rag/pipeline.py`, `docker-compose.app.yml` | Non-LLM requests: ~107 → ~290 per second, p95 at 160 concurrent 6.5 s → 0.86 s; real questions at 20 concurrent p50 15.8 → 13.7 s; refused questions make 0 LLM calls (`workspace/loadtest/RESULTS.md`) |
+| 559dc25 | Pool and session documentation | `docs/pools.md`, `docs/auth-sessions.md` | — |
+| 5f240b7 | On phones, the question stays visible and the new answer scrolls into view | `apps/frontend/src/app.py` | interface only |
+
+### Phase 7: Completeness (December 20, not yet committed)
+
+| Change | Main files | Evidence so far |
+|---|---|---|
+| For "list N items" questions the planner makes one search per expected item (named with full name and abbreviation), keeping the best new chunk for each, up to N | `rag/generator.py` (`requested_count`), `rag/pipeline.py` | "Nine monosaccharides" question: 9 item searches; 5 of 5 answers listed all nine including GalNAc (before: 1 of 7 stored answers listed eight) |
+| Reranker skips chunks that are 60% or more contained in a higher-ranked chunk, so the slot goes to new information | `rag/overlap.py`, `rag/reranker.py` | unit tests |
+| Text repeated between chunks (the 200-character chunk overlap) is cut before the context is sent; the higher-ranked chunk keeps its full text | `rag/overlap.py`, `rag/pipeline.py` | 2.5–4.5% fewer context characters on the test question (3 runs) |
+| Prompt: include every item and detail any source supports, even when brief or in another chapter; still no outside knowledge | `prompts/openai/system.txt`, `prompts/free/system.txt` | — |
+| Figure text: `config/figure_text.json` adds the content of image-only figures as a chunk in the caption's chapter (first entry: Figure 2.4, the nine common monosaccharides) | `ingestion/chunker.py`, `config/figure_text.json` | chunk filed under Chapter 2; needs re-ingestion to go live |
+| Item searches use 5 candidates each, which keeps the extra time under 1 s | `rag/pipeline.py` | 8.0 s → 0.9 s for nine item searches |
+| OpenAI safety-filter refusals (for example `bio_policy`) return a polite answer instead of a 500; the evaluation records a failed question instead of stopping | `rag/generator.py`, `evaluation/regression_check.py` | found when a ricin question was blocked |
+| Overlap detection by exact 30-character snippet sets instead of a character diff | `rag/overlap.py` | near-duplicate check 1.1 s → 0.01 s, trimming 0.4 s → 0.002 s per answer, same results |
+| `CHROMA_COLLECTION` setting chooses the book collection (for testing a new ingest beside the live one) | `rag/config.py`, `ingestion/config.py` | — |
+
+## 3. Scores against major changes
+
+### Main timeline (15 graded + 384 broad questions, judge gpt-6-luna)
+
+| Version | Run file | Book key (0–10) | Holistic (0–10) | Independent grade (0–10) | Answers question (1–5) | Grounded (1–5) | Chapter cited | Median secs (broad) |
+|---|---|---|---|---|---|---|---|---|
+| 8861e48 setup: 6 passages, tutor voice, no planner (C1) | before.json | 5.95 | 7.20 | 6.87 | 4.105 | 4.861 | 83.3% | 5.5 |
+| 1a068fc in development (setup F) | after.json | 7.33 | 8.00 | — | 4.545 | 4.874 | 88.3% | 9.8 |
+| 1a068fc committed (C2) | clean-20261218-232355-beta.json | 6.91 | 7.87 | 7.73 | 4.548 | 4.901 | 89.3% | 9.9 |
+| df51ce2 (C3) | run2fixes.json | 7.38 | 7.87 | 7.93 | 4.530 | 4.893 | 89.1% | 8.5 |
+| b6b04e5 (C4), graded only | g2_rules_1/2.json | 7.36 (2-run mean) | 7.70 (2-run mean) | 8.20 | — | — | — | — |
+| 5f240b7 + Phase 7 changes + figure text | maxinfo_after.json | 7.42 | 7.93 | — | 4.596 | 4.887 | 90.1% | 15.9* |
+
+The independent grades are from the paper's Table 9, where an LLM from a different provider graded the same 15 questions.
+
+\* Latency in `maxinfo_after.json` is pessimistic. The overlap code it ran used a character-by-character comparison costing about 1.5 s of CPU per answer, more under the run's 6 concurrent workers. It was then replaced by an exact snippet match that takes about 0.01 s and gives the same chunks (16 of 16 test questions trimmed alike, 15 of 16 identical near-duplicate decisions).
+
+**Phase 7 run (2026-12-20), against C3 (`run2fixes.json`) and C2 (the 1a068fc clean run); both comparisons pass the regression gate:**
+
+| Metric | C2 | C3 | Phase 7 |
+|---|---|---|---|
+| Book-key grade | 6.91 | 7.38 | **7.42** |
+| Questions at 8+ (book key) | 5 | 6 | **7** |
+| Factual errors (15 questions) | 5 | 0 | 1 |
+| Broad: answers the question | 4.548 | 4.530 | **4.596** |
+| Broad: expected chapter cited | 89.3% | 89.1% | **90.1%** |
+| Broad: grounded | 4.901 | 4.893 | 4.887 |
+| Broad: grounded below 4 | 4 | 1 | 5 |
+| Broad: refusals | 1 | 1 | 3 |
+| Median words (graded / broad) | 141 / 112 | 150 / 115 | 186 / 141 |
+| Median seconds (graded / broad) | 14.4 / 9.9 | 13.3 / 8.5 | 21.5 / 15.9* |
+
+Reading the Phase 7 run:
+- **Quality.** Answers address the question better (4.596, the highest broad score so far) and cite the expected chapter more often (90.1%). Graded scores are at or slightly above C3, within noise.
+- **Groundedness.** Overall groundedness is unchanged (4.887 vs 4.893). Four more answers scored 3 instead of 5; the judge's notes show mild over-reach, such as reasoning one step past the sources or naming a database for the wrong purpose. That is the risk of the "include everything" rule and worth watching.
+- **Refusals.** The 2 new refusals ("What is PNGase F used for?" and the fucose sulfate polymer question) were caused by the freshly built test index, not the code. Chroma's search is approximate, and the new build happened to miss each question's best chunk. With the same code, the live collection answers both. Overall, both indexes find 99.3% of the true 24 nearest chunks across the 348 broad questions.
+- **Length and time.** Answers are about 25–30% longer and slower, partly from the longer answers and partly from the slow overlap code since replaced (see the * note above).
+
+### Other measured comparisons
+
+| Question | Runs | Result |
+|---|---|---|
+| Reasoning effort, same code | full_medium.json vs full_high_broad.json | Broad scores equal within noise (answers 4.573 vs 4.563); high effort adopted on the graded set (+0.37 book key in 3 of 3 comparisons) |
+| Costlier models (graded only) | model_*.json | gpt-6.1-terra and gpt-6.2-sol within 0.25 of gpt-6-luna at 10–20× the cost |
+| No quoted excerpts in output | noexcerpt_*.json | Same grades, median 10.1 → 7.7 s |
+| Later 12/19 experiments | run3fixes.json, run3fixes_v2.json | Planner topic chapters: book key 7.13 and 6.94 vs 7.38; not adopted |
+| Key points answered of 132 | recall_*.json | Adopted configuration 88 and 80 in two runs; about 86% of missed points were in the retrieved passages |
+
+**Phase 7b (2026-12-20): "include everything" replaced by "don't leave out important details, keep the usual length".**
+Graded-only, two runs, scored the same way as C4 (`g3_nodrop_1.json`, `g3_nodrop_2.json`):
+
+| | C4 (g2_rules_1/2) | Phase 7, include everything (maxinfo_after) | Phase 7b, don't exclude important details |
+|---|---|---|---|
+| Book-key grade | 7.37 / 7.35 (mean 7.36) | 7.42 | 7.13 / 7.14 (mean 7.14) |
+| Holistic grade | 7.80 / 7.60 (mean 7.70) | 7.93 | 7.40 / 7.73 (mean 7.57) |
+| Factual errors | 1 / 1 | 1 | 3 / 3 |
+| Median words | 152 / 144 | 186 | 134 / 134 |
+| Median seconds (judging run) | 12.8 / 15.7 | 21.5 | 10.2 / 10.5 |
+
+Same-moment timing check, 15 graded questions asked one at a time: pushed 5f240b7 median 10.8 s, mean 11.0 s, 136 words; Phase 7b median 9.7 s, mean 10.2 s, 130 words.
+The nine-monosaccharides question took 12.0 s vs 17.3 s.
+
+Reading Phase 7b:
+- **Speed:** recovered fully; Phase 7b is slightly faster than the pushed version.
+- **Graded score:** about 0.2 below C4, within the 0.3 noise of the 15-question set.
+- **What changed per question:** most differences are key points judged "partly" in one run and "covered" in another. Q4, Q10 and Q15 were lower in both runs.
+
+**Phase 7c (2026-12-20): C4 prompt plus one line only.**
+The prompt (`evaluation/prompts/system_nodrop_v2.txt`) differs from C4 by just this line:
+
+> "Do not leave out important details the question needs, such as a named item, enzyme, step, or condition, when a source gives them, even if only briefly or in a different source from the main one. Use only what the sources state."
+
+The "keep to the usual length" phrase and the new list wording are removed. The Phase 7 code and the figure collection are unchanged. Graded-only, two runs (`g4_nodrop_v2_1.json`, `g4_nodrop_v2_2.json`):
+
+| | C4 | 7b | 7c |
+|---|---|---|---|
+| Book-key grade | 7.36 (7.37 / 7.35) | 7.14 (7.13 / 7.14) | 7.10 (6.99 / 7.20) |
+| Questions at 8+ (book key) | 7 (6 / 8) | 7 (8 / 6) | 7.5 (7 / 8) |
+| Holistic grade | 7.70 (7.80 / 7.60) | 7.57 (7.40 / 7.73) | 7.63 (7.53 / 7.73) |
+| Factual errors | 1 / 1 | 3 / 3 | 1 / 1 |
+| Median words | 148 (152 / 144) | 134 | 135 (130 / 140) |
+| Median seconds | 14.3 (12.8 / 15.7) | 10.4 | 10.6 (11.5 / 9.6) |
+
+**Switch-off tests (2026-12-20).**
+All runs use C4's exact prompt (`evaluation/prompts/system_c4.txt`), so only the code differs. Graded-only, two runs each; changes were switched off with `evaluation/ablate.py` (`ABLATE=items|dedupe|trim`).
+
+| Configuration | Book key (run 1 / run 2) | Mean | Holistic | Errors (2 runs) | Words | Secs | Q1 (nine monosaccharides) |
+|---|---|---|---|---|---|---|---|
+| C4 yesterday, old code (g2_rules) | 7.37 / 7.35 | 7.36 | 7.70 | 2 | 148 | 14.2 | 8.9 / 8.9 |
+| **Old code today, control** (g6_control_old) | 6.73 / 7.55 | **7.14** | 7.53 | 1 | 140 | 9.7 | 6.7 / 10.0 |
+| **New code** (g5_c4prompt_newcode) | 7.22 / 7.23 | **7.22** | 7.63 | 4 | 142 | 10.4 | 9.4 / 10.0 |
+| new code without item searches (g6_no_items) | 7.47 / 6.86 | 7.16 | 7.80 | 4 | 140 | 11.6 | 9.4 / 9.4 |
+| new code without near-duplicate removal (g6_no_dedupe) | 7.45 / 7.01 | 7.23 | 7.63 | 3 | 152 | 10.1 | 9.4 / 9.4 |
+| new code without overlap trimming (g6_no_trim) | 7.13 / 7.17 | 7.15 | 7.77 | 4 | 150 | 10.4 | 9.4 / 9.4 |
+| new code, live collection without figure text (g6_no_figure) | 6.94 / 6.93 | 6.94 | 7.70 | 2 | 140 | 10.3 | 9.4 / 8.9 |
+| new code, 7c prompt (g4_nodrop_v2) | 6.99 / 7.20 | 7.10 | 7.63 | 2 | 135 | 10.6 | 9.4 / 10.0 |
+
+Findings:
+- **No code change costs score.** The old pushed code run today scores 7.14, against 7.22 for the new code with the same prompt.
+- **Where the gap came from.** The gap to C4's 7.36 is day-to-day and run-to-run variation, not the code. Two runs of identical old code today differed by 0.81 (6.73 vs 7.55).
+- **Switching changes off.** Removing any single change moves the mean by less than 0.1 (7.15–7.23), within noise. Leaving out the figure collection scored lowest (6.94), consistent with a small benefit from figure text, but also within noise.
+- **The list question (Q1).** The old code scored 6.7 and 10.0 on it; every new-code configuration scored 8.9–10.0.
+- **Errors** vary from 0 to 3 per run in every configuration; no change stands out.
+
+**Phase 7d (2026-12-20): working prompt finalised.**
+Compared with 7c, the list rule keeps the "look through every source" wording without "as a numbered list". The "keep to the usual length" phrase is removed. Graded-only, two runs (`g7_final_prompt_1.json`, `g7_final_prompt_2.json`):
+
+| | Old code today (control) | New code, C4 prompt | **7d** |
+|---|---|---|---|
+| Book-key grade | 7.14 (6.73 / 7.55) | 7.22 (7.22 / 7.23) | **7.38 (7.18 / 7.59)** |
+| Questions at 8+ | 6.5 | 8 | 7 |
+| Holistic grade | 7.53 | 7.63 | **7.70** |
+| Factual errors (2 runs) | 1 | 4 | **1** |
+| Median words | 140 | 142 | 156 |
+| Median seconds | 9.7 | 10.4 | **9.9** |
+
+**Phase 7d broad run (2026-12-20, `broad_7d_final.json`, 384 questions)**
+
+| | C1 (before) | C2 (1a068fc) | C3 (df51ce2) | Phase 7, include everything | **Phase 7d (final)** |
+|---|---|---|---|---|---|
+| Answers the question (1–5) | 4.105 | 4.548 | 4.530 | 4.596 | **4.609** |
+| Grounded (1–5) | 4.861 | 4.901 | 4.893 | 4.887 | **4.903** |
+| Grounded below 4 | 4 | 4 | 1 | 5 | 4 |
+| Expected chapter cited | 83.3% | 89.3% | 89.1% | 90.1% | 89.8% |
+| Expected chapter listed | 95.8% | 97.9% | 97.4% | 97.1% | 97.1% |
+| Refusals | 2 | 1 | 1 | 3 | 3 |
+| Banned voice phrases | 2 | 1 | 1 | 3 | 2 |
+| Median words | 101 | 112 | 115 | 141 | **116** |
+| Median / p90 seconds | 5.5 / 7.6 | 9.9 / 16.2 | 8.5 / 13.9 | 15.9 / 23.6 | **9.1 / 14.9** |
+
+The three refusals:
+- **156 (ricin entering cells):** OpenAI's safety filter rejected the request ("possible biological risk"). Before the fix this crashed the run, and in the app it returned a 500. It now gets the polite safety reply.
+- **136 (fucose sulfate polymers):** the freshly built test index misses the matching study-question chunk; the live collection answers it.
+- **223 (multivesicular bodies):** also refused in C2.
+
+**Book-based re-grade of all runs (2026-12-22).**
+The independent grader re-graded every run against the book only, one grader, same 15 questions. These grades are comparable with each other, not with the earlier independent grades (6.9 to 8.2), which followed the answer key more strictly. Version is inferred from file dates and answer content.
+
+| Run | Version | Easy | Medium | Hard | Overall | 7 or higher |
+|---|---|---|---|---|---|---|
+| 1 | 8861e48 | 8.4 | 6.4 | 7.0 | 7.3 | 11 |
+| 2 | 1a068fc | 9.2 | 7.8 | 8.2 | 8.4 | 13 |
+| 3 | df51ce2 | 8.8 | 7.8 | 8.4 | 8.3 | 14 |
+| 4 | b6b04e5 | 9.4 | 8.4 | 9.4 | 9.1 | 15 |
+| 5 | 6a90116 | 9.2 | 7.8 | 8.2 | 8.4 | 14 |
+| 5 on server | 6a90116 | 9.2 | 8.8 | 8.8 | 8.9 | 15 |
+
+- Runs 5 and 5 on server appear to be the same code, yet differ by 0.5 overall and by 3 points on Q6. Their mean (8.7) is below the single run of b6b04e5 (9.1).
+- The swings follow the planner's search wording. Over 5 planner samples, the passage with the key fact reached the context 3 times for Q6 (alpha/beta rule), 1 for Q9 (clathrin vesicles) and 0 for Q15 (methylation analysis; 1 of 3 in a separate check). Switching off near-duplicate removal and overlap trimming gave the same counts.
+- Q14 is different: the OST preference was in the context 3 of 3 times, but both answers left it out.
+
+**Phase 8: planner searches (2026-12-22, working clone only).**
+Changes: (1) the planner is told to write short queries (3 to 8 words) about one thing each, with a separate query for each named method, rule, transport step or structure; (2) searches take turns adding passages, and a passage that is already shown is replaced by that search's next best one (not for "list N items" searches). The prompt for the answer is unchanged from 7d.
+
+Retrieval test: 35 key facts over the 15 questions, 5 planner samples each. Share of facts reaching the context: 78% before, 90% with short queries, 92% with both. Raising the extra-passage cap from 6 to 9, or searching 40 candidates, added little or nothing.
+
+Graded set, old (6a90116) and new code run side by side, two runs each:
+
+| | Old | New |
+|---|---|---|
+| Book-key grade | 7.07 (6.84 / 7.30) | **7.58 (7.48 / 7.68)** |
+| Holistic grade | 7.63 (7.60 / 7.67) | **8.00 (7.93 / 8.07)** |
+| Factual errors (2 runs) | 2 | 3 |
+| Mean seconds | 11.0 | 11.2 |
+
+Files: `g8_control_old_1/2.json`, `g8_planner_1/2.json`. The wording of change 1 was tuned on these 15 questions, so the broad set is the real check.
+
+Broad set (`broad_8_planner.json`, 384 questions, same settings and judge as `broad_7d_final.json`):
+
+| | 7d | Phase 8 | Paired difference (95% CI) |
+|---|---|---|---|
+| Answers the question (1-5) | 4.609 | 4.628 | +0.018 (-0.031 to +0.068) |
+| Grounded (1-5) | 4.903 | 4.880 | -0.021 (-0.063 to +0.021) |
+| Grounded below 4 | 4 | 2 | |
+| Expected chapter cited | 89.8% | 90.4% | +0.5 points (-1.6 to +2.6) |
+| Expected chapter listed | 97.1% | 97.4% | |
+| Refusals | 3 | 2 | |
+| Median words | 116 | 119 | |
+| Median / p90 seconds | 9.1 / 14.9 | 9.1 / 14.3 | |
+
+No measurable change on the broad set: the gain seen on the 15 detailed study questions does not show here, and nothing got worse beyond noise. Refusals left: 156 (OpenAI safety filter) and 223. Question 136 is answered again, but this run used the live index and 7d a separate test index that missed its passage, so that is not credited to the change.
+
+Prompt variants tried on identical contexts, 2 samples per question, share of key points used out of those in the context: current 82.8%, "state the direct cause" rule 80.3%, "list key facts first" 84.1%, both 88.0%. Listing facts first took about 4 s longer (7.6 to 11.7 s median). None adopted.
+
+**Introduction answer (2026-12-22, working clone).**
+"Who are you?", "What can you do?" and similar messages get a fixed introduction from `session/about.py` instead of the "could not find sufficient information" refusal. No search or model call. Only whole-message matches count, and none of the evaluation questions match, so evaluation scores are unaffected.
+
+**Accounts and database (2026-12-22, working clone).**
+Chats written without sign-in belong to the browser instead of a stand-in user; new `browser_users` table; `chat_sessions` gains `browser_id` and `access_mode`; `messages` gains `token_count` and loses `question_type`; chats sort by last question; browser details are stored; blocked browsers cannot register. Schema updates are numbered and run by `scripts/update_server.sh`. No effect on answers or evaluation scores.
+
+## 4. Reading the scores
+
+- **Run-to-run noise.** The same code can differ by up to 0.8 on the 15-question book-key grade (old code on 2026-12-20: 6.73 vs 7.55), and by 0.3–0.4 more typically:
+  - 7.33 (after.json) vs 6.91 (clean run) for nearly the same 1a068fc code;
+  - 7.35 vs 7.01 for two runs of the df51ce2 prompt.
+  Treat smaller differences as inconclusive. The 384 broad questions, the independent grade and repeated runs are steadier.
+- **The current run mixes changes.** `maxinfo_after.json` includes b6b04e5, 34cf934 and all Phase 7 changes together, so its difference from earlier runs belongs to the group, not to one change.
+- **Rerunning old versions.** To credit one change, score the commits on either side of it with the method below.
+
+## 5. How to score any version later
+
+Every full run uses the same inputs, so scores from different dates are directly comparable:
+
+- 15 graded study questions (`evaluation/study_questions.json`): book-key and holistic grades (0–10)
+- 384 broad questions (`eval_questions.csv`): groundedness and answer quality (1–5), expected chapter cited
+- judge `gpt-6-luna`; about 20 minutes and roughly $1–2 per full run
+
+```bash
+git clone -b beta https://github.com/glygener/glycochatbot.git old-version
+cd old-version && git checkout <commit>
+# copy .env and the book PDF in unchanged, start the stack, then run the current script and questions:
+docker compose -f docker-compose.app.yml run --rm --no-deps \
+  -v "/path/to/current/evaluation:/app/evaluation" \
+  -v "/path/to/current/eval_questions.csv:/app/eval_questions.csv:ro" \
+  backend python /app/evaluation/regression_check.py --out /app/evaluation/results/<name>.json
+```
+
+- Use the current `evaluation/` folder and `eval_questions.csv` on the old code, so every version is judged by the same script and questions.
+- Compare two runs with `regression_check.py --compare OLD.json NEW.json`.
+- Commits that change ingestion (5b9da03, f0296fc, figure text) also need the book re-ingested at that commit.

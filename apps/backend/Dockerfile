@@ -17,6 +17,10 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 COPY apps/backend/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
+# Tokenizer file for messages.token_count, saved in the image so it is not downloaded later.
+ENV TIKTOKEN_CACHE_DIR=/app/tiktoken
+RUN python -c "import tiktoken; tiktoken.get_encoding('o200k_base')"
+
 COPY packages /app/packages
 COPY apps/backend /app/apps/backend
 COPY config /app/config
