@@ -294,6 +294,9 @@ Prompt variants tried on identical contexts, 2 samples per question, share of ke
 **Accounts and database (2026-12-22, working clone).**
 Chats written without sign-in belong to the browser instead of a stand-in user; new `browser_users` table; `chat_sessions` gains `browser_id` and `access_mode`; `messages` gains `token_count` and loses `question_type`; chats sort by last question; browser details are stored; blocked browsers cannot register. Schema updates are numbered and run by `scripts/update_server.sh`. No effect on answers or evaluation scores.
 
+**Token counts (2026-12-22, working clone).**
+`messages.token_count` covers the saved text and citations. New columns hold what the provider reports, for OpenAI and Groq: `input_tokens` on the question, `output_tokens` and `total_tokens` on the answer. No effect on answers or evaluation scores.
+
 ## 4. Reading the scores
 
 - **Run-to-run noise.** The same code can differ by up to 0.8 on the 15-question book-key grade (old code on 2026-12-20: 6.73 vs 7.55), and by 0.3–0.4 more typically:

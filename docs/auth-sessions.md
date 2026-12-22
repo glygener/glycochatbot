@@ -71,9 +71,27 @@ browser_uuids --< browser_users >-- users
 A check (`chat_sessions_owner`) makes sure every chat has the owner its mode needs. Because of it a
 browser with chats from the browser modes cannot be deleted; block it instead.
 
-**`messages`**: `message_id` (key), `session_id`, `role`, `content`, `token_count`, `citations_json`,
-`created_at`. `token_count` is the length of the stored text in tokens (`o200k_base`). It is not the
-billed usage of an answer, which also includes the prompt, book passages and reasoning.
+**`messages`**: one row per question or answer. `message_id` (key), `session_id`, `role`, `content`,
+`created_at`, and:
+
+| Column | Type | Notes |
+|---|---|---|
+| `citations_json` | TEXT | Sources of an answer, put together by the app. The model only says which passages it used; chapter, page, link and excerpt come from the book index and `config/chapter_urls.json` |
+| `token_count` | INTEGER | Size of the saved row: `content` + `citations_json`, counted with `o200k_base`. Always filled |
+| `input_tokens` | INTEGER | On the user's row: tokens the model read to answer it (instructions, book passages, earlier messages and the question) |
+| `output_tokens` | INTEGER | On the assistant's row: tokens the model wrote, including its reasoning |
+| `total_tokens` | INTEGER | On the assistant's row: input + output for this question and answer |
+
+The last three are the numbers reported by the provider (OpenAI or Groq), added up over every model
+call for the answer: follow-up rewrite, search planning and the answer itself. They are 0 when the
+message did not reach the model, for example "Who are you?", and empty (NULL) where they do not apply
+to the role, for messages saved before these columns, and when answering failed.
+
+```sql
+-- Tokens per chat
+SELECT session_id, SUM(input_tokens) AS input, SUM(output_tokens) AS output, SUM(total_tokens) AS total
+FROM messages GROUP BY session_id;
+```
 
 **`schema_migrations`**: which schema updates this database has.
 

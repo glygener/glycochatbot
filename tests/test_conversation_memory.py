@@ -46,8 +46,12 @@ class FakeStore:
     def get_messages(self, sid):
         return list(self.messages)
 
-    def add_message(self, sid, role, content, citations=None):
+    def add_message(self, sid, role, content, citations=None, output_tokens=None, total_tokens=None):
         self.messages.append(msg(role, content))
+        return self.messages[-1]
+
+    def set_input_tokens(self, message_id, input_tokens):
+        pass
 
 
 class FakeRag:

@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 
-from session.tokens import count_tokens
+from session.tokens import count_tokens, message_tokens
 
 logger = logging.getLogger("session.migrations")
 
@@ -188,10 +188,44 @@ def _003_message_token_counts(cursor) -> None:
     )
 
 
+def _004_model_usage(cursor) -> None:
+    """Tokens reported by the provider; ``token_count`` also counts the saved citations.
+
+    The new columns stay empty for older messages: their usage was not recorded.
+    """
+    cursor.execute(
+        """
+        ALTER TABLE messages
+            ADD COLUMN input_tokens INTEGER,
+            ADD COLUMN output_tokens INTEGER,
+            ADD COLUMN total_tokens INTEGER
+        """
+    )
+    last = "00000000-0000-0000-0000-000000000000"
+    while True:
+        cursor.execute(
+            """
+            SELECT message_id, content, citations_json FROM messages
+            WHERE citations_json IS NOT NULL AND message_id > %s::uuid
+            ORDER BY message_id LIMIT 500
+            """,
+            (last,),
+        )
+        rows = cursor.fetchall()
+        if not rows:
+            break
+        cursor.executemany(
+            "UPDATE messages SET token_count = %s WHERE message_id = %s::uuid",
+            [(message_tokens(text, citations), str(mid)) for mid, text, citations in rows],
+        )
+        last = str(rows[-1][0])
+
+
 MIGRATIONS: list[tuple[int, str, Callable]] = [
     (1, "base tables", _001_base_tables),
     (2, "browsers own their chats; browser_users table", _002_browsers_own_chats),
     (3, "message token counts; drop unused columns", _003_message_token_counts),
+    (4, "input, output and total tokens of the model", _004_model_usage),
 ]
 LATEST = MIGRATIONS[-1][0]
 

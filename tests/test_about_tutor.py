@@ -48,7 +48,8 @@ def test_chat_answers_without_search_or_model():
     store = SimpleNamespace(
         get_session=lambda *a, **k: SimpleNamespace(),
         get_messages=lambda *a, **k: [],
-        add_message=lambda *a, **k: saved.append(k),
+        add_message=lambda *a, **k: saved.append(k) or SimpleNamespace(id="m"),
+        set_input_tokens=lambda message_id, tokens: None,
     )
     rag = SimpleNamespace(config=None, ask=lambda *a, **k: pytest.fail("must not search"))
     response = ChatOrchestrator(store, rag).chat("s1", "Who are you?", "u1")

@@ -16,10 +16,11 @@ if not URL:
 from session import db, migrate, migrations  # noqa: E402
 from session.owner import ChatOwner  # noqa: E402
 from session.store import SessionStore  # noqa: E402
-from session.tokens import count_tokens  # noqa: E402
+from session.tokens import count_tokens, message_tokens  # noqa: E402
 from session.users import UserStore  # noqa: E402
 
 ALICE, BOB = str(uuid.uuid4()), str(uuid.uuid4())
+CITATIONS = '[{"source_id": 6, "chapter_name": "N-Glycans", "excerpt": "\\u03b2"}]'
 B1, B2, B3 = (str(uuid.uuid4()) for _ in range(3))
 
 
@@ -61,8 +62,9 @@ def old_database():
         sql("INSERT INTO chat_sessions (session_id, user_id, title, user_display_name)"
             " SELECT %s::uuid, user_id, username, 'Al' FROM users WHERE username = %s", (sid, username))
         for role, text in (("user", "What are N-glycans?"), ("assistant", "<|endoftext|> α2-3 " * 40)):
-            sql("INSERT INTO messages (message_id, session_id, role, content, question_type)"
-                " VALUES (%s::uuid, %s::uuid, %s, %s, 'textbook_rag')", (str(uuid.uuid4()), sid, role, text))
+            sql("INSERT INTO messages (message_id, session_id, role, content, question_type, citations_json)"
+                " VALUES (%s::uuid, %s::uuid, %s, %s, 'textbook_rag', %s)",
+                (str(uuid.uuid4()), sid, role, text, CITATIONS if role == "assistant" else None))
 
 
 def test_upgrade_keeps_every_chat_and_moves_it_to_its_owner(empty, capsys):
@@ -79,8 +81,12 @@ def test_upgrade_keeps_every_chat_and_moves_it_to_its_owner(empty, capsys):
     assert {str(b): on for b, on in sql("SELECT browser_id, is_active FROM browser_uuids")} == {
         B1: True, B2: False, B3: True}  # a disabled stand-in user is a blocked browser
     assert sql("SELECT COUNT(*) FROM messages") == [[6]]
-    for text, tokens in sql("SELECT content, token_count FROM messages"):
-        assert tokens == count_tokens(text) > 0
+    rows = sql("SELECT role, content, citations_json, token_count, input_tokens, output_tokens,"
+               " total_tokens FROM messages")
+    for role, text, citations, tokens, *usage in rows:
+        extra = count_tokens(CITATIONS) if role == "assistant" else 0
+        assert (citations is not None) == (extra > 0) and usage == [None] * 3
+        assert tokens == count_tokens(text) + extra > 0
 
     db.init_db()
     store, alice = SessionStore(), UserStore().get_by_username("alice")
@@ -150,3 +156,11 @@ def test_last_written_chat_is_first(empty):
     assert [s.id for s in store.list_sessions(owner)] == [first, second]
     assert saved.token_count == count_tokens("What are N-glycans?")
     assert store.get_messages(first)[0].token_count == saved.token_count
+    answer = store.add_message(first, "assistant", "Sugar chains.", [{"source_id": 1}],
+                               output_tokens=500, total_tokens=5500)
+    store.set_input_tokens(saved.id, 5000)
+    assert answer.token_count == message_tokens("Sugar chains.", '[{"source_id": 1}]')
+    asked, answered = store.get_messages(first)[-2:]
+    assert (asked.input_tokens, asked.output_tokens, asked.total_tokens) == (5000, None, None)
+    assert (answered.input_tokens, answered.output_tokens, answered.total_tokens) == (None, 500, 5500)
+    assert answered.token_count == answer.token_count

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from session.db import connect, fetchall, fetchone, init_db
 from session.owner import ChatOwner
-from session.tokens import count_tokens
+from session.tokens import message_tokens
 
 
 def _utc_now():
@@ -41,6 +41,9 @@ class MessageRecord:
     citations_json: str | None
     created_at: str
     token_count: int = 0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    total_tokens: int | None = None
 
 
 class SessionStore:
@@ -108,18 +111,22 @@ class SessionStore:
         role: str,
         content: str,
         citations: list | None = None,
+        output_tokens: int | None = None,
+        total_tokens: int | None = None,
     ) -> MessageRecord:
+        """``output_tokens`` and ``total_tokens`` are the provider's, for answers only."""
         message_id = str(uuid.uuid4())
         created_at = _utc_now()
         citations_json = json.dumps(citations) if citations else None
-        token_count = count_tokens(content)
+        token_count = message_tokens(content, citations_json)
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
                 INSERT INTO messages
-                    (message_id, session_id, role, content, token_count, citations_json, created_at)
-                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s)
+                    (message_id, session_id, role, content, token_count, output_tokens,
+                     total_tokens, citations_json, created_at)
+                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 (
                     message_id,
@@ -127,6 +134,8 @@ class SessionStore:
                     role,
                     content,
                     token_count,
+                    output_tokens,
+                    total_tokens,
                     citations_json,
                     created_at,
                 ),
@@ -149,15 +158,25 @@ class SessionStore:
             citations_json=citations_json,
             created_at=_format_ts(created_at),
             token_count=token_count,
+            output_tokens=output_tokens,
+            total_tokens=total_tokens,
         )
+
+    def set_input_tokens(self, message_id: str, input_tokens: int) -> None:
+        """Record what the model read to answer this question (known only afterwards)."""
+        with connect() as conn:
+            conn.cursor().execute(
+                "UPDATE messages SET input_tokens = %s WHERE message_id = %s::uuid",
+                (input_tokens, message_id),
+            )
 
     def get_messages(self, session_id: str) -> list[MessageRecord]:
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT message_id, session_id, role, content, token_count,
-                       citations_json, created_at
+                SELECT message_id, session_id, role, content, token_count, input_tokens,
+                       output_tokens, total_tokens, citations_json, created_at
                 FROM messages
                 WHERE session_id = %s::uuid
                 ORDER BY created_at ASC
@@ -174,6 +193,9 @@ class SessionStore:
                 citations_json=row["citations_json"],
                 created_at=_format_ts(row["created_at"]),
                 token_count=row["token_count"],
+                input_tokens=row["input_tokens"],
+                output_tokens=row["output_tokens"],
+                total_tokens=row["total_tokens"],
             )
             for row in rows
         ]

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from llm.prompts import load_chat_prompts
 from llm.pool import llm_slot
 from llm.registry import create_chat_llm
+from llm.usage import record_usage
 from rag.config import RAGConfig
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
 from rag.schemas import RAGResponse
@@ -191,6 +192,7 @@ class AnswerGenerator:
         try:
             with llm_slot():
                 message = self._get_planner().invoke(messages)
+            record_usage(message)
             data = self._pick_payload(self._content_text(message))
         except Exception as exc:  # the answer must not fail because of the split
             logger.warning("Sub-question split failed (%s); using the question only.", exc)
@@ -218,7 +220,9 @@ class AnswerGenerator:
 
     def _invoke(self, messages):
         with llm_slot():
-            return self._invoke_unlimited(messages)
+            message = self._invoke_unlimited(messages)
+        record_usage(message)
+        return message
 
     def _invoke_unlimited(self, messages):
         if self._json_llm is not None:

@@ -5,6 +5,7 @@ from fastapi import HTTPException
 
 from api.formatting import best_source, format_display_answer
 from api.schemas import ChatResponse, MessageItem, SessionMessagesResponse, rag_to_chat
+from llm.usage import track_usage
 from rag.config import RAGConfig
 from rag.pipeline import RAGPipeline
 from rag.schemas import RAGResponse
@@ -48,22 +49,23 @@ class ChatOrchestrator:
         question_type = classify_question(question)
         prior_messages = self.store.get_messages(session_id)
 
-        self.store.add_message(
+        asked = self.store.add_message(
             session_id,
             role="user",
             content=question,
         )
 
-        if question_type == QuestionType.SESSION_NAME:
-            response = self._handle_name(session_id, question, prior_messages)
-        elif question_type == QuestionType.SESSION_RECAP:
-            response = self._handle_recap(session_id, question)
-        elif question_type == QuestionType.ABOUT_TUTOR:
-            response = self._handle_about(session_id, question)
-        elif question_type == QuestionType.OUT_OF_SCOPE:
-            response = self._handle_out_of_scope(session_id, question)
-        else:
-            response = self._handle_textbook(session_id, question, prior_messages)
+        with track_usage() as usage:
+            if question_type == QuestionType.SESSION_NAME:
+                response = self._handle_name(session_id, question, prior_messages)
+            elif question_type == QuestionType.SESSION_RECAP:
+                response = self._handle_recap(session_id, question)
+            elif question_type == QuestionType.ABOUT_TUTOR:
+                response = self._handle_about(session_id, question)
+            elif question_type == QuestionType.OUT_OF_SCOPE:
+                response = self._handle_out_of_scope(session_id, question)
+            else:
+                response = self._handle_textbook(session_id, question, prior_messages)
 
         response = self._prepare_display_response(response)
         citations = [source.model_dump() for source in response.sources]
@@ -72,7 +74,10 @@ class ChatOrchestrator:
             role="assistant",
             content=response.answer,
             citations=citations,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
         )
+        self.store.set_input_tokens(asked.id, usage.input_tokens)
         return response
 
     @staticmethod
