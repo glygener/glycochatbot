@@ -396,9 +396,19 @@ To run this step with a script instead, see [below](#alternative-start-or-update
 
 ### Step 5 — Re-ingest after PDF updates
 
+Needed only when the PDF or the ingestion code changes. For other code changes, [the script](#alternative-start-or-update-with-the-script) is enough and the app is offline only briefly.
+
+Run these one at a time, and continue only if the previous one succeeded. Users and chats are kept; the app is offline until the last command finishes.
+
 ```bash
-docker compose -f docker-compose.ingest.yml up ingestion --build
+git pull
+docker compose -f docker-compose.app.yml down --remove-orphans
+docker compose -f docker-compose.ingest.yml up --build --exit-code-from ingestion ingestion
+docker compose -f docker-compose.app.yml up --build -d
 ```
+
+- `--remove-orphans` also removes the stopped ingestion container of the previous run. Without it, ingestion can fail with `network ... not found`.
+- The last command also updates the database tables if needed, but makes no backup. On a server with real users, run `scripts/update_server.sh --no-pull` instead of it: that saves a backup before updating the tables.
 
 ### Alternative: start or update with the script
 
@@ -442,13 +452,14 @@ How it compares with the Docker commands:
 ### Step 6 — Stop containers
 
 ```bash
-docker compose -f docker-compose.app.yml down
-docker compose -f docker-compose.ingest.yml down
+docker compose -f docker-compose.app.yml down --remove-orphans
 ```
 
-Volumes (`glygen_chroma_data`, `chat_data`, `hf_cache`) persist so you do not lose the index or chat DB unless you remove volumes.
+This keeps the Docker volumes: users and chats (`glygen_postgres_data`), the book index (`glygen_chroma_data`), downloaded models (`glygen_hf_cache`) and `glygen_chat_data`.
 
-To wipe volumes as well:
+> **Warning:** adding `-v` permanently deletes all of these, including every user account and chat, and makes no backup. Never use it on a server with real users.
+
+To delete everything on a test server and start again from [Step 3](#step-3--build-and-run-ingestion-c1--c3):
 
 ```bash
 docker compose -f docker-compose.app.yml down -v
