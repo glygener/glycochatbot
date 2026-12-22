@@ -180,7 +180,8 @@ def open_session(client: GlygenApiClient, session_id: str) -> None:
 
 
 def resolve_session_id(client: GlygenApiClient, mode: str) -> str | None:
-    """Reuse current or latest existing session. Do not create empties here."""
+    """The open chat, or after a page load the top one in the list: the chat last written in,
+    or a newer empty one. Never creates a chat."""
     if st.session_state.get("session_id"):
         return st.session_state.session_id
     if mode == SINGLE_CHAT:
@@ -193,13 +194,6 @@ def resolve_session_id(client: GlygenApiClient, mode: str) -> str | None:
 
     if not sessions:
         return None
-
-    # Prefer a session that already has a real title/preview.
-    for session in sessions:
-        preview = (session.get("preview") or "").strip()
-        if preview and preview != "New chat":
-            open_session(client, session["session_id"])
-            return session["session_id"]
 
     open_session(client, sessions[0]["session_id"])
     return sessions[0]["session_id"]
@@ -270,9 +264,8 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
         st.title("GlyGen Chatbot")
         st.caption("Ask a question about Essentials of Glycobiology.")
 
+    session_id = resolve_session_id(client, mode)  # first, so the sidebar can mark it
     render_sidebar(client, mode)
-
-    session_id = resolve_session_id(client, mode)
 
     if session_id and "messages" not in st.session_state:
         load_history(client, session_id)

@@ -316,3 +316,30 @@ def _next(answers):
     if isinstance(answer, Exception):
         raise answer
     return answer
+
+
+def marked(at):
+    return [b.label for b in at.sidebar.button if b.label.startswith("•")]
+
+
+@pytest.mark.parametrize("mode", ["login", "browser_history"])
+def test_new_chat_is_current_and_stays_so_after_a_refresh(browser, monkeypatch, mode):
+    browser["mode"] = mode
+    browser["storage"]["glyco_username"] = "alice"
+    chats = [{"session_id": "old", "preview": "What are N-glycans?"}]
+    saved = {"old": [{"role": "user", "content": "What are N-glycans?"}], "new": []}
+
+    def create_session(self):
+        chats.insert(0, {"session_id": "new", "preview": "New chat"})
+        return {"session_id": "new"}
+
+    monkeypatch.setattr(client_module.GlygenApiClient, "list_sessions", lambda self: list(chats))
+    monkeypatch.setattr(client_module.GlygenApiClient, "create_session", create_session)
+    monkeypatch.setattr(client_module.GlygenApiClient, "get_messages",
+                        lambda self, sid: {"messages": saved[sid]})
+    at = run_app()
+    assert marked(at) == ["• What are N-glycans?"]  # marked on the very first run
+    next(b for b in at.sidebar.button if b.label == "New chat").click().run()
+    for page in (at, run_app()):  # after the click, and after a refresh
+        assert marked(page) == ["• New chat"]
+        assert page.session_state["session_id"] == "new" and not page.chat_message

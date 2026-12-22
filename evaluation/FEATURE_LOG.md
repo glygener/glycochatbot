@@ -297,6 +297,9 @@ Chats written without sign-in belong to the browser instead of a stand-in user; 
 **Token counts (2026-12-22, working clone).**
 `messages.token_count` covers the saved text and citations. New columns hold what the provider reports, for OpenAI and Groq: `input_tokens` on the question, `output_tokens` and `total_tokens` on the answer. No effect on answers or evaluation scores.
 
+**New chat stays current (2026-12-22, working clone).**
+After a page load the app opens and marks the top chat in the list, also when it is a new, empty one. Before, empty chats were skipped and the last edited chat opened instead.
+
 ## 4. Reading the scores
 
 - **Run-to-run noise.** The same code can differ by up to 0.8 on the 15-question book-key grade (old code on 2026-12-20: 6.73 vs 7.55), and by 0.3–0.4 more typically:
