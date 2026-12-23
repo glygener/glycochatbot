@@ -478,3 +478,50 @@ Time per answer next to the server version, 8 study questions: median 14.1 s, se
 
 Whole answer, high and medium in turn on the 15 questions: mean 18.0 s and 12.6 s; medium was faster on 15 of 15. Medium loses mostly on Q6 (overall 6, 7) and Q12 (7, 7).
 Fewer main passages save no time (they are already reranked, and the model does not think less) and cost points, mostly on Q9.
+
+**Run 8 (commit 0e10ae3): 9.46, best of eight runs (2026-12-23).** Run 7: 9.13, run 4: 9.06. Eight answers at 10, none below 8.
+
+Q2, Q5 and Q11 checked on the server version with run 8's chat history, 24 answers each:
+
+| Q | Detail | In the passages | Stated |
+|---|---|---|---|
+| 2 | Chapter 10 cited | 4 of 19 passages | 7 of 24 |
+| 5 | CRD named | 8 to 9 of 21 | 18 of 24 |
+| 11 | Reduced fertility | first passage | 19 of 24 |
+| 11 | Selection by a pathogen | first passage | 15 of 24 |
+
+Q5 and Q11 lost their point by chance: the detail is given to the model each time and left out in about a quarter of answers. Q2: runs 4 and 7 did not cite Chapter 10 either. Its passages say GalNAc is on Ser/Thr, which Chapter 1 and the Glossary also say, but not that there is no specific sequence, which Chapter 6 does.
+
+**Fixed: related chapters.** A chapter was "related" when it scored within 4 points of the best passage, but the best score came from the follow-up searches, whose short queries score about 10 against 4 for the question. Q2 therefore hid Chapter 10, its best match (4.0), and Q5 listed Chapter 18. Follow-up scores are no longer used for this. On run 8's answers Q2 now gives Chapters 10 and 3, and the unrelated ones for Q4, Q5, Q11 and Q13 are gone. Answers do not change.
+
+Tried, not adopted: a firmer rule to cite the subject's own chapter (Chapter 10 in 9 of 24), a rule to use the first sources first, a rule to name the defining part, and continuing the top 3 passages into the next one (with the citation rule on all 15 questions: share of 30 details 0.792 to 0.817, Q8 hydrophobic patches 6 to 12 of 12, but Q5 7 to 8, Q11 unchanged and Chapter 10 cited in 3 of 24).
+
+Tried, not adopted (2026-12-23): a rule not to miss keyword details (domains, motifs, genes, enzymes, residues, terms) and functional details (what something does, causes, effects). Run 8 had cited the right chapters (Chapter 28 for Q5, Chapter 15 for Q11), so the details were left out, not the sources. As a check on every cited source, over 48 answers against 72 with the current prompt: CRD 81% against 68%, selection by a pathogen 85% against 75%, fertility 85% against 82%. On all 15 questions: 289 of 360 details against 285. Two graded runs (`key_1`, `key_2`): book key 7.95 and 8.12, overall 8.07 and 8.13, against 8.17 to 8.22 and 8.20 to 8.33 for the current prompt.
+
+**Run 8_1 (commit 0e10ae3 again): 9.46, 142 of 150, level with run 8 (2026-12-23).** Q5 and Q10 gained a point, Q3 and Q9 lost one, with no change to the app.
+
+| Q | Missing | Cause |
+|---|---|---|
+| 2 | Asn-X-Cys | In the passages, stated in 5 of 36 answers |
+| 3 | Transferases also invert or retain | Chance: normally stated |
+| 6 | Rule not worked through for each sugar | No passage found says which carbon the rule compares for glucose or Neu5Ac |
+| 9 | How hydrolases are recognized for tagging | Search varies: the Chapter 33 passages were in neither repeat, but run 8 had the detail |
+| 11 | Date of the loss | Chance: stated in 66 of 72 |
+| 13 | Weibel-Palade bodies | Never retrieved: 42nd and 62nd of 78 passages in Chapter 34 for this question |
+| 15 | Easier purification | Chance: stated in 12 of 12 |
+
+Tested on fixed passages: a rule to apply a rule step by step to each example (no change on Q6), and a rule to also state the exceptions and rarer forms a source gives for a rule, sequence or pattern. The second took Asn-X-Cys from 1 to 13 of 16 answers, and from 2 to 8 of 12 on the 15-question set (all details 285 to 298 of 360). Graded runs (`exc_1` to `exc_4` against `exc_base`, `exc_base2`, `exc_base3`): book key 8.01 against 8.16, overall 8.22 against 8.04, both within run-to-run variation. One of the four runs was marked down for calling the sequon necessary while also giving Asn-X-Cys. Not added yet.
+
+**Two prompt rules added (2026-12-23):** state the exceptions and rarer forms the sources give for a rule, sequence or pattern; include keyword details (domains, motifs, genes, enzymes, residues, terms) and functional details (what something does, causes, effects) when the sources give them for what the question asks.
+
+| Measure | Before | Both rules |
+|---|---|---|
+| Key details, 15 questions x 12 (fixed passages) | 285 of 360 | 306 of 360 |
+| Q2 Asn-X-Cys | 2 of 12 | 10 of 12 |
+| Q5 CRD | 7 of 12 | 11 of 12 |
+| Q10 competition with phosphorylation | 1 of 12 | 7 of 12 |
+| Graded, 5 runs each: book key | 8.17 (7.86 to 8.33) | 7.91 (7.65 to 8.27) |
+| Graded, 5 runs each: overall | 8.15 | 8.08 |
+| 109 questions (`rules_broad`, against `follow_broad`): answers / groundedness / words | 4.64 / 4.91 / 186 | 4.66 / 4.90 / 202 |
+
+Q5 is less certain: a second check with the same rules gave 9 of 16. The book key drop is mostly Q4 and Q6 and may be partly real. Three of the five graded runs (`rules_3` to `rules_5`) also had "do not call it required or absolute"; it did not stop that wording and was not kept. Tried instead: both ideas folded into the "Do not leave out" rule (`merged_1` to `merged_4`): 297 of 360, book key 8.12, overall 8.07, but Q2 stayed at 2 of 12.

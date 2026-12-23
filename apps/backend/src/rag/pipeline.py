@@ -201,6 +201,10 @@ class RAGPipeline:
         ``question`` is searched once more with the larger candidate pool, and up to
         ``question_chunks`` new chunks are added after the others. They come on top of
         ``max_extra_chunks``, so they never take a place from a part of the question.
+
+        ``score_of`` receives the scores of the ``question`` chunks only. A part is a
+        different, shorter query with much higher scores (about 10 against 4), and related
+        chapters are chosen by how close they score to the user's question.
         """
         take = per_query or self.config.sub_query_chunks
         cap = max_extra or self.config.max_extra_chunks
@@ -233,14 +237,12 @@ class RAGPipeline:
         queues = [iter(ranked if replace_seen else ranked[:take]) for ranked in ranked_lists]
         for _ in range(take):
             for queue in queues:
-                for doc, score in queue:
+                for doc, _ in queue:
                     key = doc.page_content.strip()
                     if key in seen:
                         continue
                     seen.add(key)
                     extra.append(doc)
-                    if score_of is not None:
-                        score_of[id(doc)] = score
                     break
         extra = extra[:cap]
         shown = {doc.page_content.strip() for doc in [*have, *extra]}

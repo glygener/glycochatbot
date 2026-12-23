@@ -198,6 +198,17 @@ def test_ask_adds_sub_query_chunks_to_the_context():
     assert "[SOURCE 2" in context
 
 
+def test_part_scores_do_not_hide_chapters_related_to_the_question():
+    main = [doc("m1", 10)]
+    results = {"part": [doc("p1", 18)], "whole question": [doc("m1", 10), doc("w1", 9)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4, question_chunks=1)
+    score_of = {id(main[0]): 4.0}
+    added = pipeline._sub_query_chunks(["part"], [], main, score_of, question="whole question")
+    by_text = {d.page_content: score_of.get(id(d)) for d in added}
+    assert by_text["p1"] is None
+    assert by_text["w1"] is not None
+
+
 def test_follow_up_chunks_are_marked_for_the_model():
     results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
     pipeline = make_pipeline(results, ["part"], sub_queries=4)
