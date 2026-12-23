@@ -11,9 +11,10 @@ wheels/
 .env
 env
 
-# Textbook / local data
+# Textbook / local data. Books and papers stay local; corpus/books.json is tracked.
 backups/
 *.pdf
+corpus/**/*.pdf
 data/
 !data/.gitkeep
 

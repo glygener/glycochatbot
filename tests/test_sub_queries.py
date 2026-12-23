@@ -48,8 +48,8 @@ def test_openai_option_turns_on_wider_context_and_sub_queries(monkeypatch):
     monkeypatch.setenv("LLM_OPTION", "openai")
     option = resolve_llm_option(ROOT)
     assert (option.top_k_rerank, option.max_chunks_per_chapter) == (12, 6)
-    assert (option.sub_queries, option.sub_query_chunks, option.max_extra_chunks) == (3, 3, 6)
-    assert option.sub_query_candidates == 10
+    assert (option.sub_queries, option.sub_query_chunks, option.max_extra_chunks) == (4, 3, 8)
+    assert option.sub_query_candidates == 30
     assert option.planner_reasoning_effort == "low"
     assert (option.related_score_margin, option.max_related_chapters) == (4.0, 3)
 
@@ -132,6 +132,7 @@ def make_pipeline(results, plan, **changes):
     pipeline = RAGPipeline.__new__(RAGPipeline)
     pipeline.config = config_with(**changes)
     pipeline.query_processor = QueryProcessor()
+    pipeline.hyphens = SimpleNamespace(restore=lambda text: text.replace("Nglycan", "N-glycan"))
     pipeline.catalog = load_catalog(ROOT)
     pipeline.retriever = FakeRetriever(results)
     pipeline.reranker = FakeReranker()
@@ -155,7 +156,7 @@ def test_sub_query_chunks_are_new_capped_and_after_main_results():
     # The parts take turns; m1 is already shown, so part a moves on to its next best chunks.
     assert [d.page_content for d in added] == ["a1", "b1", "a2", "b2"]
     # each part is searched with the smaller candidate count, and reranked in one call
-    assert ("part a", 10) in pipeline.retriever.queries and pipeline.reranker.calls == 1
+    assert ("part a", pipeline.config.sub_query_candidates) in pipeline.retriever.queries and pipeline.reranker.calls == 1
 
     pipeline.config = config_with(sub_queries=4, sub_query_chunks=3, max_extra_chunks=3)
     assert len(pipeline._sub_query_chunks(["part a", "part b"], [], main)) == 3
@@ -168,6 +169,19 @@ def test_ask_adds_sub_query_chunks_to_the_context():
     context = pipeline.generator.context
     assert context.index("main chunk") < context.index("part chunk")
     assert "[SOURCE 2" in context
+
+
+def test_ask_restores_lost_hyphens_for_search_planner_and_model():
+    results = {"What is an N-glycan?": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4)
+    seen = []
+    pipeline.generator.plan_queries = lambda q: seen.append(q) or ["part"]
+    generate = pipeline.generator.generate
+    pipeline.generator.generate = lambda q, c, h="": seen.append(q) or generate(q, c, h)
+    typed = "What is an Nglycan?"
+    pipeline.ask(typed, routing_text=typed, question=typed)
+    assert pipeline.retriever.queries[0][0] == "What is an N-glycan?"
+    assert seen == ["What is an N-glycan?"] * 2
 
 
 def test_ask_skips_sub_queries_when_turned_off():

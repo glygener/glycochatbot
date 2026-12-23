@@ -262,7 +262,7 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
         st.caption(f"Signed in as @{user['username']}")
     else:
         st.title("GlyGen Chatbot")
-        st.caption("Ask a question about Essentials of Glycobiology.")
+        st.caption("Ask a question about glycobiology.")
 
     session_id = resolve_session_id(client, mode)  # first, so the sidebar can mark it
     render_sidebar(client, mode)

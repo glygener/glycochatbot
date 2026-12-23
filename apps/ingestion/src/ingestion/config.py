@@ -7,28 +7,48 @@ from dotenv import load_dotenv
 from glyco_chroma.settings import find_project_root
 from llm.config import load_ingest_settings
 
+DEFAULT_CORPUS = "corpus"  # folder in the project root
 DEFAULT_PDF_NAME = "Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf"
 CONVERTED_TXT_NAME = "glycobiology.txt"
 LEGACY_CONVERTED_TXT_NAME = "Essential_of_Glycobiology_4E_EPUB_V5_InterVenn (1)_extracted.txt"
 FALLBACK_TXT_NAME = "fallback_glycobiology.txt"
 
 
+def corpus_files(path: Path) -> list[Path]:
+    """The files to ingest: ``path`` itself, or every PDF in it (and in its subfolders)."""
+    if path.is_file():
+        return [path]
+    return sorted(
+        file for file in path.rglob("*")
+        if file.suffix.lower() == ".pdf" and file.is_file() and not file.name.startswith(".")
+    )
+
+
 def resolve_corpus_path(project_root: Path, data_dir: Path) -> Path:
+    """The PDF, or the folder of PDFs, named by PDF_PATH or CORPUS_PATH."""
     env_path = os.getenv("PDF_PATH") or os.getenv("CORPUS_PATH")
     if env_path:
         resolved = Path(env_path)
-        if resolved.exists() and resolved.is_file():
+        if not resolved.is_absolute() and (
+            (project_root / resolved).exists() or not resolved.exists()
+        ):
+            resolved = project_root / resolved
+        if resolved.is_file() or (resolved.is_dir() and corpus_files(resolved)):
             return resolved
         hint = ""
         if resolved.is_dir():
-            # Docker creates an empty directory when a bind-mounted file is missing on the host.
+            # Docker creates an empty directory when the file or folder is missing on the host.
             hint = (
-                " (it is a directory: the file was probably missing on the host when the "
-                "container started; place the textbook PDF at the project root or set "
-                "CORPUS_FILE in .env)"
+                f": the folder has no PDFs. Put the books and papers in {DEFAULT_CORPUS}/, or "
+                "set CORPUS_PATH in .env to a PDF or a folder of PDFs in the project"
             )
-        raise FileNotFoundError(f"Corpus file not found: {resolved}{hint}")
+        raise FileNotFoundError(f"Nothing to ingest at {resolved}{hint}")
 
+    corpus = project_root / DEFAULT_CORPUS
+    if corpus.is_dir() and corpus_files(corpus):
+        return corpus
+
+    # Where the textbook was kept before the corpus folder.
     pdf_path = project_root / DEFAULT_PDF_NAME
     if pdf_path.exists() and pdf_path.is_file():
         return pdf_path
@@ -40,8 +60,8 @@ def resolve_corpus_path(project_root: Path, data_dir: Path) -> Path:
             return candidate
 
     raise FileNotFoundError(
-        "No textbook corpus found. Place the PDF at the project root "
-        f"({DEFAULT_PDF_NAME}) or a converted .txt under data/converted/."
+        f"No corpus found. Put {DEFAULT_PDF_NAME} and any other PDFs in {DEFAULT_CORPUS}/, "
+        "or set CORPUS_PATH in .env to a PDF or a folder of PDFs in the project."
     )
 
 

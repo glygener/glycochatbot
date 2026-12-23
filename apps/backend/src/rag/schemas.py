@@ -6,6 +6,8 @@ class SourceCitation(BaseModel):
     page: int | None = None
     page_label: str | None = None
     book_name: str | None = None
+    # "Book 1" or "Paper 1" as used in the answer text; None when it cites a single book.
+    label: str | None = None
     chapter_number: int | str | None = None
     chapter_name: str | None = None
     chapter_url: str | None = None

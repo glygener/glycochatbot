@@ -9,20 +9,21 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from rag.chapter_catalog import load_catalog
 from rag.chroma_store import load_vectorstore
 from rag.config import RAGConfig
-from rag.context_builder import build_context
+from rag.context_builder import build_context, source_name
 from rag.gate import RetrievalGate
 from rag.generator import AnswerGenerator, requested_count
+from rag.hyphens import HyphenRestorer
 from rag.overlap import trim_overlaps
 from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
 from rag.schemas import RAGResponse, SourceCitation
-from rag.source_meta import build_citations, inline_source_ids, link_inline_citations
+from rag.source_meta import build_citations, inline_source_ids, link_inline_citations, number_sources
 
 logger = logging.getLogger(__name__)
 
 NOT_FOUND_ANSWER = (
-    "I could not find sufficient information in the textbook to answer this question. "
+    "I could not find sufficient information in my sources to answer this question. "
     "Try naming the specific glycan class, enzyme, organism, or disease you are asking about."
 )
 
@@ -35,6 +36,15 @@ def _env_int(name: str, default: int) -> int:
         return max(1, int(os.getenv(name, default)))
     except ValueError:
         return default
+
+
+def _vocabulary(embeddings) -> frozenset[str]:
+    """Whole words the embedding model has an entry for."""
+    try:
+        return frozenset(embeddings._client.tokenizer.get_vocab())
+    except Exception:  # only limits the exact-word lookup, so never stop the app
+        logger.exception("Could not read the embedding model's vocabulary")
+        return frozenset()
 
 
 class RAGPipeline:
@@ -51,7 +61,10 @@ class RAGPipeline:
         )
         vectorstore = load_vectorstore(self.config, embeddings)
 
-        self.retriever = VectorRetriever(vectorstore, self.config)
+        self.hyphens = HyphenRestorer(vectorstore, _vocabulary(embeddings))
+        self.retriever = VectorRetriever(
+            vectorstore, self.config, self.catalog.book_name, lambda: self.hyphens.words
+        )
         self.reranker = BGEReranker(self.config)
         self.gate = RetrievalGate(self.config)
         self.generator = AnswerGenerator(self.config)
@@ -79,6 +92,11 @@ class RAGPipeline:
         follow-ups); ``history`` is the recent conversation, shown to the model only to
         resolve references such as "it" or "that".
         """
+        # Hyphens lost in copy and paste ("Nglycan") are put back for the search, the
+        # planner and the model; the saved chat keeps what the user typed.
+        user_query = self.hyphens.restore(user_query)
+        routing_text = self.hyphens.restore(routing_text) if routing_text else routing_text
+        question = self.hyphens.restore(question) if question else question
         query = self.query_processor.process(user_query)
         if condense and history and self.config.rewrite_follow_ups:
             standalone = self.generator.condense(question or query, history)
@@ -97,7 +115,7 @@ class RAGPipeline:
             "query=%r routed=%s ranked=%s",
             query[:120],
             routed,
-            [(d.metadata.get("chapter_number"), round(s, 2)) for d, s in ranked],
+            [(source_name(d), round(s, 2)) for d, s in ranked],
         )
 
         if not self.gate.passes(ranked, scores_are_calibrated=self.reranker.gate_applies):
@@ -147,7 +165,9 @@ class RAGPipeline:
             related_margin=self.config.related_score_margin,
             max_related=self.config.max_related_chapters,
         )
-        answer = link_inline_citations(response.answer, docs, self.catalog)
+        names = number_sources(response.answer, docs, sources, self.catalog)
+        sources = [s.model_copy(update={"label": names.get(s.book_name or "")}) for s in sources]
+        answer = link_inline_citations(response.answer, docs, self.catalog, names)
         return response.model_copy(update={"sources": sources, "answer": answer})
 
     def _sub_query_chunks(
@@ -210,7 +230,7 @@ class RAGPipeline:
         logger.info(
             "sub_queries=%s added=%s",
             sub_queries,
-            [d.metadata.get("chapter_number") for d in extra[:cap]],
+            [source_name(d) for d in extra[:cap]],
         )
         return extra[:cap]
 

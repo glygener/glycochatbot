@@ -16,6 +16,23 @@ Every chunk's text also starts with a heading such as `[Chapter 9: N-Glycans]`, 
 
 Book hub: https://www.ncbi.nlm.nih.gov/books/NBK579918/
 
+## Other books and papers
+
+Every other PDF in the `CORPUS_PATH` folder gets `other_book: true` and its own `book_name`.
+
+| Kind | `doc_type` | Chapter fields | Cited as |
+|------|------------|----------------|----------|
+| Paper (under 60 pages) | `paper` | none | Paper 1 |
+| Book with PDF bookmarks | `book` | its own numbers and names | Book 2, Ch. 3 |
+| Book without bookmarks | `book` | none | Book 2 |
+
+The numbers are given per answer and repeated in its Sources list; the textbook is Book 1 when
+it is cited. When all citations are chapters of one book, the text just says "Ch. 9".
+
+Titles, links and the type can be set in `books.json` (see the README). Chapter numbers belong to their
+book: Chapter 3 of another book is never linked, ranked or merged with Chapter 3 of the textbook.
+Routing by chapter topic (below) applies to the textbook only.
+
 ## Catalog
 
 `config/chapter_urls.json` lists all 60 chapters and the glossary, each with its own NCBI link. The NBK accession numbers come from NCBI's PubMed E-utilities records for the 4th edition. Previously only Chapter 1 had a real link; chapters 2–60 pointed at the generic `/books/n/glyco4/` page.

@@ -36,7 +36,7 @@ The exact exception was not logged anywhere: the app had no logging configuratio
 
 - `chapters.py` detects chapters on PDF pages in order (1 → 60), drops TOC and index pages, and labels glossary and study-guide pages. On the real PDF it finds **60/60** chapters (the `.txt` extract: 6/60, now with a loud warning).
 - Each chunk starts with `[Chapter N: Title]`, so the chapter is part of its embedding. The repeated running header line is stripped.
-- `docker-compose.ingest.yml` mounts and ingests the PDF (`CORPUS_FILE` overrides the file name). The ingestion Dockerfile no longer `COPY`s `data/converted` (#29: the build failed when that folder was missing).
+- `docker-compose.ingest.yml` mounts and ingests the PDFs in `corpus/` (`CORPUS_PATH` overrides the folder). The ingestion Dockerfile no longer `COPY`s `data/converted` (#29: the build failed when that folder was missing).
 
 **Retrieval and ranking**
 
@@ -80,7 +80,7 @@ This measures retrieval, not the generated text. Answer wording still depends on
 
 ## After upgrading
 
-1. Put the PDF at the project root (or set `CORPUS_FILE`).
+1. Put the PDF in the `corpus` folder (or set `CORPUS_PATH`).
 2. Re-ingest: `docker compose -f docker-compose.ingest.yml up --build`. Check the log says `chapter coverage: 60/60`.
 3. Rebuild the app: `docker compose -f docker-compose.app.yml up --build`. The first question downloads the reranker (~90 MB) into the `hf_cache` volume.
 4. Ask "what are n-glycans", "what are o-glycans" and "what are fungi"; they should cite Chapters 9, 10 and 23 with `NBK579964`, `NBK579921` and `NBK579942`.

@@ -1,5 +1,6 @@
 import re
 
+from rag.source_meta import REFERENCE
 from session.memory import extract_display_name
 from session.router import QuestionType, classify_question
 from session.store import MessageRecord
@@ -40,8 +41,8 @@ def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> s
 
 def build_name_statement_answer(name: str) -> str:
     return (
-        f"Nice to meet you, {name}. I am GlyGen Tutor for Essentials of Glycobiology. "
-        "Ask me any glycobiology question from the textbook."
+        f"Nice to meet you, {name}. I am GlyGen Tutor. "
+        "Ask me any glycobiology question."
     )
 
 
@@ -86,7 +87,7 @@ def build_conversation_history(
             answer = message.content.split("\n---\n", 1)[0].strip()
             # Chapter references like "(Ch. 9)" are added by the server; keep them out of the
             # prompt so the model cites the new passages instead of copying old references.
-            answer = re.sub(r"\s*\((?:Ch\. [\d, ]+|Glossary)(?:; [^)]*)?\)", "", answer)
+            answer = re.sub(r"\s*" + REFERENCE, "", answer)
             if len(answer) > HISTORY_ANSWER_CHARS:
                 answer = answer[:HISTORY_ANSWER_CHARS].rsplit(" ", 1)[0] + " ..."
             pairs.append((pending_question, answer))

@@ -22,7 +22,7 @@ MAX_ATTEMPTS = 2
 CONDENSE_PROMPT = ChatPromptTemplate.from_messages([
     (
         "system",
-        "You rewrite a user's latest message to a glycobiology textbook tutor as one "
+        "You rewrite a user's latest message to a glycobiology tutor as one "
         "standalone search question. Use the conversation to replace references such as "
         "\"it\", \"they\", \"that\", \"the one you mentioned\" or \"your last answer\" with "
         "the actual topic. Keep the user's intent (for example a request to summarize or "
@@ -36,16 +36,24 @@ PLAN_PROMPT = ChatPromptTemplate.from_messages([
         "system",
         "Split a glycobiology study question into 2 to {limit} short search queries, one "
         "for each distinct part, concept, step, or side of a comparison it asks about, so a "
-        "textbook search can find every part. If the question asks why or how, or asks to "
-        "explain, make one query about the underlying rule, definition, or mechanism. Use "
-        "the textbook's terms. Make each query short (3 to 8 words) and about one thing "
+        "search of glycobiology books and papers can find every part. If the question asks why or how, or asks to "
+        "explain, make one query about the underlying rule, definition, or mechanism. If the "
+        "question refers to a formal rule, definition, or naming convention, make one query for "
+        "that rule alone, without the examples the question applies it to (\"definition of D and "
+        "L sugars\", not \"D configuration of fucose\"). Use the terms such texts use. Make each query short (3 to 8 words) and about one thing "
         "only: do not repeat the whole question's topic in every query, and give each named "
-        "method, rule, transport step, or structure its own query. Do not answer it. "
+        "method, rule, transport step, or structure its own query. If the question asks how "
+        "something is made, moved, or processed, cover the whole route: include a query for "
+        "the last step, naming what carries it, where it is released, and what happens to the "
+        "carrier afterwards. If it asks what controls or determines an outcome, make one query "
+        "for each kind of factor: the enzymes, the supply of building blocks, the location, and "
+        "how accessible the site is (for example \"accessibility of glycosylation sites\"). Do "
+        "not answer it. "
         "If the question asks for a number of items (for example \"the nine most common "
         "monosaccharides\" or \"four classes of\"), instead make one query per item you "
         "expect, each naming that item by its full name and abbreviation together with the "
         "question's topic, for example \"N-acetylgalactosamine (GalNAc) vertebrate "
-        "glycans\". These are search terms only, used to find each item in the textbook. "
+        "glycans\". These are search terms only, used to find each item. "
         "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}",
     ),
     ("human", "QUESTION:\n{question}"),

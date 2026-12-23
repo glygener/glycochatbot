@@ -21,6 +21,11 @@ def chunk_header(metadata: dict) -> str:
     number = metadata.get("chapter_number")
     name = metadata.get("chapter_name")
     section = metadata.get("section")
+    if section == "document":
+        return f"[{metadata['book_name']}]"
+    if metadata.get("other_book"):
+        chapter = f"Chapter {number}: {name}" if number is not None else name
+        return f"[{metadata['book_name']} > {chapter}]"
     if number is not None and name:
         label = f"Chapter {number}: {name}"
         if section == "study_guide":
@@ -37,16 +42,19 @@ def chunk_header(metadata: dict) -> str:
 def chunk_documents(
     documents: list[Document],
     config: IngestionConfig,
+    main_book: bool = True,
 ) -> list[Document]:
-    if getattr(config, "chunking", "page") == "section":
+    """Split pages into passages. The section and figure rules fit the main textbook only."""
+    if main_book and getattr(config, "chunking", "page") == "section":
         documents = build_section_documents(
             documents,
             captions=getattr(config, "captions", "inline"),
             drop_back_matter=getattr(config, "drop_back_matter", True),
         )
-    documents = documents + figure_text_documents(
-        documents, load_figure_text(getattr(config, "project_root", None))
-    )
+    if main_book:
+        documents = documents + figure_text_documents(
+            documents, load_figure_text(getattr(config, "project_root", None))
+        )
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=config.chunk_size,
         chunk_overlap=config.chunk_overlap,

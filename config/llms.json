@@ -41,12 +41,12 @@
       "rewrite_follow_ups": true,
       "related_score_margin": 4.0,
       "max_related_chapters": 3,
-      "sub_queries": 3,
+      "sub_queries": 4,
       "sub_query_chunks": 3,
-      "sub_query_candidates": 10,
-      "max_extra_chunks": 6,
+      "sub_query_candidates": 30,
+      "max_extra_chunks": 8,
       "planner_reasoning_effort": "low",
-      "note": "top_k_rerank 12, max_chunks_per_chapter 6 and sub-question search (sub_queries) raised the book-key grade on the 15 graded study questions from 5.95 to 7.33 and the holistic grade from 7.2 to 8.0 (evaluation/README.md). The question is split into up to sub_queries parts by one extra low-effort call; each part is searched (sub_query_candidates candidates, reranked in one batch) and adds its best sub_query_chunks new chunks, at most max_extra_chunks in all. Set sub_queries to 0 to turn it off. reasoning_effort high: on the 15 graded questions it scored above medium in three of three runs (book key +0.37 on average); on the 384-question set it tied with medium; answer time was the same; cost about $1.06 per 1,000 questions against $0.84 at medium."
+      "note": "top_k_rerank 12, max_chunks_per_chapter 6 and sub-question search (sub_queries) raised the book-key grade on the 15 graded study questions from 5.95 to 7.33 and the holistic grade from 7.2 to 8.0 (evaluation/README.md). The question is split into up to sub_queries parts by one extra low-effort call; each part is searched (sub_query_candidates candidates, reranked in one batch) and adds its best sub_query_chunks new chunks, at most max_extra_chunks in all. 30 candidates instead of 10 because the right passage was often 11th to 25th by vector search but first after reranking (study question 4: donor supply stated in 16 of 16 answers against 5 of 16, site access in 12 against 0). Set sub_queries to 0 to turn it off. reasoning_effort high: on the 15 graded questions it scored above medium in three of three runs (book key +0.37 on average); on the 384-question set it tied with medium; answer time was the same; cost about $1.06 per 1,000 questions against $0.84 at medium."
     }
   },
   "ingest": {

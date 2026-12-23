@@ -330,3 +330,66 @@ docker compose -f docker-compose.app.yml run --rm --no-deps \
 - Use the current `evaluation/` folder and `eval_questions.csv` on the old code, so every version is judged by the same script and questions.
 - Compare two runs with `regression_check.py --compare OLD.json NEW.json`.
 - Commits that change ingestion (5b9da03, f0296fc, figure text) also need the book re-ingested at that commit.
+
+**Run 6 on the server, book-based grading (2026-12-22, answers file 6_n2).**
+Average 8.8 of 10 (easy 9.0, medium 8.6, hard 8.8); 15 of 15 answers at 7 or higher. Run 5: 8.4, run 4: 9.1. Weakest: Q9 and Q14 (7 each).
+Q14 lost points for leaving out that OST prefers the full-size glycan. Cause: the question pasted from the PDF says "Nglycan" instead of "N-glycan". Checked with 6 answers per version: with the hyphen the Chapter 45 passage reached the model 6 of 6 times and the answer stated the point 6 of 6 times; without it, 0 of 6 and 0 of 6. Chat history made no difference. Fixed below ("Lost hyphens restored").
+Other answers below 9 (Q9 and Q4: see "Follow-up searches widened"), traced by repeating the searches:
+- Q9 (7): the Chapter 33 passage on clathrin vesicles, release and receptor recycling (p. 674) did not reach the model in the graded run. In 16 repeats it arrived 12 times, depending on how the planner worded its searches. Chapter routing is not the cause.
+- Q4 (8): the site-accessibility passage (Ch. 1, p. 70) reached the model in 0 of 16 repeats, and a passage on donor supply in 6 of 16; neither was in the graded run.
+- Q6 (8): the rule and the axial carboxyl were found and used. No passage was found that works the rule through for Neu5Ac.
+
+**Lost hyphens restored (2026-12-22, working clone).**
+Questions copied from a PDF can lose hyphens ("Nglycan", "Nglycolylneuraminic"). `rag/hyphens.py` learns the hyphenated terms from the search index (2,004 terms, 0.3 s at startup, no model call) and puts the hyphen back for the search, the planner and the model; the saved question is unchanged. It covers every book in the index and rereads it when the number of passages changes. Only hyphens are added, never letters. A space is closed too ("N glycan", "N- glycan", "P selectin") when the index almost always writes the term with a hyphen; "T cell" and "a series of" are left alone. Q14 as pasted: the point was stated in 10 of 10 answers (0 of 12 before). Of 1,129 evaluation texts, 14 changed, all real gaps such as "N- glycan".
+
+**Follow-up searches widened, for Q4 and Q9 (2026-12-22, working clone).**
+Cause: each follow-up search kept only 10 candidates before reranking. For Q4 the right passages were 11th and 21st by vector search but first after reranking. Changes: `sub_query_candidates` 10 to 30, `sub_queries` 3 to 4, `max_extra_chunks` 6 to 8; the planner is asked to cover the last step of a process and each kind of factor behind an outcome.
+Points stated in 16 answers per version (server, then new): Q4 donor supply 5, 16; Q4 site access 0, 12; Q9 release 12, 14; Q9 receptor recycling 11, 15.
+Q6 may be weaker: the naming rule was stated in 41 of 50 answers on the server version and 33 of 50 on the new one, with the rule passage missing more often. Fixed below ("Rules searched on their own").
+
+**Any number of books and papers (2026-12-22, working clone).**
+Every PDF in `corpus/` is ingested (`CORPUS_PATH` names another folder or a single PDF; `CORPUS_FILE` is no longer read). `corpus/books.json` sets names, types and links. Books with bookmarks are cited by their own chapters, papers as a whole. An answer that uses several sources numbers them, "(Book 1, Ch. 9; Paper 1)", with the same numbers under Sources; an answer from one book keeps "(Ch. 9)". Prompts, messages and citations no longer assume one book. The textbook's 3,036 passages are identical to the live index. Tested with the textbook, a made-up 70-page book, a made-up paper, a scanned PDF and a broken file; not yet with real papers.
+
+**Rare names looked up exactly (2026-12-22, working clone).**
+The embedding model does not know new names, so "What is quimbolase?" (made-up paper) was refused. A word that is in the index but unknown to the embedding model, and in none of the passages found, is now looked up exactly (`rag/words.py`). It changed the passages of 2 of 75 textbook questions.
+
+**Keyword links: tried, not adopted (2026-12-22).**
+Share of 112 key facts reaching the model: old search 0.704; with two linked passages 0.730; with two more ordinary passages 0.704. On the widened search: 0.714 with links, 0.727 with two more ordinary passages. Links learned from words used together were sensible for Q9 (lysosomal, endosomes) and noise for Q4 (proteome, transcription). Exact-word search (BM25) mixed into every search lowered the share to 0.673.
+
+**Check of all four changes together (`library_final.json`, gpt-6-luna judge).**
+
+| | Server version | New |
+|---|---|---|
+| 15 study questions, book key | 7.51, 7.43 | 7.29, 7.41 (before the rare-name lookup), 7.56 (final) |
+| 15 study questions, overall | 7.87, 7.93 | 7.80, 7.80, 7.80 |
+| 109 broad questions, groundedness | 4.89 | 4.92 |
+| 109 broad questions, answer quality | 4.41 | 4.60 |
+| Expected chapter cited | 88% | 90% |
+| Mean seconds | 10.1 | 11.2 |
+
+The 15-question grades are unchanged within noise. The broad column "server version" is `broad_8_planner.json` on the same questions, run earlier the same day.
+
+**Rules searched on their own, for Q6 (2026-12-22, working clone).**
+Cause: the answer states the naming rule almost every time its passage (Ch. 2) reaches the model, and never otherwise. A search for the rule alone finds it at rank 1 or 2; a search mixed with the question's sugars ("Neu5Ac alpha-glycoside...") does not find it in the top 60. The planner now makes one query for a formal rule, definition or naming convention without the question's examples.
+Passage reached / rule stated, 24 answers each: server version 22 / 21; before this fix 19 / 19; with it 24 / 23. Q4 and Q9 passages still reach the model in 24 of 24; the other 12 questions are unchanged. A broader wording ("in general terms") was rejected: Q9's release passage fell from 8 to 5 of 8.
+15 study questions (`q6_fix.json`): book key 7.53, overall 7.80, the same as before within noise.
+
+**Why eight run 6 answers scored 9, not 10 (2026-12-22).**
+Each lacked one or more minor details. Checked with 6 new answers per question; "reached" means the passage was given to the model.
+
+| Q | Detail missing in run 6 | Reached | Stated |
+|---|---|---|---|
+| 2 | O-GalNAc has no specific sequence; rich regions | 6 | 6 |
+| 2 | Tyr / hydroxylysine | 6 | 3 |
+| 2 | Asn-X-Cys | 6 | 0 |
+| 3 | Displacement mechanisms | 6 | 5 |
+| 5 | Carbohydrate-recognition domain | 6 | 6 |
+| 7 | GDP-mannose as cytoplasmic donor | 6 | 2 |
+| 10 | O-GlcNAc cycles rapidly | 6 | 1 |
+| 12 | Charged side chains in GT-B enzymes | 6 | 4 |
+| 13 | Named integrins; glycan on threonine | 6 | 5 |
+| 13 | Weibel-Palade bodies | 0 | 0 |
+| 15 | Easier purification | 6 | 6 |
+
+Except for Weibel-Palade bodies, search is not the cause: the model has the passage and leaves the detail out, differently from run to run.
+Q15 varies most: methylation analysis is stated in 9 of 24 answers on both the server and the new version, though its passage nearly always arrives.

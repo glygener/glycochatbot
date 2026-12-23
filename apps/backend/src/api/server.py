@@ -18,7 +18,7 @@ logger = logging.getLogger("api")
 
 app = FastAPI(
     title="GlyGen Chatbot API",
-    description="RAG chatbot for Essentials of Glycobiology with session memory.",
+    description="RAG chatbot for glycobiology books and papers with session memory.",
     version="0.3.0",
 )
 

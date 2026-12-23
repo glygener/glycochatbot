@@ -72,6 +72,26 @@ def _chapter_metadata(catalog: dict, number: int | None, title: str | None) -> d
     }
 
 
+def is_main_book(pages: list[Document]) -> bool:
+    """True for the textbook described in config/chapter_urls.json, whatever its file name.
+
+    Recognised by its contents: the first catalog chapters open in order.
+    """
+    titles = {n: _norm(t) for n, t in _catalog_titles(_load_catalog()).items()}
+    if len(titles) < 3:
+        return False
+    expected = 1
+    for page in pages:
+        text = page.page_content or ""
+        if not _is_toc_page(text, titles) and _is_chapter_opener(
+            text, expected, titles.get(expected, "")
+        ):
+            expected += 1
+            if expected > 3:
+                return True
+    return False
+
+
 def annotate_documents(documents: list[Document]) -> list[Document]:
     """Split the corpus on chapter boundaries and attach NCBI chapter metadata."""
     catalog = _load_catalog()

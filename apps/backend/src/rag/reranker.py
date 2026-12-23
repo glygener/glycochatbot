@@ -4,6 +4,7 @@ import threading
 from langchain_core.documents import Document
 
 from rag.config import RAGConfig
+from rag.context_builder import is_other_book
 from rag.overlap import drop_near_duplicates
 
 logger = logging.getLogger(__name__)
@@ -113,11 +114,22 @@ class BGEReranker:
 
 
 def _chapter(doc: Document):
+    """The main textbook's chapter number, or None."""
+    if is_other_book(doc):
+        return None
     value = doc.metadata.get("chapter_number")
     try:
         return int(value) if value is not None else None
     except (TypeError, ValueError):
         return None
+
+
+def _group(doc: Document):
+    """What the per-chapter limit counts: a chapter of any book, or a whole paper."""
+    if is_other_book(doc):
+        meta = doc.metadata
+        return meta.get("book_name"), meta.get("chapter_number"), meta.get("chapter_name")
+    return _chapter(doc)
 
 
 def _diversify(
@@ -136,7 +148,7 @@ def _diversify(
     overflow: list[tuple[Document, float]] = []
     counts: dict[object, int] = {}
     for doc, score in scored:
-        key = _chapter(doc)
+        key = _group(doc)
         if key is not None and counts.get(key, 0) >= max_per_chapter:
             overflow.append((doc, score))
             continue

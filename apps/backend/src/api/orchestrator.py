@@ -161,13 +161,13 @@ class ChatOrchestrator:
     def _handle_out_of_scope(self, session_id: str, question: str) -> ChatResponse:
         rag = RAGResponse(
             answer=(
-                "I can only help with Essentials of Glycobiology textbook questions "
-                "and this chat session. Please ask a glycobiology question from the course material."
+                "I can only help with glycobiology questions and this chat session. "
+                "Please ask a glycobiology question."
             ),
             confidence="insufficient",
             in_scope=False,
             sources=[],
-            refusal_reason="Question is outside glycobiology textbook scope.",
+            refusal_reason="Question is outside glycobiology.",
         )
         return rag_to_chat(session_id, question, QuestionType.OUT_OF_SCOPE.value, rag)
 

@@ -1,6 +1,6 @@
 # GlyGen AI Chatbot
 
-A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiology students, built over *Essentials of Glycobiology, Fourth Edition*. Students ask questions in a **Streamlit chat UI**; the UI talks to a **FastAPI backend** over HTTP. Answers are grounded in the textbook with page-level citations — the system prefers refusal over hallucination when evidence is weak.
+A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiology students, built over *Essentials of Glycobiology, Fourth Edition* and any other books and papers you add. Students ask questions in a **Streamlit chat UI**; the UI talks to a **FastAPI backend** over HTTP. Answers are grounded in these texts with chapter or paper citations — the system prefers refusal over hallucination when evidence is weak.
 
 **Version:** 0.2.0 (Dockerized prototype)
 
@@ -31,7 +31,7 @@ A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiolo
 
 ## Overview
 
-GlyGen AI Chatbot answers glycobiology questions using only retrieved textbook passages (not general LLM knowledge).
+GlyGen AI Chatbot answers glycobiology questions using only passages retrieved from its books and papers (not general LLM knowledge).
 
 | Layer | What runs |
 |-------|-----------|
@@ -58,7 +58,7 @@ GlyGen AI Chatbot answers glycobiology questions using only retrieved textbook p
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it.
 2. Get API keys ([below](#get-api-keys)).
-3. Place the textbook PDF at the project root.
+3. Place the textbook PDF in the `corpus` folder. [More books and papers](#more-books-and-papers) can go there too.
 4. Create `.env` and run:
 
 ```bash
@@ -80,7 +80,7 @@ pip install -r apps/backend/requirements.txt
 pip install -r apps/ingestion/requirements.txt
 pip install -r apps/frontend/requirements.txt
 cp .env.example .env   # add keys
-# Place PDF at project root or text under data/converted/
+# Place the PDF in corpus/ or text under data/converted/
 
 # Ingest
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\ingestion\src"
@@ -143,8 +143,8 @@ Used for the default (free) LLM answer generation (`openai/gpt-oss-20b`).
 - **Python 3.11+**
 - **Git**
 - **HF_TOKEN** and **GROQ_API_KEY** (see above). Add **OPENAI_API_KEY** only if you set `LLM_OPTION=openai`.
-- Textbook PDF at project root:  
-  `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf`  
+- Textbook PDF in the `corpus` folder:  
+  `corpus/Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf`  
   (not in the GitHub repo — you must add it yourself)
 
 ### Docker run
@@ -258,13 +258,64 @@ slots and LLM calls the backend uses at once. The defaults suit one server; a va
 
 ### Step 5 — Add the textbook PDF
 
-Place this file in the **project root** (same folder as `README.md`):
+Place this file in the **`corpus`** folder of the project:
 
 ```text
-Glygen-AI-CHatbot/Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf
+Glygen-AI-CHatbot/corpus/Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf
 ```
 
 PDFs and `data/` are gitignored and are **not** pushed to GitHub.
+
+### More books and papers
+
+The app can answer from any number of PDFs. Put them in the `corpus`
+folder (subfolders are fine):
+
+```text
+corpus/
+  Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf
+  another_book.pdf
+  papers/smith_2025.pdf
+  books.json          (names, types and links; optional)
+```
+
+Then run ingestion and restart the backend. Do this each time you add or remove a file; the
+index is rebuilt from everything in the folder, so keep the textbook in it too:
+
+```bash
+docker compose -f docker-compose.ingest.yml up --build
+```
+
+```bash
+docker compose -f docker-compose.app.yml restart backend
+```
+
+- The textbook is recognised by its content, not its file name.
+- A PDF of 60 pages or more counts as a book, a shorter one as a paper. To override this, add
+  `"type": "book"` or `"type": "paper"` in `books.json`.
+- An answer that uses one book cites chapters: "(Ch. 9)". An answer that uses several sources
+  numbers them, "(Book 1, Ch. 9; Paper 1)", and the Sources list shows the same numbers. The
+  textbook is always Book 1 when it is cited; other numbers can differ from answer to answer.
+- A book with PDF bookmarks is cited by its own chapters. A paper is cited as a whole, and its
+  reference list is left out.
+- Names, types and links can be set in `corpus/books.json`, by file name (without the
+  subfolder, same capital letters). Every field is optional; without a title the app uses the
+  PDF's own title, then the file name:
+
+  ```json
+  {
+    "smith_2025.pdf": {
+      "title": "Paper title",
+      "type": "paper",
+      "url": "https://doi.org/..."
+    }
+  }
+  ```
+
+  The entry for the textbook is only an example: its name and links come from
+  `config/chapter_urls.json`.
+- Files that cannot be read, scanned PDFs without text, and second copies are skipped and
+  listed at the end of the ingestion output.
 
 ### Step 6 — Ingest the textbook (one-time)
 
@@ -347,10 +398,10 @@ The access mode and the pool settings in `.env` are optional: compose uses its o
 for any that are missing (see [Step 4](#step-4--get-api-keys-and-create-env) and
 [Configuration Reference](#configuration-reference)).
 
-Place the PDF at project root:
+Place the PDF in the `corpus` folder:
 
 ```text
-Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf
+corpus/Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf
 ```
 
 ### Step 3 — Build and run ingestion (C1 + C3)
@@ -364,7 +415,7 @@ docker compose -f docker-compose.ingest.yml up --build
 What this does:
 
 - Starts ChromaDB on host port **8001**
-- Mounts the PDF from the project root into the ingestion container (set `CORPUS_FILE` in `.env` to use a different file name)
+- Mounts the `corpus` folder into the ingestion container and reads [every PDF in it](#more-books-and-papers)
 - Runs `python -m ingestion.pipeline` once
 - Detects all 60 chapters plus the glossary and study guide, and drops the table of contents and index
 - Prints `chapter coverage: N/60`. **If N is below 60, the corpus is incomplete** and questions on the missing chapters cannot be answered or cited
@@ -610,8 +661,8 @@ glycochatbot/
 | `LLM_OPTION` | No (default `free`) | Backend | Key in `config/llms.json`: `free` or `openai` |
 | `GLYGEN_API_URL` | Streamlit | UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
 | `CHROMA_HOST` / `CHROMA_PORT` | Docker | Ingest, Backend | Set by compose; omit for local embedded Chroma |
-| `CORPUS_FILE` | No | Docker ingest | File name of the textbook under the project root (default `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf`) |
-| `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_FILE`) |
+| `CORPUS_PATH` | No | Ingestion | Folder of PDFs, or a single PDF, in the project root (default `corpus`). Replaces `CORPUS_FILE`, which is no longer read |
+| `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_PATH`) |
 | `DATA_DIR` | Docker app | Backend | SQLite / data directory |
 | `DATABASE_URL` | Set by compose | Backend | Postgres connection URL (local default `postgresql://glyco:glyco@127.0.0.1:5433/glycochat`) |
 | `AUTH_SECRET` | Yes in production | Backend | Secret that signs sign-in tokens; set a long random value |
@@ -743,7 +794,7 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 | `docker` not recognized | Install/start [Docker Desktop](https://www.docker.com/products/docker-desktop/), open a new terminal |
 | Missing `HF_TOKEN` / `GROQ_API_KEY` | Create keys at HuggingFace and Groq links above; put them in `.env` |
 | Missing `OPENAI_API_KEY` with `LLM_OPTION=openai` | Set `OPENAI_API_KEY` or switch back to `LLM_OPTION=free` |
-| PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` at project root |
+| PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` in the `corpus` folder |
 | Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_API_URL=http://127.0.0.1:8000` |
 | Chroma empty in Docker app | Run `docker-compose.ingest.yml` before `docker-compose.app.yml` |
 | First Docker build is slow | Normal — downloads base image + HF models into `hf_cache` |

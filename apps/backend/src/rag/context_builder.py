@@ -8,9 +8,31 @@ from rag.chapter_catalog import ChapterCatalog
 _CHUNK_HEADER = re.compile(r"^\[[^\]\n]{1,400}\]\n")
 
 
+def is_other_book(doc: Document) -> bool:
+    """True for a book or paper other than the main textbook (config/chapter_urls.json).
+
+    Its chapter numbers are its own: Chapter 3 there is not Chapter 3 of the textbook.
+    """
+    return bool(doc.metadata.get("other_book"))
+
+
+def source_name(doc: Document) -> object:
+    """Short name for logs: a textbook chapter number, or another book's title."""
+    if is_other_book(doc):
+        return doc.metadata.get("book_name")
+    return doc.metadata.get("chapter_number")
+
+
 def source_label(doc: Document, catalog: ChapterCatalog | None = None) -> str:
     """Human-readable chapter label for a retrieved chunk, e.g. "Chapter 9: N-Glycans"."""
     number = doc.metadata.get("chapter_number")
+    if is_other_book(doc):
+        parts = [str(doc.metadata.get("book_name") or "Untitled document")]
+        if number not in (None, ""):
+            parts.append(f"Chapter {number}: {doc.metadata.get('chapter_name')}")
+        elif doc.metadata.get("chapter_name"):
+            parts.append(str(doc.metadata["chapter_name"]))
+        return ", ".join(parts)
     chapter = catalog.get(number) if catalog is not None else None
     name = (chapter.name if chapter else None) or doc.metadata.get("chapter_name")
     if number not in (None, "") and name:

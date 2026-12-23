@@ -20,5 +20,5 @@ data/chat.db
 .vscode
 .idea
 
-# Large PDF
-*.pdf
+# Large PDFs (in the corpus folder)
+**/*.pdf
