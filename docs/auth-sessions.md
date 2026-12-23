@@ -9,7 +9,7 @@ Username-only login, or no sign-in at all (see Access modes), with Postgres-back
 3. Login fails if `is_enabled=false` (Contact Administrator message).  
 4. Browser **localStorage** keeps the username (never the token) until **Log out**; reopening the app signs in again with it.  
 5. Chat UI shows **Hello, {first_name}!**  
-6. Sidebar lists **only that user’s** sessions, the one they last asked a question in first  
+6. Sidebar lists **only that user’s** sessions, the one they last asked a question in first (a chat without questions counts from when it was created). It shows the latest 100 (`limit` in `list_sessions`, `apps/backend/src/session/store.py`); older ones stay in the database  
 7. **New chat** / **Delete** per session  
 8. Session memory (“My name is XYZ”) stays on that session only  
 
@@ -31,6 +31,23 @@ not even after switching to `browser_history`. `/login` and `/register` are refu
 modes, and `/api/v1/auth/browser` is refused in `login` mode. A token works only in the mode it was
 issued in, so open pages sign in again after the server's mode changes.
 
+## Sign-in token
+
+After sign-in (or, in the browser modes, when the page opens) the backend issues a token that the UI
+sends with every request. It is signed with `AUTH_SECRET` and valid for 14 days (`TOKEN_HOURS` in
+`apps/backend/src/api/auth.py`). The backend keeps no copy: on each request it checks the signature,
+the expiry date, the access mode, and whether the user or browser has been turned off.
+
+| | Streamlit | React |
+|---|---|---|
+| Token is held in | The Streamlit server's memory, per browser tab | The open page's memory |
+| After a page refresh | A new token, from the stored username or browser id | The same |
+| Token expired or refused | Signs in again by itself | The same |
+
+So users stay signed in because the browser remembers the username, not because of the token. Set
+`AUTH_SECRET` to a long random value in production: with the default, which is public, anyone could
+make a valid token. Changing it makes all current tokens invalid; open pages sign in again.
+
 ## Tables
 
 ```
@@ -51,7 +68,7 @@ browser_uuids --< browser_users >-- users
 | `browser_id` | UUID, key | |
 | `browser_info` | VARCHAR(500) | Browser, system, device type and User-Agent, e.g. `Chrome 143, macOS, computer \| Mozilla/5.0 ...`. Updated on each page load; empty for browsers not seen since this was added. An iPad may appear as a Mac. |
 | `is_active` | BOOLEAN | `FALSE` blocks the browser in every mode |
-| `created_at`, `last_seen_at` | TIMESTAMPTZ | |
+| `created_at`, `last_seen_at` | TIMESTAMPTZ | See [When the time columns change](#when-the-time-columns-change) |
 
 **`browser_users`**: who signed in from which browser (login mode only). Key: `browser_id` +
 `user_id`; also `first_seen_at`, `last_seen_at`.
@@ -94,6 +111,27 @@ FROM messages GROUP BY session_id;
 ```
 
 **`schema_migrations`**: which schema updates this database has.
+
+### When the time columns change
+
+| Column | Set |
+|---|---|
+| `browser_uuids.last_seen_at` | Each time the browser opens or refreshes the chatbot (in `login` mode, when a user is signed in), and when a token is renewed |
+| `browser_users.last_seen_at` | Each time that user signs in from that browser, also automatically after a refresh |
+| `browser_users.first_seen_at` | Once, at that user's first sign-in from that browser |
+| `chat_sessions.ended_at` | When the user deletes the chat. Always empty for `single_chat` chats (and the widget), which users cannot delete |
+| `created_at` (in every table that has it) | Once, when the row is added |
+
+Closing the tab and logging out are not recorded, and asking a question does not change
+`last_seen_at`: it is the last time the chatbot was opened, not the last activity. For that, use the
+time of the newest message:
+
+```sql
+-- When each chat was last used
+SELECT s.session_id, s.title, MAX(m.created_at) AS last_used
+FROM chat_sessions s JOIN messages m ON m.session_id = s.session_id
+GROUP BY s.session_id, s.title ORDER BY last_used DESC;
+```
 
 ## Updating a server
 

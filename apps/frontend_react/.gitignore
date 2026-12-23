@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# The root .gitignore skips every folder named data
+!src/data/

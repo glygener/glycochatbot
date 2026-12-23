@@ -522,10 +522,12 @@ docker compose -f docker-compose.app.yml down -v
 |------|---------|
 | `docker-compose.ingest.yml` | ChromaDB + ingestion job |
 | `docker-compose.app.yml` | Postgres + ChromaDB + database update + backend + Streamlit |
+| `docker-compose.react.app.yml` | The app above plus the React frontend and chat widget — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
 | `apps/frontend/Dockerfile` | Streamlit UI image |
+| `apps/frontend_react/Dockerfile` | React UI image (GlyGen theme, chat widget) |
 | `.dockerignore` | Keeps builds smaller |
 
 ---
@@ -628,6 +630,7 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 glycochatbot/
 ├── apps/
 │   ├── frontend/                 # C4 Streamlit (HTTP client only)
+│   ├── frontend_react/           # React UI in GlyGen style, and the chat widget
 │   ├── backend/                  # C2 FastAPI + RAG + SQLite
 │   └── ingestion/                # C1 one-shot corpus indexer
 ├── packages/

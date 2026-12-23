@@ -104,6 +104,15 @@ The latest, not yet committed, round targets **completeness**. Its goal is that 
 | Overlap detection by exact 30-character snippet sets instead of a character diff | `rag/overlap.py` | near-duplicate check 1.1 s → 0.01 s, trimming 0.4 s → 0.002 s per answer, same results |
 | `CHROMA_COLLECTION` setting chooses the book collection (for testing a new ingest beside the live one) | `rag/config.py`, `ingestion/config.py` | — |
 
+### React frontend and chat widget (December 23)
+
+| Change | Main files | Evidence |
+|---|---|---|
+| Second frontend in GlyGen style (React, axios; source folders as in glygen-frontend) with login, browser history and single chat modes; Streamlit and `docker-compose.app.yml` are unchanged | `apps/frontend_react/`, `docker-compose.react.app.yml`, `docs/react-frontend.md` | 16 interface tests; answers are not affected, so no evaluation run |
+| Chat widget for other pages, like GlyGen's Feedback tab, with its own `single_chat` backend; also a React component for glygen-frontend. The tab has the size of GlyGen's Feedback and Sites tabs and takes the next free place: below Sites, else below Feedback, else where Feedback would be | `apps/frontend_react/src/components/ChatbotWidget.js`, `apps/frontend_react/public/widget.js`, `docker-compose.react.app.yml` | one question answered through the widget and the real backend; the component built and tried inside a copy of glygen-frontend |
+| Copy button on every question and answer, as on GlyGen's detail pages; answers keep their formatting in programs like Word | `apps/frontend_react/src/components/chat/CopyButton.js` | interface test; copied from the chat page and the widget with the mock backend |
+| Chat list shows the latest 100 chats instead of 30 (backend, so in Streamlit too) | `apps/backend/src/session/store.py` | database test with 105 chats |
+
 ## 3. Scores against major changes
 
 ### Main timeline (15 graded + 384 broad questions, judge gpt-6-luna)

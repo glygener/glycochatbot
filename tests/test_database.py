@@ -145,6 +145,16 @@ def test_only_the_owner_can_reach_a_chat(empty):
     assert store.delete_session(chats[2], owners[2]) and store.list_sessions(owners[2]) == []
 
 
+def test_list_shows_the_latest_100_chats(empty):
+    migrate.main([])
+    UserStore().touch_browser(B1)
+    store, owner = SessionStore(), ChatOwner("browser_history", browser_id=B1)
+    chats = [store.create_session(owner).id for _ in range(105)]
+    assert [s.id for s in store.list_sessions(owner)] == chats[:4:-1]  # newest first
+    store.add_message(chats[0], "user", "What are N-glycans?")  # a question brings a chat back
+    assert [s.id for s in store.list_sessions(owner)][:2] == [chats[0], chats[-1]]
+
+
 def test_last_written_chat_is_first(empty):
     migrate.main([])
     UserStore().touch_browser(B1)

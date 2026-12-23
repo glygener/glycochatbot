@@ -1,0 +1,132 @@
+/* Chat page: title bar, chat list and conversation fill the window; only their insides scroll */
+.gg-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.gg-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.gg-app .gg-sidebar {
+  background: var(--gg-grey) !important; /* Bootstrap makes it transparent on wide screens */
+}
+.gg-chat-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.gg-chat-list h2 {
+  margin: 20px 0 8px;
+}
+.gg-chat-list ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.gg-chat-list li {
+  display: flex;
+  align-items: center;
+  border-left: 4px solid transparent;
+}
+.gg-chat-list li:hover {
+  background: #e2e8ef;
+}
+.gg-chat-list li.active {
+  background: #fff;
+  border-left-color: var(--gg-blue);
+}
+.gg-chat-name,
+.gg-chat-delete {
+  border: 0;
+  background: none;
+  outline-offset: -2px;
+}
+.gg-chat-name {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 4px 9px 10px;
+  color: var(--gg-blue);
+  font-size: 16px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+li.active .gg-chat-name {
+  color: var(--gg-text);
+  font-weight: 600;
+}
+.gg-chat-delete {
+  padding: 6px 8px;
+  color: #6c757d;
+}
+.gg-chat-delete:hover {
+  color: #d32f2f;
+}
+.gg-chat-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+/* Greeting, with a separator between it and the conversation */
+.gg-greeting {
+  flex: none;
+  border-bottom: 1px solid var(--gg-line);
+}
+.gg-greeting h2 {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 18px 20px 14px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.gg-chat-main .gg-messages .gg-column {
+  padding-top: 10px; /* 20px with the margin of .gg-messages */
+  padding-bottom: 10px;
+}
+@media (min-width: 992px) {
+  .gg-sidebar {
+    flex: none;
+    width: 300px;
+    padding: 16px;
+    border-right: 1px solid var(--gg-line);
+  }
+  .gg-sidebar .offcanvas-body {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .gg-greeting h2 {
+    padding: 12px 12px 10px;
+    font-size: 20px;
+  }
+  .gg-chat-main .gg-messages .gg-column {
+    padding-top: 6px;
+  }
+}
+
+/* The chat list on phones and tablets: title bar as in GlyGen's dialogs */
+.gg-sidebar .offcanvas-header {
+  padding: 15px;
+  color: #fff;
+  background: var(--gg-blue);
+}
+.gg-sidebar .offcanvas-title {
+  font-size: 20px;
+  font-weight: 500;
+}
+.gg-sidebar .btn-close {
+  opacity: 1;
+}

@@ -1,0 +1,228 @@
+a {
+  color: var(--gg-blue);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--gg-dark-hover);
+}
+button {
+  font: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--gg-dark-hover);
+  outline-offset: 2px;
+}
+.gg-muted {
+  color: #6c757d;
+  font-size: 16px;
+}
+
+/* Buttons */
+.btn.gg-btn-blue,
+.btn.gg-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  border: 1px solid var(--gg-blue);
+}
+.btn.gg-btn-blue {
+  color: #fff;
+  background: var(--gg-blue);
+}
+.btn.gg-btn-blue:hover {
+  background: var(--gg-dark-blue);
+  border-color: var(--gg-dark-blue);
+}
+.btn.gg-btn-outline {
+  color: var(--gg-blue);
+  background: #fff;
+}
+.btn.gg-btn-outline:hover {
+  color: #fff;
+  background: var(--gg-blue);
+}
+/* Dialogs, as in GlyGen */
+.alert-dialog-root {
+  z-index: 2100 !important;
+}
+.alert-dialog {
+  min-width: min(400px, 100% - 64px);
+  border: 1px solid #eee;
+  border-radius: 4px;
+  box-shadow: 5px 10px 40px 0 rgba(0, 0, 0, 0.2) !important;
+}
+.alert-dialog-root :is(.MuiDialog-container, .alert-dialog):focus-visible {
+  outline: none; /* the buttons show the focus */
+}
+.alert-dialog-title {
+  margin: 0;
+  padding: 15px;
+  color: #fff;
+  background: var(--gg-blue);
+  font-size: 20px;
+  font-weight: 500;
+}
+.alert-dialog-content {
+  padding: 15px;
+}
+.alert-dialog-content-text {
+  padding-bottom: 15px;
+  color: rgba(0, 0, 0, 0.87);
+  font-size: 16px;
+}
+.alert-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+/* Title bar and funding information, in GlyGen's colours */
+.gg-text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gg-blue);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gg-text-button:hover {
+  color: var(--gg-dark-hover);
+}
+.gg-title-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* the title stays in the middle */
+  align-items: center;
+  gap: 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gg-line);
+  background: var(--gg-grey);
+  font-size: 16px;
+}
+.gg-title-bar .btn {
+  justify-self: start;
+  grid-column: 1;
+}
+.gg-title-bar h1 {
+  grid-column: 2;
+  margin: 0;
+  font-size: 34px;
+}
+.gg-account {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+  min-width: 0;
+}
+.gg-user {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gg-blue);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gg-username {
+  color: var(--gg-text);
+  font-weight: 400;
+}
+.gg-footer {
+  flex: none;
+  margin-top: auto;
+  padding: 10px 20px;
+  background: var(--gg-blue);
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+}
+.gg-brand img {
+  display: block;
+  height: 40px;
+  margin: 0 auto 4px;
+}
+.gg-footer p {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.gg-footer a {
+  color: var(--gg-light-blue);
+}
+.gg-footer a:hover {
+  color: #fff;
+}
+
+/* Normal pages */
+.gg-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.gg-main {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+h1 {
+  margin: 0 0 24px;
+  font-size: 40px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.gg-subtitle {
+  margin: -12px 0 20px;
+}
+.gg-panel {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--gg-line);
+  text-align: left;
+}
+.gg-panel-wide {
+  max-width: 760px;
+}
+.gg-panel .form-label {
+  font-weight: 600;
+}
+
+@media (max-width: 991px) {
+  .gg-username {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  h1 {
+    font-size: 30px;
+  }
+  .gg-main {
+    padding: 28px 12px;
+  }
+  .gg-panel {
+    padding: 20px 16px;
+  }
+  .gg-title-bar {
+    gap: 8px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .gg-title-bar h1 {
+    font-size: 21px;
+  }
+  .gg-user {
+    display: none; /* the greeting below has the name */
+  }
+  .gg-footer {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  .gg-brand img {
+    height: 30px;
+    margin-bottom: 2px;
+  }
+}

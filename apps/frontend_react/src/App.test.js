@@ -1,0 +1,325 @@
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axios from "axios";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import App from "./App";
+import ChatbotWidget, { useSideTab } from "./components/ChatbotWidget";
+
+// A small in-memory server; each test sets the mode and can replace any answer.
+let server;
+
+function newServer(mode) {
+  return {
+    mode,
+    calls: [],
+    validToken: "t1",
+    tokens: 1,
+    chats: {},
+    override: {},
+    answer(config) {
+      const { method = "get", url, data, headers } = config;
+      const key = `${method} ${url}`;
+      this.calls.push({ key, data, token: headers?.Authorization });
+      if (this.override[key]) return this.override[key](config);
+      const signedIn = (user) => ({ access_token: this.validToken, user });
+      if (key === "get /auth/mode") return { mode: this.mode };
+      if (key === "post /auth/login" || key === "post /auth/register") {
+        return signedIn({ username: data.username, first_name: "Ada", last_name: "Lee" });
+      }
+      if (key === "post /auth/browser") return signedIn({ username: null });
+      if (headers?.Authorization !== `Bearer ${this.validToken}`) fail(401, "Please reload the page.");
+      if (key === "post /sessions") {
+        const id = `s${Object.keys(this.chats).length + 1}`;
+        this.chats[id] = [];
+        return { session_id: id };
+      }
+      if (key === "get /sessions") {
+        return Object.entries(this.chats)
+          .reverse()
+          .map(([id, items]) => ({ session_id: id, preview: items[0]?.content ?? "New chat" }));
+      }
+      if (key === "post /chat") {
+        const items = this.chats[data.session_id];
+        items.push({ id: `${items.length}`, role: "user", content: data.question });
+        items.push({ id: `${items.length}`, role: "assistant", content: `**Answer** to ${data.question}` });
+        return { answer: `**Answer** to ${data.question}` };
+      }
+      const id = url.split("/")[2];
+      if (!this.chats[id]) fail(404, "Session not found.");
+      if (method === "delete") {
+        delete this.chats[id];
+        return { deleted: true };
+      }
+      return { messages: [...this.chats[id]] };
+    },
+    count(key) {
+      return this.calls.filter((call) => call.key === key).length;
+    },
+  };
+}
+
+function fail(status, detail) {
+  throw { response: { status, data: { detail } } };
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  // jsdom has no matchMedia; answer as a desktop browser.
+  window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
+  vi.spyOn(axios, "create").mockReturnValue({
+    request: async (config) => ({ data: await server.answer(config) }),
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function openApp(path = "/", uiMode = "page") {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App config={{ uiMode }} />
+    </MemoryRouter>
+  );
+  return userEvent.setup();
+}
+
+const box = () => screen.findByLabelText("Ask a question");
+
+test("login: sign in, ask, and stay signed in after a refresh; only the username is stored", async () => {
+  server = newServer("login");
+  const user = openApp();
+  await user.type(await screen.findByLabelText("Username"), "ada_l{Enter}");
+  await screen.findByText("Hello, Ada!");
+  screen.getByRole("heading", { name: "GlyGen Chatbot" });
+  expect(screen.getAllByText(/GlyGen is supported and funded by/)).not.toHaveLength(0);
+  await user.type(await box(), "What is mucin?{Enter}");
+  await screen.findByText("Answer"); // rendered as Markdown, not as **Answer**
+  expect(Object.keys(localStorage).sort()).toEqual(["glyco_browser_id", "glyco_username"]);
+  expect(JSON.stringify(localStorage)).not.toContain("t1");
+
+  cleanup();
+  openApp();
+  await screen.findByText("Hello, Ada!");
+  await screen.findByText("Answer"); // the last chat is open again
+  expect(server.count("post /sessions")).toBe(1); // opening the page never creates a chat
+});
+
+test("login: log out forgets the user", async () => {
+  server = newServer("login");
+  localStorage.setItem("glyco_username", "ada_l");
+  const user = openApp();
+  await user.click(await screen.findByText("LOG OUT"));
+  await screen.findByLabelText("Username");
+  expect(localStorage.getItem("glyco_username")).toBeNull();
+});
+
+test("login: new accounts go through the administrator; an unknown username is explained; a disabled one is explained and stays stored", async () => {
+  server = newServer("login");
+  server.override["post /auth/login"] = () => fail(401, { code: "user_not_found", message: "x" });
+  const user = openApp();
+  await user.type(await screen.findByLabelText("Username"), "nobody{Enter}");
+  await screen.findByText(/could not find that username/);
+  expect(screen.getByText("GlyGen contact page").getAttribute("href")).toBe("https://www.glygen.org/contact-us/");
+  expect(document.querySelector('a[href*="register"]')).toBeNull();
+
+  cleanup();
+  localStorage.setItem("glyco_username", "off");
+  server.override["post /auth/login"] = () => fail(403, { code: "user_disabled", message: "Not enabled yet." });
+  openApp();
+  await screen.findByText("Not enabled yet.");
+  expect(localStorage.getItem("glyco_username")).toBe("off");
+});
+
+test("register creates the account and signs in", async () => {
+  server = newServer("login");
+  const user = openApp("/register");
+  await user.type(await screen.findByLabelText("First name"), "Ada");
+  await user.type(screen.getByLabelText("Last name"), "Lee");
+  await user.type(screen.getByLabelText("Username"), "ada_l");
+  await user.click(screen.getByRole("button", { name: "Create account" }));
+  await screen.findByText("Signed in as @ada_l.");
+  const sent = server.calls.find((call) => call.key === "post /auth/register").data;
+  expect(sent).toMatchObject({ first_name: "Ada", username: "ada_l" });
+  expect(sent).not.toHaveProperty("email");
+});
+
+test("browser_history: no sign-in; chats are listed, and can be started and deleted", async () => {
+  server = newServer("browser_history");
+  server.chats = { s1: [{ id: "a", role: "user", content: "Old question" }] };
+  const user = openApp();
+  const list = await screen.findByRole("navigation", { name: "Your chats" });
+  screen.getByRole("heading", { name: "GlyGen Chatbot" });
+  await within(list).findByText("Old question");
+  expect(screen.queryByText("LOG OUT")).toBeNull();
+  await user.click(within(list).getByText("New chat"));
+  await waitFor(() => expect(Object.keys(server.chats)).toEqual(["s1", "s2"]));
+  await user.click(await within(list).findByLabelText("Delete chat: Old question"));
+  await user.click(await screen.findByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(Object.keys(server.chats)).toEqual(["s2"]));
+});
+
+test("single_chat: no list; one conversation that starts with the first question", async () => {
+  server = newServer("single_chat");
+  const user = openApp();
+  const input = await box();
+  screen.getByRole("heading", { name: "GlyGen Chatbot" });
+  expect(screen.queryByRole("navigation", { name: "Your chats" })).toBeNull();
+  expect(server.count("post /sessions")).toBe(0);
+  await user.type(input, "One{Enter}");
+  await screen.findByText("to One", { exact: false });
+  await user.type(input, "Two{Enter}");
+  await screen.findByText("to Two", { exact: false });
+  expect(server.count("post /sessions")).toBe(1);
+  expect(server.count("get /sessions")).toBe(0);
+});
+
+test("a refused token is renewed once and the question is sent again", async () => {
+  server = newServer("single_chat");
+  const user = openApp();
+  const input = await box();
+  server.validToken = "t2"; // the old token stops working
+  await user.type(input, "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  expect(server.count("post /auth/browser")).toBe(2);
+  expect(server.count("post /chat")).toBe(1);
+});
+
+test("when the server changes mode, the page starts over in the new mode", async () => {
+  server = newServer("single_chat");
+  const user = openApp();
+  const input = await box();
+  server.mode = "login";
+  server.validToken = "t2";
+  await user.type(input, "Hi{Enter}");
+  await screen.findByLabelText("Username");
+});
+
+test("a failed question shows the reason and can be sent again", async () => {
+  server = newServer("single_chat");
+  server.override["post /chat"] = () => fail(503, "Very busy.");
+  const user = openApp();
+  const input = await box();
+  await user.type(input, "Hi{Enter}");
+  await screen.findByText("Very busy.");
+  expect(input.value).toBe("Hi");
+});
+
+test("an answer that arrives after switching chats does not appear in the other chat", async () => {
+  server = newServer("browser_history");
+  server.chats = { s1: [{ id: "a", role: "user", content: "First chat" }], s2: [] };
+  let finish;
+  server.override["post /chat"] = () => new Promise((resolve) => (finish = () => resolve({ answer: "LATE" })));
+  server.override["get /sessions/s2/messages"] = () => ({ messages: finish ? [{ id: "l", role: "assistant", content: "LATE" }] : [] });
+  const user = openApp();
+  await user.type(await box(), "Slow{Enter}");
+  await screen.findByText("Thinking...");
+  await user.click(screen.getByText("First chat"));
+  await waitFor(() => expect(screen.getAllByText("First chat")).toHaveLength(2)); // list and message
+  expect(screen.queryByText("Thinking...")).toBeNull();
+  finish();
+  await waitFor(() => expect(server.count("get /sessions/s2/messages")).toBe(2));
+  expect(screen.queryByText("LATE")).toBeNull();
+});
+
+test("server down: a message and a way to try again", async () => {
+  server = newServer("login");
+  server.override["get /auth/mode"] = () => {
+    throw { code: "ERR_NETWORK" };
+  };
+  const user = openApp();
+  await screen.findByText(/not available right now/);
+  delete server.override["get /auth/mode"];
+  await user.click(screen.getByText("Try again"));
+  await screen.findByLabelText("Username");
+});
+
+test("widget: single chat with Start over; explains itself on a server that needs sign-in", async () => {
+  server = newServer("single_chat");
+  const user = openApp("/widget");
+  await screen.findByLabelText("Start over"); // always there
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  await user.click(screen.getByLabelText("Start over"));
+  await waitFor(() => expect(screen.queryByText("Hi")).toBeNull());
+
+  cleanup();
+  server = newServer("login");
+  localStorage.setItem("glyco_username", "ada_l");
+  openApp("/widget");
+  await screen.findByText(/needs a server that runs in single chat mode/);
+  expect(server.count("post /auth/login")).toBe(0);
+});
+
+test("widget UI mode: the home page is the sample page, and unknown paths lead there", async () => {
+  server = newServer("single_chat");
+  openApp("/no-such-page", "widget");
+  await screen.findByRole("heading", { name: "GlyGen Chatbot", level: 1 });
+  screen.getByRole("button", { name: "Chatbot" });
+});
+
+test("questions and answers can be copied, the answer with its formatting", async () => {
+  server = newServer("single_chat");
+  render(<ChatbotWidget />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Chatbot" }));
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  let copied;
+  document.execCommand = () => {
+    copied = {};
+    const event = new Event("copy", { cancelable: true });
+    event.clipboardData = { setData: (type, value) => (copied[type] = value) };
+    document.dispatchEvent(event);
+    return true;
+  };
+  await user.click(screen.getByRole("button", { name: "Copy question" }));
+  expect(copied).toEqual({ "text/plain": "Hi" });
+  await screen.findByRole("button", { name: "Copied to clipboard" });
+  await user.click(screen.getByRole("button", { name: "Copy answer" }));
+  expect(copied["text/plain"]).toContain("**Answer**");
+  expect(copied["text/html"]).toContain("<strong>Answer</strong>");
+  expect(copied["text/html"]).not.toContain("button");
+  delete document.execCommand;
+});
+
+test("ChatbotWidget: takes the next free place below GlyGen's side tabs", () => {
+  const Tab = ({ name }) => {
+    useSideTab(name);
+    return null;
+  };
+  const page = (...names) => (
+    <>
+      <ChatbotWidget />
+      {names.map((name) => <Tab key={name} name={name} />)}
+    </>
+  );
+  const { container, rerender } = render(page());
+  const place = () => container.querySelector(".gg-chatbot").className;
+  expect(place()).toBe("gg-chatbot");
+  rerender(page("feedback"));
+  expect(place()).toBe("gg-chatbot below-feedback");
+  rerender(page("feedback", "sites"));
+  expect(place()).toBe("gg-chatbot below-sites");
+  rerender(page("sites"));
+  expect(place()).toBe("gg-chatbot below-sites");
+  rerender(page());
+  expect(place()).toBe("gg-chatbot");
+});
+
+test("ChatbotWidget: loads on first open, and closing keeps the conversation", async () => {
+  server = newServer("single_chat");
+  render(<ChatbotWidget top="38%" />); // as on a GlyGen page: no router, no settings
+  const user = userEvent.setup();
+  const tab = screen.getByRole("button", { name: "Chatbot" });
+  expect(server.calls).toEqual([]);
+  await user.click(tab);
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  await user.keyboard("{Escape}");
+  expect(tab.getAttribute("aria-expanded")).toBe("false");
+  await user.click(tab);
+  screen.getByText("to Hi", { exact: false });
+  expect(server.count("post /auth/browser")).toBe(1);
+});

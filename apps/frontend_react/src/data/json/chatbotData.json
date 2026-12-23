@@ -1,0 +1,38 @@
+{
+  "title": "GlyGen Chatbot",
+  "tagline": "What would you like to know?",
+  "welcome": {
+    "text": "Answers come from glycobiology books and papers, with links to the sources.",
+    "examples": [
+      "What is an N-glycan?",
+      "How are O-GalNAc glycans synthesized?",
+      "What do siglecs bind?"
+    ]
+  },
+  "blocked": {
+    "browser": "This browser is blocked",
+    "username": "Your username is not enabled",
+    "default": "Access to the chatbot is not available."
+  },
+  "deleteChat": {
+    "title": "Delete Chat",
+    "message": "Do you want to delete this chat?",
+    "button": "Delete"
+  },
+  "errors": {
+    "unavailable": "The chatbot is not available right now. Please try again in a few minutes.",
+    "noAnswer": "Something went wrong and there is no answer. Please try again in a few minutes.",
+    "timeout": "The answer is taking too long. Please try again.",
+    "network": "The chatbot could not be reached. Check your connection and try again.",
+    "chatGone": "This chat no longer exists.",
+    "modeChanged": "The chatbot was updated. Please ask again."
+  },
+  "login": {
+    "newAccount": "To create an account, please contact the administrator through the",
+    "contactLink": "GlyGen contact page",
+    "unknownUsername": "We could not find that username. Please check the spelling."
+  },
+  "widget": {
+    "needsSingleChat": "The chat widget needs a server that runs in single chat mode. This one asks users to sign in."
+  }
+}

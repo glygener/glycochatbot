@@ -1,0 +1,426 @@
+/*
+ * The conversation and the chat widget. Everything ChatbotWidget needs is in this file, so it
+ * also works inside glygen-frontend.
+ */
+/* Conversation */
+.gg-chat {
+  font-size: 16px; /* text and question box as in the Feedback form */
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.gg-messages {
+  position: relative; /* keeps the hidden "You asked" labels inside, or they make the page longer */
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 10px 0; /* scrolling text stops short of the lines above and below */
+  overscroll-behavior: contain; /* at the end, the page behind does not start scrolling */
+}
+.gg-column {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 20px;
+}
+.gg-messages .gg-column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Undo page-wide rules of GlyGen: paragraphs of 18px, and list text in near-white (feedback.css) */
+.gg-chat p {
+  font-size: inherit !important;
+  color: inherit;
+}
+.gg-chat ol {
+  color: inherit;
+}
+.gg-chat button {
+  font: inherit;
+}
+.gg-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gg-blue);
+}
+.gg-link-button:hover {
+  color: var(--gg-dark-hover);
+}
+/* Title and the line below it, as in GlyGen's Feedback form */
+.gg-title {
+  color: #336699;
+  font-weight: 500;
+}
+.gg-tagline {
+  color: var(--gg-text, #4a4a4a);
+  font-size: 18px !important;
+  font-weight: 700;
+}
+.gg-welcome {
+  padding: 20px 0;
+  text-align: center;
+}
+.gg-message {
+  overflow-wrap: anywhere;
+}
+/* A message with its copy button above the top right corner, as on GlyGen's detail pages */
+.gg-message-row {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 2px;
+}
+.gg-message-row + .gg-message-row[data-role="user"] {
+  margin-top: 8px; /* a little more room before the next question */
+}
+.gg-question {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--gg-blue);
+  color: #fff;
+  white-space: pre-wrap;
+}
+.gg-answer {
+  align-self: stretch;
+  padding: 16px 20px;
+  border: 1px solid var(--gg-line, #ced2d6);
+  background: #fff;
+}
+.gg-copy {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--gg-text, #4a4a4a);
+}
+.gg-copy:hover {
+  background: var(--gg-grey, #f5f5f5);
+  color: var(--gg-blue);
+}
+.gg-copy svg {
+  font-size: 20px;
+}
+/* As GlyGen's tooltips */
+.gg-copy-tip {
+  border: 1px solid #eee;
+  background: #fff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: rgba(0, 0, 0, 0.87) !important;
+  font-size: 14px !important;
+}
+.gg-copy-tip .MuiTooltip-arrow {
+  color: #fff;
+}
+.gg-answer > :last-child {
+  margin-bottom: 0;
+}
+.gg-answer h1,
+.gg-answer h2,
+.gg-answer h3,
+.gg-answer h4 {
+  margin: 20px 0 8px;
+  color: var(--gg-text, #4a4a4a);
+  font-size: 20px;
+  font-weight: 600;
+}
+.gg-answer > :first-child {
+  margin-top: 0;
+}
+/* Sources, below the line that ends an answer */
+.gg-answer hr ~ * {
+  font-size: 16px;
+}
+.gg-answer hr ~ ul a {
+  display: block;
+}
+.gg-table {
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.gg-table table {
+  width: 100%;
+  font-size: 16px;
+}
+.gg-table th,
+.gg-table td {
+  min-width: 110px;
+  padding: 6px 10px;
+  border: 1px solid var(--gg-line, #ced2d6);
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+.gg-table th {
+  background: var(--gg-grey, #f5f5f5);
+}
+.gg-thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gg-blue);
+}
+.gg-ask {
+  border-top: 1px solid var(--gg-line, #ced2d6);
+  background: #fff;
+}
+.gg-chat .gg-ask .gg-ask-row {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.gg-ask-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* 16px or more: iOS zooms the page when a smaller input gets focus. */
+.gg-ask textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 150px;
+  padding: 11px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.23);
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+}
+.gg-ask textarea::placeholder {
+  color: #a2a2a2;
+  opacity: 1;
+}
+.gg-ask textarea:focus {
+  border-color: var(--gg-blue);
+  outline: 1px solid var(--gg-blue);
+  outline-offset: 0;
+}
+.gg-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 0;
+  border-radius: 4px;
+  background: var(--gg-blue);
+  color: #fff;
+}
+.gg-send:hover {
+  background: var(--gg-dark-blue);
+}
+.gg-send:disabled {
+  opacity: 0.55;
+  background: var(--gg-blue);
+}
+
+/* Widget: tab and panel, in the style of GlyGen's Feedback widget (feedback.css) */
+.gg-chatbot {
+  /* Where GlyGen's Feedback tab is, for pages without side tabs. */
+  --gg-chatbot-top: calc(15% + 50px);
+  /* The open panel starts at 15%, or higher when the tab is higher. */
+  --gg-chatbot-open: min(var(--gg-chatbot-top), 15%);
+}
+/* Where GlyGen's Sites tab is; on low windows, 10px below Feedback. */
+.gg-chatbot.below-feedback {
+  --gg-chatbot-top: max(30% + 49px, 15% + 161px);
+}
+/* Below Sites, with the same gap as between Feedback and Sites; on low windows, 10px. */
+.gg-chatbot.below-sites {
+  --gg-chatbot-top: max(45% + 48px, 30% + 159px);
+}
+.gg-chatbot-tab,
+.gg-chatbot-panel {
+  position: fixed;
+  right: 0;
+  z-index: 80;
+  transition: transform 0.5s, visibility 0.5s, top 0.5s;
+}
+.gg-chatbot-tab {
+  top: var(--gg-chatbot-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 100px;
+  padding: 0;
+  border: 0;
+  background: #337ab7;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.gg-chatbot-tab span {
+  line-height: 1;
+  writing-mode: vertical-rl;
+}
+.gg-chatbot-panel,
+.gg-widget {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--gg-text, #4a4a4a);
+  font-size: 16px;
+  text-align: left;
+}
+.gg-chatbot-panel {
+  top: var(--gg-chatbot-open);
+  width: 400px;
+  height: calc(100% - var(--gg-chatbot-open) - 16px);
+  max-height: 760px;
+  border-radius: 3px;
+  box-shadow: 0 0 3px #555;
+  transform: translateX(110%);
+  visibility: hidden;
+}
+.gg-chatbot.active .gg-chatbot-tab,
+.gg-chatbot.active .gg-chatbot-panel {
+  z-index: 100;
+}
+.gg-chatbot.active .gg-chatbot-tab {
+  top: var(--gg-chatbot-open);
+  transform: translateX(-400px);
+}
+.gg-chatbot.active .gg-chatbot-panel {
+  transform: none;
+  visibility: visible;
+}
+.gg-widget {
+  height: 100vh;
+  height: 100dvh;
+}
+.gg-chatbot-heading {
+  border-bottom: 1px solid var(--gg-line, #ced2d6);
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px 15px 12px;
+}
+.gg-chatbot-heading > div {
+  min-width: 0;
+}
+.gg-chatbot-heading h5 {
+  margin: 0 0 10px !important;
+  font-size: 20px;
+  line-height: 1;
+}
+.gg-chatbot-heading p {
+  margin: 0;
+  white-space: nowrap; /* one line on phones: there is room below the button */
+}
+.gg-chatbot-heading button {
+  display: flex;
+  justify-content: center;
+  width: 46px; /* as the send button below, so both have the same centre */
+  flex: none;
+  margin-top: -8px; /* the icon lines up with the title */
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: #336699;
+}
+.gg-chatbot-heading button:hover {
+  color: var(--gg-dark-hover);
+}
+.gg-chatbot-notice {
+  padding: 15px;
+}
+.gg-chatbot-panel .gg-column,
+.gg-widget .gg-column {
+  padding: 10px 15px;
+}
+.gg-chatbot-panel .gg-messages .gg-column,
+.gg-widget .gg-messages .gg-column {
+  padding: 5px 15px; /* and the 10px margin of .gg-messages */
+}
+/* Tables with three columns fit in the panel. */
+.gg-chatbot-panel .gg-table table,
+.gg-widget .gg-table table {
+  font-size: 14px;
+}
+.gg-chatbot-panel .gg-table :is(th, td),
+.gg-widget .gg-table :is(th, td) {
+  min-width: 80px;
+  padding: 5px 8px;
+}
+.gg-chatbot-panel .gg-welcome,
+.gg-widget .gg-welcome {
+  padding: 0;
+  text-align: left;
+}
+.gg-chatbot-panel .gg-answer,
+.gg-widget .gg-answer {
+  padding: 12px 14px;
+}
+
+/* Phones: the panel fills the screen, with the button in its top left corner. */
+@media (max-width: 767px) {
+  .gg-chatbot {
+    --gg-chatbot-top: calc(30% + 25px); /* GlyGen's tabs are lower on phones */
+  }
+  .gg-chatbot.below-feedback {
+    --gg-chatbot-top: calc(60% + 25px);
+  }
+  .gg-chatbot.below-sites {
+    --gg-chatbot-top: min(60% + 145px, 100% - 110px);
+  }
+  .gg-chatbot-panel {
+    top: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+  .gg-chatbot.active .gg-chatbot-tab,
+  .gg-chatbot.active .gg-chatbot-panel {
+    z-index: 3000; /* above GlyGen's menu */
+  }
+  .gg-chatbot.active .gg-chatbot-tab {
+    z-index: 3001; /* on top of the panel */
+    top: 0;
+    right: auto;
+    left: 0;
+    width: 48px;
+    height: 62px;
+    transform: none;
+    transition: none;
+  }
+  .gg-chatbot-panel .gg-chatbot-heading {
+    padding-left: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-chatbot-tab,
+  .gg-chatbot-panel {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .gg-column {
+    padding: 10px 12px;
+  }
+  .gg-table table {
+    font-size: 14px;
+  }
+  .gg-table :is(th, td) {
+    min-width: 80px;
+    padding: 5px 8px;
+  }
+  .gg-answer {
+    padding: 12px 14px;
+  }
+}

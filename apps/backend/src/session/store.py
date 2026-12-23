@@ -207,7 +207,7 @@ class SessionStore:
             if message.role == "user"
         ]
 
-    def list_sessions(self, owner: ChatOwner, limit: int = 30) -> list[SessionSummary]:
+    def list_sessions(self, owner: ChatOwner, limit: int = 100) -> list[SessionSummary]:
         """The owner's chats, the one they last wrote in first (a new, empty chat counts from
         when it was created). Opening a chat does not move it."""
         condition, values = owner.where("s")

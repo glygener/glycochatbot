@@ -1,0 +1,21 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+FROM nginx:1.31-alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+
+# Fills in NGINX_LOCAL_RESOLVERS (Docker's DNS server) for the template.
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+# The backend, as seen from this container.
+ENV API_URL=http://backend:8000
+# page = the home page is the chatbot; widget = a sample page with the chat widget.
+ENV CHAT_UI_MODE=page
+# Sites that may show the widget, besides this one (CSP frame-ancestors syntax).
+ENV WIDGET_ALLOWED_SITES="https://glygen.org https://*.glygen.org http://localhost:*"
+
+EXPOSE 80

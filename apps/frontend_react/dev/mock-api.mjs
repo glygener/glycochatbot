@@ -1,0 +1,142 @@
+// A stand-in for the backend, to work on the interface without a database or LLM calls.
+//   npm run mock                          (port 8010, login mode, user "demo")
+//   MOCK_MODE=single_chat npm run mock
+//   API_URL=http://127.0.0.1:8010 npm start
+// PUT /mock/mode/browser_history switches the mode while it runs. Usernames: "demo" works,
+// "off" is disabled. Questions with "busy" or "fail" return those errors. Kept in memory only.
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
+
+let mode = process.env.MOCK_MODE || "login";
+const DELAY = Number(process.env.MOCK_DELAY || 1500);
+const users = { demo: { first_name: "Demo", last_name: "User" }, off: { first_name: "Off", last_name: "User" } };
+const tokens = new Map(); // token -> { mode, owner }
+const chats = []; // newest first
+
+const ANSWER = `**N-glycans** are attached to **asparagine** in the sequence *Asn-X-Ser/Thr* **[Book 1, Ch. 9]**.
+
+1. **Precursor:** Glc₃Man₉GlcNAc₂ is built on dolichol phosphate.
+2. **Transfer:** oligosaccharyltransferase moves it to the protein.
+3. **Processing:** about ~70 to ~90% is trimmed and extended in the Golgi.
+
+| Type | Core | Antennae |
+|---|---|---|
+| Oligomannose | Man₃GlcNAc₂ | Only mannose |
+| Complex | Man₃GlcNAc₂ | GlcNAc, Gal, Neu5Ac |
+| Hybrid | Man₃GlcNAc₂ | Both kinds |
+
+- Common core shared by all three types.
+- Found on most secreted and membrane proteins.
+
+---
+**Sources:**
+- **Book 1:** *Essentials of Glycobiology, Fourth Edition*, Chapter 9: N-Glycans
+  https://www.ncbi.nlm.nih.gov/books/NBK579964/
+
+**Related chapters:**
+- *Essentials of Glycobiology, Fourth Edition*, Chapter 39: Bacterial and Viral Infections
+  https://www.ncbi.nlm.nih.gov/books/NBK579978/`;
+
+class Refused extends Error {
+  constructor(status, detail) {
+    super();
+    Object.assign(this, { status, detail });
+  }
+}
+const user = (name) => ({ user_id: name, username: name, ...users[name], is_enabled: true });
+function signIn(owner, details) {
+  const access_token = randomUUID();
+  tokens.set(access_token, { mode, owner });
+  return { access_token, token_type: "bearer", user: details };
+}
+const nobody = { user_id: null, username: null, first_name: null, last_name: null, is_enabled: true };
+
+function login({ username = "" }) {
+  if (mode !== "login") throw new Refused(403, { code: "login_off", message: "This chatbot does not use usernames." });
+  if (username === "off") {
+    throw new Refused(403, { code: "user_disabled", message: "The username @off is not enabled for the GlyGen Chatbot yet." });
+  }
+  if (!users[username]) throw new Refused(401, { code: "user_not_found", message: "We could not find that username." });
+  return signIn(username, user(username));
+}
+
+async function handle(method, path, body, token) {
+  let m;
+  if (method === "PUT" && (m = path.match(/^\/mock\/mode\/(\w+)$/))) return { mode: (mode = m[1]) };
+  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat" };
+  if (path === "/api/v1/auth/login") return login(body);
+  if (path === "/api/v1/auth/register") {
+    if (!/^\w{3,32}$/.test(body.username)) throw new Refused(400, "Username must be 3–32 characters and use only letters, numbers, or underscore.");
+    if (users[body.username]) throw new Refused(400, "Username is already taken.");
+    users[body.username] = { first_name: body.first_name, last_name: body.last_name };
+    return login(body);
+  }
+  if (path === "/api/v1/auth/browser") {
+    if (mode === "login") throw new Refused(403, { code: "browser_access_off", message: "This chatbot requires signing in with a username." });
+    return signIn(body.browser_id, nobody);
+  }
+
+  const who = tokens.get(token);
+  if (!who || who.mode !== mode) throw new Refused(401, "Please reload the page.");
+  const mine = (id) => {
+    const chat = chats.find((c) => c.id === id && c.owner === who.owner && c.mode === mode);
+    if (!chat) throw new Refused(404, "Session not found.");
+    return chat;
+  };
+  if (path === "/api/v1/sessions" && method === "POST") {
+    const chat = { id: randomUUID(), owner: who.owner, mode, messages: [], created_at: new Date().toISOString() };
+    chats.unshift(chat);
+    return { session_id: chat.id, created_at: chat.created_at };
+  }
+  if (path === "/api/v1/sessions") {
+    if (mode === "single_chat") return [];
+    return chats
+      .filter((c) => c.owner === who.owner && c.mode === mode)
+      .map((c) => ({ session_id: c.id, created_at: c.created_at, preview: c.messages[0]?.content ?? "New chat" }));
+  }
+  if ((m = path.match(/^\/api\/v1\/sessions\/([\w-]+)\/messages$/))) {
+    return { session_id: m[1], messages: mine(m[1]).messages };
+  }
+  if (method === "DELETE" && (m = path.match(/^\/api\/v1\/sessions\/([\w-]+)$/))) {
+    chats.splice(chats.indexOf(mine(m[1])), 1);
+    return { deleted: true };
+  }
+  if (path === "/api/v1/chat") {
+    const chat = mine(body.session_id);
+    const add = (role, content) =>
+      chat.messages.push({ id: randomUUID(), role, content, sources: [], created_at: new Date().toISOString() });
+    add("user", body.question);
+    await new Promise((resolve) => setTimeout(resolve, DELAY));
+    if (/busy/i.test(body.question)) throw new Refused(503, "The chatbot is very busy right now. Please try again in a moment.");
+    if (/fail/i.test(body.question)) throw new Refused(500, "Internal server error.");
+    add("assistant", ANSWER);
+    chats.splice(chats.indexOf(chat), 1);
+    chats.unshift(chat);
+    return { session_id: chat.id, question: body.question, answer: ANSWER, confidence: "high", in_scope: true, sources: [] };
+  }
+  throw new Refused(404, "Not Found");
+}
+
+createServer(async (req, res) => {
+  let text = "";
+  for await (const part of req) text += part;
+  const reply = (status, data) => {
+    // Like the backend, answers pages of other sites too (the widget inside glygen-frontend).
+    res.writeHead(status, {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "authorization, content-type",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE",
+    });
+    res.end(JSON.stringify(data));
+  };
+  if (req.method === "OPTIONS") return reply(200, {});
+  try {
+    const token = (req.headers.authorization ?? "").replace("Bearer ", "");
+    reply(200, await handle(req.method, req.url, text ? JSON.parse(text) : {}, token));
+  } catch (error) {
+    reply(error.status ?? 500, { detail: error.detail ?? "Internal server error." });
+  }
+}).listen(Number(process.env.PORT || 8010), "127.0.0.1", function () {
+  console.log(`Mock API on http://127.0.0.1:${this.address().port} (${mode} mode)`);
+});

@@ -1,0 +1,64 @@
+# The chatbot with the React (GlyGen-themed) frontend, next to the Streamlit one.
+# docker-compose.app.yml is included as it is: same project, database, chats and .env.
+# Needs Docker Compose 2.24 or newer. See docs/react-frontend.md.
+#
+#   docker compose -f docker-compose.react.app.yml up --build -d react
+#       React frontend on http://localhost:9981, in the mode set by CHAT_ACCESS_MODE in .env.
+#       Leave out "react" to start Streamlit (http://localhost:9980) too.
+#
+#   docker compose -f docker-compose.react.app.yml --profile widget up --build -d react-widget
+#       Chat widget on http://localhost:9982, with a backend of its own in single_chat mode,
+#       so it works next to a chatbot in any mode.
+name: glygen
+
+include:
+  - docker-compose.app.yml
+
+services:
+  react:
+    build: &react-build
+      context: apps/frontend_react
+    image: glygen-react
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${REACT_PORT:-9981}:80"
+    environment:
+      API_URL: http://backend:8000
+      CHAT_UI_MODE: page
+      WIDGET_ALLOWED_SITES: &widget-sites ${WIDGET_ALLOWED_SITES:-https://glygen.org https://*.glygen.org http://localhost:*}
+    healthcheck: &react-health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # The same backend image and database, always in single_chat mode. Loads its own models
+  # (about 1.3 GB of memory).
+  backend-widget:
+    extends:
+      file: docker-compose.app.yml
+      service: backend
+    profiles: [widget]
+    ports: !reset []
+    environment:
+      CHAT_ACCESS_MODE: single_chat
+
+  react-widget:
+    build: *react-build
+    image: glygen-react
+    profiles: [widget]
+    depends_on:
+      backend-widget:
+        condition: service_healthy
+    ports:
+      - "${REACT_WIDGET_PORT:-9982}:80"
+    environment:
+      API_URL: http://backend-widget:8000
+      CHAT_UI_MODE: widget
+      WIDGET_ALLOWED_SITES: *widget-sites
+    healthcheck: *react-health
+    restart: unless-stopped
