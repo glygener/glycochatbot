@@ -525,3 +525,18 @@ Tested on fixed passages: a rule to apply a rule step by step to each example (n
 | 109 questions (`rules_broad`, against `follow_broad`): answers / groundedness / words | 4.64 / 4.91 / 186 | 4.66 / 4.90 / 202 |
 
 Q5 is less certain: a second check with the same rules gave 9 of 16. The book key drop is mostly Q4 and Q6 and may be partly real. Three of the five graded runs (`rules_3` to `rules_5`) also had "do not call it required or absolute"; it did not stop that wording and was not kept. Tried instead: both ideas folded into the "Do not leave out" rule (`merged_1` to `merged_4`): 297 of 360, book key 8.12, overall 8.07, but Q2 stayed at 2 of 12.
+
+**Run 9 (commit 71564a9): 9.53, 143 of 150, best of nine runs (2026-12-23).** First run with 10 on all five easy questions. The two new rules: Q2 gives Asn-X-Cys (first run to do so) and Q5 names the CRD, both now 10. Q4 stayed at 10 and Q6 at 8. Against run 8: Q2 +1, Q5 +1, Q7 -1.
+
+The seven points lost, checked with run 9's chat history:
+
+| Q | Missing | Reaches the model | Stated |
+|---|---|---|---|
+| 6 (2 points) | Rule worked through for each sugar | Partly: not the passage naming C-5 for hexoses (Chapter 2) | 2 of 16 say the carboxyl and aglycone share C-2 |
+| 7 | GDP-Man | Yes | 54 of 64 |
+| 10 | Competition with phosphorylation | Yes | 1 of 16 |
+| 11 | Date of the loss | Yes | 56 of 64 |
+| 13 | Weibel-Palade bodies | No | not tested |
+| 15 | Sialic acid stability | Yes | 0 of 16 |
+
+Tried, not adopted: "give the exact names of substrates and donors, and dates, not only a general term" (GDP-Man 52 of 64, date 60 of 64, selection by a pathogen 51 of 64 against 61), and "show how it follows from the facts, one step at a time" for why questions (no change on Q6). No change to the app.
