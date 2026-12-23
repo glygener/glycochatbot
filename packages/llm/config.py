@@ -38,6 +38,8 @@ class LLMOption:
     # Candidates reranked per sub-query; fewer keeps the CPU reranker fast.
     sub_query_candidates: int = 10
     max_extra_chunks: int = 6
+    # Chunks added by a deeper search on the question itself, on top of max_extra_chunks.
+    question_chunks: int = 0
     planner_reasoning_effort: str | None = "low"
     # "Related chapters": keep a chapter only if its best chunk scored within this margin
     # of the top chunk, and show at most max_related_chapters. None keeps them all.
@@ -115,6 +117,7 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         sub_query_chunks=int(data.get("sub_query_chunks", 3)),
         sub_query_candidates=int(data.get("sub_query_candidates", 10)),
         max_extra_chunks=int(data.get("max_extra_chunks", 6)),
+        question_chunks=int(data.get("question_chunks", 0)),
         planner_reasoning_effort=(
             str(data.get("planner_reasoning_effort", "low")).strip().lower()
             if data.get("planner_reasoning_effort", "low") else None

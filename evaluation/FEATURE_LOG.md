@@ -393,3 +393,88 @@ Each lacked one or more minor details. Checked with 6 new answers per question; 
 
 Except for Weibel-Palade bodies, search is not the cause: the model has the passage and leaves the detail out, differently from run to run.
 Q15 varies most: methylation analysis is stated in 9 of 24 answers on both the server and the new version, though its passage nearly always arrives.
+
+**Longer answers and one more passage for the question itself (2026-12-22, working clone).**
+Run 6 grading "updated_1" averages 9.13. Its two answers below 9: Q6 (7, the rule for α is not completed) and Q10 (8, no cycling speed). Q3, Q5 and Q12 lost a point they had in an earlier run.
+Causes: for Q10 the passage saying O-GlcNAc cycles rapidly never reached the model (0 of 4 searches). For the others it did, but answers were about 145 words although the prompt asks for 220 to 350, so details drop out at random.
+Changes: (1) the length line now sets 220 words as the minimum for multi-part questions, and the final check goes through the sources one by one; (2) `question_chunks` 1: the question itself is searched again among 30 candidates and its best new passage is added after the others.
+
+Answers stating the detail, 12 each, on the same saved passages (new adds the one passage):
+
+| Q | Detail | Before | New |
+|---|---|---|---|
+| 3 | Displacement mechanisms | 2 | 5 |
+| 5 | Carbohydrate-recognition domain | 8 | 10 |
+| 6 | Complete rule for α | 11 | 12 |
+| 10 | Cycles rapidly | 0 | 12 |
+| 12 | Charged side chains in GT-B enzymes | 8 | 10 |
+| all 15 | Share of 28 checked details | 0.72 | 0.79 |
+
+Graded with gpt-6-luna (`length_1`, `length_2`, `length_broad`); before = `g9_library_1`, `g9_library_2`, `library_final`, `q6_fix`:
+
+| | Before | New |
+|---|---|---|
+| 15 study questions, book key | 7.29 to 7.56 | 7.83, 7.92 |
+| 15 study questions, overall | 7.80 (all four) | 8.07, 8.20 |
+| 109 broad questions, groundedness | 4.92 | 4.89 |
+| 109 broad questions, answer quality | 4.60 | 4.61 |
+| Broad questions, median words | 131 | 154 |
+
+Time per answer, old and new side by side on 8 study questions: median 11.5 s before, 13.4 s new.
+
+Still missing: Asn-X-Cys (Q2), the link to phosphorylation (Q10), sialic acid stability (Q15).
+Tried, not adopted: 40 candidates in the main search (Q10 fixed, but quotes reaching the model fell from 0.73 to 0.68); planner told to keep the question's own words (Q10 fixed, but Q9 lost release and recycling, 12 to 5 and 12 to 4 of 12); three extra passages (Q3 fell to 2 of 8); "keep each fact whole" wording, high verbosity, and leaving out the chat history (no clear gain).
+
+**One ranking for all passages: tried, not adopted (2026-12-22).**
+Follow-up passages are reranked against their own sub-question and placed after the 12 main ones. Raw scores of different queries are not on one scale: on Q3 the mechanism passages score 8.8 to 10.6 for their sub-question and -0.3 to -3.0 for the whole question. Same passages in different orders, 15 questions, 12 answers each per run, share of 28 checked details stated:
+
+| Order | Share, each run | Q3 mechanisms stated |
+|---|---|---|
+| Current | 0.774, 0.777, 0.765 | 16 of 36 |
+| Raw scores | 0.714 | 5 of 12 |
+| All scored against the question | 0.783, 0.747 | 16 of 24 |
+| Two main, then one follow-up | 0.780, 0.774 | 17 of 24 |
+| Ranks for the question and each part, added | 0.744 | 8 of 12 |
+| Each query's scores put on 0 to 1, best one kept | 0.774 | 9 of 12 |
+
+The 0 to 1 scale moves the right passages up (Q3 6th to 2nd, Q6 rule 13th to 2nd, Q15 methylation analysis 15th to 4th), but the answers do not improve overall. "Two main, then one" gains on Q3 and Q5 (24 of 24, from 26 of 36) and loses on Q7 GDP-mannose (10 of 24, from 24 of 36) and Q13 integrins (18 of 24, from 33 of 36).
+
+**Follow-up passages marked for the model (2026-12-23, working clone).**
+The order and scoring stay as they are. The passages found by the follow-up searches now stand under a heading, "FOLLOW-UP SOURCES (found by searching for each part of the question: ...)", and the prompt says they are not less important. The length for multi-part questions is now 260 to 420 words (was 220 to 350).
+Same passages, 12 answers per question and run:
+
+| Version | Share of 28 details, each run | Q3 mechanisms | Q2 Tyr/Hyl |
+|---|---|---|---|
+| Before | 0.774, 0.777, 0.765, 0.786 | 22 of 48 | 42 of 48 |
+| More words only | 0.756 | 6 of 12 | 12 of 12 |
+| Marker and rule only | 0.789 | 12 of 12 | 9 of 12 |
+| A mark on each passage, rule, more words | 0.777 | 9 of 12 | 5 of 12 |
+| Heading, rule, more words | 0.810, 0.798 | 24 of 24 | 14 of 24 |
+| The same, with the definition rule | 0.812 | 10 of 12 | 12 of 12 |
+
+Two side effects, both fixed in the prompt:
+- Q2: tyrosine and hydroxylysine stand in one glossary definition among the main passages, and answers used examples from the follow-up ones instead. New rule: give the whole definition, every item it lists.
+- Q1: fewer answers named iduronic acid after the list (33 of 48 before, about half after). The line asking for related forms after a list is now firmer: 48 of 48.
+
+| gpt-6-luna grades | Before (`length_1`, `length_2`) | Final (`final_1`, `final_2`) |
+|---|---|---|
+| 15 study questions, book key | 7.83, 7.92 | 8.18, 8.22 |
+| 15 study questions, overall | 8.07, 8.20 | 8.27, 8.33 |
+| Median words | 180, 187 | 244, 249 |
+
+109 broad questions with the marker, before the two side-effect fixes (`follow_broad`): groundedness 4.91 (4.89 before), answer quality 4.64 (4.61), mean words 193 (164). First 43 broad questions with the definition rule (`defn_broad`): 4.86 and 4.65. The line about related forms was not run on the broad set.
+The final runs list 3 errors; all repeat the book's own wording (early endosome, "weak immune response (termed xenosialitis)", mobile protons on hydroxyls, carboxyls and amides), where the grading key is shorter.
+Time per answer next to the server version, 8 study questions: median 14.1 s, server 11.2 s.
+
+**Fewer main passages and medium reasoning: tested (2026-12-23). Neither adopted so far.**
+"8 main" drops main passages 9 to 12 before the follow-up searches (20 to 16 passages, 18% less text). Same questions for all four versions; details are 12 answers per question, grades are two runs of the 15 study questions (`t_*`); high with 12 also has `final_1` and `final_2`.
+
+| Version | Share of 29 details | Book key | Overall | Answer step, median |
+|---|---|---|---|---|
+| High, 12 main (current) | 0.816 | 8.18, 8.22, 8.17, 8.22 | 8.27, 8.33, 8.33, 8.20 | 11.3 s |
+| Medium, 12 main | 0.799 | 8.23, 7.87 | 7.93, 8.07 | 7.2 s |
+| High, 8 main | 0.810 | 7.91, 7.89 | 7.93, 7.93 | 11.2 s |
+| Medium, 8 main | 0.733 | 7.86, 7.97 | 7.87, 7.87 | 7.2 s |
+
+Whole answer, high and medium in turn on the 15 questions: mean 18.0 s and 12.6 s; medium was faster on 15 of 15. Medium loses mostly on Q6 (overall 6, 7) and Q12 (7, 7).
+Fewer main passages save no time (they are already reranked, and the model does not think less) and cost points, mostly on Q9.

@@ -50,6 +50,7 @@ def test_openai_option_turns_on_wider_context_and_sub_queries(monkeypatch):
     assert (option.top_k_rerank, option.max_chunks_per_chapter) == (12, 6)
     assert (option.sub_queries, option.sub_query_chunks, option.max_extra_chunks) == (4, 3, 8)
     assert option.sub_query_candidates == 30
+    assert option.question_chunks == 1
     assert option.planner_reasoning_effort == "low"
     assert (option.related_score_margin, option.max_related_chapters) == (4.0, 3)
 
@@ -58,6 +59,7 @@ def test_free_option_keeps_sub_queries_off(monkeypatch):
     monkeypatch.setenv("LLM_OPTION", "free")
     option = resolve_llm_option(ROOT)
     assert option.sub_queries == 0
+    assert option.question_chunks == 0
     assert (option.top_k_rerank, option.max_chunks_per_chapter) == (6, 3)
 
 
@@ -162,6 +164,31 @@ def test_sub_query_chunks_are_new_capped_and_after_main_results():
     assert len(pipeline._sub_query_chunks(["part a", "part b"], [], main)) == 3
 
 
+def test_question_chunks_never_take_a_place_from_the_parts():
+    main = [doc("m1", 9)]
+    results = {
+        "part a": [doc("a1", 10), doc("a2", 10), doc("a3", 10)],
+        "whole question": [doc("m1", 9), doc("a1", 10), doc("w1", 12), doc("w2", 12), doc("w3", 12)],
+    }
+    texts = {}
+    for count in (0, 2):
+        pipeline = make_pipeline(results, ["part a"], sub_queries=4, sub_query_chunks=3,
+                                 max_extra_chunks=2, question_chunks=count)
+        added = pipeline._sub_query_chunks(["part a"], [], main, question="whole question")
+        texts[count] = [d.page_content for d in added]
+    assert texts[0] == ["a1", "a2"]
+    # The same chunks, then the best ones for the whole question that are not shown yet.
+    assert texts[2] == ["a1", "a2", "w1", "w2"]
+
+
+def test_question_chunks_are_off_for_list_items_and_when_no_question_is_given():
+    results = {"part a": [doc("a1", 10)]}
+    pipeline = make_pipeline(results, ["part a"], sub_queries=4, question_chunks=3)
+    added = pipeline._sub_query_chunks(["part a"], [], [])
+    assert [d.page_content for d in added] == ["a1"]
+    assert len(pipeline.retriever.queries) == 1
+
+
 def test_ask_adds_sub_query_chunks_to_the_context():
     results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
     pipeline = make_pipeline(results, ["part"], sub_queries=4)
@@ -169,6 +196,22 @@ def test_ask_adds_sub_query_chunks_to_the_context():
     context = pipeline.generator.context
     assert context.index("main chunk") < context.index("part chunk")
     assert "[SOURCE 2" in context
+
+
+def test_follow_up_chunks_are_marked_for_the_model():
+    results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4)
+    pipeline.ask("q")
+    context = pipeline.generator.context
+    heading = "FOLLOW-UP SOURCES (found by searching for each part of the question: part)"
+    assert context.index("main chunk") < context.index(heading) < context.index("[SOURCE 2")
+
+
+def test_no_follow_up_heading_without_follow_up_chunks():
+    results = {"q": [doc("main chunk", 9)], "part": [doc("main chunk", 9)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4)
+    pipeline.ask("q")
+    assert "FOLLOW-UP" not in pipeline.generator.context
 
 
 def test_ask_restores_lost_hyphens_for_search_planner_and_model():

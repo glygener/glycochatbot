@@ -98,6 +98,10 @@ class RAGConfig:
         return self.llm.max_extra_chunks
 
     @property
+    def question_chunks(self) -> int:
+        return self.llm.question_chunks
+
+    @property
     def related_score_margin(self) -> float | None:
         return self.llm.related_score_margin
 

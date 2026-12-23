@@ -131,6 +131,8 @@ class RAGPipeline:
             )
 
         docs = [doc for doc, _ in ranked]
+        main = {id(doc) for doc in docs}
+        sub_queries: list[str] = []
         score_of = {id(doc): score for doc, score in ranked}
         if self.config.sub_queries > 0:
             # Planned only after the refusal check, so refused questions make no LLM call.
@@ -148,12 +150,16 @@ class RAGPipeline:
                     candidates=LIST_ITEM_CANDIDATES, replace_seen=False,
                 )
             else:
-                extra = self._sub_query_chunks(sub_queries, routed, docs, score_of)
+                extra = self._sub_query_chunks(
+                    sub_queries, routed, docs, score_of, question=query
+                )
             docs = docs + extra
         # Text shared by two chunks (chunk overlap, repeated passages) is shown once.
         docs, origin = trim_overlaps(docs)
         score_of = {id(doc): score_of.get(id(origin[id(doc)]), float("-inf")) for doc in docs}
-        context = build_context(docs, self.catalog)
+        # Main results come first, so the follow-up ones start after the last of them.
+        follow_up_from = sum(id(origin[id(doc)]) in main for doc in docs)
+        context = build_context(docs, self.catalog, follow_up_from, sub_queries)
         response = self.generator.generate(question or query, context, history)
         response = self._validate(self._with_inline_sources(response), len(docs))
         scores = [score_of.get(id(doc), float("-inf")) for doc in docs]
@@ -180,6 +186,7 @@ class RAGPipeline:
         max_extra: int | None = None,
         candidates: int | None = None,
         replace_seen: bool = True,
+        question: str | None = None,
     ) -> list[Document]:
         """The best new chunks for each part of the question.
 
@@ -190,12 +197,19 @@ class RAGPipeline:
         The parts take turns, so the limit never leaves the last part out. A chunk that is
         already shown is replaced by the part's next best one, unless ``replace_seen`` is
         off (searches for list items, where one good chunk per item is enough).
+
+        ``question`` is searched once more with the larger candidate pool, and up to
+        ``question_chunks`` new chunks are added after the others. They come on top of
+        ``max_extra_chunks``, so they never take a place from a part of the question.
         """
         take = per_query or self.config.sub_query_chunks
         cap = max_extra or self.config.max_extra_chunks
         seen = {doc.page_content.strip() for doc in have}
         extra: list[Document] = []
         texts = [self.query_processor.process(q) for q in sub_queries]
+        question_take = self.config.question_chunks if question else 0
+        if question_take > 0:
+            texts.append(question)
 
         def search(text: str) -> list[Document]:
             try:
@@ -215,6 +229,7 @@ class RAGPipeline:
             except Exception:
                 logger.exception("Sub-query reranking failed")
                 return []
+        question_ranked = ranked_lists.pop() if question_take > 0 else []
         queues = [iter(ranked if replace_seen else ranked[:take]) for ranked in ranked_lists]
         for _ in range(take):
             for queue in queues:
@@ -227,12 +242,26 @@ class RAGPipeline:
                     if score_of is not None:
                         score_of[id(doc)] = score
                     break
+        extra = extra[:cap]
+        shown = {doc.page_content.strip() for doc in [*have, *extra]}
+        deeper: list[Document] = []
+        for doc, score in question_ranked:
+            if len(deeper) >= question_take:
+                break
+            key = doc.page_content.strip()
+            if key in shown:
+                continue
+            shown.add(key)
+            deeper.append(doc)
+            if score_of is not None:
+                score_of[id(doc)] = score
         logger.info(
-            "sub_queries=%s added=%s",
+            "sub_queries=%s added=%s question_added=%s",
             sub_queries,
-            [source_name(d) for d in extra[:cap]],
+            [source_name(d) for d in extra],
+            [source_name(d) for d in deeper],
         )
-        return extra[:cap]
+        return extra + deeper
 
     @staticmethod
     def _with_inline_sources(response: RAGResponse) -> RAGResponse:

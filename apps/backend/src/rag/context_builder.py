@@ -53,13 +53,25 @@ def chunk_text(doc: Document) -> str:
     return _CHUNK_HEADER.sub("", doc.page_content.strip(), count=1).strip()
 
 
-def build_context(docs: list[Document], catalog: ChapterCatalog | None = None) -> str:
+def build_context(
+    docs: list[Document],
+    catalog: ChapterCatalog | None = None,
+    follow_up_from: int | None = None,
+    parts: list[str] | None = None,
+) -> str:
     """Number each chunk and label it with its chapter.
 
     Chapter links and page indexes are left out on purpose: the model cites by SOURCE
     number and the application attaches verified chapter names and links afterwards.
+
+    Chunks from position ``follow_up_from`` on were found by searching for the ``parts``
+    of the question. A heading before them tells the model that they come last because of
+    how they were found, not because they matter less (see the system prompt).
     """
     blocks: list[str] = []
     for index, doc in enumerate(docs, start=1):
+        if follow_up_from is not None and index == follow_up_from + 1:
+            found = f" (found by searching for each part of the question: {'; '.join(parts)})" if parts else ""
+            blocks.append(f"FOLLOW-UP SOURCES{found}")
         blocks.append(f"[SOURCE {index} | {source_label(doc, catalog)}]\n{chunk_text(doc)}")
     return "\n\n".join(blocks)
