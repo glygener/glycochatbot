@@ -2,7 +2,7 @@
 
 The backend reuses connections and threads instead of creating them per request, and
 puts requests in a queue where a resource is limited. All settings are environment
-variables (defaults in `docker-compose.app.yml`); none needs changing for a small server.
+variables (defaults in `docker-compose.base.yml`); none needs changing for a small server.
 
 | Layer | What is pooled | Setting | Default | When everything is busy |
 |---|---|---|---|---|

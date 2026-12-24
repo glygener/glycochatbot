@@ -245,7 +245,7 @@ def init_db() -> None:
     """Stop with a clear message if the schema is out of date.
 
     The app never changes the schema itself; ``python -m session.migrate`` does, before the
-    app starts (the ``migrate`` service in docker-compose.app.yml).
+    app starts (the ``migrate`` service in docker-compose.base.yml).
     """
     from session.migrations import check_version, current_version
 

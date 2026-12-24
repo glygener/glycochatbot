@@ -82,7 +82,7 @@ This measures retrieval, not the generated text. Answer wording still depends on
 
 1. Put the PDF in the `corpus` folder (or set `CORPUS_PATH`).
 2. Re-ingest: `docker compose -f docker-compose.ingest.yml up --build`. Check the log says `chapter coverage: 60/60`.
-3. Rebuild the app: `docker compose -f docker-compose.app.yml up --build`. The first question downloads the reranker (~90 MB) into the `hf_cache` volume.
+3. Rebuild the app: `docker compose -f docker-compose.streamlit.app.yml up --build`. The first question downloads the reranker (~90 MB) into the `hf_cache` volume.
 4. Ask "what are n-glycans", "what are o-glycans" and "what are fungi"; they should cite Chapters 9, 10 and 23 with `NBK579964`, `NBK579921` and `NBK579942`.
 
 ## Further recommendations (not implemented)
@@ -246,7 +246,7 @@ Switching each change off in turn (`evaluation/ablate.py`) moved the graded grad
 **After upgrading**
 
 1. Re-ingest so the figure text is indexed: `docker compose -f docker-compose.ingest.yml up --build`.
-2. Rebuild the app: `docker compose -f docker-compose.app.yml up --build -d`.
+2. Rebuild the app: `docker compose -f docker-compose.streamlit.app.yml up --build -d`.
 3. Ask "What are the nine most common monosaccharide building blocks found in vertebrate glycans?". The answer should list nine, including N-acetylgalactosamine (GalNAc).
 
 To describe another image-only figure, add it to `config/figure_text.json` under its printed number (for example `"9.3"`), writing only what the figure shows, then re-ingest.

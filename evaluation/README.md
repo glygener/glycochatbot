@@ -33,7 +33,7 @@ with `gpt-5.5`.
 
 ## How to run
 
-Start the app first: `docker compose -f docker-compose.app.yml up --build -d`. One run
+Start the app first: `docker compose -f docker-compose.streamlit.app.yml up --build -d`. One run
 takes about 15–20 minutes and costs roughly $1–3 in OpenAI usage.
 
 ```bash

@@ -6,7 +6,7 @@ from pathlib import Path
 def find_project_root(start: Path | None = None) -> Path:
     current = (start or Path.cwd()).resolve()
     markers = (
-        "docker-compose.app.yml",
+        "docker-compose.base.yml",
         "docker-compose.ingest.yml",
         ".env.example",
         "config/llms.json",
@@ -14,7 +14,7 @@ def find_project_root(start: Path | None = None) -> Path:
     for parent in [current, *current.parents]:
         if any((parent / marker).exists() for marker in markers):
             return parent
-        if (parent / "infra" / "docker-compose.app.yml").exists():
+        if (parent / "infra" / "docker-compose.base.yml").exists():
             return parent
     for parent in [current, *current.parents]:
         if (parent / "pyproject.toml").exists():

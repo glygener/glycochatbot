@@ -60,7 +60,7 @@ Both interfaces use the same backend, database, users, chats and `.env`. They al
 | | Streamlit | React |
 |---|---|---|
 | Address | http://localhost:9980 | http://localhost:9980 |
-| Compose file | `docker-compose.app.yml` | `docker-compose.react.app.yml` |
+| Compose file | `docker-compose.streamlit.app.yml` | `docker-compose.react.app.yml` |
 | Look | Streamlit | GlyGen theme |
 | `login`, `browser_history` and `single_chat` modes (`CHAT_ACCESS_MODE`) | Yes | Yes |
 | `widget` mode: chat widget for other web pages, with a sample page as home page | No (shows its `single_chat` page) | Yes, see [`docs/react-frontend.md`](docs/react-frontend.md#chat-widget) |
@@ -89,10 +89,10 @@ docker compose -f docker-compose.ingest.yml up --build
 
 ```bash
 # Streamlit: http://localhost:9980
-docker compose -f docker-compose.app.yml up --build
+docker compose -f docker-compose.streamlit.app.yml up --build
 
 # or React: http://localhost:9980
-docker compose -f docker-compose.react.app.yml up --build react
+docker compose -f docker-compose.react.app.yml up --build
 ```
 
 Instead of step 5 you can run `scripts/update_server.sh --no-pull` (Streamlit) or `scripts/update_server.sh --no-pull --react` (React), which start the app in the background ([details](#alternative-start-or-update-with-the-script)).
@@ -256,7 +256,7 @@ GLYGEN_API_URL=http://127.0.0.1:8000
 CHAT_ACCESS_MODE=login
 
 # Pools and concurrency (optional). Remove a line to use the default in
-# docker-compose.app.yml (the values below are those defaults).
+# docker-compose.base.yml (the values below are those defaults).
 API_THREADS=100
 DATABASE_POOL_SIZE=20
 DATABASE_POOL_TIMEOUT=10
@@ -290,7 +290,7 @@ backend reads `.env`.
 
 The pool settings control how many database connections, request threads, CPU search
 slots and LLM calls the backend uses at once. The defaults suit one server; a value set in
-`.env` overrides the default in `docker-compose.app.yml`. What each one does is listed in
+`.env` overrides the default in `docker-compose.base.yml`. What each one does is listed in
 [Configuration Reference](#configuration-reference); how to size them for more users is in
 [docs/pools.md](docs/pools.md).
 
@@ -325,7 +325,7 @@ docker compose -f docker-compose.ingest.yml up --build
 ```
 
 ```bash
-docker compose -f docker-compose.app.yml restart backend
+docker compose -f docker-compose.base.yml restart backend
 ```
 
 - The textbook is recognised by its content, not its file name.
@@ -415,7 +415,7 @@ Use this path if you want the full setup in containers, with either interface.
 | Compose file | Containers | When to run |
 |--------------|------------|-------------|
 | `docker-compose.ingest.yml` | C3 ChromaDB + C1 Ingestion | Once (or when PDF changes) |
-| `docker-compose.app.yml` | C3 ChromaDB + C2 Backend + C4 Streamlit | Every time you use the app with Streamlit |
+| `docker-compose.streamlit.app.yml` | C3 ChromaDB + C2 Backend + C4 Streamlit | Every time you use the app with Streamlit |
 | `docker-compose.react.app.yml` | C3 ChromaDB + C2 Backend + C5 React | Every time you use the app with React |
 
 All share the named volume `glygen_chroma_data` so the app can read the index built by ingest.
@@ -499,13 +499,11 @@ Run the command for the interface you want. Add `-d` to run it in the background
 
 ```bash
 # Streamlit
-docker compose -f docker-compose.app.yml up --build
+docker compose -f docker-compose.streamlit.app.yml up --build
 
 # React
-docker compose -f docker-compose.react.app.yml up --build react
+docker compose -f docker-compose.react.app.yml up --build
 ```
-
-Always name `react` in the second command; without it, Docker also starts Streamlit, which needs the same port.
 
 | URL | Service |
 |-----|---------|
@@ -514,7 +512,7 @@ Always name `react` in the second command; without it, Docker also starts Stream
 | http://localhost:8000/docs | Interactive API docs |
 | http://localhost:8001 | ChromaDB (debug) |
 
-Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. The React file includes the Streamlit one, so both manage the same containers and data.
+Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. Both files include `docker-compose.base.yml`, so they share the backend, the database and all data.
 
 #### Switch between Streamlit and React
 
@@ -525,16 +523,14 @@ scripts/update_server.sh --no-pull --react      # from Streamlit to React
 scripts/update_server.sh --no-pull --streamlit  # from React to Streamlit
 ```
 
-With Docker commands, stop the running one first; otherwise the start fails with `port is already allocated`:
+With Docker commands, add `--remove-orphans`, which removes the container of the other interface; without it, the start fails with `port is already allocated`:
 
 ```bash
 # From Streamlit to React
-docker compose -f docker-compose.app.yml stop streamlit
-docker compose -f docker-compose.react.app.yml up --build -d react
+docker compose -f docker-compose.react.app.yml up --build -d --remove-orphans
 
 # From React to Streamlit
-docker compose -f docker-compose.react.app.yml stop react
-docker compose -f docker-compose.app.yml up --build -d
+docker compose -f docker-compose.streamlit.app.yml up --build -d --remove-orphans
 ```
 
 For the chat widget, see [`docs/react-frontend.md`](docs/react-frontend.md#chat-widget).
@@ -551,7 +547,7 @@ Run these one at a time, and continue only if the previous one succeeded. Users 
 
 ```bash
 git pull
-docker compose -f docker-compose.app.yml down --remove-orphans
+docker compose -f docker-compose.base.yml down --remove-orphans
 docker compose -f docker-compose.ingest.yml up --build --exit-code-from ingestion ingestion
 ```
 
@@ -559,10 +555,10 @@ Then start the app again:
 
 ```bash
 # Streamlit
-docker compose -f docker-compose.app.yml up --build -d
+docker compose -f docker-compose.streamlit.app.yml up --build -d
 
 # or React
-docker compose -f docker-compose.react.app.yml up --build -d react
+docker compose -f docker-compose.react.app.yml up --build -d
 ```
 
 - `--remove-orphans` also removes the React container, and the stopped ingestion container of the previous run. Without it, ingestion can fail with `network ... not found`.
@@ -607,13 +603,13 @@ How it compares with the Docker commands:
 - It needs Docker running and a `.env` file. On Windows, run it in Git Bash or WSL.
 - It never changes `.env` or deletes chats.
 - Backups contain users' chats, so keep them private. Git ignores the `backups/` folder; delete old backups yourself.
-- To see the logs, with either interface: `docker compose -f docker-compose.app.yml logs -f backend`
+- To see the logs, with either interface: `docker compose -f docker-compose.base.yml logs -f backend`
 - To go back to an earlier version, see [docs/auth-sessions.md](docs/auth-sessions.md#updating-a-server).
 
 ### Step 6 — Stop containers
 
 ```bash
-docker compose -f docker-compose.app.yml down --remove-orphans
+docker compose -f docker-compose.base.yml down --remove-orphans
 ```
 
 This stops everything, also React. It keeps the Docker volumes: users and chats (`glygen_postgres_data`), the book index (`glygen_chroma_data`), downloaded models (`glygen_hf_cache`) and `glygen_chat_data`.
@@ -623,7 +619,7 @@ This stops everything, also React. It keeps the Docker volumes: users and chats 
 To delete everything on a test server and start again from [Step 3](#step-3--build-and-run-ingestion-c1--c3):
 
 ```bash
-docker compose -f docker-compose.app.yml down -v --remove-orphans
+docker compose -f docker-compose.base.yml down -v --remove-orphans
 ```
 
 ### Docker file map
@@ -631,8 +627,9 @@ docker compose -f docker-compose.app.yml down -v --remove-orphans
 | File | Purpose |
 |------|---------|
 | `docker-compose.ingest.yml` | ChromaDB + ingestion job |
-| `docker-compose.app.yml` | Postgres + ChromaDB + database update + backend + Streamlit |
-| `docker-compose.react.app.yml` | The app above plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
+| `docker-compose.base.yml` | What both interfaces need: Postgres + ChromaDB + database update + backend. Also used to stop everything and to read logs |
+| `docker-compose.streamlit.app.yml` | The base plus Streamlit |
+| `docker-compose.react.app.yml` | The base plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
@@ -772,8 +769,9 @@ glycochatbot/
 ├── scripts/
 │   └── update_server.sh          # start or update the Docker app, with a database backup
 ├── docker-compose.ingest.yml
-├── docker-compose.app.yml        # app with Streamlit
-├── docker-compose.react.app.yml  # app with React
+├── docker-compose.base.yml           # database, ChromaDB and backend, for both interfaces
+├── docker-compose.streamlit.app.yml  # app with Streamlit
+├── docker-compose.react.app.yml      # app with React
 ├── data/                         # local only (gitignored except .gitkeep)
 ├── .env.example
 └── README.md
@@ -934,7 +932,7 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 | Missing `OPENAI_API_KEY` with `LLM_OPTION=openai` | Set `OPENAI_API_KEY` or switch back to `LLM_OPTION=free` |
 | PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` in the `corpus` folder |
 | Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_API_URL=http://127.0.0.1:8000` |
-| React shows "The chatbot is not available right now" | The backend is not running or still loading: check `docker compose -f docker-compose.app.yml logs backend`. Local: start it on port 8000 first |
+| React shows "The chatbot is not available right now" | The backend is not running or still loading: check `docker compose -f docker-compose.base.yml logs backend`. Local: start it on port 8000 first |
 | `port is already allocated` on 9980 | Streamlit and React use the same port: stop the one that is running first ([switch](#switch-between-streamlit-and-react)) |
 | React compose file gives an error about `include` | Update Docker; it needs Docker Compose 2.24 or newer |
 | Chroma empty in Docker app | Run `docker-compose.ingest.yml` before starting the app |

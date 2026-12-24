@@ -1,4 +1,4 @@
-# Same project as docker-compose.app.yml, so both use the same chromadb container and volume.
+# Same project as docker-compose.base.yml, so both use the same chromadb container and volume.
 name: glygen
 
 services:

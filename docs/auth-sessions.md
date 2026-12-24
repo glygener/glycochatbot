@@ -150,7 +150,7 @@ It updates the interface that is running. To switch to the other one, add `--rea
 
 The backup goes to `backups/` (it contains users' chats: keep it private). If the update fails, the
 database is unchanged and the previous version starts again. A plain
-`docker compose -f docker-compose.app.yml up --build -d` also updates the schema, through the
+`docker compose -f docker-compose.streamlit.app.yml up --build -d` (or `react`) also updates the schema, through the
 `migrate` service, but makes no backup.
 
 To change the schema, add a function to the end of `MIGRATIONS` in
@@ -159,19 +159,15 @@ To change the schema, add a function to the end of `MIGRATIONS` in
 To go back to the version before an update, restore its backup and start the old code:
 
 ```bash
-docker compose -f docker-compose.app.yml stop streamlit backend
-docker compose -f docker-compose.app.yml exec -T postgres psql -U glyco -d postgres -c "DROP DATABASE glycochat WITH (FORCE)" -c "CREATE DATABASE glycochat"
-docker compose -f docker-compose.app.yml exec -T postgres pg_restore -U glyco -d glycochat < backups/NAME.dump
+docker stop glycochatbot-streamlit glycochatbot-backend   # with React: glycochatbot-frontend
+docker compose -f docker-compose.base.yml exec -T postgres psql -U glyco -d postgres -c "DROP DATABASE glycochat WITH (FORCE)" -c "CREATE DATABASE glycochat"
+docker compose -f docker-compose.base.yml exec -T postgres pg_restore -U glyco -d glycochat < backups/NAME.dump
 git checkout PREVIOUS_COMMIT
-docker compose -f docker-compose.app.yml up --build -d
+docker compose -f docker-compose.streamlit.app.yml up --build -d   # with React: docker-compose.react.app.yml
 ```
 
-With React running, use these as the first and the last command instead:
-
-```bash
-docker compose -f docker-compose.react.app.yml stop react streamlit backend
-docker compose -f docker-compose.react.app.yml up --build -d react
-```
+In versions before the compose files were split, the Streamlit file is called `docker-compose.app.yml`,
+and the React command needs `react` at the end.
 
 Chats written after the backup are lost. Without Docker, run `python -m session.migrate` before
 starting the API.
@@ -201,7 +197,7 @@ message instead of the chat:
 
 ## Docker Postgres
 
-`docker-compose.app.yml` runs `postgres:16-alpine`.
+`docker-compose.base.yml` runs `postgres:16-alpine`.
 
 - Inside Compose: `DATABASE_URL=postgresql://glyco:glyco@postgres:5432/glycochat`  
 - From the host (local backend): `DATABASE_URL=postgresql://glyco:glyco@127.0.0.1:5433/glycochat`  
@@ -209,7 +205,7 @@ message instead of the chat:
 
 ```powershell
 $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
-docker compose -f docker-compose.app.yml up -d postgres
+docker compose -f docker-compose.base.yml up -d postgres
 ```
 
 ## API
@@ -228,7 +224,7 @@ docker compose -f docker-compose.app.yml up -d postgres
 
 ```powershell
 # Terminal 1 — Postgres (Docker)
-docker compose -f docker-compose.app.yml up -d postgres
+docker compose -f docker-compose.base.yml up -d postgres
 
 # Terminal 2 — API (session.migrate creates or updates the tables)
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"

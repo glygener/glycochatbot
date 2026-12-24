@@ -12,14 +12,13 @@ Needs Docker Compose 2.24 or newer, and the same preparation as the Streamlit ap
 ingested book).
 
 ```bash
-docker compose -f docker-compose.react.app.yml up --build -d react
+docker compose -f docker-compose.react.app.yml up --build -d
 ```
 
-Open http://localhost:9980. Streamlit uses the same port, so only one of them runs at a time: always
-name `react` in the command, and stop Streamlit first if it is running
-([README](../README.md#switch-between-streamlit-and-react)).
-`docker-compose.react.app.yml` includes `docker-compose.app.yml`, so both files manage the same
-containers and data, and either can be used at any time.
+Open http://localhost:9980. Streamlit uses the same port, so only one of them runs at a time; if it is
+running, add `--remove-orphans` ([README](../README.md#switch-between-streamlit-and-react)).
+`docker-compose.react.app.yml` and `docker-compose.streamlit.app.yml` both include
+`docker-compose.base.yml`, so they share the backend, the database and all data.
 
 To update a server, or to start it the first time with a database backup before any schema update:
 
@@ -65,7 +64,7 @@ CHAT_ACCESS_MODE=widget
 and start React as usual:
 
 ```bash
-docker compose -f docker-compose.react.app.yml up --build -d react
+docker compose -f docker-compose.react.app.yml up --build -d
 ```
 
 http://localhost:9980 is then a sample page with the widget. It uses the same containers as the other

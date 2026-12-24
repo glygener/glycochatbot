@@ -51,13 +51,9 @@ if [ -z "$UI" ]; then
     UI="react"
   fi
 fi
-if [ "$UI" = react ]; then
-  FILE="docker-compose.react.app.yml"
-  OTHER=$(container streamlit)
-else
-  FILE="docker-compose.app.yml"
-  OTHER=$(container react)
-fi
+FILE="docker-compose.$UI.app.yml"
+if [ "$UI" = react ]; then OTHER=$(container streamlit); else OTHER=$(container react); fi
+export COMPOSE_IGNORE_ORPHANS=1  # no warnings about the other interface and ingestion
 SERVICES="backend $UI"
 BUILD="migrate backend $UI"
 
