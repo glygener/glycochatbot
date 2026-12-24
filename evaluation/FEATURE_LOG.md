@@ -577,6 +577,27 @@ The seven points lost, checked with run 9's chat history:
 
 Tried, not adopted: "give the exact names of substrates and donors, and dates, not only a general term" (GDP-Man 52 of 64, date 60 of 64, selection by a pathogen 51 of 64 against 61), and "show how it follows from the facts, one step at a time" for why questions (no change on Q6). No change to the app.
 
+**Run 9_1 (commit d80dcbd, streaming on): 9.46, 142 of 150 (2026-12-24).** Level with run 8 and one point below run 9, within judgement. Prompts and settings are unchanged since run 9. Q11 +1 (date), Q5 -1 (CRD), Q9 -1 (how the tagging enzyme recognizes hydrolases). The gaps in Q6, Q7, Q10, Q13 and Q15 are the same as in run 9. Average 17.6 s per answer, first words after 9.4 s.
+
+**Planner asks how a process begins, for Q13 and Q6: tried, not adopted (2026-12-24).**
+Cause of the gaps: no follow-up search asks what starts the cascade (Q13, Weibel-Palade bodies) or for the D/L definition the alpha/beta rule builds on (Q6, C-5). Tried in the planner prompt: "For a process, cascade, or response, one query is for its beginning: what triggers it, and where the molecule that acts first is stored or made before that."
+
+8 answers per question and version, gpt-6-luna writes and grades (book key grade / factual errors):
+
+| Q | Current | New sentence | Only for a cascade or a response to a signal |
+|---|---|---|---|
+| 8 | 8.94 / 1 | 8.81 / 2 | 9.25 / 1 |
+| 9 | 9.11 / 1 | 8.28 / 4 | 8.59 / 4 |
+| 13 | 7.88 / 0 | 8.25 / 1 | 7.88 / 1 |
+| 13, Weibel-Palade bodies stated | 0 of 8 | 8 of 8 | 3 of 8 |
+
+- Key facts reaching the model, 15 questions x 4: 0.751 to 0.768. More facts found did not mean better answers.
+- 15 study questions (`start_1`, `start_2`): book key 7.89 and 8.02, overall 8.07 and 7.87 (five earlier runs: 7.91 and 8.08 on average).
+- 109 broad questions (`start_broad`, against `rules_broad`): answers 4.64 (4.66), groundedness 4.84 (4.90), below 4 for groundedness 2 (0), words 227 (202).
+- Q6: with the C-5 passage always given, 3 of 8 answers name C-5 for glucose and none works the rule through for Neu5Ac. Search is not the main limit. A line asking for the definition a rule relies on found the passage in 3 of 8.
+
+No change to the app.
+
 **Shorter answers to save time: tried, not adopted (2026-12-24).**
 The seven study questions that gained most when answers got longer (1, 6, 8, 10, 12, 14, 15), same passages for every version, current code with the kept sentences of dropped passages (not triggered by these seven). gpt-6-luna writes and grades. About 70% of the output is hidden reasoning, so fewer words save little.
 
