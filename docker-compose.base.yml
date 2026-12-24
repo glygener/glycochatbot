@@ -69,7 +69,6 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/glycochat
     command: python -m session.migrate
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     restart: "no"
 
   # Runs once before the backend starts: lets its user write to the volumes and the log folder.
@@ -109,7 +108,6 @@ services:
     # Not root: the user APP_UID of .env, who also owns the log files on the server.
     user: "${APP_UID:?run scripts/setup_env.sh once}:${APP_GID:?run scripts/setup_env.sh once}"
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     env_file:
       - .env
     ports:

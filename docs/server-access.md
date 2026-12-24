@@ -88,7 +88,7 @@ Users and chats stay. Everyone's page signs in again by itself, because `AUTH_SE
 | Postgres | `postgres` | Its volume |
 | ChromaDB | root | Its volume |
 
-- The first four have no system rights (`cap_drop: ALL`) and cannot get more (`no-new-privileges`).
+- The first four have no system rights (`cap_drop: ALL`).
 - `setup_env.sh` sets `APP_UID` and `APP_GID`, once. This user then owns the log files:
 
 | `scripts/setup_env.sh` is run | The app runs as |

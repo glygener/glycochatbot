@@ -51,7 +51,6 @@ services:
     # Not root; the user APP_UID needs to be able to read the PDFs.
     user: "${APP_UID:?run scripts/setup_env.sh once}:${APP_GID:?run scripts/setup_env.sh once}"
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     # Only what it needs from .env, not the LLM keys or the database login.
     environment:
       CHROMA_COLLECTION:
