@@ -13,7 +13,7 @@ from rag.context_builder import build_context, source_name
 from rag.gate import RetrievalGate
 from rag.generator import AnswerGenerator, requested_count
 from rag.hyphens import HyphenRestorer
-from rag.overlap import trim_overlaps
+from rag.overlap import keep_rest, trim_overlaps
 from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
@@ -208,7 +208,7 @@ class RAGPipeline:
         """
         take = per_query or self.config.sub_query_chunks
         cap = max_extra or self.config.max_extra_chunks
-        seen = {doc.page_content.strip() for doc in have}
+        seen = {doc.page_content.strip(): doc for doc in have}
         extra: list[Document] = []
         texts = [self.query_processor.process(q) for q in sub_queries]
         question_take = self.config.question_chunks if question else 0
@@ -240,8 +240,9 @@ class RAGPipeline:
                 for doc, _ in queue:
                     key = doc.page_content.strip()
                     if key in seen:
+                        keep_rest(seen[key], doc)  # text of near-duplicates found here
                         continue
-                    seen.add(key)
+                    seen[key] = doc
                     extra.append(doc)
                     break
         extra = extra[:cap]

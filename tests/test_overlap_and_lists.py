@@ -2,7 +2,7 @@ from langchain_core.documents import Document
 
 from rag.context_builder import build_context
 from rag.generator import requested_count
-from rag.overlap import GAP, drop_near_duplicates, trim_overlaps
+from rag.overlap import GAP, REST, drop_near_duplicates, keep_rest, trim_overlaps
 
 A = ("Monosaccharides are the building blocks of glycans. There are nine common monosaccharides "
      "found in vertebrate glycoconjugates. Once incorporated into a glycan, these nine monosaccharide "
@@ -39,6 +39,44 @@ def test_near_duplicates_give_their_slot_to_the_next_chunk():
     scored = [(doc(A), 9.0), (doc(A[10:] + " Extra."), 8.0), (doc(B_NEW), 7.0)]
     kept = drop_near_duplicates(scored)
     assert [score for _, score in kept] == [9.0, 7.0]
+
+
+LAST = "Inactivation of the gene in the mouse alters responses to pain."
+
+
+def test_last_sentence_of_a_near_duplicate_is_added_to_the_better_chunk():
+    better, tail = doc(A), doc(A[-200:] + LAST)
+    kept = drop_near_duplicates([(better, 9.0), (tail, 8.0)])
+    assert [d for d, _ in kept] == [better]
+    docs, origin = trim_overlaps([better])
+    text = docs[0].page_content
+    assert text.startswith(better.page_content.rstrip()) and text.endswith(GAP + LAST)
+    assert origin[id(docs[0])] is better and REST not in docs[0].metadata
+
+
+def test_last_sentence_is_kept_when_the_final_trim_drops_the_chunk():
+    docs, _ = trim_overlaps([doc(A), doc(B_NEW, chapter=9), doc(A[-80:] + LAST)])
+    assert len(docs) == 2 and LAST in docs[0].page_content and LAST not in docs[1].page_content
+
+
+def test_kept_sentence_is_shown_once_and_only_within_its_chapter():
+    # Another chunk already shows it.
+    better = doc(A)
+    drop_near_duplicates([(better, 9.0), (doc(A[-200:] + LAST), 8.0)])
+    docs, _ = trim_overlaps([better, doc(B_NEW + " " + LAST)])
+    assert build_context(docs).count(LAST) == 1
+    # A passage of another chapter never gets it: the citation would be wrong.
+    better = doc(A)
+    drop_near_duplicates([(better, 9.0), (doc(A[-200:] + LAST, chapter=5), 8.0)])
+    assert REST not in better.metadata
+
+
+def test_sentence_found_by_an_extra_search_reaches_the_main_chunk():
+    main, again = doc(A), doc(A)
+    drop_near_duplicates([(again, 9.0), (doc(A[-200:] + LAST), 8.0)])
+    keep_rest(main, again)
+    keep_rest(main, again)
+    assert build_context(trim_overlaps([main])[0]).count(LAST) == 1
 
 
 def test_requested_count_reads_the_number_of_items_asked_for():

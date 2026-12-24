@@ -12,7 +12,9 @@ figure caption). Retrieval then fills context slots with repeated text.
   chunk is cut from the later one and replaced with " … ". A chunk left with almost
   nothing new is dropped.
 
-The higher-ranked chunk always keeps its full text; only repeats are removed.
+The higher-ranked chunk always keeps its full text; only repeats are removed. What a dropped
+chunk says that the better one does not (often the last sentence of a section) is added to
+the end of the better one, if both are from the same chapter (``keep_rest``).
 """
 
 from langchain_core.documents import Document
@@ -23,6 +25,8 @@ MIN_OVERLAP = 60  # characters; shorter matches are ordinary shared phrases
 DUPLICATE_SHARE = 0.6  # a chunk this much contained in a better one is a duplicate
 MIN_REMAINING = 120  # characters of new text a trimmed chunk must keep
 GAP = " … "
+MIN_REST = 30  # characters; shorter leftovers of a dropped chunk are fragments
+REST = "rest"  # metadata key: text of dropped chunks to show after this chunk
 
 
 GRAM = 30  # characters per snippet used to find shared text (shorter than MIN_OVERLAP)
@@ -58,6 +62,32 @@ def _shared_chars(earlier: set[str], later: str) -> int:
     return sum(end - start for start, end in _shared_blocks(earlier, later))
 
 
+def _same_chapter(a: Document, b: Document) -> bool:
+    keys = ("book_name", "chapter_number", "chapter_name", "section")
+    return all(a.metadata.get(key) == b.metadata.get(key) for key in keys)
+
+
+def _pieces(trimmed: str) -> list[str]:
+    parts = (part.strip() for part in trimmed.split(GAP.strip()))
+    return [part for part in parts if len(part) >= MIN_REST]
+
+
+def _add_rest(kept: Document, pieces: list[str]) -> None:
+    rest = kept.metadata.get(REST, [])
+    new = [piece for piece in pieces if piece not in rest]
+    if new:
+        kept.metadata[REST] = [*rest, *new]
+
+
+def keep_rest(kept: Document, dropped: Document) -> None:
+    """Note on ``kept`` what only ``dropped`` says; ``trim_overlaps`` adds it to the text."""
+    if not _same_chapter(kept, dropped):
+        return
+    text = chunk_text(dropped)
+    trimmed = _cut(text, _shared_blocks(_grams(chunk_text(kept)), text))
+    _add_rest(kept, [*_pieces(trimmed), *dropped.metadata.get(REST, [])])
+
+
 def drop_near_duplicates(
     scored: list[tuple[Document, float]],
 ) -> list[tuple[Document, float]]:
@@ -66,9 +96,16 @@ def drop_near_duplicates(
     kept_grams: list[set[str]] = []
     for doc, score in scored:
         text = chunk_text(doc)
-        if text and any(
-            _shared_chars(other, text) >= DUPLICATE_SHARE * len(text) for other in kept_grams
-        ):
+        better = next(
+            (
+                other
+                for (other, _), grams in zip(kept, kept_grams)
+                if text and _shared_chars(grams, text) >= DUPLICATE_SHARE * len(text)
+            ),
+            None,
+        )
+        if better is not None:
+            keep_rest(better, doc)
             continue
         kept.append((doc, score))
         kept_grams.append(_grams(text))
@@ -115,11 +152,41 @@ def trim_overlaps(docs: list[Document]) -> tuple[list[Document], dict[int, Docum
             continue
         trimmed = _cut(text, spans)
         if _new_chars(trimmed) < MIN_REMAINING:
-            continue  # nothing worth showing that an earlier chunk does not already show
+            # Too little for a source of its own: goes with the chunk it repeats most.
+            hosts = [d for d in result if _same_chapter(d, doc)]
+            if hosts:
+                better = max(
+                    hosts, key=lambda d: _shared_chars(_grams(chunk_text(origin[id(d)])), text)
+                )
+                _add_rest(better, [*_pieces(trimmed), *doc.metadata.get(REST, [])])
+            continue
         header = _CHUNK_HEADER.match(doc.page_content.strip())
         content = (header.group(0) if header else "") + trimmed
         new_doc = Document(page_content=content, metadata=dict(doc.metadata))
         result.append(new_doc)
         origin[id(new_doc)] = doc
         shown |= _grams(text)  # compare later chunks against the full original text
+    return _with_rests(result, origin)
+
+
+def _with_rests(
+    docs: list[Document], origin: dict[int, Document]
+) -> tuple[list[Document], dict[int, Document]]:
+    """Add the noted text of dropped chunks, unless some chunk already shows it."""
+    shown = set().union(*(_grams(chunk_text(doc)) for doc in docs))
+    result: list[Document] = []
+    for doc in docs:
+        rest: list[str] = []
+        for text in doc.metadata.get(REST, []):
+            for piece in _pieces(_cut(text, _shared_blocks(shown, text))):
+                if not _grams(piece) <= shown:
+                    rest.append(piece)
+                    shown |= _grams(piece)
+        if rest:
+            content = GAP.join([doc.page_content.rstrip(), *rest])
+            metadata = {key: value for key, value in doc.metadata.items() if key != REST}
+            new_doc = Document(page_content=content, metadata=metadata)
+            origin[id(new_doc)] = origin[id(doc)]
+            doc = new_doc
+        result.append(doc)
     return result, origin

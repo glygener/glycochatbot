@@ -200,6 +200,7 @@ wrong chapter. Inline references make such sentences easier to spot.
   - Each item search adds its best new chunk, up to the number asked, and uses 5 candidates so the extra time stays under 1 s.
 - **Near-duplicate passages give up their slot.** After reranking, a chunk whose text is mostly (60% or more) contained in a higher-ranked chunk is skipped, and the next most relevant chunk takes its place (`rag/overlap.py::drop_near_duplicates`).
 - **Repeated text is cut before the model sees it.** Any passage of 60 or more characters already shown in a higher-ranked chunk is replaced with "…" in the later chunk; a chunk left with almost nothing new is dropped (`rag/overlap.py::trim_overlaps`). The higher-ranked chunk keeps its full text.
+- **The last sentence of a dropped passage is kept.** A section often ends in a short chunk that mostly repeats the one before it. What only that chunk says is added to the end of the better chunk, if both are from the same chapter (`rag/overlap.py::keep_rest`). This concerns 67 of the 3,036 chunks and adds up to about 190 characters.
   - Both checks compare exact 30-character snippets, about 0.01 s per answer. A character-by-character diff gave the same result but cost about 1.5 s.
 - **Figure text.** `config/figure_text.json` holds the content of figures that exist only as images. Ingestion adds each entry as its own chunk in the chapter and section of the figure's caption. The first entry is Figure 2.4, the nine common monosaccharides.
 - **Prompt.** Two changes from the previous prompt:
