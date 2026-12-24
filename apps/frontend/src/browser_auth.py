@@ -213,3 +213,11 @@ def ensure_browser_session(client) -> bool:
     st.session_state.user = result["user"]
     client.set_token(result["access_token"])
     return True
+
+
+def visitor_ip() -> str | None:
+    """The visitor's address for the backend's log; None on the same computer (localhost)."""
+    try:
+        return st.context.ip_address
+    except Exception:
+        return None

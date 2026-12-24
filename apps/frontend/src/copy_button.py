@@ -91,6 +91,7 @@ COPY_CSS = """
 }
 /* An answer has no box of its own: its text starts 16px lower, and so does the button. */
 [data-testid="stChatMessage"] [class*="st-key-copy_answer_"] { top: -10px; }
+@media print { [data-testid="stChatMessage"] [class*="st-key-copy_"] { display: none; } }
 </style>
 """
 

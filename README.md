@@ -269,8 +269,9 @@ CHAT_STREAMING=true
 #           /var/log/glycochatbot puts the files outside of it. Without this line: ./log
 # LOG_DAYS: infinite never deletes a file; or how many days to keep one, counted back from
 #           today for each file: with 30, a file is deleted when its day is more than 30 days ago.
+#           nolog writes no files (and leaves the ones that are there).
 #           Without this line: infinite
-# The log contains users' questions: keep the folder private. See docs/server-log.md.
+# Keep the folder private. See docs/server-log.md.
 LOG_DIR=./log
 LOG_DAYS=infinite
 
@@ -625,7 +626,7 @@ How it compares with the Docker commands:
 - Backups contain users' chats, so keep them private. Git ignores the `backups/` folder; delete old backups yourself.
 - To see the logs, with either interface: `docker compose -f docker-compose.base.yml logs -f backend`
 - The backend's log is also kept as text files, one per day, in the folder `LOG_DIR` of `.env` (default
-  `log/` in the project folder), kept for good or for `LOG_DAYS` days (default `infinite`). Unlike `docker logs`,
+  `log/` in the project folder), kept for good or for `LOG_DAYS` days (default `infinite`); `nolog` turns the files off. Unlike `docker logs`,
   they stay when the containers are replaced. See [docs/server-log.md](docs/server-log.md).
 - To go back to an earlier version, see [docs/auth-sessions.md](docs/auth-sessions.md#updating-a-server).
 
@@ -831,7 +832,7 @@ glycochatbot/
 | `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history`, `2` / `single_chat` or `3` / `widget` (React only) (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
 | `CHAT_STREAMING` | No (default `false`) | Backend | `true` shows answers while they are written, `false` when they are complete; both interfaces, all modes |
 | `LOG_DIR` | No (default `./log`) | Backend | Folder for the server log, one text file per day: a full path, or `./` from the project folder. See [`docs/server-log.md`](docs/server-log.md) |
-| `LOG_DAYS` | No (default `infinite`) | Backend | `infinite` never deletes a log file; or a number of days to keep each, counted back from today |
+| `LOG_DAYS` | No (default `infinite`) | Backend | `infinite` never deletes a log file; a number is the days to keep each, counted back from today; `nolog` writes no files |
 
 **Pools and concurrency** (all optional; a value in `.env` overrides the compose default — see [`docs/pools.md`](docs/pools.md)):
 

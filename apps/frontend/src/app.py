@@ -13,6 +13,7 @@ from browser_auth import (
     session_expired,
     show_blocked,
     sign_out,
+    visitor_ip,
 )
 from client import ApiError, GlygenApiClient, error_text
 from copy_button import COPY_CSS, copy_button
@@ -192,7 +193,7 @@ SINGLE_CHAT = "single_chat"
 def get_api_client() -> GlygenApiClient:
     # One client per browser tab: the client holds that tab's access token.
     if "api_client" not in st.session_state:
-        st.session_state.api_client = GlygenApiClient()
+        st.session_state.api_client = GlygenApiClient(visitor_ip=visitor_ip())
     return st.session_state.api_client
 
 

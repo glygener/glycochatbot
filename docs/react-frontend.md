@@ -77,8 +77,7 @@ docker compose -f docker-compose.react.app.yml up -d backend
 - If streaming fails at the model provider, the backend asks once more without it.
 - The answer is saved when it is complete, also if the page was closed meanwhile.
 - With or without streaming, how long each step took is saved with the answer, in
-  `messages.step_seconds` ([auth-sessions.md](auth-sessions.md)), and written to the backend log
-  ("answered after 19.6s (search 2.1s, ...)"). Users do not see it.
+  `messages.step_seconds` ([auth-sessions.md](auth-sessions.md)). Users do not see it.
 - A proxy in front of the server must not collect the answer before passing it on. nginx follows the
   `X-Accel-Buffering: no` header that the backend sends; other proxies may need a setting.
 

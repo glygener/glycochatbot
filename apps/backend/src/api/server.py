@@ -10,6 +10,7 @@ from api.answer_stream import BUSY, FAILED
 from api.auth import auth_secret
 from api.log_file import FORMAT, start_log_file
 from api.routes import auth, chat, health, sessions, status
+from api.visitor import VisitorIP
 from llm.pool import LLMBusy
 from session.db import PoolTimeout, get_pool, init_db
 
@@ -86,6 +87,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(VisitorIP)  # added last, so it runs first
 
 app.include_router(health.router)
 app.include_router(status.router)

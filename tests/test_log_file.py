@@ -5,7 +5,11 @@ from datetime import date, timedelta
 
 import pytest
 
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
 from api import log_file
+from api.visitor import VisitorIP
 
 
 @pytest.fixture
@@ -40,7 +44,7 @@ def test_log_goes_to_the_file_of_the_day(start, tmp_path, monkeypatch):
     except ValueError:
         logging.getLogger("api").exception("Unhandled error")
     text = (folder / f"backend-{date.today()}.log").read_text(encoding="utf-8")
-    assert "WARNING rag.pipeline: answered β\n" in text and text.count("/api/v1/chat") == 1
+    assert "WARNING - rag.pipeline: answered β\n" in text and text.count("/api/v1/chat") == 1
     assert "/health" not in text and "ValueError: broken" in text
 
 
@@ -69,6 +73,14 @@ def test_app_runs_without_a_log_file(start, tmp_path):
     assert start("") is None
 
 
+def test_nolog_writes_and_deletes_nothing(start, tmp_path):
+    old = tmp_path / "backend-2001-01-01.log"
+    old.write_text("x")
+    assert start(tmp_path, days=" NoLog ") is None
+    logging.getLogger("a").warning("only on the console")
+    assert list(tmp_path.iterdir()) == [old]
+
+
 @pytest.mark.parametrize("value,days", [
     (None, None), ("", None), ("7", 7), ("30", 30), ("many", None), ("infinite", None), (" Infinite ", None), ("0", None),
     ("99999999999", None),
@@ -79,3 +91,22 @@ def test_how_long_files_are_kept(start, tmp_path, monkeypatch, value, days):
     old.write_text("x")
     assert start(tmp_path, days=value).days == days
     assert old.exists() == (days is None)
+
+
+def test_lines_have_the_visitors_address(start, tmp_path):
+    app = FastAPI()
+    app.add_middleware(VisitorIP)
+
+    @app.get("/")
+    def answer():  # runs in another thread, like the real answers
+        logging.getLogger("rag.pipeline").warning("answered")
+
+    start(tmp_path)
+    logging.getLogger("api").warning("started")
+    client = TestClient(app, client=("172.21.0.5", 1234))
+    for sent in ("10.2.3.4", "2001:DB8::1", "x\\n2026 forged", None):
+        client.get("/", headers={"X-Real-IP": sent} if sent else {})
+    lines = (tmp_path / f"backend-{date.today()}.log").read_text().splitlines()
+    found = [line.split(" WARNING ")[1] for line in lines if " WARNING " in line]
+    assert found == ["- api: started"] + [
+        f"{ip} rag.pipeline: answered" for ip in ("10.2.3.4", "2001:db8::1", "172.21.0.5", "172.21.0.5")]

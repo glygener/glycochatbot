@@ -85,10 +85,13 @@ def _call(method: str, url: str, **options) -> requests.Response:
 
 
 class GlygenApiClient:
-    def __init__(self, base_url: str | None = None, timeout: float = 300.0) -> None:
+    def __init__(
+        self, base_url: str | None = None, timeout: float = 300.0, visitor_ip: str | None = None
+    ) -> None:
         self.base_url = (base_url or os.getenv("GLYGEN_API_URL", "http://127.0.0.1:8000")).rstrip("/")
         self.timeout = timeout or 300.0
         self.token: str | None = None
+        self.visitor_ip = visitor_ip  # for the backend's log
 
     def set_token(self, token: str | None) -> None:
         self.token = token
@@ -97,7 +100,7 @@ class GlygenApiClient:
         return f"{self.base_url}{path}"
 
     def _headers(self, auth: bool = False) -> dict[str, str]:
-        headers: dict[str, str] = {}
+        headers: dict[str, str] = {"X-Real-IP": self.visitor_ip} if self.visitor_ip else {}
         if auth:
             if not self.token:
                 raise RuntimeError("Not logged in.")
@@ -131,6 +134,7 @@ class GlygenApiClient:
         response = _call(
             "POST",
             self._url("/api/v1/auth/register"),
+            headers=self._headers(),
             json=payload,
             timeout=15,
         )
@@ -150,6 +154,7 @@ class GlygenApiClient:
         response = _call(
             "POST",
             self._url("/api/v1/auth/login"),
+            headers=self._headers(),
             json=payload,
             timeout=15,
         )
@@ -158,12 +163,13 @@ class GlygenApiClient:
     def access_mode(self) -> dict:
         """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool,
         "streaming": bool}"""
-        return _call("GET", self._url("/api/v1/auth/mode"), timeout=10).json()
+        return _call("GET", self._url("/api/v1/auth/mode"), headers=self._headers(), timeout=10).json()
 
     def browser_login(self, browser_id: str, user_agent: str | None = None) -> dict:
         response = _call(
             "POST",
             self._url("/api/v1/auth/browser"),
+            headers=self._headers(),
             json={"browser_id": browser_id, "user_agent": user_agent},
             timeout=15,
         )
