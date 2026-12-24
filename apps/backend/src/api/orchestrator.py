@@ -5,9 +5,10 @@ from collections.abc import Callable
 
 from fastapi import HTTPException
 
+from api import in_progress
 from api.answer_stream import failure_text
 from api.formatting import best_source, format_display_answer
-from api.schemas import ChatResponse, MessageItem, SessionMessagesResponse, rag_to_chat
+from api.schemas import ChatResponse, MessageItem, PendingAnswer, SessionMessagesResponse, rag_to_chat
 from llm.usage import track_usage
 from rag.config import RAGConfig
 from rag.pipeline import RAGPipeline
@@ -62,8 +63,16 @@ class ChatOrchestrator:
 
         If there is no answer, the message about it is saved in its place."""
         self.check_session(session_id, owner)
-
         question = question.strip()
+        with in_progress.answering(session_id, question) as answer:
+            return self._answer(session_id, question, answer.follow(on_progress))
+
+    def _answer(
+        self,
+        session_id: str,
+        question: str,
+        on_progress: Callable[[str, str], None] | None,
+    ) -> ChatResponse:
         question_type = classify_question(question)
         # Saved failure messages are for the reader; the model gets no part of them.
         prior_messages = [
@@ -257,8 +266,16 @@ class ChatOrchestrator:
         if session is None:
             raise HTTPException(status_code=404, detail="Session not found.")
 
+        pending = in_progress.current(session_id)
+        messages = self.store.get_messages(session_id)
+        if pending is not None and in_progress.current(session_id) is not pending:
+            # Finished meanwhile: the answer may be newer than these messages.
+            pending = in_progress.current(session_id)
+            messages = self.store.get_messages(session_id)
+        pending = pending or in_progress.perhaps_elsewhere(messages)
+
         items: list[MessageItem] = []
-        for message in self.store.get_messages(session_id):
+        for message in messages:
             sources = []
             if message.citations_json:
                 sources = json.loads(message.citations_json)
@@ -276,6 +293,9 @@ class ChatOrchestrator:
         return SessionMessagesResponse(
             session_id=session_id,
             messages=items,
+            pending=pending and PendingAnswer(
+                question=pending.question, stage=pending.stage, text=pending.text
+            ),
         )
 
     def get_status(self) -> dict:

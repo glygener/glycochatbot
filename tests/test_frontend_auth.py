@@ -657,3 +657,89 @@ def test_failed_question_is_shown_once_and_stays(chats, monkeypatch, saved_by_ba
     assert [m.markdown[0].value for m in at.chat_message].count("Why?") == 1
     assert at.chat_input[0].proto.value == "Why?"
     assert errors(run_app()) == (["No answer.", "Busy."] if saved_by_backend else ["No answer."])
+
+
+@pytest.mark.parametrize("mode", ["login", "browser_history"])
+@pytest.mark.parametrize("ending", ["answer", "failed", "lost"])
+def test_refresh_while_a_question_is_answered(browser, monkeypatch, mode, ending):
+    browser["storage"]["glyco_username"] = "alice"
+    browser["mode"] = mode
+    question = {"id": "q", "role": "user", "content": "Slow one?"}
+    chat = {"messages": [question], "pending": {"question": "Slow one?", "stage": "preparing", "text": "Half"}}
+    monkeypatch.setattr(client_module.GlygenApiClient, "list_sessions",
+                        lambda self: [{"session_id": "s1", "preview": "Slow one?"}])
+    monkeypatch.setattr(client_module.GlygenApiClient, "get_messages", lambda self, sid: dict(chat))
+    monkeypatch.setattr(client_module.time, "sleep", lambda seconds: threading.Event().wait(0.01))
+
+    class Interrupted(threading.Event):
+        def wait(self, timeout=None):
+            streamlit.stop()
+
+    monkeypatch.setattr(pending_answer, "threading", SimpleNamespace(Event=Interrupted, Thread=threading.Thread))
+    at = run_app()  # the page after the refresh
+    assert at.chat_input[0].disabled and [m.markdown[0].value for m in at.chat_message] == ["Slow one?"]
+    pending = at.session_state["pending_answers"]["s1"]
+    for _ in range(300):
+        if pending.text:
+            break
+        threading.Event().wait(0.01)
+    assert (pending.text, pending.status) == ("Half", "Writing the answer...")
+
+    if ending != "lost":  # lost: the server was restarted
+        chat["messages"] = [question, {"id": "a", "role": "assistant", "content": "The end", "failed": ending == "failed"}]
+    chat["pending"] = None
+    assert threading.Event.wait(pending.done, 10)
+    at.run()
+    assert not at.session_state["pending_answers"] and not at.chat_input[0].disabled and not at.exception
+    if ending == "answer":
+        assert at.chat_message[-1].markdown[0].value == "The end" and not errors(at)
+    else:
+        assert errors(at) == ["The end" if ending == "failed" else client_module.NO_ANSWER]
+
+
+@pytest.mark.parametrize("case", ["answer", "ready", "lost", "never_arrived", "gone", "not_an_id"])
+def test_single_chat_refresh_shows_only_a_waiting_question(browser, monkeypatch, case):
+    browser["mode"] = "single_chat"
+    old = [{"id": "1", "role": "user", "content": "Old?"}, {"id": "2", "role": "assistant", "content": "Old answer"}]
+    new = {"id": "3", "role": "user", "content": "New?"}
+    done = {"id": "4", "role": "assistant", "content": "New answer"}
+    chat = {"messages": {"ready": [*old, new, done], "never_arrived": old}.get(case, [*old, new]),
+            "pending": {"question": "New?", "stage": None, "text": ""} if case == "answer" else None}
+
+    def get_messages(self, sid):
+        assert sid == "s1"
+        if case == "gone":
+            raise ApiError(404, "Session not found.")
+        return dict(chat)
+
+    stored = {"id": "../s1" if case == "not_an_id" else "s1", "from": 2}
+    real = browser_auth._storage
+    monkeypatch.setattr(browser_auth, "_storage", lambda *a: {**real(*a), "waiting_chat": stored})
+    monkeypatch.setattr(client_module.GlygenApiClient, "get_messages", get_messages)
+    monkeypatch.setattr(client_module.time, "sleep", lambda seconds: threading.Event().wait(0.01))
+
+    class Interrupted(threading.Event):
+        def wait(self, timeout=None):
+            streamlit.stop()
+
+    monkeypatch.setattr(pending_answer, "threading", SimpleNamespace(Event=Interrupted, Thread=threading.Thread))
+    at = run_app()
+
+    def texts():
+        return [m.markdown[0].value for m in at.chat_message]
+
+    def scripts():
+        return "".join(e.proto.body for e in at.get("html"))
+
+    if case == "answer":
+        assert texts() == ["New?"] and at.chat_input[0].disabled
+        assert 'setItem("glyco_waiting_chat"' in scripts() and '\\"from\\": 2' in scripts()
+        pending = at.session_state["pending_answers"]["s1"]
+        chat.update(messages=[*old, new, done], pending=None)
+        assert threading.Event.wait(pending.done, 10)
+        at.run()
+    expected = {"answer": ["New?", "New answer"], "ready": ["New?", "New answer"], "lost": ["New?"]}
+    assert texts() == expected.get(case, []) and not at.exception
+    assert errors(at) == ([client_module.NO_ANSWER] if case == "lost" else [])
+    assert not at.chat_input[0].disabled
+    assert 'removeItem("glyco_waiting_chat")' in scripts()  # the next refresh starts an empty chat

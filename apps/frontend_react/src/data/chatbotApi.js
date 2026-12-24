@@ -139,6 +139,8 @@ export function createApi({ renew, onBlocked } = {}) {
     createSession: () => secured({ method: "post", url: "/sessions" }),
     listSessions: () => secured({ url: "/sessions" }),
     deleteSession: (id) => secured({ method: "delete", url: `/sessions/${id}` }),
+    /** { messages, pending }; pending: { question, stage, text } of an answer that is still being made. */
+    getChat: (id) => secured({ url: `/sessions/${id}/messages` }),
     getMessages: async (id) => (await secured({ url: `/sessions/${id}/messages` })).messages,
     /** onProgress: gets the stage and the text so far while the answer is made, if the server streams. */
     ask: (sessionId, question, onProgress) =>

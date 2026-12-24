@@ -593,3 +593,175 @@ test("a failed question keeps its message in the chat, also after a refresh", as
   openApp();
   await screen.findByText("There is no answer.");
 });
+
+test.each(["login", "browser_history"])("%s: a refresh shows an answer that is still being made", async (mode) => {
+  server = newServer(mode);
+  if (mode === "login") localStorage.setItem("glyco_username", "ada");
+  const question = { id: "q", role: "user", content: "Slow one" };
+  server.chats = { s1: [question], s2: [{ id: "o", role: "user", content: "Other chat" }] };
+  sessionStorage.setItem("glyco_open_chat", "s1");
+  let pending = { question: "Slow one", stage: "searching", text: "" };
+  server.override["get /sessions/s1/messages"] = () => ({ messages: [...server.chats.s1], pending });
+  const user = openApp();
+  await screen.findByText("Searching the book...");
+  pending = { ...pending, stage: "preparing", text: "Half of it" };
+  await screen.findByText("Half of it", {}, { timeout: 3000 });
+  await user.click(screen.getByText("Other chat")); // another chat meanwhile, and back
+  await waitFor(() => expect(screen.queryByText("Half of it")).toBeNull());
+  await user.click(screen.getByText("Slow one"));
+  await screen.findByText("Half of it");
+  server.chats.s1.push({ id: "a", role: "assistant", content: "The whole answer" });
+  pending = null;
+  await screen.findByText("The whole answer", {}, { timeout: 3000 });
+  expect(screen.queryByText("Half of it")).toBeNull();
+  const looks = server.count("get /sessions/s1/messages");
+  await new Promise((resolve) => setTimeout(resolve, 1200));
+  expect(server.count("get /sessions/s1/messages")).toBe(looks); // no more looking
+});
+
+test("a refresh explains when the answer was lost", async () => {
+  server = newServer("browser_history");
+  server.chats = { s1: [{ id: "q", role: "user", content: "Slow one" }] };
+  let pending = { question: "Slow one", stage: null, text: "" };
+  server.override["get /sessions/s1/messages"] = () => ({ messages: [...server.chats.s1], pending });
+  openApp();
+  await screen.findByText("Thinking...");
+  pending = null; // the server was restarted
+  await screen.findByText(/there is no answer/, {}, { timeout: 3000 });
+  expect(screen.queryByText("Thinking...")).toBeNull();
+});
+
+/** A single chat with an old question, a second one still being answered, and the page refreshed. */
+async function refreshSingleChat(path) {
+  const user = openApp(path);
+  await user.type(await box(), "Old one{Enter}");
+  await screen.findByText("to Old one", { exact: false });
+  expect(sessionStorage.getItem("glyco_waiting_chat")).toBeNull();
+  const chat = server.chats.s1;
+  let pending = { question: "New one", stage: "searching", text: "" };
+  server.override["post /chat"] = () => {
+    chat.push({ id: "n", role: "user", content: "New one" });
+    return new Promise(() => {});
+  };
+  server.override["get /sessions/s1/messages"] = () => ({ messages: [...chat], pending });
+  await user.type(await box(), "New one{Enter}");
+  await screen.findByText("Thinking...");
+  cleanup();
+  return { chat, setPending: (value) => (pending = value) };
+}
+
+test.each(["/", "/widget"])("single chat at %s: a refresh shows only a question that is waiting", async (path) => {
+  server = newServer("single_chat");
+  const { chat, setPending } = await refreshSingleChat(path);
+  const user = openApp(path);
+  await screen.findByText("Searching the book...");
+  screen.getByText("New one");
+  expect(screen.queryByText(/Old one/)).toBeNull();
+  chat.push({ id: "m", role: "assistant", content: "The new answer" });
+  setPending(null);
+  await screen.findByText("The new answer", {}, { timeout: 3000 });
+  expect(screen.queryByText(/Old one/)).toBeNull();
+
+  // The next question goes on in the same chat and does not bring the old one back either.
+  delete server.override["post /chat"];
+  await user.type(await box(), "Third one{Enter}");
+  await screen.findByText("to Third one", { exact: false });
+  screen.getByText("The new answer");
+  expect(screen.queryByText(/Old one/)).toBeNull();
+  expect(server.count("post /sessions")).toBe(1);
+
+  cleanup(); // answered: another refresh starts an empty chat
+  openApp(path);
+  await box();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(screen.queryByText(/one/)).toBeNull();
+});
+
+test("single chat: refreshed with the answer ready, never asked, or after Start over", async () => {
+  server = newServer("single_chat");
+  const { chat, setPending } = await refreshSingleChat("/widget");
+  setPending(null);
+  const waiting = sessionStorage.getItem("glyco_waiting_chat");
+  chat.push({ id: "m", role: "assistant", content: "Ready meanwhile" });
+  openApp("/widget");
+  await screen.findByText("Ready meanwhile");
+  expect(screen.queryByText(/Old one/)).toBeNull();
+  expect(sessionStorage.getItem("glyco_waiting_chat")).toBeNull();
+
+  cleanup();
+  chat.length = 2; // the question did not reach the server
+  sessionStorage.setItem("glyco_waiting_chat", waiting);
+  openApp("/widget");
+  await waitFor(() => expect(sessionStorage.getItem("glyco_waiting_chat")).toBeNull());
+  expect(screen.queryByText(/Old one/)).toBeNull();
+
+  cleanup();
+  sessionStorage.setItem("glyco_waiting_chat", waiting);
+  setPending({ question: "New one", stage: null, text: "" });
+  const user = openApp("/widget");
+  await screen.findByText("Thinking...");
+  await user.click(screen.getByLabelText("Start over"));
+  expect(sessionStorage.getItem("glyco_waiting_chat")).toBeNull();
+  expect(screen.queryByText("New one")).toBeNull();
+});
+
+test("widget: a waiting question is loaded when it is opened, and kept until its answer was seen", async () => {
+  server = newServer("single_chat");
+  const openTab = async (user) => user.click(await screen.findByRole("button", { name: "Chatbot" }));
+  const waiting = () => sessionStorage.getItem("glyco_waiting_chat");
+  let finish;
+  const ask = async (user, question) => {
+    server.override["post /chat"] = () =>
+      new Promise((resolve) => {
+        const chat = server.chats[Object.keys(server.chats).at(-1)];
+        chat.push({ id: `${chat.length}`, role: "user", content: question });
+        finish = () => {
+          chat.push({ id: `${chat.length}`, role: "assistant", content: `Answer: ${question}` });
+          resolve({ answer: `Answer: ${question}` });
+        };
+      });
+    await user.type(await box(), `${question}{Enter}`);
+    await screen.findByText("Thinking...");
+  };
+
+  // Closed before the answer arrives, then the page is refreshed.
+  render(<ChatbotWidget />);
+  let user = userEvent.setup();
+  await openTab(user);
+  await ask(user, "First");
+  await user.click(screen.getByRole("button", { name: "Close chatbot" }));
+  finish();
+  await screen.findByText("Answer: First");
+  expect(waiting()).not.toBeNull();
+  cleanup();
+  let calls = server.calls.length;
+  render(<ChatbotWidget />);
+  user = userEvent.setup();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(server.calls.length).toBe(calls); // closed: nothing is loaded
+  await openTab(user);
+  await screen.findByText("Answer: First");
+  await waitFor(() => expect(waiting()).toBeNull());
+
+  // The visitor goes to another page of the same app; the answer arrives there.
+  await ask(user, "Second");
+  cleanup();
+  finish();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(waiting()).not.toBeNull();
+  render(<ChatbotWidget />);
+  user = userEvent.setup();
+  await openTab(user);
+  await screen.findByText("Answer: Second");
+  expect(screen.queryByText("Answer: First")).toBeNull();
+  await waitFor(() => expect(waiting()).toBeNull());
+
+  // Closed when it arrives and opened again on the same page: seen.
+  await ask(user, "Third");
+  await user.click(screen.getByRole("button", { name: "Close chatbot" }));
+  finish();
+  await screen.findByText("Answer: Third");
+  expect(waiting()).not.toBeNull();
+  await openTab(user);
+  expect(waiting()).toBeNull();
+});

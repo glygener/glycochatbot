@@ -41,7 +41,7 @@ The interface asks the backend for its mode (`CHAT_ACCESS_MODE` in `.env`, see
 |---|---|
 | `login` | Sign-in with a username, chat list, Log out. New users are sent to GlyGen's contact page; the administrator creates accounts at `/register`, which no page links to |
 | `browser_history` | No sign-in; this browser's chats are listed |
-| `single_chat` | One conversation, no list; a refresh starts an empty one |
+| `single_chat` | One conversation, no list; a refresh starts an empty one, but shows a question that is still waiting, with its answer |
 | `widget` | A sample page with the [chat widget](#chat-widget), which works as in `single_chat`. For React only: Streamlit shows its normal `single_chat` page |
 
 As in Streamlit, the browser stores only the username and a random browser id, and each tab
@@ -76,6 +76,12 @@ docker compose -f docker-compose.react.app.yml up -d backend
   printed, and neither are these messages.
 - If streaming fails at the model provider, the backend asks once more without it.
 - The answer is saved when it is complete, also if the page was closed meanwhile.
+- After a page refresh the chat shows the answer that is still being made, with or without streaming.
+  `single_chat` and the widget then show only that question and its answer, nothing from before it, and
+  the next refresh starts an empty chat; until then the tab remembers the chat's id. The widget loads the
+  question when it is opened, not before, on any page of the site; an answer that arrives while it is
+  closed, or after the visitor went to another page, is kept until it was seen. `GET /sessions/{id}/messages` has
+  it in `pending`, and the page asks every second until it is done. Several chats can be answered at once.
 - With or without streaming, how long each step took is saved with the answer, in
   `messages.step_seconds` ([auth-sessions.md](auth-sessions.md)). Users do not see it.
 - A proxy in front of the server must not collect the answer before passing it on. nginx follows the

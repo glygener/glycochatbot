@@ -106,7 +106,8 @@ async function handle(method, path, body, token, onProgress) {
       .map((c) => ({ session_id: c.id, created_at: c.created_at, preview: c.messages[0]?.content ?? "New chat" }));
   }
   if ((m = path.match(/^\/api\/v1\/sessions\/([\w-]+)\/messages$/))) {
-    return { session_id: m[1], messages: mine(m[1]).messages };
+    const { messages, pending = null } = mine(m[1]);
+    return { session_id: m[1], messages, pending };
   }
   if (method === "DELETE" && (m = path.match(/^\/api\/v1\/sessions\/([\w-]+)$/))) {
     chats.splice(chats.indexOf(mine(m[1])), 1);
@@ -116,7 +117,14 @@ async function handle(method, path, body, token, onProgress) {
     const chat = mine(body.session_id);
     const add = (role, content, failed = false) =>
       chat.messages.push({ id: randomUUID(), role, content, sources: [], created_at: new Date().toISOString(), failed });
+    const report = onProgress;
+    chat.pending = { question: body.question, stage: null, text: "" };
+    if (report) onProgress = (type, value) => {
+      chat.pending[type] = value;
+      report(type, value);
+    };
     const refuse = (status, detail, text = detail) => {
+      chat.pending = null;
       add("assistant", text, true); // saved like an answer, as by the backend
       throw new Refused(status, detail);
     };
@@ -136,6 +144,7 @@ async function handle(method, path, body, token, onProgress) {
       }
       if (/break/i.test(body.question)) refuse(500, "Internal server error.", noAnswer);
     }
+    chat.pending = null;
     add("assistant", ANSWER);
     chats.splice(chats.indexOf(chat), 1);
     chats.unshift(chat);

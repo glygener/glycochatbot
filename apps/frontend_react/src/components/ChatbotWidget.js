@@ -58,8 +58,8 @@ function Heading({ children }) {
   );
 }
 
-function Conversation({ session }) {
-  const chat = useChat(session.api, session.mode, { history: false });
+function Conversation({ session, isOpen }) {
+  const chat = useChat(session.api, session.mode, { history: false, isOpen });
   return (
     <>
       <Heading>
@@ -91,10 +91,11 @@ function Conversation({ session }) {
 /**
  * What the widget shows: one conversation, without sign-in or history, so the chatbot server
  * behind it runs in widget mode (or single_chat, which works the same for the widget).
+ * isOpen: whether the visitor sees it now; a closed widget keeps its conversation.
  */
-export function ChatbotPanel() {
+export function ChatbotPanel({ isOpen = true }) {
   const session = useSession({ inWidget: true });
-  if (session.status === "ready") return <Conversation session={session} />;
+  if (session.status === "ready") return <Conversation session={session} isOpen={isOpen} />;
   return (
     <>
       <Heading />
@@ -158,7 +159,7 @@ const ChatbotWidget = ({ label = "Chatbot", top }) => {
         {isOpen ? <CloseIcon /> : <span>{label}</span>}
       </button>
       <div className="gg-chatbot-panel" ref={panel} role="dialog" aria-label={chatbotData.title}>
-        {wasOpened && <ChatbotPanel />}
+        {wasOpened && <ChatbotPanel isOpen={isOpen} />}
       </div>
     </div>
   );

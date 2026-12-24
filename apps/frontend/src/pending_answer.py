@@ -14,8 +14,9 @@ STATUS = {"searching": "Searching the book...", "preparing": "Preparing the answ
 
 class PendingAnswer:
     def __init__(self, client, session_id: str, question: str, streaming: bool = False,
-                 before: frozenset = frozenset()) -> None:
+                 before: frozenset = frozenset(), asked: bool = False) -> None:
         self.question = question
+        self.asked = asked  # already asked, by the page before a refresh or in another tab
         self.streaming = streaming
         self.before = before  # ids of the messages the chat had when it was asked
         self.status = "Thinking..."
@@ -29,7 +30,9 @@ class PendingAnswer:
 
     def _ask(self, client, session_id: str) -> None:
         try:
-            if self.streaming:
+            if self.asked:
+                result = client.follow_answer(session_id, self._on_event)
+            elif self.streaming:
                 result = client.chat_stream(session_id, self.question, self._on_event)
             else:
                 result = client.chat(session_id, self.question)

@@ -10,6 +10,7 @@
   const USERNAME_KEY = "glyco_username";
   const BROWSER_KEY = "glyco_browser_id";
   const OPEN_CHAT_KEY = "glyco_open_chat";
+  const WAITING_KEY = "glyco_waiting_chat"; // single chat: a question that is waiting for its answer
   // Older builds stored the token and full user record in localStorage ("glyco_auth") and
   // a restore flag in sessionStorage ("glyco_hydrated"). Both are removed on first load.
   const LEGACY_KEYS = ["glyco_auth"];
@@ -50,6 +51,14 @@
     }
   }
 
+  function waitingChat() {
+    try {
+      return JSON.parse(sessionStorage.getItem(WAITING_KEY));
+    } catch (e) {
+      return null;
+    }
+  }
+
   function migrateLegacy() {
     // Keep users signed in across the upgrade, but drop everything except the username.
     for (const key of LEGACY_KEYS) {
@@ -81,6 +90,7 @@
         username: localStorage.getItem(USERNAME_KEY),
         browser_id: browserId(),
         open_chat: openChat(args.op === "clear"),
+        waiting_chat: waitingChat(),
         ok: true,
       };
     } catch (e) {

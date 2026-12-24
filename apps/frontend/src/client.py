@@ -1,6 +1,7 @@
 import json
 import os
 import threading
+import time
 from collections.abc import Callable
 
 import requests
@@ -219,6 +220,31 @@ class GlygenApiClient:
             timeout=10,
         )
         return response.json()
+
+    def follow_answer(self, session_id: str, on_event: Callable[[dict], None]) -> dict:
+        """Wait for an answer that was asked for by an earlier page (``pending`` in
+        ``get_messages``). ``on_event`` gets the stage and the text so far, like ``chat_stream``."""
+        end = time.monotonic() + self.timeout
+        while True:
+            try:
+                chat = self.get_messages(session_id)
+            except ApiError as exc:
+                # A short interruption is no reason to give up.
+                if exc.status in (401, 403, 404) or time.monotonic() > end:
+                    raise
+            else:
+                pending = chat.get("pending")
+                if not pending:
+                    last = chat["messages"][-1] if chat["messages"] else {}
+                    if last.get("role") != "assistant":
+                        raise ApiError(0, NO_ANSWER)
+                    return {"answer": last["content"]}
+                if time.monotonic() > end:
+                    raise ApiError(0, TIMEOUT)
+                kind = "text" if pending.get("text") else "stage"  # the text says more
+                if pending.get(kind):
+                    on_event({"type": kind, kind: pending[kind]})
+            time.sleep(1)
 
     def chat(self, session_id: str, question: str) -> dict:
         response = _call(

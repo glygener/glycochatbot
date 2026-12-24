@@ -64,17 +64,26 @@
   tab.querySelector("span").textContent = label;
   var frame = null;
 
+  // An answer that arrives while the widget is closed is kept until it was seen.
+  function tellFrame() {
+    var open = box.classList.contains("open");
+    frame.contentWindow.postMessage({ type: "glygen-chatbot:shown", open: open }, origin);
+  }
+
   function setOpen(open) {
-    if (open && !frame) {
+    var first = open && !frame;
+    if (first) {
       // Loaded on first use, so pages nobody chats on make no request to the chatbot.
       frame = document.createElement("iframe");
       frame.src = origin + "/widget";
       frame.title = "GlyGen Chatbot";
+      frame.addEventListener("load", tellFrame);
       panel.appendChild(frame);
     }
     box.classList.toggle("open", open);
     tab.setAttribute("aria-expanded", String(open));
     tab.setAttribute("aria-label", open ? "Close chatbot" : label);
+    if (frame && !first) tellFrame();
     if (open) frame.focus();
     else tab.focus();
   }

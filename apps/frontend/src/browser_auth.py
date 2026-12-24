@@ -6,7 +6,8 @@ The browser stores only two values in localStorage:
 * ``glyco_browser_id``: a random id for this browser, sent to the API on login.
 
 Each tab also keeps the id of its open chat (``glyco_open_chat``) in sessionStorage, so a page
-refresh opens the same chat. It is gone when the tab closes, and removed on logout.
+refresh opens the same chat. It is gone when the tab closes, and removed on logout. In
+``single_chat`` it only keeps the chat whose question is waiting (``glyco_waiting_chat``).
 
 When the server's CHAT_ACCESS_MODE skips sign-in (``browser_history`` or ``single_chat``),
 only the browser id is used: ``ensure_browser_session`` exchanges it for a token, and no
@@ -201,6 +202,7 @@ def ensure_browser_session(client) -> bool:
             st.stop()
         st.session_state.browser_id = stored.get("browser_id") or str(uuid.uuid4())
         st.session_state.stored_chat = stored.get("open_chat")
+        st.session_state.waiting_chat = stored.get("waiting_chat")
 
     try:
         result = client.browser_login(st.session_state.browser_id, user_agent=user_agent())

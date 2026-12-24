@@ -85,9 +85,18 @@ class MessageItem(BaseModel):
     failed: bool = False  # says that there is no answer; shown as an error
 
 
+class PendingAnswer(BaseModel):
+    """A question that is still being answered (see api/in_progress.py)."""
+
+    question: str
+    stage: str | None = None  # as in /chat/stream; None without streaming
+    text: str = ""  # the answer so far
+
+
 class SessionMessagesResponse(BaseModel):
     session_id: str
     messages: list[MessageItem]
+    pending: PendingAnswer | None = None
 
 
 class HealthResponse(BaseModel):

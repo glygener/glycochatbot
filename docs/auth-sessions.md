@@ -23,7 +23,7 @@ Set in `.env` for the backend; the UI asks the backend (`GET /api/v1/auth/mode`)
 |---|---|---|---|---|
 | `login` (or `0`, default) | Username | Yes, in any browser | Both shown | The username |
 | `browser_history` (or `1`) | None | Yes, in this browser after a refresh | New chat only | This browser's id |
-| `single_chat` (or `2`) | None | No; a refresh starts an empty chat | Neither | This browser's id |
+| `single_chat` (or `2`) | None | No; a refresh starts an empty chat, except for a question still waiting for its answer | Neither | This browser's id |
 | `widget` (or `3`), React only | None | As `single_chat` | As `single_chat` | As `single_chat` |
 
 `widget` is `single_chat` with another home page in React: a sample page with the

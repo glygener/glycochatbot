@@ -253,7 +253,8 @@ GLYGEN_API_URL=http://127.0.0.1:8000
 # How users reach the chat (issue #36). Use the number or the name:
 #   0 = login           - sign in with a username; chats follow the username (default)
 #   1 = browser_history - no sign-in; chats are kept per browser and shown after a refresh
-#   2 = single_chat     - no sign-in and no history; a refresh starts an empty chat
+#   2 = single_chat     - no sign-in and no history; a refresh starts an empty chat (a question
+#                         that is still waiting is shown with its answer)
 #   3 = widget          - React only: the home page is a sample page with the chat widget, which
 #                         works as in single_chat. Not for Streamlit, which then shows its normal
 #                         single_chat page.
@@ -297,7 +298,7 @@ GLYGEN_API_POOL_SIZE=100
 |--------|------|---------|------------|
 | `0` | `login` (default) | Username | Kept per user, shown in the sidebar |
 | `1` | `browser_history` | None | Kept per browser, shown after a refresh |
-| `2` | `single_chat` | None | None: one conversation; a refresh starts an empty chat |
+| `2` | `single_chat` | None | None: one conversation; a refresh starts an empty chat, or shows only a question still waiting for its answer |
 | `3` | `widget` (React only) | None | As in `single_chat`, inside the chat widget |
 
 `CHAT_ACCESS_MODE=1` and `CHAT_ACCESS_MODE=browser_history` mean the same. An unknown value
@@ -713,7 +714,7 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 - Answers shown while they are written, or when they are complete, set with `CHAT_STREAMING`
 - Copy button on every question and answer; answers keep their formatting in programs such as Word
 - A question goes on being answered while another chat is open
-- A page refresh opens the chat that was open
+- A page refresh opens the chat that was open; an answer that was still being made goes on there
 - Question routing: textbook / name / recap / out-of-scope
 - Docker Compose files for ingestion, the Streamlit app and the React app
 - Chroma HTTP mode (Docker) or embedded mode (local)

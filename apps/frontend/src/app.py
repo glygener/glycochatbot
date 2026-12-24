@@ -15,7 +15,7 @@ from browser_auth import (
     sign_out,
     visitor_ip,
 )
-from client import ApiError, GlygenApiClient, error_text
+from client import NO_ANSWER, ApiError, GlygenApiClient, error_text
 from copy_button import COPY_CSS, copy_button
 from pending_answer import PendingAnswer
 
@@ -185,6 +185,19 @@ def remember_open_chat(session_id: str | None) -> None:
     st.html(f"<script>try {{ {change}; }} catch (e) {{}}</script>", unsafe_allow_javascript=True)
 
 
+def remember_waiting(session_id: str | None, pending: PendingAnswer | None) -> None:
+    """Single chat: tell the tab which question is waiting, until its answer is on the page."""
+    if pending:
+        start = hidden_messages().get(session_id, 0)
+        if not pending.asked:
+            start += len(pending.before - {None})
+        value = json.dumps(json.dumps({"id": session_id, "from": start}))
+        change = f'sessionStorage.setItem("glyco_waiting_chat", {value})'
+    else:
+        change = 'sessionStorage.removeItem("glyco_waiting_chat")'
+    st.html(f"<script>try {{ {change}; }} catch (e) {{}}</script>", unsafe_allow_javascript=True)
+
+
 LOGIN = "login"
 BROWSER_HISTORY = "browser_history"
 SINGLE_CHAT = "single_chat"
@@ -268,7 +281,18 @@ def show_chat(session_id: str | None, messages: list[dict] | None = None) -> Non
 
 def load_history(client: GlygenApiClient, session_id: str) -> None:
     data = client.get_messages(session_id)
-    st.session_state.messages = data["messages"]
+    messages = data["messages"][hidden_messages().get(session_id, 0):]
+    st.session_state.messages = messages
+    unanswered = data.get("pending")
+    if unanswered and session_id not in pending_answers():
+        # Asked before the page was refreshed: wait for it as if it had been asked here.
+        pending_answers()[session_id] = PendingAnswer(
+            client,
+            session_id,
+            unanswered["question"],
+            before=frozenset(m.get("id") for m in messages),
+            asked=True,
+        )
 
 
 def open_session(client: GlygenApiClient, session_id: str) -> None:
@@ -288,13 +312,45 @@ def open_session(client: GlygenApiClient, session_id: str) -> None:
             st.session_state.scroll_to = "answer"
 
 
+def hidden_messages() -> dict[str, int]:
+    """Single chat: number of messages before the question shown after a refresh, by chat."""
+    return st.session_state.setdefault("hidden_messages", {})
+
+
+def restore_waiting(client: GlygenApiClient, stored: object) -> str | None:
+    """Single chat after a refresh: a question that was still waiting comes back, with its answer
+    but without the messages before it."""
+    if not isinstance(stored, dict) or not re.fullmatch(r"[\w-]+", str(stored.get("id"))):
+        return None
+    session_id, start = stored["id"], stored.get("from")
+    try:
+        data = client.get_messages(session_id)
+    except Exception as exc:
+        if not (isinstance(exc, ApiError) and exc.status == 404):
+            st.session_state.chat_error = error_text(exc)
+        return None
+    messages, pending = data["messages"], data.get("pending")
+    last = max((n for n, m in enumerate(messages) if m["role"] == "user"), default=-1)
+    if pending and (not messages or messages[-1]["role"] != "user"):
+        last = len(messages)  # not saved yet
+    elif not pending and last < (start if isinstance(start, int) else 0):
+        return None  # it never arrived
+    hidden_messages()[session_id] = max(last, 0)
+    open_session(client, session_id)
+    shown = st.session_state.get("messages")
+    if shown and shown[-1]["role"] == "user" and session_id not in pending_answers():
+        question_failed(shown[-1]["content"], ApiError(0, NO_ANSWER))
+    return st.session_state.get("session_id")
+
+
 def resolve_session_id(client: GlygenApiClient, mode: str) -> str | None:
     """The open chat. After a page load: the chat this tab had open, otherwise the top one in
     the list, which is the chat last written in or a newer empty one. Never creates a chat."""
     if st.session_state.get("session_id"):
         return st.session_state.session_id
     if mode == SINGLE_CHAT:
-        return None  # one conversation per page load; it starts with the first question
+        # One conversation per page load; it starts with the first question.
+        return restore_waiting(client, st.session_state.pop("waiting_chat", None))
     if st.session_state.get("chat_error"):
         return None  # show why no chat is open before opening another
 
@@ -486,7 +542,9 @@ def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnsw
 
 
 def wait_for_answer(pending: PendingAnswer) -> None:
-    writing = st.container(key="writing")  # like the status below it not printed, see above
+    # Not printed, like the status below it, see above. The empty place takes away the text of
+    # another chat, which would otherwise stay on the page until this one has its own.
+    writing = st.container(key="writing").empty()
     place, text, status = None, "", ""
     with st.container(key="status"):
         # Its text is next to it: a spinner whose own text changes disappears for a moment.
@@ -525,6 +583,7 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
 
     if session_id and "messages" not in st.session_state:
         open_session(client, session_id)
+        pending = pending or show_pending(client, session_id)
 
     # The box stays at the bottom of the page; asked for first, so that the welcome text is
     # gone while the first question is answered.
@@ -551,7 +610,9 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
     if question:
         ask_question(client, question)
 
-    if mode != SINGLE_CHAT:
+    if mode == SINGLE_CHAT:
+        remember_waiting(session_id, pending)
+    else:
         remember_open_chat(st.session_state.get("session_id"))
     if target := st.session_state.pop("scroll_to", None):
         scroll_chat(target)

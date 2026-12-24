@@ -1,9 +1,11 @@
 // The browser keeps only two values, the same ones as the Streamlit app: the signed-in
 // username (login mode, until Log out) and a random id for this browser. Each tab also remembers
-// the id of its open chat, for a page refresh; it is gone when the tab closes.
+// the id of its open chat, for a page refresh; it is gone when the tab closes. Single chat and the
+// widget remember a chat only while its question is waiting for an answer.
 const USERNAME = "glyco_username";
 const BROWSER_ID = "glyco_browser_id";
 const OPEN_CHAT = "glyco_open_chat";
+const WAITING = "glyco_waiting_chat";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let temporaryId = null; // used for this page when the browser blocks storage
@@ -54,6 +56,25 @@ export function storeOpenChatId(id) {
     else sessionStorage.removeItem(OPEN_CHAT);
   } catch {
     // Storage blocked: a refresh opens the latest chat.
+  }
+}
+
+/** { id, from }: the chat with a question that is waiting, and how many messages were before it. */
+export function waitingChat() {
+  try {
+    const { id, from } = JSON.parse(sessionStorage.getItem(WAITING)) ?? {};
+    return typeof id === "string" && /^[\w-]+$/.test(id) ? { id, from: Number(from) || 0 } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function storeWaitingChat(chat) {
+  try {
+    if (chat) sessionStorage.setItem(WAITING, JSON.stringify(chat));
+    else sessionStorage.removeItem(WAITING);
+  } catch {
+    // Storage blocked: a refresh starts an empty chat.
   }
 }
 
