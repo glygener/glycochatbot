@@ -1,6 +1,6 @@
 # React frontend and chat widget
 
-A GlyGen-themed interface in `apps/frontend_react`, next to the Streamlit one. It uses the same
+A GlyGen-themed interface in `apps/frontend_react`, to use instead of the Streamlit one. It uses the same
 backend, database, chats and `.env`; both interfaces have the same chat functions. Built with React,
 React-Bootstrap, MUI icons and axios, like [glygen-frontend](https://github.com/glygener/glygen-frontend),
 whose colours and folder structure it follows. The pages have a title and GlyGen's logo
@@ -15,7 +15,9 @@ ingested book).
 docker compose -f docker-compose.react.app.yml up --build -d react
 ```
 
-Open http://localhost:9981. Leave out `react` to start Streamlit (http://localhost:9980) as well.
+Open http://localhost:9980. Streamlit uses the same port, so only one of them runs at a time: always
+name `react` in the command, and stop Streamlit first if it is running
+([README](../README.md#switch-between-streamlit-and-react)).
 `docker-compose.react.app.yml` includes `docker-compose.app.yml`, so both files manage the same
 containers and data, and either can be used at any time.
 
@@ -25,8 +27,8 @@ To update a server, or to start it the first time with a database backup before 
 scripts/update_server.sh --react
 ```
 
-Later, `scripts/update_server.sh` alone is enough: it updates the interfaces that are running. Add
-`--streamlit` to start Streamlit as well.
+Later, `scripts/update_server.sh` alone is enough: it updates the interface that is running.
+`--react` and `--streamlit` switch between the two.
 
 To stop: `docker compose -f docker-compose.react.app.yml down`. This keeps users and
 chats; never add `-v` on a server with real users.
@@ -66,7 +68,7 @@ and start React as usual:
 docker compose -f docker-compose.react.app.yml up --build -d react
 ```
 
-http://localhost:9981 is then a sample page with the widget. It uses the same containers as the other
+http://localhost:9980 is then a sample page with the widget. It uses the same containers as the other
 modes. Internally the backend works in `single_chat` mode, and chats are stored as such.
 
 The mode is for the whole server: while it is on, nobody can sign in there, and the sample page takes
@@ -129,7 +131,7 @@ Then add the address of the chatbot server to `src/envVariables.js`, and `REACT_
 its Dockerfile next to the other addresses:
 
 ```js
-export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9981/api/v1";
+export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9980/api/v1";
 ```
 
 and install the two packages that glygen-frontend does not have:
@@ -170,7 +172,7 @@ Optional, in `.env` or the shell:
 
 | Variable | Default | |
 |---|---|---|
-| `REACT_PORT` | `9981` | Port of the React frontend |
+| `REACT_PORT` | `9980` | Port of the React frontend; the default is also Streamlit's port |
 | `WIDGET_ALLOWED_SITES` | `https://glygen.org https://*.glygen.org http://localhost:*` | Sites that may show the widget, separated by spaces |
 
 The web server (nginx) in the container passes `/api/` on to the backend; nothing else of the backend

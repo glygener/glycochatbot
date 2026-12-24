@@ -6,11 +6,12 @@
 #   scripts/update_server.sh --check     only say whether the database needs an update
 #                                        (uses the image that is already built)
 #
-# Updates the interfaces that are running now (Streamlit, React). Add --streamlit or --react to
-# start that one too. With nothing running and none named: Streamlit. The chat widget is part of
-# React: --react with CHAT_ACCESS_MODE=widget in .env.
+#   scripts/update_server.sh --react     use the React interface
+#   scripts/update_server.sh --streamlit use the Streamlit interface
 #
-#   scripts/update_server.sh --react     for example, the first start with React
+# Without --react or --streamlit, updates the interface that is running now (none: Streamlit).
+# Both use the same port, so naming one stops the other. The chat widget is part of React:
+# --react with CHAT_ACCESS_MODE=widget in .env.
 #
 # The app is stopped only while the schema is updated. If the update fails, the database is
 # unchanged and the previous version is started again. Chats and .env are never deleted.
@@ -20,40 +21,47 @@ cd "$(dirname "$0")/.."
 
 PULL=1
 CHECK=0
-SELECTED=""
+UI=""
 for arg in "$@"; do
   case "$arg" in
     --no-pull) PULL=0 ;;
     --check) CHECK=1 ;;
-    --streamlit) SELECTED="$SELECTED streamlit" ;;
-    --react) SELECTED="$SELECTED react" ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    --streamlit|--react)
+      [ -z "$UI" ] || [ "$UI" = "${arg#--}" ] || { echo "Choose --streamlit or --react, not both." >&2; exit 2; }
+      UI="${arg#--}" ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (see --help)" >&2; exit 2 ;;
   esac
 done
 
 [ -f .env ] || { echo "No .env file here; copy .env.example to .env first." >&2; exit 1; }
 
-# The interfaces to update: the running ones and the ones named above.
-SELECTED="$SELECTED $(docker ps --filter label=com.docker.compose.project=glygen \
-  --format '{{.Label "com.docker.compose.service"}}' | tr '\n' ' ')"
-selected() { case " $SELECTED " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
-selected react || selected streamlit || SELECTED="streamlit"
-
-FILE="docker-compose.app.yml"
-SERVICES="backend"
-BUILD="migrate backend"
-if selected streamlit; then
-  SERVICES="$SERVICES streamlit"
-  BUILD="$BUILD streamlit"
+# The interface to use: the one named above, otherwise the running one.
+container() {  # id of a service's running container, if any
+  docker ps -q --filter label=com.docker.compose.project=glygen \
+    --filter "label=com.docker.compose.service=$1"
+}
+if [ -z "$UI" ]; then
+  UI="streamlit"
+  if [ -n "$(container react)" ]; then
+    if [ "$CHECK" = 0 ] && [ -n "$(container streamlit)" ]; then
+      echo "Streamlit and React are both running; add --streamlit or --react to keep one." >&2
+      exit 2
+    fi
+    UI="react"
+  fi
 fi
-if selected react; then
+if [ "$UI" = react ]; then
   FILE="docker-compose.react.app.yml"
-  SERVICES="$SERVICES react"
-  BUILD="$BUILD react"
+  OTHER=$(container streamlit)
+else
+  FILE="docker-compose.app.yml"
+  OTHER=$(container react)
 fi
+SERVICES="backend $UI"
+BUILD="migrate backend $UI"
 
-# $SERVICES and $BUILD are lists of names, so they are used without quotes below.
+# $SERVICES, $BUILD and $running are lists, so they are used without quotes below.
 compose() { docker compose -f "$FILE" "$@"; }
 echo "Services: $SERVICES"
 
@@ -79,12 +87,13 @@ esac
 
 if [ "$status" = 3 ]; then
   echo "== Stop the app so nobody writes during the update"
-  running=$(compose ps -q $SERVICES)
+  running="$(compose ps -q $SERVICES) $OTHER"
   compose stop $SERVICES
+  [ -z "$OTHER" ] || docker stop "$OTHER" >/dev/null
   restart_old() {
     echo "The update failed. The database is as it was; starting the previous version again." >&2
     # Containers that were only stopped still hold the previous version.
-    [ -z "$running" ] || docker start $running >/dev/null
+    [ -z "${running// /}" ] || docker start $running >/dev/null
   }
   trap restart_old ERR
 
@@ -102,5 +111,6 @@ if [ "$status" = 3 ]; then
 fi
 
 echo "== Start the app"
+[ -z "$OTHER" ] || docker stop "$OTHER" >/dev/null  # frees the port
 compose up -d --wait $SERVICES
 echo "Done. Now running: $(git log --oneline -1 2>/dev/null || echo 'unknown version')"

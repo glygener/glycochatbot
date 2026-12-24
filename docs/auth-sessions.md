@@ -146,8 +146,7 @@ scripts/update_server.sh            # pull, build, back up, update the schema if
 scripts/update_server.sh --check    # only report whether the schema needs an update
 ```
 
-It updates the interfaces that are running (Streamlit, React). To start one that is not running, add
-`--react` or `--streamlit`.
+It updates the interface that is running. To switch to the other one, add `--react` or `--streamlit`.
 
 The backup goes to `backups/` (it contains users' chats: keep it private). If the update fails, the
 database is unchanged and the previous version starts again. A plain

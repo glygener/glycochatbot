@@ -1,10 +1,11 @@
-# The chatbot with the React (GlyGen-themed) frontend, next to the Streamlit one.
+# The chatbot with the React (GlyGen-themed) frontend instead of the Streamlit one.
 # docker-compose.app.yml is included as it is: same project, database, chats and .env.
 # Needs Docker Compose 2.24 or newer. See docs/react-frontend.md.
 #
 #   docker compose -f docker-compose.react.app.yml up --build -d react
-#       React frontend on http://localhost:9981, in the mode set by CHAT_ACCESS_MODE in .env.
-#       Leave out "react" to start Streamlit (http://localhost:9980) too.
+#       React frontend on http://localhost:9980, in the mode set by CHAT_ACCESS_MODE in .env.
+#       Always name "react": it uses the same port as Streamlit, so only one of them can run.
+#       To switch from Streamlit, first: docker compose -f docker-compose.app.yml stop streamlit
 #
 # With CHAT_ACCESS_MODE=widget in .env the home page is a sample page with the chat widget. This
 # mode is for React only; Streamlit then works as in single_chat mode.
@@ -23,7 +24,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${REACT_PORT:-9981}:80"
+      - "${REACT_PORT:-9980}:80"
     environment:
       API_URL: http://backend:8000
       WIDGET_ALLOWED_SITES: ${WIDGET_ALLOWED_SITES:-https://glygen.org https://*.glygen.org http://localhost:*}

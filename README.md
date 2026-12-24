@@ -55,11 +55,11 @@ GlyGen AI Chatbot answers glycobiology questions using only passages retrieved f
 
 ### Choose the interface
 
-Both interfaces use the same backend, database, users, chats and `.env`. You can run either one, or both at the same time.
+Both interfaces use the same backend, database, users, chats and `.env`. They also use the same port, so one of them runs at a time; you can [switch](#switch-between-streamlit-and-react) whenever you like.
 
 | | Streamlit | React |
 |---|---|---|
-| Address | http://localhost:9980 | http://localhost:9981 |
+| Address | http://localhost:9980 | http://localhost:9980 |
 | Compose file | `docker-compose.app.yml` | `docker-compose.react.app.yml` |
 | Look | Streamlit | GlyGen theme |
 | `login`, `browser_history` and `single_chat` modes (`CHAT_ACCESS_MODE`) | Yes | Yes |
@@ -91,7 +91,7 @@ docker compose -f docker-compose.ingest.yml up --build
 # Streamlit: http://localhost:9980
 docker compose -f docker-compose.app.yml up --build
 
-# or React: http://localhost:9981
+# or React: http://localhost:9980
 docker compose -f docker-compose.react.app.yml up --build react
 ```
 
@@ -503,20 +503,39 @@ docker compose -f docker-compose.app.yml up --build
 
 # React
 docker compose -f docker-compose.react.app.yml up --build react
-
-# Both
-docker compose -f docker-compose.react.app.yml up --build
 ```
+
+Always name `react` in the second command; without it, Docker also starts Streamlit, which needs the same port.
 
 | URL | Service |
 |-----|---------|
-| http://localhost:9980 | Streamlit UI, if started |
-| http://localhost:9981 | React UI, if started |
+| http://localhost:9980 | The chatbot: Streamlit or React |
 | http://localhost:8000 | FastAPI backend |
 | http://localhost:8000/docs | Interactive API docs |
 | http://localhost:8001 | ChromaDB (debug) |
 
-Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. The React file includes the Streamlit one, so both manage the same containers and data. You can switch at any time; an interface that is already running keeps running until you stop it, for example with `docker compose -f docker-compose.app.yml stop streamlit`.
+Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. The React file includes the Streamlit one, so both manage the same containers and data.
+
+#### Switch between Streamlit and React
+
+Users and chats stay as they are. The script stops one interface and starts the other:
+
+```bash
+scripts/update_server.sh --no-pull --react      # from Streamlit to React
+scripts/update_server.sh --no-pull --streamlit  # from React to Streamlit
+```
+
+With Docker commands, stop the running one first; otherwise the start fails with `port is already allocated`:
+
+```bash
+# From Streamlit to React
+docker compose -f docker-compose.app.yml stop streamlit
+docker compose -f docker-compose.react.app.yml up --build -d react
+
+# From React to Streamlit
+docker compose -f docker-compose.react.app.yml stop react
+docker compose -f docker-compose.app.yml up --build -d
+```
 
 For the chat widget, see [`docs/react-frontend.md`](docs/react-frontend.md#chat-widget).
 
@@ -562,10 +581,10 @@ scripts/update_server.sh
 | `scripts/update_server.sh` | Gets the latest code (`git pull`), then builds, updates the database and starts the app |
 | `scripts/update_server.sh --no-pull` | The same, with the code already in the folder |
 | `scripts/update_server.sh --check` | Only reports whether the database needs an update; run it after the images have been built |
-| `scripts/update_server.sh --react` | Also starts the React interface (http://localhost:9981). `--streamlit` does this for Streamlit |
+| `scripts/update_server.sh --react` | The same with the React interface; stops Streamlit if it is running. `--streamlit` does the opposite |
 | `scripts/update_server.sh --help` | Shows the options |
 
-Without `--react` or `--streamlit`, the script updates the interfaces that are running, whichever they are; if none is running, it starts Streamlit. So the option is only needed the first time, or after `down`. Options can be combined.
+Without `--react` or `--streamlit`, the script updates the interface that is running; if none is running, it starts Streamlit. So the option is only needed the first time, after `down`, or to switch. It can be combined with `--no-pull`.
 
 What it does, in order:
 
@@ -771,7 +790,7 @@ glycochatbot/
 | `OPENAI_API_KEY` | Yes for `LLM_OPTION=openai` | Backend | OpenAI — [create key](https://platform.openai.com/api-keys) |
 | `LLM_OPTION` | No (default `free`) | Backend | Key in `config/llms.json`: `free` or `openai` |
 | `GLYGEN_API_URL` | Streamlit | Streamlit UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
-| `REACT_PORT` | No (default `9981`) | React UI | Port of the React UI in Docker. More settings, also for the widget: [`docs/react-frontend.md`](docs/react-frontend.md) |
+| `REACT_PORT` | No (default `9980`, as Streamlit) | React UI | Port of the React UI in Docker. More settings, also for the widget: [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `CHROMA_HOST` / `CHROMA_PORT` | Docker | Ingest, Backend | Set by compose; omit for local embedded Chroma |
 | `CORPUS_PATH` | No | Ingestion | Folder of PDFs, or a single PDF, in the project root (default `corpus`). Replaces `CORPUS_FILE`, which is no longer read |
 | `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_PATH`) |
@@ -916,6 +935,7 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 | PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` in the `corpus` folder |
 | Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_API_URL=http://127.0.0.1:8000` |
 | React shows "The chatbot is not available right now" | The backend is not running or still loading: check `docker compose -f docker-compose.app.yml logs backend`. Local: start it on port 8000 first |
+| `port is already allocated` on 9980 | Streamlit and React use the same port: stop the one that is running first ([switch](#switch-between-streamlit-and-react)) |
 | React compose file gives an error about `include` | Update Docker; it needs Docker Compose 2.24 or newer |
 | Chroma empty in Docker app | Run `docker-compose.ingest.yml` before starting the app |
 | First Docker build is slow | Normal — downloads base image + HF models into `hf_cache` |
