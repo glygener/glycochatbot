@@ -392,7 +392,7 @@ def render_welcome() -> None:
             st.button(example, type="tertiary", on_click=refill, args=(example,))
 
 
-@st.dialog("Delete Chat")
+@st.dialog("Delete Chat", on_dismiss="rerun")  # goes on waiting for an answer, see render_chat
 def confirm_delete(client: GlygenApiClient, session_id: str) -> None:
     with st.container(key="delete_chat"):  # this key keeps the dialog visible, see above
         st.write("Do you want to delete this chat?")
@@ -406,6 +406,7 @@ def confirm_delete(client: GlygenApiClient, session_id: str) -> None:
                     if not (isinstance(exc, ApiError) and exc.status == 404):  # already gone
                         st.session_state.chat_error = error_text(exc)
                         st.rerun()
+                pending_answers().pop(session_id, None)
                 if st.session_state.get("session_id") == session_id:
                     show_chat(None)
                 st.rerun()
@@ -416,10 +417,11 @@ def chat_label(preview: str) -> str:
     return re.sub(r"([\\`*_{}\[\]()#+\-.!|~:$<>])", r"\\\1", " ".join(preview.split()))
 
 
-def render_sidebar(client: GlygenApiClient, mode: str) -> None:
-    """Login mode: user, Log out, chats. browser_history: chats only. single_chat: none."""
+def render_sidebar(client: GlygenApiClient, mode: str) -> bool:
+    """Login mode: user, Log out, chats. browser_history: chats only. single_chat: none.
+    True if it opened the dialog that deletes a chat."""
     if mode == SINGLE_CHAT:
-        return
+        return False
     user = st.session_state.user
     to_delete = None
     with st.sidebar:
@@ -471,6 +473,7 @@ def render_sidebar(client: GlygenApiClient, mode: str) -> None:
                         to_delete = session_id
     if to_delete:
         confirm_delete(client, to_delete)
+    return to_delete is not None
 
 
 def pending_answers() -> dict[str, PendingAnswer]:
@@ -541,7 +544,7 @@ def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnsw
     return None if finished else pending
 
 
-def wait_for_answer(pending: PendingAnswer) -> None:
+def wait_for_answer(pending: PendingAnswer, dialog: bool = False) -> None:
     # Not printed, like the status below it, see above. The empty place takes away the text of
     # another chat, which would otherwise stay on the page until this one has its own.
     writing = st.container(key="writing").empty()
@@ -549,6 +552,13 @@ def wait_for_answer(pending: PendingAnswer) -> None:
     with st.container(key="status"):
         # Its text is next to it: a spinner whose own text changes disappears for a moment.
         label = st.empty()
+        if dialog:
+            # A dialog's buttons only work once the page's run has ended. Closing it starts a
+            # new run, which goes on waiting.
+            label.markdown(pending.status)
+            if pending.text:
+                writing.chat_message("assistant").markdown(pending.text)
+            return
         with st.spinner(""):
             while not pending.done.wait(0.2 if status else 0):
                 # Using the session state lets Streamlit stop this run when something is clicked.
@@ -579,7 +589,7 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
 
     session_id = resolve_session_id(client, mode)  # first, so the sidebar can mark it
     pending = show_pending(client, session_id)
-    render_sidebar(client, mode)
+    dialog = render_sidebar(client, mode)
 
     if session_id and "messages" not in st.session_state:
         open_session(client, session_id)
@@ -617,7 +627,7 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
     if target := st.session_state.pop("scroll_to", None):
         scroll_chat(target)
     if pending:
-        wait_for_answer(pending)  # last: everything else on the page is ready to use
+        wait_for_answer(pending, dialog)  # last: everything else on the page is ready to use
 
 
 def main() -> None:

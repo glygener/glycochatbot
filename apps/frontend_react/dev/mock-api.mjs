@@ -146,8 +146,8 @@ async function handle(method, path, body, token, onProgress) {
     }
     chat.pending = null;
     add("assistant", ANSWER);
-    chats.splice(chats.indexOf(chat), 1);
-    chats.unshift(chat);
+    const place = chats.indexOf(chat);
+    if (place > 0) chats.unshift(...chats.splice(place, 1)); // -1: deleted meanwhile
     return { session_id: chat.id, question: body.question, answer: ANSWER, confidence: "high", in_scope: true, sources: [] };
   }
   throw new Refused(404, "Not Found");

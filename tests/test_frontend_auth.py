@@ -743,3 +743,36 @@ def test_single_chat_refresh_shows_only_a_waiting_question(browser, monkeypatch,
     assert errors(at) == ([client_module.NO_ANSWER] if case == "lost" else [])
     assert not at.chat_input[0].disabled
     assert 'removeItem("glyco_waiting_chat")' in scripts()  # the next refresh starts an empty chat
+
+
+@pytest.mark.parametrize("choice", ["Delete", "Cancel"])
+def test_delete_dialog_works_while_a_question_is_answered(chats, monkeypatch, choice):
+    answer_now = threading.Event()
+
+    def chat(self, sid, question):
+        chats["saved"][sid].append({"role": "user", "content": question})
+        assert answer_now.wait(10)
+        return {"answer": "Late answer"}
+
+    class Interrupted(threading.Event):
+        def wait(self, timeout=None):
+            waits.append(1)
+            streamlit.stop()
+
+    waits = []
+    monkeypatch.setattr(client_module.GlygenApiClient, "chat", chat)
+    monkeypatch.setattr(pending_answer, "threading", SimpleNamespace(Event=Interrupted, Thread=threading.Thread))
+    at = run_app()
+    at.chat_input[0].set_value("Slow one?").run()
+    waits.clear()
+    button(at, key="del_new").click().run()
+    assert not waits  # the page does not wait, which would block the dialog's buttons
+    assert any(m.value == "Thinking..." for m in at.markdown) and at.chat_input[0].disabled
+    button(at, label=choice).click().run()
+    assert not at.exception
+    if choice == "Delete":
+        assert "new" not in at.session_state["pending_answers"] and not waits
+        assert at.session_state["session_id"] == "old" and not at.chat_input[0].disabled
+    else:
+        assert waits and at.chat_message[-1].markdown[0].value == "Slow one?"
+    answer_now.set()
