@@ -1,6 +1,7 @@
 import logging
 import os
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 from langchain_core.documents import Document
@@ -14,11 +15,13 @@ from rag.gate import RetrievalGate
 from rag.generator import AnswerGenerator, requested_count
 from rag.hyphens import HyphenRestorer
 from rag.overlap import keep_rest, trim_overlaps
+from rag.partial_answer import close_emphasis, readable
 from rag.processor import QueryProcessor
 from rag.reranker import BGEReranker
 from rag.retriever import VectorRetriever
 from rag.schemas import RAGResponse, SourceCitation
 from rag.source_meta import build_citations, inline_source_ids, link_inline_citations, number_sources
+from rag.stage_timer import StageTimer
 
 logger = logging.getLogger(__name__)
 
@@ -85,13 +88,21 @@ class RAGPipeline:
         history: str = "",
         question: str | None = None,
         condense: bool = False,
+        on_progress: Callable[[str, str], None] | None = None,
     ) -> RAGResponse:
         """Answer ``question`` (default: ``user_query``).
 
         ``user_query`` drives retrieval (it may carry the previous question for
         follow-ups); ``history`` is the recent conversation, shown to the model only to
         resolve references such as "it" or "that".
+
+        ``on_progress`` gets ("stage", "searching"), then ("stage", "preparing"), then
+        ("text", answer so far) again and again while the answer is written, with the same
+        references to chapters as the finished one.
         """
+        timer = StageTimer()
+        if on_progress:
+            on_progress("stage", "searching")
         # Hyphens lost in copy and paste ("Nglycan") are put back for the search, the
         # planner and the model; the saved chat keeps what the user typed.
         user_query = self.hyphens.restore(user_query)
@@ -103,6 +114,7 @@ class RAGPipeline:
             logger.info("follow-up rewritten: %r -> %r", question or query, standalone)
             query = self.query_processor.process(standalone)
             routing_text = standalone
+            timer.done("follow_up")
         # Route on the user's own question first; fall back to the enriched query so that
         # follow-ups ("tell me more about it") inherit the earlier question's chapter.
         routed = self.catalog.match_query(routing_text) if routing_text else []
@@ -111,6 +123,7 @@ class RAGPipeline:
         with self._cpu_slots:
             candidates = self.retriever.retrieve(query, routed_chapters=routed)
             ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
+        timer.done("search")
         logger.info(
             "query=%r routed=%s ranked=%s",
             query[:120],
@@ -119,6 +132,7 @@ class RAGPipeline:
         )
 
         if not self.gate.passes(ranked, scores_are_calibrated=self.reranker.gate_applies):
+            logger.info("refused after %s", timer)
             return RAGResponse(
                 answer=NOT_FOUND_ANSWER,
                 confidence="insufficient",
@@ -128,6 +142,7 @@ class RAGPipeline:
                     "Retrieval scores were below the confidence threshold or "
                     "no relevant chunks were found."
                 ),
+                step_seconds=timer.seconds(),
             )
 
         docs = [doc for doc, _ in ranked]
@@ -138,6 +153,7 @@ class RAGPipeline:
             # Planned only after the refusal check, so refused questions make no LLM call.
             plan_text = routing_text if condense and routing_text else (question or query)
             sub_queries = self.generator.plan_queries(plan_text)
+            timer.done("planning")
             items = requested_count(plan_text)
             if items:
                 # One search per expected item: each adds its best new chunk, so every
@@ -154,13 +170,31 @@ class RAGPipeline:
                     sub_queries, routed, docs, score_of, question=query
                 )
             docs = docs + extra
+            timer.done("more_search")
         # Text shared by two chunks (chunk overlap, repeated passages) is shown once.
         docs, origin = trim_overlaps(docs)
         score_of = {id(doc): score_of.get(id(origin[id(doc)]), float("-inf")) for doc in docs}
         # Main results come first, so the follow-up ones start after the last of them.
         follow_up_from = sum(id(origin[id(doc)]) in main for doc in docs)
         context = build_context(docs, self.catalog, follow_up_from, sub_queries)
-        response = self.generator.generate(question or query, context, history)
+
+        writing = False
+
+        def show(written: str) -> None:
+            nonlocal writing
+            if not writing:
+                writing = True
+                timer.done("first_words")
+            text = close_emphasis(link_inline_citations(readable(written), docs, self.catalog))
+            on_progress("text", text)
+
+        streaming = {}
+        if on_progress:
+            on_progress("stage", "preparing")
+            streaming = {"on_text": show}
+        response = self.generator.generate(question or query, context, history, **streaming)
+        timer.done("writing" if writing else "answer")
+        logger.info("answered after %s", timer)
         response = self._validate(self._with_inline_sources(response), len(docs))
         scores = [score_of.get(id(doc), float("-inf")) for doc in docs]
         sources = build_citations(
@@ -174,7 +208,9 @@ class RAGPipeline:
         names = number_sources(response.answer, docs, sources, self.catalog)
         sources = [s.model_copy(update={"label": names.get(s.book_name or "")}) for s in sources]
         answer = link_inline_citations(response.answer, docs, self.catalog, names)
-        return response.model_copy(update={"sources": sources, "answer": answer})
+        return response.model_copy(
+            update={"sources": sources, "answer": answer, "step_seconds": timer.seconds()}
+        )
 
     def _sub_query_chunks(
         self,

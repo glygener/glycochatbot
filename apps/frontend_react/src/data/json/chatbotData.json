@@ -9,6 +9,12 @@
       "What do siglecs bind?"
     ]
   },
+  "status": {
+    "thinking": "Thinking...",
+    "searching": "Searching the book...",
+    "preparing": "Preparing the answer...",
+    "writing": "Writing the answer..."
+  },
   "blocked": {
     "browser": "This browser is blocked",
     "username": "Your username is not enabled",

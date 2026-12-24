@@ -6,14 +6,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from api.answer_stream import BUSY, FAILED
+from api.auth import auth_secret
+from api.log_file import FORMAT, start_log_file
 from api.routes import auth, chat, health, sessions, status
 from llm.pool import LLMBusy
 from session.db import PoolTimeout, get_pool, init_db
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
+logging.basicConfig(level=logging.INFO, format=FORMAT)
+start_log_file()
 logger = logging.getLogger("api")
 
 app = FastAPI(
@@ -37,6 +38,7 @@ async def startup() -> None:
     # chat list) from queueing behind slow answers. CPU-heavy search is capped separately
     # (RAG_CPU_SLOTS) and database connections by DATABASE_POOL_SIZE.
     anyio.to_thread.current_default_thread_limiter().total_tokens = _api_threads()
+    auth_secret()  # does not start with a missing or public one
     await anyio.to_thread.run_sync(init_db)
     logger.info(
         "request threads=%d, database pool size=%d",
@@ -56,16 +58,16 @@ async def pool_timeout(request: Request, exc: Exception) -> JSONResponse:
     logger.warning("%s on %s %s", exc, request.method, request.url.path)
     return JSONResponse(
         status_code=503,
-        content={"detail": "The chatbot is very busy right now. Please try again in a moment."},
+        content={"detail": BUSY},
         headers={"Retry-After": "5"},
     )
 
 
 @app.exception_handler(Exception)
 async def unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
-    # Log the full traceback (visible in `docker logs`) instead of a bare 500.
+    # Log the full traceback (in the server log) instead of a bare 500.
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"detail": "Internal server error."})
+    return JSONResponse(status_code=500, content={"detail": FAILED})
 
 
 @app.get("/")

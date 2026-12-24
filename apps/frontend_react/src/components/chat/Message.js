@@ -26,7 +26,8 @@ function joinLines(text) {
     .join("\n\n");
 }
 
-function Message({ role, content }) {
+/** writing: the answer is not finished yet; no copy button, and not printed. */
+function Message({ role, content, writing = false }) {
   const answer = useRef(null);
   if (role === "user") {
     const question = joinLines(content);
@@ -41,7 +42,7 @@ function Message({ role, content }) {
     );
   }
   return (
-    <div className="gg-message-row" data-role="assistant">
+    <div className={"gg-message-row" + (writing ? " gg-writing" : "")} data-role="assistant">
       <div className="gg-message gg-answer" ref={answer}>
         <Markdown remarkPlugins={PLUGINS} components={COMPONENTS}>
           {content}

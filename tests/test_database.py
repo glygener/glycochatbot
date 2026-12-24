@@ -1,7 +1,7 @@
 """Schema updates and chat ownership on a real Postgres.
 
 Skipped unless TEST_DATABASE_URL names an EMPTY test database: these tests delete everything
-in it. Example: postgresql://glyco:glyco@127.0.0.1:5439/test
+in it. Example: postgresql://test:test@127.0.0.1:5439/test
 """
 
 import os
@@ -167,10 +167,15 @@ def test_last_written_chat_is_first(empty):
     assert saved.token_count == count_tokens("What are N-glycans?")
     assert store.get_messages(first)[0].token_count == saved.token_count
     answer = store.add_message(first, "assistant", "Sugar chains.", [{"source_id": 1}],
-                               output_tokens=500, total_tokens=5500)
+                               output_tokens=500, total_tokens=5500,
+                               step_seconds={"search": 2.13, "total": 9.5})
     store.set_input_tokens(saved.id, 5000)
     assert answer.token_count == message_tokens("Sugar chains.", '[{"source_id": 1}]')
     asked, answered = store.get_messages(first)[-2:]
     assert (asked.input_tokens, asked.output_tokens, asked.total_tokens) == (5000, None, None)
     assert (answered.input_tokens, answered.output_tokens, answered.total_tokens) == (None, 500, 5500)
     assert answered.token_count == answer.token_count
+    assert sql("SELECT step_seconds, (step_seconds->>'total')::float FROM messages"
+               " WHERE step_seconds IS NOT NULL") == [[{"search": 2.13, "total": 9.5}, 9.5]]
+    store.add_message(first, "assistant", "No answer.", output_tokens=0, total_tokens=0, failed=True)
+    assert [m.failed for m in store.get_messages(first)][-2:] == [False, True]

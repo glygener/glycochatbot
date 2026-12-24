@@ -11,6 +11,7 @@ __pycache__
 
 # Secrets and local data
 backups/
+log/
 .env
 data/chroma
 data/chat.db

@@ -221,11 +221,23 @@ def _004_model_usage(cursor) -> None:
         last = str(rows[-1][0])
 
 
+def _005_step_seconds(cursor) -> None:
+    """How long each step of an answer took. Empty for older messages."""
+    cursor.execute("ALTER TABLE messages ADD COLUMN step_seconds JSONB")
+
+
+def _006_failed_answers(cursor) -> None:
+    """Marks a message that says there is no answer. Such messages were not saved before."""
+    cursor.execute("ALTER TABLE messages ADD COLUMN failed BOOLEAN NOT NULL DEFAULT FALSE")
+
+
 MIGRATIONS: list[tuple[int, str, Callable]] = [
     (1, "base tables", _001_base_tables),
     (2, "browsers own their chats; browser_users table", _002_browsers_own_chats),
     (3, "message token counts; drop unused columns", _003_message_token_counts),
     (4, "input, output and total tokens of the model", _004_model_usage),
+    (5, "seconds per step of an answer", _005_step_seconds),
+    (6, "failed answers", _006_failed_answers),
 ]
 LATEST = MIGRATIONS[-1][0]
 

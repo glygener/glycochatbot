@@ -5,6 +5,7 @@ fake, so these tests check the app's decisions: what is stored, when the user is
 automatically, and what logout removes.
 """
 
+import json
 import sys
 import threading
 from pathlib import Path
@@ -535,3 +536,122 @@ def test_api_failures_have_messages_for_visitors(monkeypatch):
         with pytest.raises(ApiError) as caught:
             api.access_mode()
         assert caught.value.message == expected
+
+
+# --- CHAT_STREAMING ---------------------------------------------------------------------------
+
+def test_streamed_answer_is_shown_while_it_is_written(chats, monkeypatch):
+    """The page shows the text so far; the finished answer then comes from the saved chat."""
+    seen, finish = [], threading.Event()
+    monkeypatch.setattr(client_module.GlygenApiClient, "access_mode",
+                        lambda self: {"mode": "browser_history", "streaming": True})
+
+    def chat_stream(self, sid, question, on_event):
+        on_event({"type": "stage", "stage": "searching"})
+        on_event({"type": "text", "text": "Sugar"})
+        assert finish.wait(10)
+        chats["saved"][sid] += [{"role": "user", "content": question},
+                                {"role": "assistant", "content": "Sugar chains."}]
+        return {"answer": "Sugar chains."}
+
+    class OneLook(threading.Event):
+        """The page looks once at the unfinished answer; then a click ends that run."""
+
+        def wait(self, timeout=None):
+            if seen:
+                streamlit.stop()
+            seen.append(True)
+            return threading.Event.wait(self, 0.3)
+
+    monkeypatch.setattr(client_module.GlygenApiClient, "chat_stream", chat_stream)
+    monkeypatch.setattr(pending_answer, "threading",
+                        SimpleNamespace(Event=OneLook, Thread=threading.Thread))
+    at = run_app()
+    at.chat_input[0].set_value("What?").run()
+    assert [m.markdown[0].value for m in at.chat_message][-2:] == ["What?", "Sugar"]
+    assert "Writing the answer..." in [m.value for m in at.markdown]
+    assert any('const target = "writing"' in e.proto.body for e in at.get("html"))
+    assert at.chat_input[0].disabled
+
+    pending = at.session_state["pending_answers"]["new"]
+    finish.set()
+    assert threading.Event.wait(pending.done, 10)
+    at.run()
+    assert [m.markdown[0].value for m in at.chat_message][-2:] == ["What?", "Sugar chains."]
+    assert any('const target = "written"' in e.proto.body for e in at.get("html"))
+    assert not at.chat_input[0].disabled and not at.error
+
+
+def test_client_reads_a_streamed_answer(monkeypatch):
+    lines = [{"type": "text", "text": "Su"}, {"type": "text", "text": "Sugar"}, {"type": "done", "answer": "Sugar."}]
+
+    class Reply:
+        status_code = 200
+        __enter__ = lambda self: self
+        __exit__ = lambda self, *exc: None
+
+        def iter_lines(self, chunk_size):
+            for line in lines:
+                yield json.dumps(line).encode()
+
+    monkeypatch.setattr(client_module, "_http", lambda: SimpleNamespace(request=lambda *a, **k: Reply()))
+    client = client_module.GlygenApiClient()
+    client.set_token("t")
+    texts = []
+    assert client.chat_stream("s", "q", texts.append)["answer"] == "Sugar."
+    assert [event["text"] for event in texts] == ["Su", "Sugar"]
+    for end, status, message in [
+        ([{"type": "error", "status": 503, "detail": "Busy."}], 503, "Busy."),
+        ([{"type": "error", "status": 500, "detail": "Internal"}], 500, client_module.NO_ANSWER),
+        ([], 0, client_module.NOT_REACHED),
+    ]:
+        lines[:] = [{"type": "text", "text": "Su"}, *end]
+        with pytest.raises(ApiError) as info:
+            client.chat_stream("s", "q", texts.append)
+        assert (info.value.status, info.value.message) == (status, message)
+
+
+def test_status_follows_the_stages():
+    go_on = threading.Event()
+
+    def chat_stream(sid, question, on_event):
+        for stage in ("searching", "preparing", "something new"):
+            on_event({"type": "stage", "stage": stage})
+            seen.append(pending_status())
+        on_event({"type": "text", "text": "Sugar"})
+        return {"answer": "Sugar."}
+
+    seen, holder = [], {}
+
+    def pending_status():
+        go_on.wait(5)
+        return holder["pending"].status
+
+    client = SimpleNamespace(chat_stream=chat_stream, chat=lambda *a: {"answer": "Sugar."})
+    holder["pending"] = pending = pending_answer.PendingAnswer(client, "s", "q", streaming=True)
+    go_on.set()
+    assert pending.done.wait(5)
+    assert seen == ["Searching the book...", "Preparing the answer...", "Preparing the answer..."]
+    assert pending.status == "Writing the answer..."
+    normal = pending_answer.PendingAnswer(client, "s", "q")
+    assert normal.done.wait(5) and normal.status == "Thinking..."
+
+
+@pytest.mark.parametrize("saved_by_backend", [True, False])
+def test_failed_question_is_shown_once_and_stays(chats, monkeypatch, saved_by_backend):
+    chats["saved"]["new"].append({"id": "f1", "role": "assistant", "content": "No answer.", "failed": True})
+
+    def chat(self, sid, question):
+        chats["saved"][sid].append({"id": "q2", "role": "user", "content": question})
+        if saved_by_backend:
+            chats["saved"][sid].append({"id": "f2", "role": "assistant", "content": "Busy.", "failed": True})
+        raise ApiError(503, "Busy.")
+
+    monkeypatch.setattr(client_module.GlygenApiClient, "chat", chat)
+    at = run_app()
+    assert errors(at) == ["No answer."]
+    at.chat_input[0].set_value("Why?").run()
+    assert errors(at) == ["No answer.", "Busy."]
+    assert [m.markdown[0].value for m in at.chat_message].count("Why?") == 1
+    assert at.chat_input[0].proto.value == "Why?"
+    assert errors(run_app()) == (["No answer.", "Busy."] if saved_by_backend else ["No answer."])

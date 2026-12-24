@@ -6,7 +6,7 @@ services:
     image: chromadb/chroma:0.6.3
     container_name: glycochatbot-chromadb
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     volumes:
       - chroma_data:/chroma/chroma
     environment:
@@ -23,6 +23,20 @@ services:
       retries: 20
       start_period: 10s
 
+  # Lets the user of the ingestion write to the folder for downloaded models.
+  ingestion-folders:
+    image: glycochatbot-ingestion
+    container_name: glycochatbot-ingestion-folders
+    build:
+      context: .
+      dockerfile: apps/ingestion/Dockerfile
+    user: root
+    network_mode: none
+    volumes:
+      - hf_cache:/app/cache/huggingface
+    command: chown -R ${APP_UID:?run scripts/setup_env.sh once}:${APP_GID:?run scripts/setup_env.sh once} /app/cache
+    restart: "no"
+
   ingestion:
     image: glycochatbot-ingestion
     container_name: glycochatbot-ingestion
@@ -32,9 +46,15 @@ services:
     depends_on:
       chromadb:
         condition: service_healthy
-    env_file:
-      - .env
+      ingestion-folders:
+        condition: service_completed_successfully
+    # Not root; the user APP_UID needs to be able to read the PDFs.
+    user: "${APP_UID:?run scripts/setup_env.sh once}:${APP_GID:?run scripts/setup_env.sh once}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Only what it needs from .env, not the LLM keys or the database login.
     environment:
+      CHROMA_COLLECTION:
       HF_TOKEN: ${HF_TOKEN}
       HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN}
       CHROMA_HOST: chromadb
@@ -46,7 +66,7 @@ services:
     volumes:
       - ./${CORPUS_PATH:-corpus}:/app/data/${CORPUS_PATH:-corpus}:ro
       - ./data/converted:/app/data/converted:ro
-      - hf_cache:/root/.cache/huggingface
+      - hf_cache:/app/cache/huggingface
     command: python -m ingestion.pipeline
     restart: "no"
 

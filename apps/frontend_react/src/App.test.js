@@ -75,6 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function openApp(path = "/") {
@@ -455,4 +456,140 @@ test("buttons and chat names have the same tooltip, also a disabled Print", asyn
   await tip(screen.getByRole("button", { name: "Delete chat: A long chat name" }), "Delete chat");
   await tip(screen.getByRole("button", { name: "Print chat" }).parentElement, "Print this chat or save it as a PDF");
   expect(document.querySelector("#root [title], .gg-app [title]")).toBeNull(); // no second tooltip from the browser
+});
+
+/** The server's streaming setting is on; returns functions that send parts of the answer. */
+function streamAnswers() {
+  server.override["get /auth/mode"] = () => ({ mode: server.mode, streaming: true });
+  let sender;
+  vi.stubGlobal("fetch", async (url, { headers, body }) => {
+    const data = JSON.parse(body);
+    server.calls.push({ key: `post ${url.replace(/.*\/api\/v1/, "")}`, data, token: headers.Authorization });
+    if (headers.Authorization !== `Bearer ${server.validToken}`) {
+      return new Response(JSON.stringify({ detail: "Please reload the page." }), { status: 401 });
+    }
+    server.chats[data.session_id].push({ id: "q", role: "user", content: data.question });
+    return new Response(new ReadableStream({ start: (controller) => (sender = controller) }));
+  });
+  const write = (text) => sender.enqueue(new TextEncoder().encode(text));
+  return {
+    write,
+    ready: () => waitFor(() => expect(sender).toBeTruthy()),
+    stage: (stage) => write(JSON.stringify({ type: "stage", stage }) + "\n"),
+    text: (text) => write(JSON.stringify({ type: "text", text }) + "\n"),
+    done(answer, chat = "s1") {
+      server.chats[chat].push({ id: "a", role: "assistant", content: answer });
+      write(JSON.stringify({ type: "done", answer }) + "\n");
+    },
+    error: (status, detail) => write(JSON.stringify({ type: "error", status, detail }) + "\n"),
+    cut: () => sender.close(),
+  };
+}
+
+test("streaming: the text is shown while it is written, then the finished answer", async () => {
+  server = newServer("browser_history");
+  const answer = streamAnswers();
+  const user = openApp();
+  await user.type(await box(), "Slow{Enter}");
+  await screen.findByText("Thinking...");
+  await answer.ready();
+  answer.stage("searching");
+  await screen.findByText("Searching the book...");
+  answer.stage("preparing");
+  await screen.findByText("Preparing the answer...");
+  answer.stage("something new");
+  await screen.findByText("Thinking...");
+  expect(document.querySelector(".gg-writing")).toBeNull();
+  answer.text("Sugar **chains**");
+  await screen.findByText("chains");
+  screen.getByText("Writing the answer...");
+  expect(document.querySelectorAll(".gg-writing")).toHaveLength(1); // hidden in print
+  // A line can arrive in two parts, and several lines at once.
+  answer.write('{"type": "text", "te');
+  answer.write('xt": "one"}\n{"type": "text", "text": "Sugar chains on"}\n');
+  await screen.findByText("Sugar chains on");
+
+  // Another chat meanwhile, and back.
+  server.chats.s2 = [];
+  await user.click(screen.getAllByRole("button", { name: "New chat" })[0]);
+  await waitFor(() => expect(screen.queryByText("Sugar chains on")).toBeNull());
+  await user.click(await screen.findByRole("button", { name: "Slow" }));
+  await screen.findByText("Sugar chains on");
+
+  answer.done("Sugar chains on proteins.");
+  await screen.findByText("Sugar chains on proteins.");
+  expect(document.querySelector(".gg-writing, .gg-thinking")).toBeNull();
+  expect(screen.getAllByText(/Sugar chains/)).toHaveLength(1);
+  expect(server.count("post /chat")).toBe(0);
+});
+
+test("streaming: errors and a lost connection bring the question back; an expired token is renewed", async () => {
+  server = newServer("single_chat");
+  const answer = streamAnswers();
+  const user = openApp();
+  const input = await box();
+  server.validToken = "t2"; // the page still has t1
+  await user.type(input, "Why?{Enter}");
+  await answer.ready();
+  expect(server.count("post /chat/stream")).toBeLessThanOrEqual(2);
+  answer.text("Half an ans");
+  await screen.findByText("Half an ans");
+  answer.error(503, "The chatbot is very busy right now.");
+  await screen.findByText("The chatbot is very busy right now.");
+  expect(screen.queryByText("Half an ans")).toBeNull();
+  expect(input.value).toBe("Why?");
+
+  await user.type(input, "{Enter}");
+  await waitFor(() => expect(screen.queryByText(/very busy/)).toBeNull());
+  await waitFor(() => expect(server.chats.s1).toHaveLength(2));
+  answer.text("Again");
+  await screen.findByText("Again");
+  answer.cut();
+  await screen.findByText(/could not be reached/);
+  expect(input.value).toBe("Why?");
+});
+
+test("without the streaming setting, answers come from /chat as before", async () => {
+  server = newServer("single_chat");
+  vi.stubGlobal("fetch", () => {
+    throw new Error("not to be used");
+  });
+  const user = openApp();
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  expect(server.count("post /chat")).toBe(1);
+});
+
+test("a failed question keeps its message in the chat, also after a refresh", async () => {
+  server = newServer("browser_history");
+  server.override["post /chat"] = ({ data }) => {
+    const items = server.chats[data.session_id];
+    items.push({ id: `${items.length}`, role: "user", content: data.question });
+    items.push({ id: `${items.length}`, role: "assistant", content: "There is no answer.", failed: true });
+    fail(500, "Internal server error.");
+  };
+  const user = openApp();
+  const input = await box();
+  await user.type(input, "Why?{Enter}");
+  await screen.findByText("There is no answer.");
+  expect(document.querySelectorAll(".gg-messages .alert")).toHaveLength(1); // not shown twice
+  expect(document.querySelectorAll('[data-role="user"]')).toHaveLength(1);
+  expect(input.value).toBe("Why?"); // ready to send again
+
+  // Not saved this time: the message of the last failure is not taken for the new one.
+  server.override["post /chat"] = () => fail(503, "The chatbot is very busy right now.");
+  await user.type(input, "{Enter}");
+  await screen.findByText("The chatbot is very busy right now.");
+  expect(document.querySelectorAll('[data-role="user"]')).toHaveLength(2);
+
+  // Answered: the earlier failure stays where it was.
+  delete server.override["post /chat"];
+  await user.type(input, "{Enter}");
+  await screen.findByText("to Why?", { exact: false });
+  screen.getByText("There is no answer.");
+  expect(screen.queryByText(/very busy/)).toBeNull();
+
+  cleanup();
+  openApp();
+  await screen.findByText("There is no answer.");
 });

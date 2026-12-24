@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 
 from api import access
+from api.answer_stream import streaming_on
 from api.auth import check_access, create_access_token, get_current_owner
 from api.schemas import (
     AccessModeResponse,
@@ -41,12 +42,14 @@ def _auth_response(user: UserRecord | None, browser_id: str | None = None) -> Au
 
 @router.get("/mode", response_model=AccessModeResponse)
 def mode() -> AccessModeResponse:
-    """How this deployment lets users in (CHAT_ACCESS_MODE); read by the UI on start-up."""
+    """How this deployment lets users in (CHAT_ACCESS_MODE) and whether answers are shown while
+    they are written (CHAT_STREAMING); read by the UI on start-up."""
     current = access.access_mode()
     return AccessModeResponse(
         mode=current,
         show_history=access.shows_history(current),
         widget=access.shows_widget(),
+        streaming=streaming_on(),
     )
 
 

@@ -27,6 +27,7 @@ class AccessModeResponse(BaseModel):
     mode: str  # login | browser_history | single_chat
     show_history: bool
     widget: bool = False  # React: the home page is the widget's sample page
+    streaming: bool = False  # CHAT_STREAMING: ask with /chat/stream instead of /chat
 
 
 class UserResponse(BaseModel):
@@ -60,6 +61,8 @@ class ChatResponse(BaseModel):
     in_scope: bool
     sources: list[SourceCitation] = Field(default_factory=list)
     refusal_reason: str | None = None
+    # Seconds per step, for the messages table only: never part of a reply to the user.
+    step_seconds: dict[str, float] | None = Field(default=None, exclude=True)
 
 
 class SessionCreateResponse(BaseModel):
@@ -79,6 +82,7 @@ class MessageItem(BaseModel):
     content: str
     sources: list[SourceCitation] = Field(default_factory=list)
     created_at: str
+    failed: bool = False  # says that there is no answer; shown as an error
 
 
 class SessionMessagesResponse(BaseModel):
@@ -122,4 +126,5 @@ def rag_to_chat(
         in_scope=rag.in_scope,
         sources=rag.sources,
         refusal_reason=rag.refusal_reason,
+        step_seconds=rag.step_seconds,
     )

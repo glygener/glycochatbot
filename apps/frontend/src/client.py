@@ -1,5 +1,7 @@
+import json
 import os
 import threading
+from collections.abc import Callable
 
 import requests
 import requests.adapters
@@ -25,18 +27,22 @@ class ApiError(RuntimeError):
 def _check(response: requests.Response) -> requests.Response:
     if response.status_code < 400:
         return response
-    if response.status_code >= 500 and response.status_code != 503:
-        # 503 says why (busy); the text of other server errors is of no use to a visitor.
-        raise ApiError(response.status_code, NO_ANSWER)
     try:
         detail = response.json().get("detail")
     except (ValueError, AttributeError):  # not the API's own answer, e.g. a proxy's error page
         detail = None
+    raise _error(response.status_code, detail)
+
+
+def _error(status: int, detail) -> ApiError:
+    if status >= 500 and status != 503:
+        # 503 says why (busy); the text of other server errors is of no use to a visitor.
+        return ApiError(status, NO_ANSWER)
     if isinstance(detail, dict):
-        raise ApiError(response.status_code, str(detail.get("message", "")), detail.get("code"))
+        return ApiError(status, str(detail.get("message", "")), detail.get("code"))
     if isinstance(detail, list):  # validation errors
         detail = "; ".join(str(item.get("msg", item)) for item in detail)
-    raise ApiError(response.status_code, str(detail or NO_ANSWER))
+    return ApiError(status, str(detail or NO_ANSWER))
 
 
 def error_text(exc: Exception) -> str:
@@ -150,7 +156,8 @@ class GlygenApiClient:
         return response.json()
 
     def access_mode(self) -> dict:
-        """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool}"""
+        """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool,
+        "streaming": bool}"""
         return _call("GET", self._url("/api/v1/auth/mode"), timeout=10).json()
 
     def browser_login(self, browser_id: str, user_agent: str | None = None) -> dict:
@@ -216,3 +223,26 @@ class GlygenApiClient:
             timeout=self.timeout,
         )
         return response.json()
+
+    def chat_stream(self, session_id: str, question: str, on_event: Callable[[dict], None]) -> dict:
+        """Like ``chat``; ``on_event`` gets the stages and the text while the answer is made
+        (see the backend's api/answer_stream.py)."""
+        with _call(
+            "POST",
+            self._url("/api/v1/chat/stream"),
+            headers=self._headers(auth=True),
+            json={"session_id": session_id, "question": question},
+            timeout=self.timeout,
+            stream=True,
+        ) as response:
+            try:
+                for line in response.iter_lines(chunk_size=None):
+                    event = json.loads(line)
+                    if event["type"] == "done":
+                        return event
+                    if event["type"] == "error":
+                        raise _error(event["status"], event["detail"])
+                    on_event(event)
+            except (requests.RequestException, ValueError) as exc:
+                raise ApiError(0, NOT_REACHED) from exc
+        raise ApiError(0, NOT_REACHED)  # the answer ended too early

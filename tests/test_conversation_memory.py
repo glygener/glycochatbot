@@ -46,8 +46,10 @@ class FakeStore:
     def get_messages(self, sid):
         return list(self.messages)
 
-    def add_message(self, sid, role, content, citations=None, output_tokens=None, total_tokens=None):
+    def add_message(self, sid, role, content, citations=None, output_tokens=None, total_tokens=None,
+                    step_seconds=None, failed=False):
         self.messages.append(msg(role, content))
+        self.messages[-1].failed = failed
         return self.messages[-1]
 
     def set_input_tokens(self, message_id, input_tokens):
@@ -116,3 +118,41 @@ def test_follow_up_skips_messages_that_were_not_about_the_textbook():
     for text in ("What are N-glycans?", "Who are you?", "My name is Alex", "Tell me more about it"):
         orch.chat("s", text, "u")
     assert rag.calls[-1]["user_query"].endswith("What are N-glycans?")
+
+
+def test_failed_question_is_saved_with_its_message_and_kept_from_the_model():
+    import pytest
+    from api.answer_stream import BUSY, NO_ANSWER
+    from llm.pool import LLMBusy
+    from llm.usage import record_usage
+
+    rag, store, saved = FakeRag(), FakeStore(), []
+    add = store.add_message
+    store.add_message = lambda sid, **m: saved.append(m) or add(sid, **m)
+    store.set_input_tokens = lambda message_id, tokens: saved.append(tokens)
+    orch = ChatOrchestrator(store, rag=rag)
+    answer = rag.ask
+
+    def broken(error, tokens):
+        def ask(*args, **kwargs):
+            if tokens:  # the search was planned before it failed
+                record_usage(SimpleNamespace(
+                    usage_metadata={"input_tokens": 90, "output_tokens": 10, "total_tokens": 100}))
+            raise error
+        return ask
+
+    for error, tokens, text in ((RuntimeError("secret"), 0, NO_ANSWER), (LLMBusy("x"), 1, BUSY)):
+        rag.ask = broken(error, tokens)
+        saved.clear()
+        with pytest.raises(type(error)):
+            orch.chat("s", "What are N-glycans?", "u")
+        assert saved[1:] == [{"role": "assistant", "content": text, "failed": True,
+                              "output_tokens": 10 * tokens, "total_tokens": 100 * tokens}, 90 * tokens]
+    rag.ask = answer
+    orch.chat("s", "What are O-glycans?", "u")
+    assert rag.calls[-1]["history"] == ""  # a question without an answer is not part of it either
+
+    store.add_message = lambda sid, **m: add(sid, **m) if m["role"] == "user" else 1 / 0
+    rag.ask = broken(RuntimeError("first"), 0)
+    with pytest.raises(RuntimeError, match="first"):  # not the error of saving it
+        orch.chat("s", "What are N-glycans?", "u")

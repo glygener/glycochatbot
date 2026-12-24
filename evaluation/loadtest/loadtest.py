@@ -46,8 +46,8 @@ class Sampler(threading.Thread):
 
     def run(self):
         while not self.stop_flag.is_set():
-            pg = sh("docker exec glycochatbot-postgres psql -U glyco -d glycochat -t -A -c "
-                    "\"SELECT count(*) FROM pg_stat_activity WHERE datname='glycochat'\"")
+            pg = sh("docker exec glycochatbot-postgres sh -c 'psql -U $POSTGRES_USER -d glycochat -t -A -c "
+                    "\"SELECT count(*) FROM pg_stat_activity WHERE datname=current_database()\"'")
             th = sh("docker exec glycochatbot-backend sh -c 'ls /proc/1/task | wc -l'")
             if pg.isdigit():
                 self.pg.append(int(pg))

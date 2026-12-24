@@ -2,15 +2,24 @@
 
 Streamlit stops a page's script when something is clicked. The request therefore runs in a
 thread of its own; the page only waits for it, and finds it again when the chat is reopened.
+With CHAT_STREAMING on, ``status`` says what is being done and ``text`` is the answer so far.
 """
 
 import copy
 import threading
 
 
+STATUS = {"searching": "Searching the book...", "preparing": "Preparing the answer..."}
+
+
 class PendingAnswer:
-    def __init__(self, client, session_id: str, question: str) -> None:
+    def __init__(self, client, session_id: str, question: str, streaming: bool = False,
+                 before: frozenset = frozenset()) -> None:
         self.question = question
+        self.streaming = streaming
+        self.before = before  # ids of the messages the chat had when it was asked
+        self.status = "Thinking..."
+        self.text = ""
         self.answer: str | None = None
         self.error: Exception | None = None
         self.done = threading.Event()
@@ -20,8 +29,19 @@ class PendingAnswer:
 
     def _ask(self, client, session_id: str) -> None:
         try:
-            self.answer = client.chat(session_id, self.question)["answer"]
+            if self.streaming:
+                result = client.chat_stream(session_id, self.question, self._on_event)
+            else:
+                result = client.chat(session_id, self.question)
+            self.answer = result["answer"]
         except Exception as exc:
             self.error = exc
         finally:
             self.done.set()
+
+    def _on_event(self, event: dict) -> None:
+        if event["type"] == "text":
+            self.text = event["text"]
+            self.status = "Writing the answer..."
+        elif event["type"] == "stage":
+            self.status = STATUS.get(event["stage"], self.status)

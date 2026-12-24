@@ -77,7 +77,12 @@ st.markdown(
     '.st-key-chat_list [class*="st-key-del_"] button { padding: 0.25rem; min-width: 2.5rem; } '
     '.st-key-chat_list [class*="st-key-del_"] [data-testid="stIconMaterial"] '
     "{ font-size: 1.6rem; width: auto; height: auto; } "
-    ".st-key-examples button p { text-decoration: underline; }</style>",
+    ".st-key-examples button p { text-decoration: underline; } "
+    # room for the copy button of the next question
+    "[class*='st-key-failed_'] { padding-bottom: 1.5rem; } "
+    ".st-key-status { position: relative; padding-left: 1.75rem; } "
+    ".st-key-status > :has([data-testid='stSpinner']) { position: absolute; left: 0; } "
+    "@media print { .st-key-writing, .st-key-status { display: none; } }</style>",
     unsafe_allow_html=True,
 )
 
@@ -105,7 +110,9 @@ EXAMPLES = (
 # then shows the end of an answer. These scripts scroll explicitly instead. "question": the end
 # of the chat, with the question just sent (phones: also closes the keyboard). "answer", also
 # used when a chat opens: the last question with the start of its answer below it; on phones at
-# the top, on larger screens a quarter down, after the end of the previous answer.
+# the top, on larger screens a quarter down, after the end of the previous answer. "writing":
+# the same place, kept while the text grows until the reader scrolls. "written": the finished
+# answer, only moved to that place if the reader has not scrolled.
 SCROLL_JS = """
 <script>
 (() => {
@@ -113,6 +120,8 @@ SCROLL_JS = """
   const phone = window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
   const doc = window.document;
   if (phone && target === "question" && doc.activeElement) doc.activeElement.blur();
+  if (target === "written" && window.glycoReading) return;
+  window.glycoReading = false;
   const scroll = () => {
     const box = doc.querySelector('[data-testid="stAppScrollToBottomContainer"]');
     const users = doc.querySelectorAll('[data-testid="stChatMessageAvatarUser"]');
@@ -122,7 +131,7 @@ SCROLL_JS = """
     const top = message.getBoundingClientRect().top - box.getBoundingClientRect().top;
     const header = doc.querySelector('[data-testid="stHeader"]');  // overlays the top
     const covered = header ? header.getBoundingClientRect().height : 0;
-    if (target === "answer") {
+    if (target !== "question") {
       // just below the top bar and the question's copy button, or a quarter down
       box.scrollTop += top - (phone ? covered + 32 : box.clientHeight / 4);
     } else {
@@ -134,7 +143,10 @@ SCROLL_JS = """
   window.glycoScroll?.abort();
   const run = (window.glycoScroll = new AbortController());
   for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
-    doc.addEventListener(type, () => run.abort(), { signal: run.signal, passive: true });
+    doc.addEventListener(type, () => {
+      window.glycoReading = target === "writing";
+      run.abort();
+    }, { signal: run.signal, passive: true });
   }
   // Counted in drawn frames, so a tab opened in the background scrolls when it is shown.
   const times = [0, 150, 400, 900, 1500, 2200, 3000];
@@ -143,7 +155,8 @@ SCROLL_JS = """
     if (run.signal.aborted) return;
     start ??= now;
     if (now - start >= times[0]) {
-      times.shift();
+      if (target === "writing") times[0] += 100;  // until the next script takes over
+      else times.shift();
       scroll();
     }
     if (times.length) requestAnimationFrame(frame);
@@ -186,7 +199,9 @@ def get_api_client() -> GlygenApiClient:
 def get_access_mode(client: GlygenApiClient) -> str:
     """The server's CHAT_ACCESS_MODE, asked once per page load."""
     if "access_mode" not in st.session_state:
-        mode = client.access_mode()["mode"]
+        server = client.access_mode()
+        mode = server["mode"]
+        st.session_state.streaming = bool(server.get("streaming"))
         if st.session_state.get("last_access_mode") not in (None, mode):
             # The server was switched to another mode: this chat belongs to the old one.
             for key in ("session_id", "messages"):
@@ -419,7 +434,13 @@ def ask_question(client: GlygenApiClient, question: str) -> None:
         question_failed(question, exc)
     else:
         session_id = st.session_state.session_id
-        pending_answers()[session_id] = PendingAnswer(client, session_id, question)
+        pending_answers()[session_id] = PendingAnswer(
+            client,
+            session_id,
+            question,
+            streaming=st.session_state.get("streaming", False),
+            before=frozenset(m.get("id") for m in st.session_state.get("messages") or []),
+        )
     st.rerun()
 
 
@@ -448,10 +469,14 @@ def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnsw
             if pending.error is None:
                 messages.append({"role": "assistant", "content": pending.answer})
         if pending.error is None:
-            st.session_state.scroll_to = "answer"
+            st.session_state.scroll_to = "written" if pending.text else "answer"
             return None
         question_failed(pending.question, pending.error)
         messages = st.session_state.messages
+        last = messages[-1] if messages else {}
+        if last.get("failed") and last.get("id") not in pending.before:
+            st.session_state.pop("chat_error", None)  # the backend saved it in the chat
+            return None
     # The backend may not have saved the question yet, or not at all.
     if not messages or messages[-1]["role"] != "user":
         messages.append(asked)
@@ -460,10 +485,25 @@ def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnsw
 
 
 def wait_for_answer(pending: PendingAnswer) -> None:
-    with st.spinner("Thinking..."):
-        while not pending.done.wait(0.2):
-            # Using the session state lets Streamlit stop this run when something is clicked.
-            st.session_state.get("session_id")
+    writing = st.container(key="writing")  # like the status below it not printed, see above
+    place, text, status = None, "", ""
+    with st.container(key="status"):
+        # Its text is next to it: a spinner whose own text changes disappears for a moment.
+        label = st.empty()
+        with st.spinner(""):
+            while not pending.done.wait(0.2 if status else 0):
+                # Using the session state lets Streamlit stop this run when something is clicked.
+                st.session_state.get("session_id")
+                if pending.status != status:
+                    status = pending.status
+                    label.markdown(status)
+                if pending.text == text:
+                    continue
+                text = pending.text
+                if place is None:
+                    place = writing.chat_message("assistant").empty()
+                    scroll_chat("writing")
+                place.markdown(text)
     st.rerun()
 
 
@@ -500,7 +540,11 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
         with welcome.container():
             render_welcome()
     for number, message in enumerate(messages):
-        render_message(message, key=str(number))
+        if message.get("failed"):
+            with st.container(key=f"failed_{number}"):
+                st.error(message["content"])
+        else:
+            render_message(message, key=str(number))
     if error:
         st.error(error)
     if question:

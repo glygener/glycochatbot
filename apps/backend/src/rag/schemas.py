@@ -24,3 +24,5 @@ class RAGResponse(BaseModel):
     in_scope: bool = True
     sources: list[SourceCitation] = Field(default_factory=list)
     refusal_reason: str | None = None
+    # Seconds per step, for the messages table only: never part of a reply to the user.
+    step_seconds: dict[str, float] | None = Field(default=None, exclude=True)

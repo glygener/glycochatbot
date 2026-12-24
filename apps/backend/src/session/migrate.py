@@ -8,6 +8,8 @@ import argparse
 import logging
 import sys
 
+import pg8000.dbapi
+
 from session.db import connect_direct
 from session.migrations import LATEST, MIGRATIONS, apply_migrations, current_version
 
@@ -24,8 +26,16 @@ def main(argv: list[str] | None = None) -> int:
     def connect():
         return connect_direct(timeout=600)
 
-    with connect() as conn:
-        version = current_version(conn)
+    try:
+        with connect() as conn:
+            version = current_version(conn)
+    except pg8000.dbapi.DatabaseError as exc:
+        # 28P01 wrong password, 28000 unknown user
+        if exc.args and isinstance(exc.args[0], dict) and exc.args[0].get("C") in ("28P01", "28000"):
+            print("The database does not accept the login of .env. If it was made with another one,"
+                  " run scripts/set_db_login.sh.", file=sys.stderr)
+            return 1
+        raise
     print(f"Database schema version {version}, app needs {LATEST}.")
     if version > LATEST:
         print("The database is newer than this app; nothing was changed.", file=sys.stderr)

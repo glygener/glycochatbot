@@ -45,6 +45,47 @@ function toApiError(error) {
 }
 
 /**
+ * Asks for an answer that is sent while it is written: one JSON object per line, see
+ * api/answer_stream.py in the backend. onProgress gets { stage } or { text }, the whole text so far.
+ */
+async function openStream({ url, data, headers, timeout, onProgress }) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), timeout);
+  try {
+    const response = await fetch(CHATBOT_API + url, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: stop.signal,
+    });
+    if (!response.ok) {
+      throw { response: { status: response.status, data: await response.json().catch(() => null) } };
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let rest = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) throw new Error("The answer ended too early.");
+      const lines = (rest + decoder.decode(value, { stream: true })).split("\n");
+      rest = lines.pop();
+      const progress = {};
+      for (const line of lines) {
+        const event = JSON.parse(line);
+        if (event.type === "done") return event;
+        if (event.type === "error") throw { response: { status: event.status, data: event } };
+        progress[event.type] = event[event.type];
+      }
+      onProgress(progress);
+    }
+  } catch (error) {
+    throw toApiError(stop.signal.aborted ? { code: "ECONNABORTED" } : error);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * The chatbot's REST API. The access token is kept in memory only, never in the browser's
  * storage. When the server refuses it (expired, or the server's mode changed), `renew` is
  * called once to sign in again and the request is repeated.
@@ -53,8 +94,10 @@ export function createApi({ renew, onBlocked } = {}) {
   const http = axios.create({ baseURL: CHATBOT_API, timeout: QUICK });
   let token = null;
   let renewing = null; // one renewal at a time, shared by requests that failed together
+  let streaming = false; // the server's CHAT_STREAMING
 
   async function open(config) {
+    if (config.onProgress) return openStream(config);
     try {
       return (await http.request(config)).data;
     } catch (error) {
@@ -85,7 +128,11 @@ export function createApi({ renew, onBlocked } = {}) {
     setToken(value) {
       token = value;
     },
-    accessMode: () => open({ url: "/auth/mode" }),
+    async accessMode() {
+      const server = await open({ url: "/auth/mode" });
+      streaming = Boolean(server.streaming);
+      return server;
+    },
     login: (body) => open({ method: "post", url: "/auth/login", data: body }),
     register: (body) => open({ method: "post", url: "/auth/register", data: body }),
     browserLogin: (body) => open({ method: "post", url: "/auth/browser", data: body }),
@@ -93,12 +140,14 @@ export function createApi({ renew, onBlocked } = {}) {
     listSessions: () => secured({ url: "/sessions" }),
     deleteSession: (id) => secured({ method: "delete", url: `/sessions/${id}` }),
     getMessages: async (id) => (await secured({ url: `/sessions/${id}/messages` })).messages,
-    ask: (sessionId, question) =>
+    /** onProgress: gets the stage and the text so far while the answer is made, if the server streams. */
+    ask: (sessionId, question, onProgress) =>
       secured({
         method: "post",
-        url: "/chat",
+        url: streaming ? "/chat/stream" : "/chat",
         data: { session_id: sessionId, question },
         timeout: ANSWER,
+        onProgress: streaming ? onProgress : undefined,
       }),
   };
 }

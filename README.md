@@ -80,6 +80,7 @@ The React compose file needs Docker Compose 2.24 or newer.
 
 ```bash
 cp .env.example .env
+scripts/setup_env.sh   # makes the database login and secrets in .env
 # Edit .env with HF_TOKEN, GROQ_API_KEY, and optionally OPENAI_API_KEY / LLM_OPTION
 
 docker compose -f docker-compose.ingest.yml up --build
@@ -104,6 +105,7 @@ pip install -r apps/backend/requirements.txt
 pip install -r apps/ingestion/requirements.txt
 pip install -r apps/frontend/requirements.txt
 cp .env.example .env   # add keys
+scripts/setup_env.sh   # makes the database login and secrets
 # Place the PDF in corpus/ or text under data/converted/
 
 # Ingest
@@ -152,7 +154,7 @@ Used for the default (free) LLM answer generation (`openai/gpt-oss-20b`).
 | Create API key | [https://console.groq.com/keys](https://console.groq.com/keys) |
 | Put in `.env` | `GROQ_API_KEY=gsk_...` |
 
-**Never commit `.env`.** It is listed in `.gitignore`.
+**Never commit `.env`.** It is listed in `.gitignore`. It also has the database login and the sign-in secret, which `scripts/setup_env.sh` makes.
 
 ### 3. OpenAI API key (`OPENAI_API_KEY`) — only if `LLM_OPTION=openai`
 
@@ -235,6 +237,9 @@ copy .env.example .env
 
 # macOS / Linux
 cp .env.example .env
+
+# Then, on all (on Windows in Git Bash or WSL): makes the database login and secrets in .env
+scripts/setup_env.sh
 ```
 
 3. Edit `.env`:
@@ -254,6 +259,20 @@ GLYGEN_API_URL=http://127.0.0.1:8000
 #                         single_chat page.
 # Example: CHAT_ACCESS_MODE=1 and CHAT_ACCESS_MODE=browser_history mean the same.
 CHAT_ACCESS_MODE=login
+
+# Show answers while they are written: true or false. Without this line: false (the answer is
+# shown when it is complete). For Streamlit and React, in all modes.
+CHAT_STREAMING=true
+
+# Server log: text files, one per day, for example log/backend-2026-01-31.log.
+# LOG_DIR:  the folder. ./log is in the project folder (git ignores it); a full path such as
+#           /var/log/glycochatbot puts the files outside of it. Without this line: ./log
+# LOG_DAYS: infinite never deletes a file; or how many days to keep one, counted back from
+#           today for each file: with 30, a file is deleted when its day is more than 30 days ago.
+#           Without this line: infinite
+# The log contains users' questions: keep the folder private. See docs/server-log.md.
+LOG_DIR=./log
+LOG_DAYS=infinite
 
 # Pools and concurrency (optional). Remove a line to use the default in
 # docker-compose.base.yml (the values below are those defaults).
@@ -454,6 +473,7 @@ docker compose version
 git clone <your-repo-url>
 cd Glygen-AI-CHatbot
 copy .env.example .env   # or: cp .env.example .env
+scripts/setup_env.sh     # makes the database login and secrets; on Windows in Git Bash or WSL
 ```
 
 Edit `.env` with keys from:
@@ -510,7 +530,7 @@ docker compose -f docker-compose.react.app.yml up --build
 | http://localhost:9980 | The chatbot: Streamlit or React |
 | http://localhost:8000 | FastAPI backend |
 | http://localhost:8000/docs | Interactive API docs |
-| http://localhost:8001 | ChromaDB (debug) |
+| http://localhost:8001 | ChromaDB (debug); like the API and Postgres, only from the server itself, see [docs/server-access.md](docs/server-access.md) |
 
 Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. Both files include `docker-compose.base.yml`, so they share the backend, the database and all data.
 
@@ -587,7 +607,7 @@ What it does, in order:
 1. Gets the latest code of the current branch.
 2. Builds the images while the app keeps running.
 3. Checks whether the database tables match this version.
-4. Only if they need an update: stops the app, saves a backup in `backups/`, and updates the tables.
+4. Only if they need an update, or the database does not have the login of `.env` yet: stops the app, saves a backup in `backups/`, and updates the database.
 5. Starts the app in the background and waits until it is ready.
 
 How it compares with the Docker commands:
@@ -600,10 +620,13 @@ How it compares with the Docker commands:
 | Starts the previous version again if the database update fails | No | Yes |
 | Runs in the background | Only with `-d` | Yes |
 
-- It needs Docker running and a `.env` file. On Windows, run it in Git Bash or WSL.
+- It needs Docker running and a `.env` file prepared with `scripts/setup_env.sh`. On Windows, run it in Git Bash or WSL.
 - It never changes `.env` or deletes chats.
 - Backups contain users' chats, so keep them private. Git ignores the `backups/` folder; delete old backups yourself.
 - To see the logs, with either interface: `docker compose -f docker-compose.base.yml logs -f backend`
+- The backend's log is also kept as text files, one per day, in the folder `LOG_DIR` of `.env` (default
+  `log/` in the project folder), kept for good or for `LOG_DAYS` days (default `infinite`). Unlike `docker logs`,
+  they stay when the containers are replaced. See [docs/server-log.md](docs/server-log.md).
 - To go back to an earlier version, see [docs/auth-sessions.md](docs/auth-sessions.md#updating-a-server).
 
 ### Step 6 — Stop containers
@@ -631,6 +654,8 @@ docker compose -f docker-compose.base.yml down -v --remove-orphans
 | `docker-compose.streamlit.app.yml` | The base plus Streamlit |
 | `docker-compose.react.app.yml` | The base plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
+| `scripts/setup_env.sh` | Prepares `.env`: random database login and secrets, the user the app runs as, new settings |
+| `scripts/set_db_login.sh` | Gives an existing database the login of `.env`; `update_server.sh` runs it when needed |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
 | `apps/frontend/Dockerfile` | Streamlit UI image |
@@ -684,6 +709,7 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 - Groq grounded JSON answers + page citations (or OpenAI when `LLM_OPTION=openai`)
 - Session memory (name, recap, follow-ups) in Postgres
 - Sign-in with a username, or none at all, set with `CHAT_ACCESS_MODE`
+- Answers shown while they are written, or when they are complete, set with `CHAT_STREAMING`
 - Copy button on every question and answer; answers keep their formatting in programs such as Word
 - A question goes on being answered while another chat is open
 - A page refresh opens the chat that was open
@@ -711,6 +737,8 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 | Ingestion | `apps/ingestion/src/ingestion/pipeline.py` | PDF/txt → Chroma |
 | Sessions | `apps/backend/src/session/store.py` | Postgres |
 | Access modes | `apps/backend/src/api/access.py` | `CHAT_ACCESS_MODE` |
+| Answers shown while written | `apps/backend/src/api/answer_stream.py`, `rag/partial_answer.py` | `CHAT_STREAMING` |
+| Server log files | `apps/backend/src/api/log_file.py` | `LOG_DIR`, `LOG_DAYS` |
 
 ### API endpoints
 
@@ -723,6 +751,7 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 | `GET` | `/api/v1/sessions/{id}/messages` | History |
 | `DELETE` | `/api/v1/sessions/{id}` | Delete a chat |
 | `POST` | `/api/v1/chat` | Ask a question |
+| `POST` | `/api/v1/chat/stream` | The same, sent while the answer is written (`CHAT_STREAMING`) |
 
 The chat endpoints need a sign-in token; see [`docs/auth-sessions.md`](docs/auth-sessions.md#api).
 
@@ -767,6 +796,8 @@ glycochatbot/
 │   ├── pools.md                  # sizing for more users
 │   └── react-frontend.md         # React UI and chat widget
 ├── scripts/
+│   ├── setup_env.sh              # random logins and secrets in .env
+│   ├── set_db_login.sh           # give an existing database that login
 │   └── update_server.sh          # start or update the Docker app, with a database backup
 ├── docker-compose.ingest.yml
 ├── docker-compose.base.yml           # database, ChromaDB and backend, for both interfaces
@@ -793,9 +824,14 @@ glycochatbot/
 | `CORPUS_PATH` | No | Ingestion | Folder of PDFs, or a single PDF, in the project root (default `corpus`). Replaces `CORPUS_FILE`, which is no longer read |
 | `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_PATH`) |
 | `DATA_DIR` | Docker app | Backend | Data directory (`/app/data` in Docker) |
-| `DATABASE_URL` | Set by compose | Backend | Postgres connection URL (local default `postgresql://glyco:glyco@127.0.0.1:5433/glycochat`) |
-| `AUTH_SECRET` | Yes in production | Backend | Secret that signs sign-in tokens; set a long random value |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD` | Yes | Postgres, backend | Database login; made by `scripts/setup_env.sh`. No default. See [`docs/server-access.md`](docs/server-access.md) |
+| `DATABASE_URL` | Set by compose | Backend | Postgres connection URL; in `.env` for running the backend without Docker |
+| `APP_UID`, `APP_GID`, `APP_USER` | Yes | Backend, ingestion | User and group of the server that they run as, and the name of the account if `scripts/setup_env.sh` created one; the user owns the log files. Set by that script. See [`docs/server-access.md`](docs/server-access.md#users-inside-the-containers) |
+| `AUTH_SECRET` | Yes | Backend | Secret that signs sign-in tokens; made by `scripts/setup_env.sh`. No default |
 | `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history`, `2` / `single_chat` or `3` / `widget` (React only) (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
+| `CHAT_STREAMING` | No (default `false`) | Backend | `true` shows answers while they are written, `false` when they are complete; both interfaces, all modes |
+| `LOG_DIR` | No (default `./log`) | Backend | Folder for the server log, one text file per day: a full path, or `./` from the project folder. See [`docs/server-log.md`](docs/server-log.md) |
+| `LOG_DAYS` | No (default `infinite`) | Backend | `infinite` never deletes a log file; or a number of days to keep each, counted back from today |
 
 **Pools and concurrency** (all optional; a value in `.env` overrides the compose default — see [`docs/pools.md`](docs/pools.md)):
 

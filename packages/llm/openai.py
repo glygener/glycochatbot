@@ -26,6 +26,7 @@ def create_openai_llm(
         api_key=key,
         timeout=timeout,
         max_retries=2,
+        stream_usage=True,  # report the tokens of streamed answers too
         # Reuse the process's keep-alive connections to the API (see llm/pool.py).
         http_client=shared_http_client(),
         **options,

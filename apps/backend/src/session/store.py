@@ -44,6 +44,7 @@ class MessageRecord:
     input_tokens: int | None = None
     output_tokens: int | None = None
     total_tokens: int | None = None
+    failed: bool = False
 
 
 class SessionStore:
@@ -113,8 +114,12 @@ class SessionStore:
         citations: list | None = None,
         output_tokens: int | None = None,
         total_tokens: int | None = None,
+        step_seconds: dict[str, float] | None = None,
+        failed: bool = False,
     ) -> MessageRecord:
-        """``output_tokens`` and ``total_tokens`` are the provider's, for answers only."""
+        """``output_tokens`` and ``total_tokens`` are the provider's, for answers only.
+        ``step_seconds`` is how long each step of an answer from the book took.
+        ``failed`` marks a message that says there is no answer."""
         message_id = str(uuid.uuid4())
         created_at = _utc_now()
         citations_json = json.dumps(citations) if citations else None
@@ -125,8 +130,8 @@ class SessionStore:
                 """
                 INSERT INTO messages
                     (message_id, session_id, role, content, token_count, output_tokens,
-                     total_tokens, citations_json, created_at)
-                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s, %s, %s)
+                     total_tokens, step_seconds, failed, citations_json, created_at)
+                VALUES (%s::uuid, %s::uuid, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s)
                 """,
                 (
                     message_id,
@@ -136,6 +141,8 @@ class SessionStore:
                     token_count,
                     output_tokens,
                     total_tokens,
+                    json.dumps(step_seconds) if step_seconds else None,
+                    failed,
                     citations_json,
                     created_at,
                 ),
@@ -160,6 +167,7 @@ class SessionStore:
             token_count=token_count,
             output_tokens=output_tokens,
             total_tokens=total_tokens,
+            failed=failed,
         )
 
     def set_input_tokens(self, message_id: str, input_tokens: int) -> None:
@@ -176,7 +184,7 @@ class SessionStore:
             cursor.execute(
                 """
                 SELECT message_id, session_id, role, content, token_count, input_tokens,
-                       output_tokens, total_tokens, citations_json, created_at
+                       output_tokens, total_tokens, failed, citations_json, created_at
                 FROM messages
                 WHERE session_id = %s::uuid
                 ORDER BY created_at ASC
@@ -196,6 +204,7 @@ class SessionStore:
                 input_tokens=row["input_tokens"],
                 output_tokens=row["output_tokens"],
                 total_tokens=row["total_tokens"],
+                failed=row["failed"],
             )
             for row in rows
         ]

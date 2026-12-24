@@ -12,11 +12,18 @@ from session.users import UserRecord, UserStore
 
 ALGORITHM = "HS256"
 TOKEN_HOURS = 24 * 14
+PUBLIC_SECRET = "glycochat-dev-secret-change-me-32b"  # was in .env.example, never to be used
 security = HTTPBearer(auto_error=False)
 
 
 def auth_secret() -> str:
-    return os.getenv("AUTH_SECRET", "glycochat-dev-secret-change-me-32b")
+    secret = os.getenv("AUTH_SECRET", "").strip()
+    if not secret or secret == PUBLIC_SECRET:
+        raise RuntimeError(
+            "AUTH_SECRET is missing or still the public example of earlier versions, with which "
+            "anyone could sign in. Run scripts/setup_env.sh, then start the backend again."
+        )
+    return secret
 
 
 def create_access_token(user: UserRecord | None, browser_id: str | None = None) -> str:

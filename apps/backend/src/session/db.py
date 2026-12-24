@@ -3,23 +3,23 @@ import threading
 import time
 from contextlib import contextmanager
 from functools import lru_cache
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import pg8000.dbapi
 
 
 def database_url() -> str:
-    return os.getenv(
-        "DATABASE_URL",
-        "postgresql://glyco:glyco@127.0.0.1:5433/glycochat",
-    )
+    url = os.getenv("DATABASE_URL", "").strip()
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set. Run scripts/setup_env.sh, which adds it to .env.")
+    return url
 
 
 def _connect_kwargs() -> dict:
     parsed = urlparse(database_url())
     return {
-        "user": parsed.username or "glyco",
-        "password": parsed.password or "glyco",
+        "user": unquote(parsed.username or ""),
+        "password": unquote(parsed.password or ""),
         "host": parsed.hostname or "127.0.0.1",
         "port": parsed.port or 5432,
         "database": (parsed.path or "/glycochat").lstrip("/") or "glycochat",

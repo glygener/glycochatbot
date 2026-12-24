@@ -29,4 +29,11 @@ COPY prompts /app/prompts
 WORKDIR /app/apps/backend/src
 ENV PYTHONPATH=/app/packages:/app/apps/backend/src
 ENV PYTHONUNBUFFERED=1
-ENV HF_HOME=/root/.cache/huggingface
+ENV HF_HOME=/app/cache/huggingface
+
+# Not root. Compose may use another user id (APP_UID in .env), so HOME is a folder for all.
+RUN useradd --uid 1000 --no-create-home app \
+    && mkdir -p /app/data /app/logs /app/cache/huggingface \
+    && chown -R app:app /app/data /app/logs /app/cache
+ENV HOME=/tmp USER=app
+USER app

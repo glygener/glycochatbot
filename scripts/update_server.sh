@@ -34,7 +34,10 @@ for arg in "$@"; do
   esac
 done
 
-[ -f .env ] || { echo "No .env file here; copy .env.example to .env first." >&2; exit 1; }
+[ -f .env ] || { echo "No .env file here; run scripts/setup_env.sh first." >&2; exit 1; }
+for name in POSTGRES_USER POSTGRES_PASSWORD AUTH_SECRET; do
+  grep -q "^$name=." .env || { echo "$name is not set in .env; run scripts/setup_env.sh first." >&2; exit 1; }
+done
 
 # The interface to use: the one named above, otherwise the running one.
 container() {  # id of a service's running container, if any
@@ -73,10 +76,17 @@ fi
 echo "== Check the database schema"
 compose up -d --wait postgres
 status=0
-compose run --rm --no-deps -T migrate python -m session.migrate --check </dev/null || status=$?
+new_login=0
+scripts/set_db_login.sh --check || new_login=1
+if [ "$new_login" = 1 ]; then
+  # The schema can only be checked with a login that works, so this is an update in any case.
+  [ "$CHECK" = 0 ] || { echo "An update will set it."; exit 0; }
+  status=3
+fi
+[ "$new_login" = 1 ] || compose run --rm --no-deps -T migrate python -m session.migrate --check </dev/null || status=$?
 case "$status" in
   0) echo "No schema update needed." ;;
-  3) echo "Schema update needed." ;;
+  3) echo "Database update needed." ;;
   *) echo "Could not check the database; nothing was changed." >&2; exit "$status" ;;
 esac
 [ "$CHECK" = 1 ] && exit 0
@@ -87,20 +97,34 @@ if [ "$status" = 3 ]; then
   compose stop $SERVICES
   [ -z "$OTHER" ] || docker stop "$OTHER" >/dev/null
   restart_old() {
+    if [ "$login_changed" = 1 ]; then
+      echo "The update failed. The chats are safe, also in $backup. The app stays stopped, because the" >&2
+      echo "previous version does not know the new database login. Run this script again." >&2
+      return
+    fi
     echo "The update failed. The database is as it was; starting the previous version again." >&2
     # Containers that were only stopped still hold the previous version.
     [ -z "${running// /}" ] || docker start $running >/dev/null
   }
+  login_changed=0
   trap restart_old ERR
 
   echo "== Back up the database"
   umask 077
   mkdir -p backups
   backup="backups/glycochat-$(date +%Y%m%d-%H%M%S).dump"
-  compose exec -T postgres pg_dump -U glyco -d glycochat -Fc </dev/null > "$backup"
+  # The database may still have the user name of earlier versions.
+  compose exec -T postgres sh -c '
+    psql -X -q -U "$POSTGRES_USER" -d glycochat -c "SELECT 1" >/dev/null 2>&1 || POSTGRES_USER=glyco
+    exec pg_dump -U "$POSTGRES_USER" -d glycochat -Fc' </dev/null > "$backup"
   compose exec -T postgres pg_restore --list < "$backup" >/dev/null  # readable backup?
   echo "Saved $backup ($(du -h "$backup" | cut -f1))"
 
+  if [ "$new_login" = 1 ]; then
+    echo "== Set the database login"
+    login_changed=1
+    scripts/set_db_login.sh
+  fi
   echo "== Update the schema"
   compose run --rm --no-deps -T migrate </dev/null
   trap - ERR

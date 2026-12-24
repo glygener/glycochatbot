@@ -33,4 +33,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped

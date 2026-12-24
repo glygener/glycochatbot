@@ -58,6 +58,30 @@ stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
   visible next to the chat. The widget has a print icon next to Start over; it prints only the conversation,
   not the page the widget is on.
 
+## Answers while they are written
+
+With `CHAT_STREAMING=true` in `.env` the text of an answer appears while the model writes it, in React
+and Streamlit and in all modes; without the setting, or with `false`, when it is complete. Restart the
+backend after a change:
+
+```bash
+docker compose -f docker-compose.react.app.yml up -d backend
+```
+
+- Search, prompt and the finished answer are the same either way. The first words come earlier; the
+  whole answer takes about as long as before. The sources are added when the answer is complete.
+- Until the first words, the page says what is being done: "Searching the book...", then "Preparing
+  the answer...". Without streaming it says "Thinking..." until the answer is there.
+- The model's reasoning is never shown. An unfinished answer has no copy button. It is not
+  printed, and neither are these messages.
+- If streaming fails at the model provider, the backend asks once more without it.
+- The answer is saved when it is complete, also if the page was closed meanwhile.
+- With or without streaming, how long each step took is saved with the answer, in
+  `messages.step_seconds` ([auth-sessions.md](auth-sessions.md)), and written to the backend log
+  ("answered after 19.6s (search 2.1s, ...)"). Users do not see it.
+- A proxy in front of the server must not collect the answer before passing it on. nginx follows the
+  `X-Accel-Buffering: no` header that the backend sends; other proxies may need a setting.
+
 ## Chat widget
 
 A **Chatbot** tab on the right edge of a page, like GlyGen's Feedback tab, that slides out a panel

@@ -14,10 +14,13 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
   const [currentId, setCurrentId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [waiting, setWaiting] = useState({}); // chats with a question still being answered
+  const [progress, setProgress] = useState({}); // stage and text so far of answers being made, by chat
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(history);
   const [newChats, setNewChats] = useState(0); // clicks on New chat: each puts the cursor in the question box
   const current = useRef(null); // the chat on screen, for answers that arrive later
+  const shown = useRef(messages);
+  shown.current = messages;
 
   const setCurrent = useCallback(
     (id) => {
@@ -131,6 +134,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
   const send = useCallback(
     async (question) => {
       let id = current.current;
+      const before = new Set(shown.current.map((message) => message.id));
       const mark = (key, on) => setWaiting((w) => ({ ...w, [key]: on }));
       setError(null);
       setMessages((items) => [...items, { id: `asked-${Date.now()}`, role: "user", content: question }]);
@@ -147,7 +151,8 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
           }
         }
         mark(id, true);
-        const result = await api.ask(id, question);
+        const update = (news) => setProgress((all) => ({ ...all, [id]: { ...all[id], ...news } }));
+        const result = await api.ask(id, question, update);
         const saved = await api.getMessages(id).catch(() => null);
         if (current.current === id) {
           setMessages(
@@ -156,10 +161,18 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
         }
         return true;
       } catch (problem) {
-        if (current.current === id) setError(problem.message);
+        // The server saves the message about a failed question; without a connection it cannot.
+        const saved = id && problem.status >= 500 ? await api.getMessages(id).catch(() => null) : null;
+        const last = saved?.at(-1);
+        if (current.current !== id) return false;
+        if (last?.failed && !before.has(last.id)) setMessages(saved);
+        else setError(problem.message);
         return false;
       } finally {
-        if (id) mark(id, false);
+        if (id) {
+          mark(id, false);
+          setProgress(({ [id]: finished, ...others }) => others);
+        }
         refreshList().catch(() => {});
       }
     },
@@ -174,6 +187,8 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
     loading,
     newChats,
     thinking: Boolean(waiting[currentId ?? NEW]),
+    stage: progress[currentId]?.stage,
+    partial: progress[currentId]?.text ?? "",
     open,
     newChat,
     remove,

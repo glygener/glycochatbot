@@ -11,4 +11,8 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY apps/frontend/src /app
 
+# Not root; it only reads its own files.
+RUN useradd --uid 1000 --create-home app
+USER app
+
 CMD ["streamlit", "run", "app.py", "--server.address", "0.0.0.0", "--server.port", "8501"]

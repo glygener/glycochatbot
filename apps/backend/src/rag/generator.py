@@ -3,6 +3,8 @@ import json
 import logging
 import re
 import threading
+import time
+from collections.abc import Callable
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import ValidationError
@@ -12,12 +14,14 @@ from llm.pool import llm_slot
 from llm.registry import create_chat_llm
 from llm.usage import record_usage
 from rag.config import RAGConfig
+from rag.partial_answer import answer_so_far
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
 from rag.schemas import RAGResponse
 
 logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 2
+TEXT_INTERVAL = 0.1  # seconds between two updates of an answer that is being written
 
 CONDENSE_PROMPT = ChatPromptTemplate.from_messages([
     (
@@ -131,7 +135,14 @@ class AnswerGenerator:
         except Exception:
             return None
 
-    def generate(self, question: str, context: str, history: str = "") -> RAGResponse:
+    def generate(
+        self,
+        question: str,
+        context: str,
+        history: str = "",
+        on_text: Callable[[str], None] | None = None,
+    ) -> RAGResponse:
+        """``on_text`` gets the answer so far, again and again while the model writes it."""
         messages = self.prompt.invoke({
             "context": context,
             "question": question,
@@ -140,7 +151,8 @@ class AnswerGenerator:
         last_content = ""
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
-                message = self._invoke(messages)
+                # A second attempt is not shown while it is written: the first is on the screen.
+                message = self._invoke(messages, on_text if attempt == 1 else None)
             except Exception as exc:
                 if not _is_safety_block(exc):
                     raise
@@ -226,10 +238,35 @@ class AnswerGenerator:
                     self._planner = self._bind_json_mode(llm) or llm
         return self._planner
 
-    def _invoke(self, messages):
+    def _invoke(self, messages, on_text: Callable[[str], None] | None = None):
         with llm_slot():
-            message = self._invoke_unlimited(messages)
+            message = self._stream(messages, on_text) if on_text else None
+            if message is None:
+                message = self._invoke_unlimited(messages)
         record_usage(message)
+        return message
+
+    def _stream(self, messages, on_text: Callable[[str], None]):
+        """The model's reply, passed on while it is written; None if that did not work.
+
+        The caller then asks the normal way, so an answer never depends on streaming.
+        """
+        message, text, shown, last = None, "", "", 0.0
+        try:
+            for chunk in (self._json_llm or self.llm).stream(messages):
+                message = chunk if message is None else message + chunk
+                text += self._content_text(chunk)
+                if time.monotonic() - last < TEXT_INTERVAL:
+                    continue
+                answer = answer_so_far(text)
+                if answer != shown:
+                    on_text(answer)
+                    shown, last = answer, time.monotonic()
+        except Exception as exc:
+            if _is_safety_block(exc):
+                raise
+            logger.warning("Streaming failed (%s); asking without it.", exc)
+            return None
         return message
 
     def _invoke_unlimited(self, messages):

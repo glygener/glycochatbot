@@ -135,14 +135,14 @@ def test_provider_safety_refusal_becomes_a_polite_answer():
     gen = AnswerGenerator.__new__(AnswerGenerator)
     gen.prompt = type("P", (), {"invoke": staticmethod(lambda values: values)})()
 
-    def refuse(messages):
+    def refuse(messages, on_text=None):
         raise Blocked("This content was flagged for possible biological risk.")
 
     gen._invoke = refuse
     response = gen.generate("question", "context")
     assert response.answer == SAFETY_BLOCK_ANSWER and response.in_scope is False
 
-    def broken(messages):
+    def broken(messages, on_text=None):
         raise RuntimeError("network down")
 
     gen._invoke = broken

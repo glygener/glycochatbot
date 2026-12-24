@@ -6,14 +6,16 @@ import "../../css/chatbot.css";
 import Message from "./Message";
 import Tip from "./Tip";
 
-const { welcome } = chatbotData;
+const { welcome, status } = chatbotData;
 
 /** The conversation and the question box; used by the full page and by the widget. */
 export default function ChatView({ chat, autoFocus = false, compact = false }) {
-  const { currentId, newChats, messages, thinking, loading, error, send } = chat;
+  const { currentId, newChats, messages, thinking, stage, partial, loading, error, send } = chat;
   const [draft, setDraft] = useState("");
   const scroller = useRef(null);
   const input = useRef(null);
+  const following = useRef(true); // false once the reader scrolls while the answer is written
+  const written = useRef(false); // the answer was shown while it was written
   const empty = !messages.length && !loading && !thinking;
 
   useEffect(() => {
@@ -22,18 +24,29 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
 
   // While waiting, keep the new question in view. When an answer arrives or a chat opens, show
   // the last question in the flow of the conversation: the end of the previous answer above it,
-  // the start of its own answer below.
+  // the start of its own answer below. An answer that is being written moves up to that place and
+  // then stays there, to be read from its start; it does not move once the reader scrolls.
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
+    if (partial) written.current = true;
+    const leave = written.current && !following.current;
+    if (!thinking) {
+      written.current = false;
+      following.current = true;
+    }
+    if (leave) return;
     const questions = box.querySelectorAll('[data-role="user"]');
     const last = questions[questions.length - 1];
-    if (thinking || !last) box.scrollTop = box.scrollHeight;
+    if ((thinking && !partial) || !last) box.scrollTop = box.scrollHeight;
     else {
       const above = box.clientHeight / 4;
       box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - above;
     }
-  }, [messages, thinking]);
+  }, [messages, thinking, partial]);
+  const stopFollowing = () => {
+    if (thinking) following.current = false;
+  };
 
   useEffect(() => {
     if (error && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
@@ -63,7 +76,13 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
 
   return (
     <section className="gg-chat" aria-label="Chat">
-      <div className="gg-messages" ref={scroller}>
+      <div
+        className="gg-messages"
+        ref={scroller}
+        onWheel={stopFollowing}
+        onTouchMove={stopFollowing}
+        onPointerDown={stopFollowing}
+      >
         <div className="gg-column" role="log" aria-busy={thinking}>
           {empty && (
             <div className="gg-welcome">
@@ -89,12 +108,19 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
               </p>
             </div>
           )}
-          {messages.map((message) => (
-            <Message key={message.id} role={message.role} content={message.content} />
-          ))}
+          {messages.map((message) =>
+            message.failed ? (
+              <Alert key={message.id} variant="danger">
+                {message.content}
+              </Alert>
+            ) : (
+              <Message key={message.id} role={message.role} content={message.content} />
+            )
+          )}
+          {thinking && partial && <Message role="assistant" content={partial} writing />}
           {(thinking || (loading && !messages.length)) && (
             <div className="gg-thinking" role="status">
-              <Spinner size="sm" /> {thinking ? "Thinking..." : "Loading..."}
+              <Spinner size="sm" /> {!thinking ? "Loading..." : partial ? status.writing : (status[stage] ?? status.thinking)}
             </div>
           )}
           {error && <Alert variant="danger">{error}</Alert>}

@@ -1,8 +1,11 @@
 import json
+import logging
 import os
+from collections.abc import Callable
 
 from fastapi import HTTPException
 
+from api.answer_stream import failure_text
 from api.formatting import best_source, format_display_answer
 from api.schemas import ChatResponse, MessageItem, SessionMessagesResponse, rag_to_chat
 from llm.usage import track_usage
@@ -24,6 +27,8 @@ from session.router import QuestionType, classify_question
 from session.owner import ChatOwner
 from session.store import SessionStore
 
+logger = logging.getLogger("api.chat")
+
 
 class ChatOrchestrator:
     def __init__(self, store: SessionStore, rag: RAGPipeline | None = None) -> None:
@@ -40,14 +45,30 @@ class ChatOrchestrator:
             self.config = self._rag.config
         return self._rag
 
-    def chat(self, session_id: str, question: str, owner: ChatOwner) -> ChatResponse:
-        session = self.store.get_session(session_id, owner)
-        if session is None:
+    def check_session(self, session_id: str, owner: ChatOwner) -> None:
+        if self.store.get_session(session_id, owner) is None:
             raise HTTPException(status_code=404, detail="Session not found.")
+
+    def chat(
+        self,
+        session_id: str,
+        question: str,
+        owner: ChatOwner,
+        on_progress: Callable[[str, str], None] | None = None,
+    ) -> ChatResponse:
+        """Answers and saves a question. ``on_progress`` gets the stages and the text of a textbook
+        answer while it is made (see ``RAGPipeline.ask``); the sources below it come with the
+        finished answer only.
+
+        If there is no answer, the message about it is saved in its place."""
+        self.check_session(session_id, owner)
 
         question = question.strip()
         question_type = classify_question(question)
-        prior_messages = self.store.get_messages(session_id)
+        # Saved failure messages are for the reader; the model gets no part of them.
+        prior_messages = [
+            m for m in self.store.get_messages(session_id) if not getattr(m, "failed", False)
+        ]
 
         asked = self.store.add_message(
             session_id,
@@ -56,16 +77,20 @@ class ChatOrchestrator:
         )
 
         with track_usage() as usage:
-            if question_type == QuestionType.SESSION_NAME:
-                response = self._handle_name(session_id, question, prior_messages)
-            elif question_type == QuestionType.SESSION_RECAP:
-                response = self._handle_recap(session_id, question)
-            elif question_type == QuestionType.ABOUT_TUTOR:
-                response = self._handle_about(session_id, question)
-            elif question_type == QuestionType.OUT_OF_SCOPE:
-                response = self._handle_out_of_scope(session_id, question)
-            else:
-                response = self._handle_textbook(session_id, question, prior_messages)
+            try:
+                if question_type == QuestionType.SESSION_NAME:
+                    response = self._handle_name(session_id, question, prior_messages)
+                elif question_type == QuestionType.SESSION_RECAP:
+                    response = self._handle_recap(session_id, question)
+                elif question_type == QuestionType.ABOUT_TUTOR:
+                    response = self._handle_about(session_id, question)
+                elif question_type == QuestionType.OUT_OF_SCOPE:
+                    response = self._handle_out_of_scope(session_id, question)
+                else:
+                    response = self._handle_textbook(session_id, question, prior_messages, on_progress)
+            except Exception as exc:
+                self._save_failure(session_id, asked.id, exc, usage)
+                raise
 
         response = self._prepare_display_response(response)
         citations = [source.model_dump() for source in response.sources]
@@ -76,9 +101,25 @@ class ChatOrchestrator:
             citations=citations,
             output_tokens=usage.output_tokens,
             total_tokens=usage.total_tokens,
+            step_seconds=response.step_seconds,
         )
         self.store.set_input_tokens(asked.id, usage.input_tokens)
         return response
+
+    def _save_failure(self, session_id: str, asked_id: str, exc: Exception, usage) -> None:
+        """The tokens are those of the model calls that did work, 0 if there were none."""
+        try:
+            self.store.add_message(
+                session_id,
+                role="assistant",
+                content=failure_text(exc),
+                output_tokens=usage.output_tokens,
+                total_tokens=usage.total_tokens,
+                failed=True,
+            )
+            self.store.set_input_tokens(asked_id, usage.input_tokens)
+        except Exception:  # e.g. the database is down; the first error is the one to report
+            logger.exception("Could not save that a question failed")
 
     @staticmethod
     def _prepare_display_response(response: ChatResponse) -> ChatResponse:
@@ -176,7 +217,9 @@ class ChatOrchestrator:
         session_id: str,
         question: str,
         prior_messages: list,
+        on_progress: Callable[[str, str], None] | None = None,
     ) -> ChatResponse:
+        streaming = {"on_progress": on_progress} if on_progress else {}
         enriched = enrich_query_with_history(question, prior_messages)
         history = build_conversation_history(prior_messages, self.config.history_turns)
         if history:
@@ -188,9 +231,10 @@ class ChatOrchestrator:
                 history=format_history(history),
                 question=question,
                 condense=is_follow_up_question(question),
+                **streaming,
             )
         else:
-            rag_response = self.rag.ask(enriched, routing_text=question)
+            rag_response = self.rag.ask(enriched, routing_text=question, **streaming)
         return rag_to_chat(
             session_id,
             question,
@@ -225,6 +269,7 @@ class ChatOrchestrator:
                     content=message.content,
                     sources=sources,
                     created_at=message.created_at,
+                    failed=message.failed,
                 )
             )
 

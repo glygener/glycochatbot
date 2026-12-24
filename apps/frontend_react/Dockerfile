@@ -16,4 +16,10 @@ ENV API_URL=http://backend:8000
 # Sites that may show the widget, besides this one (CSP frame-ancestors syntax).
 ENV WIDGET_ALLOWED_SITES="https://glygen.org https://*.glygen.org http://localhost:*"
 
+# Not root: nginx fills in its settings and keeps temporary files in folders of its own user.
+# (Docker lets every user open port 80 inside a container.)
+RUN sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
+    && chown -R nginx:nginx /etc/nginx/conf.d /var/cache/nginx
+USER nginx
+
 EXPOSE 80

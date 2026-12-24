@@ -51,8 +51,9 @@ the expiry date, the access mode, and whether the user or browser has been turne
 | Token expired or refused | Signs in again by itself | The same |
 
 So users stay signed in because the browser remembers the username, not because of the token. Set
-`AUTH_SECRET` to a long random value in production: with the default, which is public, anyone could
-make a valid token. Changing it makes all current tokens invalid; open pages sign in again.
+`AUTH_SECRET` to a long random value, as `scripts/setup_env.sh` does: whoever knows it could make a
+valid token. The backend does not start without it. Changing it makes all current tokens invalid; open
+pages sign in again.
 
 ## Tables
 
@@ -104,16 +105,36 @@ browser with chats from the browser modes cannot be deleted; block it instead.
 | `input_tokens` | INTEGER | On the user's row: tokens the model read to answer it (instructions, book passages, earlier messages and the question) |
 | `output_tokens` | INTEGER | On the assistant's row: tokens the model wrote, including its reasoning |
 | `total_tokens` | INTEGER | On the assistant's row: input + output for this question and answer |
+| `step_seconds` | JSONB | On the assistant's row, for answers from the book: how long each step took, see below. Never sent to the page |
+| `failed` | BOOLEAN | `TRUE` on the assistant's row when there is no answer: `content` is then the error message that the user saw. The model does not get it as earlier conversation |
 
-The last three are the numbers reported by the provider (OpenAI or Groq), added up over every model
+The three token columns before it are the numbers reported by the provider (OpenAI or Groq), added up over every model
 call for the answer: follow-up rewrite, search planning and the answer itself. They are 0 when the
 message did not reach the model, for example "Who are you?", and empty (NULL) where they do not apply
-to the role, for messages saved before these columns, and when answering failed.
+to the role, for messages saved before these columns, and when answering failed before failed answers were saved. A failed answer has the tokens of the model
+calls that did work, 0 if there were none.
 
 ```sql
 -- Tokens per chat
 SELECT session_id, SUM(input_tokens) AS input, SUM(output_tokens) AS output, SUM(total_tokens) AS total
 FROM messages GROUP BY session_id;
+```
+
+`step_seconds` looks like `{"search": 2.1, "planning": 3.0, "more_search": 1.5, "first_words": 9.6,
+"writing": 3.4, "total": 19.6}`:
+
+| Step | |
+|---|---|
+| `follow_up` | Rewriting a follow-up question so that it can be searched; only for those |
+| `search` | Searching the book and ranking what was found |
+| `planning`, `more_search` | Splitting the question into parts, and searching for each |
+| `first_words`, `writing` | With streaming: until the model's first words, and until its last |
+| `answer` | Without streaming: both together |
+
+```sql
+-- Average seconds per step
+SELECT step, ROUND(AVG(seconds::numeric), 1) AS average, COUNT(*) AS answers
+FROM messages, jsonb_each_text(step_seconds) AS s(step, seconds) GROUP BY step ORDER BY 2 DESC;
 ```
 
 **`schema_migrations`**: which schema updates this database has.
@@ -156,12 +177,14 @@ database is unchanged and the previous version starts again. A plain
 To change the schema, add a function to the end of `MIGRATIONS` in
 `apps/backend/src/session/migrations.py`. Never edit one that has been released.
 
-To go back to the version before an update, restore its backup and start the old code:
+To go back to the version before an update, restore its backup and start the old code. To go back to
+a version from before the database login was in `.env`, first give the database its old login again: such a
+version has it in `docker-compose.base.yml`.
 
 ```bash
 docker stop glycochatbot-streamlit glycochatbot-backend   # with React: glycochatbot-frontend
-docker compose -f docker-compose.base.yml exec -T postgres psql -U glyco -d postgres -c "DROP DATABASE glycochat WITH (FORCE)" -c "CREATE DATABASE glycochat"
-docker compose -f docker-compose.base.yml exec -T postgres pg_restore -U glyco -d glycochat < backups/NAME.dump
+docker compose -f docker-compose.base.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d postgres -c "DROP DATABASE glycochat WITH (FORCE)" -c "CREATE DATABASE glycochat"'
+docker compose -f docker-compose.base.yml exec -T postgres sh -c 'pg_restore --no-owner -U "$POSTGRES_USER" -d glycochat' < backups/NAME.dump
 git checkout PREVIOUS_COMMIT
 docker compose -f docker-compose.streamlit.app.yml up --build -d   # with React: docker-compose.react.app.yml
 ```
@@ -199,9 +222,13 @@ message instead of the chat:
 
 `docker-compose.base.yml` runs `postgres:16-alpine`.
 
-- Inside Compose: `DATABASE_URL=postgresql://glyco:glyco@postgres:5432/glycochat`  
-- From the host (local backend): `DATABASE_URL=postgresql://glyco:glyco@127.0.0.1:5433/glycochat`  
+The login is `POSTGRES_USER` and `POSTGRES_PASSWORD` in `.env`, made by `scripts/setup_env.sh`.
+
+- Inside Compose, the address is `postgres:5432`; compose puts `DATABASE_URL` together.
+- From the server itself (local backend): `DATABASE_URL` in `.env`, with `127.0.0.1:5433`  
   (host port **5433** avoids clashing with a local Postgres on 5432)
+- From another computer, for example with pgAdmin: through SSH, see
+  [server-access.md](server-access.md#pgadmin-from-another-computer)
 
 ```powershell
 $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
@@ -219,6 +246,7 @@ docker compose -f docker-compose.base.yml up -d postgres
 | GET | `/api/v1/auth/me` | Bearer JWT |
 | POST/GET/DELETE | `/api/v1/sessions` | Bearer JWT |
 | POST | `/api/v1/chat` | Bearer JWT |
+| POST | `/api/v1/chat/stream` | Bearer JWT |
 
 ## Local run
 
@@ -228,7 +256,8 @@ docker compose -f docker-compose.base.yml up -d postgres
 
 # Terminal 2 — API (session.migrate creates or updates the tables)
 $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"
-$env:DATABASE_URL = "postgresql://glyco:glyco@127.0.0.1:5433/glycochat"
+$env:DATABASE_URL = "..."   # the value in .env
+$env:AUTH_SECRET = "..."    # the value in .env
 .\.venv\Scripts\python.exe -m session.migrate
 .\.venv\Scripts\python.exe -m api.server
 

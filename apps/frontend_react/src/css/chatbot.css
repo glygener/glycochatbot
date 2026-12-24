@@ -192,6 +192,10 @@
 .gg-table th {
   background: var(--gg-grey, #f5f5f5);
 }
+/* An answer that is being written keeps the place of its copy button, so nothing jumps at the end */
+.gg-writing .gg-copy {
+  visibility: hidden;
+}
 .gg-thinking {
   display: flex;
   align-items: center;
@@ -501,7 +505,10 @@
     max-width: none;
     padding: 10px 0 0;
   }
-  :is(.gg-app, .gg-print-copy) :is(.gg-ask, .gg-copy, .gg-thinking) {
+  /* Also when a page with the widget open is printed from the browser's menu */
+  .gg-thinking,
+  .gg-writing,
+  :is(.gg-app, .gg-print-copy) :is(.gg-ask, .gg-copy) {
     display: none !important;
   }
   :is(.gg-app, .gg-print-copy) .gg-chat {

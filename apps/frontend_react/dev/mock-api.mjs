@@ -1,6 +1,7 @@
 // A stand-in for the backend, to work on the interface without a database or LLM calls.
 //   npm run mock                          (port 8010, login mode, user "demo")
 //   MOCK_MODE=single_chat npm run mock
+//   MOCK_STREAMING=true npm run mock       (answers are shown while they are written)
 //   API_URL=http://127.0.0.1:8010 npm start
 // PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
 // "off" is disabled. Questions with "busy" or "fail" return those errors. Kept in memory only.
@@ -13,6 +14,7 @@ function setMode(name) {
   mode = widget ? "single_chat" : name;
 }
 setMode(process.env.MOCK_MODE || "login");
+const STREAMING = process.env.MOCK_STREAMING === "true";
 const DELAY = Number(process.env.MOCK_DELAY || 1500);
 const users = { demo: { first_name: "Demo", last_name: "User" }, off: { first_name: "Off", last_name: "User" } };
 const tokens = new Map(); // token -> { mode, owner }
@@ -65,13 +67,13 @@ function login({ username = "" }) {
   return signIn(username, user(username));
 }
 
-async function handle(method, path, body, token) {
+async function handle(method, path, body, token, onProgress) {
   let m;
   if (method === "PUT" && (m = path.match(/^\/mock\/mode\/(\w+)$/))) {
     setMode(m[1]);
     return { mode, widget };
   }
-  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat", widget };
+  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat", widget, streaming: STREAMING };
   if (path === "/api/v1/auth/login") return login(body);
   if (path === "/api/v1/auth/register") {
     if (!/^\w{3,32}$/.test(body.username)) throw new Refused(400, "Username must be 3–32 characters and use only letters, numbers, or underscore.");
@@ -110,14 +112,30 @@ async function handle(method, path, body, token) {
     chats.splice(chats.indexOf(mine(m[1])), 1);
     return { deleted: true };
   }
-  if (path === "/api/v1/chat") {
+  if (path === "/api/v1/chat" || path === "/api/v1/chat/stream") {
     const chat = mine(body.session_id);
-    const add = (role, content) =>
-      chat.messages.push({ id: randomUUID(), role, content, sources: [], created_at: new Date().toISOString() });
+    const add = (role, content, failed = false) =>
+      chat.messages.push({ id: randomUUID(), role, content, sources: [], created_at: new Date().toISOString(), failed });
+    const refuse = (status, detail, text = detail) => {
+      add("assistant", text, true); // saved like an answer, as by the backend
+      throw new Refused(status, detail);
+    };
+    const noAnswer = "Something went wrong and there is no answer. Please try again in a few minutes.";
     add("user", body.question);
-    await new Promise((resolve) => setTimeout(resolve, DELAY));
-    if (/busy/i.test(body.question)) throw new Refused(503, "The chatbot is very busy right now. Please try again in a moment.");
-    if (/fail/i.test(body.question)) throw new Refused(500, "Internal server error.");
+    for (const stage of ["searching", "preparing"]) {
+      onProgress?.("stage", stage);
+      await new Promise((resolve) => setTimeout(resolve, DELAY / 2));
+    }
+    if (/busy/i.test(body.question)) refuse(503, "The chatbot is very busy right now. Please try again in a moment.");
+    if (/fail/i.test(body.question)) refuse(500, "Internal server error.", noAnswer);
+    if (path.endsWith("/stream")) {
+      const text = ANSWER.split("\n\n---")[0]; // the sources come at the end, as from the backend
+      for (let n = 25; n < text.length; n += 25) {
+        onProgress("text", text.slice(0, n));
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (/break/i.test(body.question)) refuse(500, "Internal server error.", noAnswer);
+    }
     add("assistant", ANSWER);
     chats.splice(chats.indexOf(chat), 1);
     chats.unshift(chat);
@@ -140,6 +158,24 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(data));
   };
   if (req.method === "OPTIONS") return reply(200, {});
+  if (req.url === "/api/v1/chat/stream") {
+    const send = (event) => {
+      if (!res.headersSent) {
+        res.writeHead(200, { "Content-Type": "application/x-ndjson", "Access-Control-Allow-Origin": "*", "X-Accel-Buffering": "no" });
+      }
+      res.write(JSON.stringify(event) + "\n");
+    };
+    try {
+      const token = (req.headers.authorization ?? "").replace("Bearer ", "");
+      const onProgress = (type, value) => send({ type, [type]: value });
+      send({ type: "done", ...(await handle(req.method, req.url, JSON.parse(text), token, onProgress)) });
+    } catch (error) {
+      const { status = 500, detail = "Internal server error." } = error;
+      if (!res.headersSent && status < 500) return reply(status, { detail });
+      send({ type: "error", status, detail });
+    }
+    return res.end();
+  }
   try {
     const token = (req.headers.authorization ?? "").replace("Bearer ", "");
     reply(200, await handle(req.method, req.url, text ? JSON.parse(text) : {}, token));

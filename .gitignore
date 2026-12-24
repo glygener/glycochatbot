@@ -27,6 +27,7 @@ Thumbs.db
 
 # Logs / local server output
 *.log
+/log/
 backend-out.log
 backend-err.log
 
