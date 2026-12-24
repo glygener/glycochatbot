@@ -87,6 +87,25 @@ docker compose -f docker-compose.react.app.yml up -d backend
 - A proxy in front of the server must not collect the answer before passing it on. nginx follows the
   `X-Accel-Buffering: no` header that the backend sends; other proxies may need a setting.
 
+## Behind another web server
+
+The app works at the root of a site and under a path, for example `https://SERVER/glycochat/`, without a
+setting: the page finds its files, the API and the widget relative to its own address. The web server
+in front has to
+
+- take the path off before it passes a request on (the `/` at the end of both addresses does that), and
+- send `/glycochat` on to `/glycochat/`.
+
+Apache:
+
+```apache
+RedirectMatch 302 ^/glycochat$ /glycochat/
+ProxyPass /glycochat/ http://127.0.0.1:9980/ timeout=300
+ProxyPassReverse /glycochat/ http://127.0.0.1:9980/
+```
+
+The widget's script is then at `https://SERVER/glycochat/widget.js`.
+
 ## Chat widget
 
 A **Chatbot** tab on the right edge of a page, like GlyGen's Feedback tab, that slides out a panel

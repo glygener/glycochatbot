@@ -1,7 +1,11 @@
 /**
  * Addresses used by the chatbot. Do not use direct urls in the code.
  */
-export const CHATBOT_API = "/api/v1"; // passed on to the backend by the web server
+// The path the app is served from: "/", or for example "/glycochat/" behind a reverse proxy. This
+// code is in a folder just below it (assets/ when built, src/ in development).
+const here = import.meta.url;
+export const APP_PATH = /^https?:/.test(here) ? new URL("..", here).pathname : "/";
+export const CHATBOT_API = `${APP_PATH}api/v1`; // passed on to the backend by the web server
 export const GLYGEN = "https://www.glygen.org/";
 export const GLYGEN_CONTACT = "https://www.glygen.org/contact-us/";
 export const NIGMS = "https://www.nigms.nih.gov/";

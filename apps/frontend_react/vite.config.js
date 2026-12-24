@@ -4,6 +4,8 @@ import { defineConfig } from "vite";
 const API_URL = process.env.API_URL || "http://127.0.0.1:8000";
 
 export default defineConfig({
+  // Relative addresses, so the app works at the root of a site and under a path (/glycochat/).
+  base: "./",
   // Files are named .js, as in glygen-frontend, and may contain JSX.
   plugins: [react({ include: /\/src\/.*\.js$/ })],
   esbuild: { loader: "jsx", include: /\/src\/.*\.js$/, exclude: [] },

@@ -14,7 +14,9 @@
   "use strict";
   if (window.GlyGenChatbot) return;
   var script = document.currentScript;
-  var origin = new URL(script.src, window.location.href).origin;
+  // The chat is next to this script, also when the chatbot is under a path (/glycochat/widget.js).
+  var chat = new URL("widget", script.src);
+  var origin = chat.origin;
   var label = script.getAttribute("data-label") || "Chatbot";
   var top = script.getAttribute("data-top") || "";
   if (!/^\d+(\.\d+)?(%|px|vh)$/.test(top)) top = "";
@@ -75,7 +77,7 @@
     if (first) {
       // Loaded on first use, so pages nobody chats on make no request to the chatbot.
       frame = document.createElement("iframe");
-      frame.src = origin + "/widget";
+      frame.src = chat.href;
       frame.title = "GlyGen Chatbot";
       frame.addEventListener("load", tellFrame);
       panel.appendChild(frame);

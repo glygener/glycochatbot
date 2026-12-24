@@ -19,7 +19,7 @@ server {
     }
 
     # Only the chatbot's API is reachable from outside. Answers can take a minute or more.
-    location /api/ {
+    location ^~ /api/ {
         set $backend ${API_URL};
         proxy_pass $backend;
         proxy_http_version 1.1;
@@ -38,7 +38,7 @@ server {
     }
 
     # The chat inside the widget: only these sites may show it.
-    location ~ ^/widget/?$ {
+    location = /widget {
         try_files /index.html =404;
         add_header Cache-Control "no-cache";
         add_header Content-Security-Policy "frame-ancestors 'self' ${WIDGET_ALLOWED_SITES}";
@@ -46,10 +46,19 @@ server {
     }
 
     # Built files have a hash in their name, so they never change.
-    location /assets/ {
+    location ^~ /assets/ {
         try_files $uri =404;
         add_header Cache-Control "public, max-age=31536000, immutable";
         add_header X-Content-Type-Options "nosniff";
+    }
+
+    # The page's own addresses are relative, so that it also works under a path of another web
+    # server (/glycochat/). Deeper addresses go up to it, with a relative redirect for the same reason.
+    location = /widget/ {
+        return 302 ../widget;
+    }
+    location ~ ^/.+/ {
+        return 302 ../;
     }
 
     location / {
