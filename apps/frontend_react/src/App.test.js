@@ -213,6 +213,37 @@ test("single_chat: no list; one conversation that starts with the first question
   expect(server.count("get /sessions")).toBe(0);
 });
 
+test("the chat list can be hidden; Print includes it only while it is visible", async () => {
+  server = newServer("browser_history");
+  const user = openApp();
+  await box();
+  const print = screen.getByRole("button", { name: "Print chat" });
+  expect(print.disabled).toBe(true); // nothing to print yet
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+
+  let wide = true;
+  window.matchMedia = () => ({ matches: wide, addListener() {}, removeListener() {} });
+  let withList;
+  window.print = () => {
+    window.dispatchEvent(new Event("beforeprint"));
+    withList = document.body.classList.contains("gg-print-list");
+  };
+  const toggle = screen.getByRole("button", { name: "Chat list" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  await user.click(print);
+  expect(withList).toBe(true);
+  await user.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(document.querySelector(".gg-sidebar.closed")).not.toBeNull();
+  await user.click(print);
+  expect(withList).toBe(false);
+  await user.click(toggle);
+  wide = false; // a phone: the list is not on the page
+  await user.click(print);
+  expect(withList).toBe(false);
+});
+
 test("a refused token is renewed once and the question is sent again", async () => {
   server = newServer("single_chat");
   const user = openApp();
@@ -365,4 +396,63 @@ test("ChatbotWidget: loads on first open, and closing keeps the conversation", a
   await user.click(tab);
   screen.getByText("to Hi", { exact: false });
   expect(server.count("post /auth/browser")).toBe(1);
+});
+
+test("ChatbotWidget: Print prints a copy of the chat, not the page around it", async () => {
+  server = newServer("single_chat");
+  render(<ChatbotWidget />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Chatbot" }));
+  await box();
+  const print = screen.getByRole("button", { name: "Print chat" });
+  expect(print.disabled).toBe(true);
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
+  let printed;
+  window.print = () => {
+    printed = document.querySelector("html.gg-print-chat body > .gg-print-copy").textContent;
+  };
+  await user.click(print);
+  expect(printed).toContain("GlyGen Chatbot");
+  expect(printed).toContain("Answer to Hi");
+  window.dispatchEvent(new Event("afterprint"));
+  expect(document.querySelector(".gg-print-copy, .gg-print-chat")).toBeNull();
+});
+
+test("a double click on New chat starts one chat", async () => {
+  server = newServer("browser_history");
+  const user = openApp();
+  await box();
+  await user.dblClick(await screen.findByRole("button", { name: "New chat" }));
+  await waitFor(() => expect(server.count("post /sessions")).toBe(1));
+  await user.click(screen.getAllByRole("button", { name: "New chat" })[0]);
+  expect(server.count("post /sessions")).toBe(1); // the open chat is still empty
+  expect(document.activeElement).toBe(await box());
+});
+
+test("a click next to the question box puts the cursor in it", async () => {
+  server = newServer("single_chat");
+  const user = openApp();
+  const input = await box();
+  input.blur();
+  await user.click(document.querySelector(".gg-ask-row"));
+  expect(document.activeElement).toBe(input);
+});
+
+test("buttons and chat names have the same tooltip, also a disabled Print", async () => {
+  server = newServer("browser_history");
+  server.chats = { s1: [], s2: [{ id: "a", role: "user", content: "A long chat name" }] };
+  const user = openApp();
+  const tip = async (element, text) => {
+    await user.hover(element);
+    const shown = await screen.findByRole("tooltip");
+    expect(shown.textContent).toBe(text);
+    expect(shown.querySelector(".gg-tip")).toBeTruthy();
+    await user.unhover(element);
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+  };
+  await tip(await screen.findByRole("button", { name: "A long chat name" }), "A long chat name");
+  await tip(screen.getByRole("button", { name: "Delete chat: A long chat name" }), "Delete chat");
+  await tip(screen.getByRole("button", { name: "Print chat" }).parentElement, "Print this chat or save it as a PDF");
+  expect(document.querySelector("#root [title], .gg-app [title]")).toBeNull(); // no second tooltip from the browser
 });

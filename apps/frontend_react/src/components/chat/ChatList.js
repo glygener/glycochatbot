@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "react-bootstrap";
 import chatbotData from "../../data/json/chatbotData.json";
 import UserPermission from "../alert/UserPermission";
+import Tip from "./Tip";
 
 const { deleteChat } = chatbotData;
 
@@ -29,30 +30,32 @@ export default function ChatList({ chat, onPick }) {
       <ul>
         {sessions.map(({ session_id: id, preview }) => (
           <li key={id} className={id === currentId ? "active" : undefined}>
-            <button
-              type="button"
-              className="gg-chat-name"
-              title={preview}
-              aria-current={id === currentId || undefined}
-              onClick={() => {
-                if (id !== currentId) open(id);
-                onPick?.();
-              }}
-            >
-              {preview}
-            </button>
-            <button
-              type="button"
-              className="gg-chat-delete"
-              title="Delete chat"
-              aria-label={`Delete chat: ${preview}`}
-              onClick={() => {
-                setToDelete({ id, preview });
-                setAsking(true);
-              }}
-            >
-              <DeleteOutlineIcon fontSize="small" />
-            </button>
+            <Tip text={preview} placement="bottom-start">
+              <button
+                type="button"
+                className="gg-chat-name"
+                aria-current={id === currentId || undefined}
+                onClick={() => {
+                  if (id !== currentId) open(id);
+                  onPick?.();
+                }}
+              >
+                {preview}
+              </button>
+            </Tip>
+            <Tip text="Delete chat" placement="right">
+              <button
+                type="button"
+                className="gg-chat-delete"
+                aria-label={`Delete chat: ${preview}`}
+                onClick={() => {
+                  setToDelete({ id, preview });
+                  setAsking(true);
+                }}
+              >
+                <DeleteOutlineIcon />
+              </button>
+            </Tip>
           </li>
         ))}
       </ul>

@@ -49,6 +49,15 @@ remembers the id of its open chat, so a refresh opens the same chat; a new tab o
 and Log out forgets it. An open chat shows its last question and the start of the answer. The access token
 stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
 
+## Chat list and printing
+
+- **Hide the chat list:** on wide screens, the grey strip with an arrow next to the list hides and shows it,
+  as on GlyGen's list pages. On phones and tablets the menu button opens the list over the page.
+- **Print:** the PRINT button (or the browser's own Print) prints the whole open chat or saves it as one PDF,
+  with sources and links but without buttons and the question box. The chat list is included only if it is
+  visible next to the chat. The widget has a print icon next to Start over; it prints only the conversation,
+  not the page the widget is on.
+
 ## Chat widget
 
 A **Chatbot** tab on the right edge of a page, like GlyGen's Feedback tab, that slides out a panel
@@ -117,11 +126,13 @@ src/components/ChatbotWidget.js
 src/components/chat/ChatView.js
 src/components/chat/CopyButton.js
 src/components/chat/Message.js
+src/components/chat/Tip.js            (tooltip)
 src/components/alert/AccessNotice.js
 src/css/chatbot.css
 src/data/chatbotApi.js                (the API calls)
 src/data/chatbotStorage.js
 src/data/json/chatbotData.json        (texts)
+src/utils/printChat.js
 src/utils/useChat.js
 src/utils/useSession.js
 ```

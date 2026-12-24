@@ -8,6 +8,18 @@ a:hover {
 button {
   font: inherit;
 }
+/* Mouse pointer for the page; the conversation and the widget have theirs in chatbot.css */
+button,
+a,
+label,
+[role="button"] {
+  cursor: pointer;
+}
+button:disabled,
+.btn:disabled {
+  cursor: no-drop; /* as in GlyGen */
+  pointer-events: auto; /* Bootstrap turns it off, and the pointer with it */
+}
 :focus-visible {
   outline: 2px solid var(--gg-dark-hover);
   outline-offset: 2px;
@@ -26,6 +38,7 @@ button {
   gap: 4px;
   font-size: 16px;
   border: 1px solid var(--gg-blue);
+  transition: all 0.5s ease-in-out; /* GlyGen's buttons change colour slowly */
 }
 .btn.gg-btn-blue {
   color: #fff;
@@ -79,15 +92,20 @@ button {
 }
 /* Title bar and funding information, in GlyGen's colours */
 .gg-text-button {
-  padding: 0;
+  padding: 8px;
   border: 0;
+  border-radius: 4px;
   background: none;
   color: var(--gg-blue);
   font-weight: 600;
   white-space: nowrap;
 }
-.gg-text-button:hover {
+.gg-text-button:hover:not(:disabled) {
   color: var(--gg-dark-hover);
+}
+.gg-text-button:disabled {
+  color: #6c757d;
+  opacity: 0.65;
 }
 .gg-title-bar {
   display: grid;
@@ -113,9 +131,12 @@ button {
   margin: 0;
   font-size: 34px;
 }
-.gg-title-bar .gg-text-button {
+.gg-title-right {
+  display: flex;
   grid-column: 3;
   justify-self: end;
+  gap: 4px;
+  margin-right: -8px; /* the text, not the button, ends at the edge */
 }
 .gg-user {
   min-width: 0;
@@ -138,10 +159,15 @@ button {
   font-size: 16px;
   text-align: center;
 }
+.gg-brand {
+  display: block;
+  width: fit-content; /* only the logo is a link, not the space beside it */
+  margin: 0 auto;
+}
 .gg-brand img {
   display: block;
   height: 40px;
-  margin: 0 auto 4px;
+  margin: 0 0 4px;
 }
 .gg-footer p {
   max-width: 1100px;
@@ -151,7 +177,7 @@ button {
   color: var(--gg-light-blue);
 }
 .gg-footer a:hover {
-  color: #fff;
+  color: var(--gg-dark-hover);
 }
 
 /* Normal pages */
@@ -217,6 +243,9 @@ h2 {
   }
   .gg-user {
     display: none; /* the greeting below has the name */
+  }
+  .gg-button-label {
+    display: none;
   }
   .gg-footer {
     padding: 6px 12px;

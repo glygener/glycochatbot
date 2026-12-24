@@ -1,7 +1,7 @@
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import Tooltip from "@mui/material/Tooltip";
 import { useEffect, useState } from "react";
+import Tip from "./Tip";
 
 /**
  * Copies plain text and, for programs that take formatted text, HTML. Uses the browser's older
@@ -33,7 +33,6 @@ function copy(text, html) {
 /** GlyGen's copy icon for a message. getHtml: returns the formatted version, if there is one. */
 export default function CopyButton({ label, text, getHtml }) {
   const [copied, setCopied] = useState(false);
-  const [hover, setHover] = useState(false);
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -42,16 +41,7 @@ export default function CopyButton({ label, text, getHtml }) {
   }, [copied]);
 
   return (
-    <Tooltip
-      arrow
-      classes={{ tooltip: "gg-copy-tip" }}
-      disableTouchListener
-      open={hover || copied}
-      onOpen={() => setHover(true)}
-      onClose={() => setHover(false)}
-      title={copied ? "Copied to clipboard" : "Copy to clipboard"}
-      slotProps={{ popper: { style: { zIndex: 3002 } } }} // above the widget on phones
-    >
+    <Tip text={copied ? "Copied to clipboard" : "Copy to clipboard"} placement="left" open={copied}>
       <button
         type="button"
         className="gg-copy"
@@ -60,6 +50,6 @@ export default function CopyButton({ label, text, getHtml }) {
       >
         {copied ? <CheckIcon /> : <ContentCopyIcon />}
       </button>
-    </Tooltip>
+    </Tip>
   );
 }

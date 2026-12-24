@@ -37,7 +37,7 @@
   border-left: 4px solid transparent;
 }
 .gg-chat-list li:hover {
-  background: #e2e8ef;
+  background: #dbe4ec; /* as rows on GlyGen's pages */
 }
 .gg-chat-list li.active {
   background: #fff;
@@ -65,11 +65,33 @@ li.active .gg-chat-name {
   font-weight: 600;
 }
 .gg-chat-delete {
-  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  align-self: stretch; /* the whole height of the row */
+  padding: 0 8px;
   color: #6c757d;
 }
+.gg-chat-delete svg {
+  font-size: 26px;
+}
 .gg-chat-delete:hover {
-  color: #d32f2f;
+  color: var(--gg-dark-hover);
+}
+/* Hides and shows the chat list on wide screens, as next to the filters of GlyGen's list pages */
+.gg-sidebar-opener {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  padding: 0;
+  border: 0;
+  background: #e7e7e7;
+  color: #5f5f5f;
+  outline-offset: -2px;
+}
+.gg-sidebar-opener:hover {
+  color: var(--gg-dark-hover);
 }
 .gg-chat-main {
   display: flex;
@@ -98,12 +120,22 @@ li.active .gg-chat-name {
     flex: none;
     width: 300px;
     padding: 16px;
-    border-right: 1px solid var(--gg-line);
+    overflow: hidden;
+    transition: width 0.5s, padding 0.5s, visibility 0.5s;
+  }
+  .gg-sidebar.closed {
+    width: 0;
+    padding-right: 0;
+    padding-left: 0;
+    visibility: hidden; /* and out of reach for the keyboard */
   }
   .gg-sidebar .offcanvas-body {
-    min-width: 0;
+    width: 268px; /* the names do not wrap or shrink while it slides */
     min-height: 0;
     height: 100%;
+  }
+  .gg-sidebar-opener {
+    display: flex;
   }
 }
 
@@ -129,4 +161,103 @@ li.active .gg-chat-name {
 }
 .gg-sidebar .btn-close {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-sidebar {
+    transition: none !important;
+  }
+}
+
+/*
+ * Print or save as PDF: the whole conversation instead of the part on the screen, without
+ * buttons and the question box. The chat list is on the left if it was visible (pages/Home.js).
+ * The conversation itself: see "Print" in chatbot.css.
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .gg-app,
+  .gg-app :is(.gg-workspace, .gg-chat-main) {
+    display: block;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+  }
+  .gg-app :is(.gg-title-right, .gg-title-left .btn, .gg-sidebar-opener, .gg-footer),
+  .gg-app :is(.offcanvas-header, .gg-chat-delete, .gg-chat-list > .btn),
+  .offcanvas-backdrop {
+    display: none !important;
+  }
+  .gg-app .gg-title-bar {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding: 0 0 10px;
+    background: none;
+  }
+  .gg-app .gg-title-bar h1 {
+    font-size: 24px;
+  }
+  .gg-app .gg-user {
+    display: block;
+  }
+  .gg-app .gg-greeting {
+    border: 0;
+  }
+  .gg-app .gg-greeting h2 {
+    max-width: none;
+    padding: 10px 0 0;
+  }
+  .gg-app .gg-chat-list li.active {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .MuiTooltip-popper {
+    display: none !important;
+  }
+  .gg-sidebar {
+    display: none !important; /* also when it is open over the page on a phone */
+  }
+  .gg-print-list .gg-app .gg-sidebar {
+    position: static !important;
+    display: block !important;
+    float: left;
+    width: 27%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+  .gg-print-list .gg-app :is(.offcanvas-body, .gg-chat-list, .gg-chat-list ul) {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+  .gg-print-list .gg-app .gg-chat-list h2 {
+    margin: 12px 0 6px;
+    font-size: 15px;
+  }
+  .gg-print-list .gg-app .gg-chat-list li.active {
+    background: var(--gg-grey);
+  }
+  .gg-print-list .gg-app .gg-chat-name {
+    padding: 4px 4px 4px 6px;
+    font-size: 12px;
+  }
+  .gg-print-list .gg-app .gg-chat-main {
+    margin-left: 30%;
+  }
 }

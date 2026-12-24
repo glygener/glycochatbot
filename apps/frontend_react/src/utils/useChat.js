@@ -16,6 +16,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
   const [waiting, setWaiting] = useState({}); // chats with a question still being answered
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(history);
+  const [newChats, setNewChats] = useState(0); // clicks on New chat: each puts the cursor in the question box
   const current = useRef(null); // the chat on screen, for answers that arrive later
 
   const setCurrent = useCallback(
@@ -84,11 +85,17 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
       });
   }, [history, open, refreshList]);
 
+  const creating = useRef(false);
+  const isNew = Boolean(currentId) && !messages.length && !loading;
   const newChat = useCallback(async () => {
+    setNewChats((n) => n + 1);
     if (!history) {
       show(null); // the next question starts another conversation
       return;
     }
+    // The open chat is still empty: use that one. So a double click starts one chat, not two.
+    if (creating.current || isNew) return;
+    creating.current = true;
     try {
       const { session_id: id } = await api.createSession();
       show(id);
@@ -96,8 +103,10 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
       await refreshList();
     } catch (problem) {
       setError(problem.message);
+    } finally {
+      creating.current = false;
     }
-  }, [api, history, refreshList, show]);
+  }, [api, history, isNew, refreshList, show]);
 
   const remove = useCallback(
     async (id) => {
@@ -163,6 +172,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
     messages,
     error,
     loading,
+    newChats,
     thinking: Boolean(waiting[currentId ?? NEW]),
     open,
     newChat,

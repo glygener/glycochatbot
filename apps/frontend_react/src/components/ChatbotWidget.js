@@ -1,13 +1,16 @@
 import CloseIcon from "@mui/icons-material/Close";
+import PrintIcon from "@mui/icons-material/Print";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Alert } from "react-bootstrap";
 import "../css/chatbot.css";
 import chatbotData from "../data/json/chatbotData.json";
+import { printChat } from "../utils/printChat";
 import { useChat } from "../utils/useChat";
 import { useSession } from "../utils/useSession";
 import AccessNotice from "./alert/AccessNotice";
 import ChatView from "./chat/ChatView";
+import Tip from "./chat/Tip";
 
 const { widget } = chatbotData;
 const touchScreen = () => window.matchMedia("(pointer: coarse)").matches;
@@ -60,9 +63,25 @@ function Conversation({ session }) {
   return (
     <>
       <Heading>
-        <button type="button" title="Start over" aria-label="Start over" onClick={chat.newChat}>
-          <RestartAltIcon />
-        </button>
+        <div className="gg-chatbot-buttons">
+          <Tip text="Print this chat or save it as a PDF">
+            <span className="gg-tip-anchor">
+              <button
+                type="button"
+                aria-label="Print chat"
+                disabled={!chat.messages.length}
+                onClick={(event) => printChat(event.currentTarget.closest(".gg-chatbot-heading").parentElement)}
+              >
+                <PrintIcon />
+              </button>
+            </span>
+          </Tip>
+          <Tip text="Start over">
+            <button type="button" aria-label="Start over" onClick={chat.newChat}>
+              <RestartAltIcon />
+            </button>
+          </Tip>
+        </div>
       </Heading>
       <ChatView chat={chat} compact autoFocus={!touchScreen()} />
     </>

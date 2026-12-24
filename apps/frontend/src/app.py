@@ -74,6 +74,9 @@ st.markdown(
     '.st-key-chat_list [class*="st-key-chat_"] button[kind="tertiary"] '
     "{ border-color: transparent; } "
     '.st-key-chat_list [class*="st-key-chat_"] button > div { justify-content: flex-start; } '
+    '.st-key-chat_list [class*="st-key-del_"] button { padding: 0.25rem; min-width: 2.5rem; } '
+    '.st-key-chat_list [class*="st-key-del_"] [data-testid="stIconMaterial"] '
+    "{ font-size: 1.6rem; width: auto; height: auto; } "
     ".st-key-examples button p { text-decoration: underline; }</style>",
     unsafe_allow_html=True,
 )

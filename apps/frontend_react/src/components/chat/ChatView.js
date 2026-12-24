@@ -4,12 +4,13 @@ import { Alert, Spinner } from "react-bootstrap";
 import chatbotData from "../../data/json/chatbotData.json";
 import "../../css/chatbot.css";
 import Message from "./Message";
+import Tip from "./Tip";
 
 const { welcome } = chatbotData;
 
 /** The conversation and the question box; used by the full page and by the widget. */
 export default function ChatView({ chat, autoFocus = false, compact = false }) {
-  const { currentId, messages, thinking, loading, error, send } = chat;
+  const { currentId, newChats, messages, thinking, loading, error, send } = chat;
   const [draft, setDraft] = useState("");
   const scroller = useRef(null);
   const input = useRef(null);
@@ -17,7 +18,7 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
 
   useEffect(() => {
     if (autoFocus) input.current?.focus({ preventScroll: true });
-  }, [autoFocus, currentId]);
+  }, [autoFocus, currentId, newChats]);
 
   // While waiting, keep the new question in view. When an answer arrives or a chat opens, show
   // the last question in the flow of the conversation: the end of the previous answer above it,
@@ -99,7 +100,16 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
           {error && <Alert variant="danger">{error}</Alert>}
         </div>
       </div>
-      <form className="gg-ask" onSubmit={submit}>
+      <form
+        className="gg-ask"
+        onSubmit={submit}
+        onMouseDown={(event) => {
+          // A click next to the question box is meant for the box.
+          if (event.target.closest("textarea, .gg-tip-anchor")) return;
+          event.preventDefault();
+          input.current.focus();
+        }}
+      >
         <div className="gg-column gg-ask-row">
           <textarea
             ref={input}
@@ -110,9 +120,13 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
           />
-          <button type="submit" className="gg-send" aria-label="Send" disabled={!draft.trim() || thinking}>
-            <SendIcon fontSize="small" />
-          </button>
+          <Tip text="Send" placement="top">
+            <span className="gg-tip-anchor">
+              <button type="submit" className="gg-send" aria-label="Send" disabled={!draft.trim() || thinking}>
+                <SendIcon fontSize="small" />
+              </button>
+            </span>
+          </Tip>
         </div>
       </form>
     </section>

@@ -2,6 +2,28 @@
  * The conversation and the chat widget. Everything ChatbotWidget needs is in this file, so it
  * also works inside glygen-frontend.
  */
+/* Mouse pointer: a hand on what can be clicked, a text cursor on what can be selected or typed in */
+:is(.gg-chat, .gg-chatbot, .gg-widget) :is(button, a) {
+  cursor: pointer;
+}
+:is(.gg-chat, .gg-chatbot, .gg-widget) button:disabled {
+  cursor: no-drop; /* as in GlyGen */
+}
+/* Around a button that can be disabled, for its tooltip and pointer (components/chat/Tip.js) */
+.gg-tip-anchor {
+  display: flex;
+  flex: none;
+}
+.gg-tip-anchor:has(:disabled) {
+  cursor: no-drop;
+}
+.gg-tip-anchor :disabled {
+  pointer-events: none;
+}
+.gg-message,
+.gg-ask {
+  cursor: text;
+}
 /* Conversation */
 .gg-chat {
   font-size: 16px; /* text and question box as in the Feedback form */
@@ -102,8 +124,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px -2px 0; /* easy to hit, with the icon at the edge of the message */
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -111,21 +134,21 @@
   color: var(--gg-text, #4a4a4a);
 }
 .gg-copy:hover {
-  background: var(--gg-grey, #f5f5f5);
-  color: var(--gg-blue);
+  color: var(--gg-dark-hover);
 }
 .gg-copy svg {
   font-size: 20px;
 }
 /* As GlyGen's tooltips */
-.gg-copy-tip {
+.gg-tip {
   border: 1px solid #eee;
   background: #fff !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   color: rgba(0, 0, 0, 0.87) !important;
   font-size: 14px !important;
+  overflow-wrap: anywhere;
 }
-.gg-copy-tip .MuiTooltip-arrow {
+.gg-tip .MuiTooltip-arrow {
   color: #fff;
 }
 .gg-answer > :last-child {
@@ -221,9 +244,13 @@
   border-radius: 4px;
   background: var(--gg-blue);
   color: #fff;
+  transition: background-color 0.5s ease-in-out;
 }
 .gg-send:hover {
   background: var(--gg-dark-blue);
+}
+.gg-send:active:not(:disabled) {
+  background: var(--gg-dark-hover);
 }
 .gg-send:disabled {
   opacity: 0.55;
@@ -326,6 +353,10 @@
   margin: 0;
   white-space: nowrap; /* one line on phones: there is room below the button */
 }
+.gg-chatbot-heading .gg-chatbot-buttons {
+  display: flex;
+  flex: none;
+}
 .gg-chatbot-heading button {
   display: flex;
   justify-content: center;
@@ -337,8 +368,12 @@
   background: none;
   color: #336699;
 }
-.gg-chatbot-heading button:hover {
+.gg-chatbot-heading button:hover:not(:disabled) {
   color: var(--gg-dark-hover);
+}
+.gg-chatbot-heading button:disabled {
+  color: #6c757d;
+  opacity: 0.65;
 }
 .gg-chatbot-notice {
   padding: 15px;
@@ -426,5 +461,85 @@
   }
   .gg-answer {
     padding: 12px 14px;
+  }
+}
+
+/*
+ * Print: the whole conversation instead of the part on the screen, for the chat page (.gg-app) and
+ * for the copy that the widget prints instead of the page around it (utils/printChat.js).
+ */
+.gg-print-copy {
+  display: none;
+}
+@media print {
+  .gg-print-chat,
+  .gg-print-chat body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .gg-print-chat body > :not(.gg-print-copy) {
+    display: none !important;
+  }
+  .gg-print-chat .gg-print-copy {
+    display: block;
+    color: var(--gg-text, #4a4a4a);
+    text-align: left;
+  }
+  .gg-print-copy h1 {
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--gg-line, #ced2d6);
+    font-size: 24px;
+  }
+  :is(.gg-app, .gg-print-copy) :is(.gg-chat, .gg-messages, .gg-messages .gg-column, .gg-message-row) {
+    display: block;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-messages .gg-column {
+    max-width: none;
+    padding: 10px 0 0;
+  }
+  :is(.gg-app, .gg-print-copy) :is(.gg-ask, .gg-copy, .gg-thinking) {
+    display: none !important;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-chat {
+    font-size: 14px;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-question {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px 0 8px auto;
+    break-inside: avoid;
+    break-after: avoid; /* stays with the start of its answer */
+  }
+  :is(.gg-app, .gg-print-copy) .gg-message-row[data-role="user"] {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-answer {
+    padding: 12px 14px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    orphans: 3;
+    widows: 3;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-answer hr ~ * {
+    font-size: inherit;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-answer :is(h1, h2, h3, h4, hr, hr ~ p) {
+    break-after: avoid; /* "Sources:" stays with its list */
+  }
+  :is(.gg-app, .gg-print-copy) .gg-answer :is(table, tr, li) {
+    break-inside: avoid;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-table {
+    overflow: visible;
+  }
+  :is(.gg-app, .gg-print-copy) .gg-table table {
+    font-size: 13px;
   }
 }
