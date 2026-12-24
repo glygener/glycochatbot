@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SINGLE_CHAT } from "../data/chatbotApi";
+import { openChatId, storeOpenChatId } from "../data/chatbotStorage";
 import chatbotData from "../data/json/chatbotData.json";
 
 const NEW = "new"; // the chat that starts with the first question
@@ -17,12 +18,23 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
   const [loading, setLoading] = useState(history);
   const current = useRef(null); // the chat on screen, for answers that arrive later
 
-  const show = useCallback((id, items = []) => {
-    current.current = id;
-    setCurrentId(id);
-    setMessages(items);
-    setError(null);
-  }, []);
+  const setCurrent = useCallback(
+    (id) => {
+      current.current = id;
+      setCurrentId(id);
+      if (history) storeOpenChatId(id);
+    },
+    [history]
+  );
+
+  const show = useCallback(
+    (id, items = []) => {
+      setCurrent(id);
+      setMessages(items);
+      setError(null);
+    },
+    [setCurrent]
+  );
 
   const refreshList = useCallback(async () => {
     if (!history) return [];
@@ -52,14 +64,18 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
     [api, refreshList, show]
   );
 
-  // After a page load, open the chat at the top of the list. Never creates one.
+  // After a refresh, open the chat that was open, otherwise the one at the top of the list.
+  // Never creates one.
   const started = useRef(false);
   useEffect(() => {
     if (started.current || !history) return;
     started.current = true;
     refreshList()
       .then((list) => {
-        if (list.length && current.current === null) return open(list[0].session_id);
+        if (list.length && current.current === null) {
+          const last = list.find((session) => session.session_id === openChatId());
+          return open((last ?? list[0]).session_id);
+        }
         setLoading(false);
       })
       .catch((problem) => {
@@ -118,8 +134,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
             mark(NEW, false);
           }
           if (current.current === null) {
-            current.current = id;
-            setCurrentId(id);
+            setCurrent(id);
           }
         }
         mark(id, true);
@@ -139,7 +154,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT } = {}) {
         refreshList().catch(() => {});
       }
     },
-    [api, refreshList]
+    [api, refreshList, setCurrent]
   );
 
   return {

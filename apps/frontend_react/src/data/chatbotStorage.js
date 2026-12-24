@@ -1,7 +1,9 @@
 // The browser keeps only two values, the same ones as the Streamlit app: the signed-in
-// username (login mode, until Log out) and a random id for this browser.
+// username (login mode, until Log out) and a random id for this browser. Each tab also remembers
+// the id of its open chat, for a page refresh; it is gone when the tab closes.
 const USERNAME = "glyco_username";
 const BROWSER_ID = "glyco_browser_id";
+const OPEN_CHAT = "glyco_open_chat";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 let temporaryId = null; // used for this page when the browser blocks storage
@@ -38,7 +40,25 @@ export function storedUsername() {
   }
 }
 
+export function openChatId() {
+  try {
+    return sessionStorage.getItem(OPEN_CHAT);
+  } catch {
+    return null;
+  }
+}
+
+export function storeOpenChatId(id) {
+  try {
+    if (id) sessionStorage.setItem(OPEN_CHAT, id);
+    else sessionStorage.removeItem(OPEN_CHAT);
+  } catch {
+    // Storage blocked: a refresh opens the latest chat.
+  }
+}
+
 export function storeUsername(username) {
+  if (!username) storeOpenChatId(null);
   try {
     if (username) localStorage.setItem(USERNAME, username);
     else localStorage.removeItem(USERNAME);

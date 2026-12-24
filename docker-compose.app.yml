@@ -1,8 +1,11 @@
+# Images and containers are named glycochatbot-<service>. The project name stays "glygen": the
+# data volumes (glygen_postgres_data, glygen_chroma_data, ...) are named after it.
 name: glygen
 
 services:
   postgres:
     image: postgres:16-alpine
+    container_name: glycochatbot-postgres
     environment:
       POSTGRES_USER: glyco
       POSTGRES_PASSWORD: glyco
@@ -24,6 +27,7 @@ services:
 
   chromadb:
     image: chromadb/chroma:0.6.3
+    container_name: glycochatbot-chromadb
     ports:
       - "8001:8000"
     volumes:
@@ -46,6 +50,8 @@ services:
   # Runs once before the backend starts and brings the database schema up to date
   # (apps/backend/src/session/migrations.py). Does nothing when it already is.
   migrate:
+    image: glycochatbot-migrate
+    container_name: glycochatbot-migrate
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
@@ -58,6 +64,8 @@ services:
     restart: "no"
 
   backend:
+    image: glycochatbot-backend
+    container_name: glycochatbot-backend
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
@@ -114,6 +122,8 @@ services:
     restart: unless-stopped
 
   streamlit:
+    image: glycochatbot-streamlit
+    container_name: glycochatbot-streamlit
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile

@@ -1,7 +1,7 @@
 import ChatbotWidget from "../components/ChatbotWidget";
 import PageLayout from "../components/PageLayout";
 
-/** A sample page with the chat widget. */
+/** A sample page with the chat widget: the home page when CHAT_ACCESS_MODE is "widget". */
 export default function WidgetDemo() {
   return (
     <PageLayout>

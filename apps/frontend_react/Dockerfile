@@ -13,8 +13,6 @@ COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 # The backend, as seen from this container.
 ENV API_URL=http://backend:8000
-# page = the home page is the chatbot; widget = a sample page with the chat widget.
-ENV CHAT_UI_MODE=page
 # Sites that may show the widget, besides this one (CSP frame-ancestors syntax).
 ENV WIDGET_ALLOWED_SITES="https://glygen.org https://*.glygen.org http://localhost:*"
 

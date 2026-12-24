@@ -10,6 +10,7 @@ import PageLayout from "../components/PageLayout";
 import { LOGIN, SINGLE_CHAT } from "../data/chatbotApi";
 import { useChat } from "../utils/useChat";
 import { useSession } from "../utils/useSession";
+import WidgetDemo from "./WidgetDemo";
 
 function Chat({ session }) {
   const { api, mode, user, signOut } = session;
@@ -58,6 +59,7 @@ function Chat({ session }) {
 
 export default function Home() {
   const session = useSession();
+  if (session.status === "widget") return <WidgetDemo />;
   if (session.status === "ready") {
     // Another user or mode starts from a clean page.
     return <Chat key={`${session.mode}:${session.user?.username ?? ""}`} session={session} />;

@@ -26,6 +26,7 @@ class BrowserLoginRequest(BaseModel):
 class AccessModeResponse(BaseModel):
     mode: str  # login | browser_history | single_chat
     show_history: bool
+    widget: bool = False  # React: the home page is the widget's sample page
 
 
 class UserResponse(BaseModel):

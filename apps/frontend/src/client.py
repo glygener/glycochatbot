@@ -5,8 +5,14 @@ import requests
 import requests.adapters
 
 
+NO_ANSWER = "Something went wrong and there is no answer. Please try again in a few minutes."
+TIMEOUT = "The answer is taking too long. Please try again."
+NOT_REACHED = "The chatbot could not be reached. Please try again in a few minutes."
+
+
 class ApiError(RuntimeError):
-    """An error answer from the API. ``code`` is set for access errors, e.g. user_disabled,
+    """An error answer from the API, with a message for the visitor. ``status`` is 0 when the
+    API could not be reached. ``code`` is set for access errors, e.g. user_disabled,
     browser_blocked, user_not_found (see the backend's api/access.py)."""
 
     def __init__(self, status: int, message: str, code: str | None = None) -> None:
@@ -19,15 +25,23 @@ class ApiError(RuntimeError):
 def _check(response: requests.Response) -> requests.Response:
     if response.status_code < 400:
         return response
+    if response.status_code >= 500 and response.status_code != 503:
+        # 503 says why (busy); the text of other server errors is of no use to a visitor.
+        raise ApiError(response.status_code, NO_ANSWER)
     try:
-        detail = response.json().get("detail", response.text)
-    except ValueError:
-        detail = response.text
+        detail = response.json().get("detail")
+    except (ValueError, AttributeError):  # not the API's own answer, e.g. a proxy's error page
+        detail = None
     if isinstance(detail, dict):
         raise ApiError(response.status_code, str(detail.get("message", "")), detail.get("code"))
     if isinstance(detail, list):  # validation errors
         detail = "; ".join(str(item.get("msg", item)) for item in detail)
-    raise ApiError(response.status_code, str(detail or f"HTTP {response.status_code}"))
+    raise ApiError(response.status_code, str(detail or NO_ANSWER))
+
+
+def error_text(exc: Exception) -> str:
+    """What to show the visitor; never internal details such as the API's address."""
+    return (exc.message if isinstance(exc, ApiError) else "") or NO_ANSWER
 
 
 _session: requests.Session | None = None
@@ -54,6 +68,16 @@ def _http() -> requests.Session:
     return _session
 
 
+def _call(method: str, url: str, **options) -> requests.Response:
+    try:
+        response = _http().request(method, url, **options)
+    except requests.Timeout as exc:
+        raise ApiError(0, TIMEOUT) from exc
+    except requests.RequestException as exc:
+        raise ApiError(0, NOT_REACHED) from exc
+    return _check(response)
+
+
 class GlygenApiClient:
     def __init__(self, base_url: str | None = None, timeout: float = 300.0) -> None:
         self.base_url = (base_url or os.getenv("GLYGEN_API_URL", "http://127.0.0.1:8000")).rstrip("/")
@@ -75,8 +99,8 @@ class GlygenApiClient:
         return headers
 
     def health(self) -> dict:
-        response = _http().get(self._url("/health"), timeout=self.timeout)
-        return _check(response).json()
+        response = _call("GET", self._url("/health"), timeout=self.timeout)
+        return response.json()
 
     def register(
         self,
@@ -98,12 +122,13 @@ class GlygenApiClient:
             payload["browser_id"] = browser_id
         if user_agent:
             payload["user_agent"] = user_agent
-        response = _http().post(
+        response = _call(
+            "POST",
             self._url("/api/v1/auth/register"),
             json=payload,
             timeout=15,
         )
-        return _check(response).json()
+        return response.json()
 
     def login(
         self,
@@ -116,70 +141,78 @@ class GlygenApiClient:
             payload["browser_id"] = browser_id
         if user_agent:
             payload["user_agent"] = user_agent
-        response = _http().post(
+        response = _call(
+            "POST",
             self._url("/api/v1/auth/login"),
             json=payload,
             timeout=15,
         )
-        return _check(response).json()
+        return response.json()
 
     def access_mode(self) -> dict:
         """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool}"""
-        return _check(_http().get(self._url("/api/v1/auth/mode"), timeout=10)).json()
+        return _call("GET", self._url("/api/v1/auth/mode"), timeout=10).json()
 
     def browser_login(self, browser_id: str, user_agent: str | None = None) -> dict:
-        response = _http().post(
+        response = _call(
+            "POST",
             self._url("/api/v1/auth/browser"),
             json={"browser_id": browser_id, "user_agent": user_agent},
             timeout=15,
         )
-        return _check(response).json()
+        return response.json()
 
     def me(self) -> dict:
-        response = _http().get(
+        response = _call(
+            "GET",
             self._url("/api/v1/auth/me"),
             headers=self._headers(auth=True),
             timeout=10,
         )
-        return _check(response).json()
+        return response.json()
 
     def create_session(self) -> dict:
-        response = _http().post(
+        response = _call(
+            "POST",
             self._url("/api/v1/sessions"),
             headers=self._headers(auth=True),
             timeout=10,
         )
-        return _check(response).json()
+        return response.json()
 
     def list_sessions(self) -> list[dict]:
-        response = _http().get(
+        response = _call(
+            "GET",
             self._url("/api/v1/sessions"),
             headers=self._headers(auth=True),
             timeout=10,
         )
-        return _check(response).json()
+        return response.json()
 
     def delete_session(self, session_id: str) -> dict:
-        response = _http().delete(
+        response = _call(
+            "DELETE",
             self._url(f"/api/v1/sessions/{session_id}"),
             headers=self._headers(auth=True),
             timeout=10,
         )
-        return _check(response).json()
+        return response.json()
 
     def get_messages(self, session_id: str) -> dict:
-        response = _http().get(
+        response = _call(
+            "GET",
             self._url(f"/api/v1/sessions/{session_id}/messages"),
             headers=self._headers(auth=True),
             timeout=10,
         )
-        return _check(response).json()
+        return response.json()
 
     def chat(self, session_id: str, question: str) -> dict:
-        response = _http().post(
+        response = _call(
+            "POST",
             self._url("/api/v1/chat"),
             headers=self._headers(auth=True),
             json={"session_id": session_id, "question": question},
             timeout=self.timeout,
         )
-        return _check(response).json()
+        return response.json()

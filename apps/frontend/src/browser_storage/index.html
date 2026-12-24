@@ -4,10 +4,12 @@
 <body>
 <script>
 // Minimal Streamlit component: reads/writes the chatbot's localStorage keys and returns
-// the result to Python. Only the username and a random browser id are ever stored.
+// the result to Python. localStorage holds only the username and a random browser id. Each tab
+// also remembers its open chat (written by app.py) in sessionStorage, for a page refresh.
 (function () {
   const USERNAME_KEY = "glyco_username";
   const BROWSER_KEY = "glyco_browser_id";
+  const OPEN_CHAT_KEY = "glyco_open_chat";
   // Older builds stored the token and full user record in localStorage ("glyco_auth") and
   // a restore flag in sessionStorage ("glyco_hydrated"). Both are removed on first load.
   const LEGACY_KEYS = ["glyco_auth"];
@@ -37,6 +39,15 @@
       localStorage.setItem(BROWSER_KEY, id);
     }
     return id;
+  }
+
+  function openChat(clear) {
+    try {
+      if (clear) sessionStorage.removeItem(OPEN_CHAT_KEY);
+      return sessionStorage.getItem(OPEN_CHAT_KEY);
+    } catch (e) {
+      return null; // sessionStorage unavailable: a refresh opens the latest chat
+    }
   }
 
   function migrateLegacy() {
@@ -69,6 +80,7 @@
         op: args.op,
         username: localStorage.getItem(USERNAME_KEY),
         browser_id: browserId(),
+        open_chat: openChat(args.op === "clear"),
         ok: true,
       };
     } catch (e) {

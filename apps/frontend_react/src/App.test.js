@@ -23,7 +23,7 @@ function newServer(mode) {
       this.calls.push({ key, data, token: headers?.Authorization });
       if (this.override[key]) return this.override[key](config);
       const signedIn = (user) => ({ access_token: this.validToken, user });
-      if (key === "get /auth/mode") return { mode: this.mode };
+      if (key === "get /auth/mode") return { mode: this.mode, widget: this.widget };
       if (key === "post /auth/login" || key === "post /auth/register") {
         return signedIn({ username: data.username, first_name: "Ada", last_name: "Lee" });
       }
@@ -65,6 +65,7 @@ function fail(status, detail) {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   // jsdom has no matchMedia; answer as a desktop browser.
   window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
   vi.spyOn(axios, "create").mockReturnValue({
@@ -76,10 +77,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function openApp(path = "/", uiMode = "page") {
+function openApp(path = "/") {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App config={{ uiMode }} />
+      <App />
     </MemoryRouter>
   );
   return userEvent.setup();
@@ -104,6 +105,43 @@ test("login: sign in, ask, and stay signed in after a refresh; only the username
   await screen.findByText("Hello, Ada!");
   await screen.findByText("Answer"); // the last chat is open again
   expect(server.count("post /sessions")).toBe(1); // opening the page never creates a chat
+});
+
+test("a refresh opens the chat that was open; a new tab or a new sign-in the latest one", async () => {
+  server = newServer("login");
+  localStorage.setItem("glyco_username", "ada_l");
+  const question = (content) => [{ id: "0", role: "user", content }];
+  server.chats = { s1: question("Older"), s2: question("Newer") };
+  const shown = () => document.querySelector('.gg-messages [data-role="user"]')?.textContent;
+  let user = openApp();
+  await waitFor(() => expect(shown()).toContain("Newer"));
+  await user.click(screen.getByRole("button", { name: "Older" }));
+  await waitFor(() => expect(shown()).toContain("Older"));
+
+  cleanup(); // refresh
+  user = openApp();
+  await waitFor(() => expect(shown()).toContain("Older"));
+
+  delete server.chats.s1; // deleted in another tab
+  cleanup();
+  user = openApp();
+  await waitFor(() => expect(shown()).toContain("Newer"));
+
+  await user.click(screen.getByText("LOG OUT"));
+  await screen.findByLabelText("Username");
+  expect(sessionStorage).toHaveLength(0);
+});
+
+test("a pasted question is shown without line breaks inside its sentences", async () => {
+  server = newServer("login");
+  localStorage.setItem("glyco_username", "ada_l");
+  const content = "How does it differ from classical \r\nglycosylation in\nyeast?\n\nCompare:\n- site\n- (ER)\nmembrane";
+  server.chats = { s1: [{ id: "0", role: "user", content }] };
+  openApp();
+  await waitFor(() => expect(document.querySelector(".gg-question")).not.toBeNull());
+  expect(document.querySelector(".gg-question").lastChild.textContent).toBe(
+    "How does it differ from classical glycosylation in yeast?\n\nCompare:\n- site\n- (ER) membrane"
+  );
 });
 
 test("login: log out forgets the user", async () => {
@@ -248,15 +286,20 @@ test("widget: single chat with Start over; explains itself on a server that need
   server = newServer("login");
   localStorage.setItem("glyco_username", "ada_l");
   openApp("/widget");
-  await screen.findByText(/needs a server that runs in single chat mode/);
+  await screen.findByText(/needs a server that runs in widget mode/);
   expect(server.count("post /auth/login")).toBe(0);
 });
 
-test("widget UI mode: the home page is the sample page, and unknown paths lead there", async () => {
-  server = newServer("single_chat");
-  openApp("/no-such-page", "widget");
-  await screen.findByRole("heading", { name: "GlyGen Chatbot", level: 1 });
-  screen.getByRole("button", { name: "Chatbot" });
+test.each(["/", "/register", "/no-such-page"])("widget mode: %s shows the sample page with the widget", async (path) => {
+  server = { ...newServer("single_chat"), widget: true }; // what the backend answers in widget mode
+  const user = openApp(path);
+  const tab = await screen.findByRole("button", { name: "Chatbot" });
+  screen.getByRole("heading", { name: "GlyGen Chatbot", level: 1 });
+  expect(screen.queryByLabelText("Ask a question")).toBeNull();
+  expect(server.count("post /auth/browser")).toBe(0); // nothing is started before the tab is used
+  await user.click(tab);
+  await user.type(await box(), "Hi{Enter}");
+  await screen.findByText("to Hi", { exact: false });
 });
 
 test("questions and answers can be copied, the answer with its formatting", async () => {

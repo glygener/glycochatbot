@@ -1,6 +1,6 @@
 # GlyGen AI Chatbot
 
-A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiology students, built over *Essentials of Glycobiology, Fourth Edition* and any other books and papers you add. Students ask questions in a **Streamlit chat UI**; the UI talks to a **FastAPI backend** over HTTP. Answers are grounded in these texts with chapter or paper citations — the system prefers refusal over hallucination when evidence is weak.
+A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiology students, built over *Essentials of Glycobiology, Fourth Edition* and any other books and papers you add. Students ask questions in one of two chat interfaces, **Streamlit** or **React** (GlyGen theme); both talk to a **FastAPI backend** over HTTP. Answers are grounded in these texts with chapter or paper citations — the system prefers refusal over hallucination when evidence is weak.
 
 **Version:** 0.2.0 (Dockerized prototype)
 
@@ -21,7 +21,7 @@ A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiolo
 - [Project Structure](#project-structure)
 - [Configuration Reference](#configuration-reference)
 - [Choosing the LLM](#choosing-the-llm)
-- [Using the Streamlit UI](#using-the-streamlit-ui)
+- [Using the Chat](#using-the-chat)
 - [How It Works Internally](#how-it-works-internally)
 - [Data and Git](#data-and-git)
 - [What's Implemented vs Planned](#whats-implemented-vs-planned)
@@ -31,24 +31,41 @@ A **citation-first Retrieval-Augmented Generation (RAG) chatbot** for glycobiolo
 
 ## Overview
 
-GlyGen AI Chatbot answers glycobiology questions using only passages retrieved from its books and papers (not general LLM knowledge).
+GlyGen AI Chatbot answers glycobiology questions using only passages retrieved from *Essentials of Glycobiology, Fourth Edition* (not general LLM knowledge).
 
 | Layer | What runs |
 |-------|-----------|
-| **UI** | Streamlit → HTTP client (`GLYGEN_API_URL`) |
-| **Backend** | FastAPI + `ChatOrchestrator` + RAG + SQLite |
+| **UI** | Streamlit or React, both over HTTP (see [Choose the interface](#choose-the-interface)) |
+| **Backend** | FastAPI + `ChatOrchestrator` + RAG |
+| **Users and chats** | Postgres |
 | **Vectors** | ChromaDB (embedded locally, or HTTP server in Docker) |
 | **LLM** | Groq (free default) or OpenAI, selected by `LLM_OPTION` |
 | **Embeddings / rerank** | HuggingFace MiniLM + BGE reranker |
 
-**Four Docker containers (optional):**
+**Main Docker containers (optional):**
 
 | ID | Service | Role |
 |----|---------|------|
 | C1 | `ingestion` | One-shot PDF indexing |
 | C2 | `backend` | FastAPI + RAG + sessions |
 | C3 | `chromadb` | Vector database server |
-| C4 | `streamlit` | Chat UI |
+| C4 | `streamlit` | Chat UI (Streamlit) |
+| C5 | `react` | Chat UI (React) |
+| | `postgres` | Users and chats |
+
+### Choose the interface
+
+Both interfaces use the same backend, database, users, chats and `.env`. You can run either one, or both at the same time.
+
+| | Streamlit | React |
+|---|---|---|
+| Address | http://localhost:9980 | http://localhost:9981 |
+| Compose file | `docker-compose.app.yml` | `docker-compose.react.app.yml` |
+| Look | Streamlit | GlyGen theme |
+| `login`, `browser_history` and `single_chat` modes (`CHAT_ACCESS_MODE`) | Yes | Yes |
+| `widget` mode: chat widget for other web pages, with a sample page as home page | No (shows its `single_chat` page) | Yes, see [`docs/react-frontend.md`](docs/react-frontend.md#chat-widget) |
+
+The React compose file needs Docker Compose 2.24 or newer.
 
 ---
 
@@ -66,12 +83,19 @@ cp .env.example .env
 # Edit .env with HF_TOKEN, GROQ_API_KEY, and optionally OPENAI_API_KEY / LLM_OPTION
 
 docker compose -f docker-compose.ingest.yml up --build
-docker compose -f docker-compose.app.yml up --build
 ```
 
-Instead of the last command you can run `scripts/update_server.sh --no-pull`, which starts the app in the background ([details](#alternative-start-or-update-with-the-script)).
+5. Start the app with the interface you want ([comparison](#choose-the-interface)):
 
-Open **http://localhost:9980**
+```bash
+# Streamlit: http://localhost:9980
+docker compose -f docker-compose.app.yml up --build
+
+# or React: http://localhost:9981
+docker compose -f docker-compose.react.app.yml up --build react
+```
+
+Instead of step 5 you can run `scripts/update_server.sh --no-pull` (Streamlit) or `scripts/update_server.sh --no-pull --react` (React), which start the app in the background ([details](#alternative-start-or-update-with-the-script)).
 
 ### Option B — Local (no Docker)
 
@@ -91,9 +115,14 @@ $env:PYTHONPATH = "$PWD\packages;$PWD\apps\backend\src"
 python -m session.migrate   # creates or updates the database tables
 python -m api.server
 
-# Terminal 2 — UI
+# Terminal 2 — Streamlit UI: http://localhost:8501
 cd apps/frontend/src
 streamlit run app.py
+
+# or React UI (needs Node 22.12 or newer): http://localhost:5173
+cd apps/frontend_react
+npm install
+npm start
 ```
 
 ---
@@ -190,7 +219,7 @@ source .venv/bin/activate
 ```bash
 pip install -r apps/backend/requirements.txt
 pip install -r apps/ingestion/requirements.txt
-pip install -r apps/frontend/requirements.txt
+pip install -r apps/frontend/requirements.txt   # only for the Streamlit UI
 ```
 
 ### Step 4 — Get API keys and create `.env`
@@ -220,6 +249,9 @@ GLYGEN_API_URL=http://127.0.0.1:8000
 #   0 = login           - sign in with a username; chats follow the username (default)
 #   1 = browser_history - no sign-in; chats are kept per browser and shown after a refresh
 #   2 = single_chat     - no sign-in and no history; a refresh starts an empty chat
+#   3 = widget          - React only: the home page is a sample page with the chat widget, which
+#                         works as in single_chat. Not for Streamlit, which then shows its normal
+#                         single_chat page.
 # Example: CHAT_ACCESS_MODE=1 and CHAT_ACCESS_MODE=browser_history mean the same.
 CHAT_ACCESS_MODE=login
 
@@ -246,9 +278,15 @@ GLYGEN_API_POOL_SIZE=100
 | `0` | `login` (default) | Username | Kept per user, shown in the sidebar |
 | `1` | `browser_history` | None | Kept per browser, shown after a refresh |
 | `2` | `single_chat` | None | None: one conversation; a refresh starts an empty chat |
+| `3` | `widget` (React only) | None | As in `single_chat`, inside the chat widget |
 
 `CHAT_ACCESS_MODE=1` and `CHAT_ACCESS_MODE=browser_history` mean the same. An unknown value
 falls back to `login`. See [docs/auth-sessions.md](docs/auth-sessions.md).
+
+`widget` is only for the React interface: the home page becomes a sample page
+with the [chat widget](docs/react-frontend.md#chat-widget). It has no effect on Streamlit, which then
+shows its normal `single_chat` page. After changing the mode, run the start command again so that the
+backend reads `.env`.
 
 The pool settings control how many database connections, request threads, CPU search
 slots and LLM calls the backend uses at once. The defaults suit one server; a value set in
@@ -341,9 +379,9 @@ python -m api.server
 - Docs: http://127.0.0.1:8000/docs  
 - Health: http://127.0.0.1:8000/health  
 
-### Step 8 — Start the Streamlit UI
+### Step 8 — Start the UI
 
-Open a **second** terminal, activate `.venv`, then:
+**Streamlit:** open a **second** terminal, activate `.venv`, then:
 
 ```bash
 cd apps/frontend/src
@@ -354,20 +392,49 @@ Open **http://localhost:8501**
 
 Streamlit calls the backend at `GLYGEN_API_URL` (default `http://127.0.0.1:8000`).
 
+**React** (needs [Node](https://nodejs.org/) 22.12 or newer): open a **second** terminal, then:
+
+```bash
+cd apps/frontend_react
+npm install
+npm start
+```
+
+Open **http://localhost:5173**
+
+It calls the backend at `API_URL` (default `http://127.0.0.1:8000`).
+
 ---
 
 ## Docker Installation and Run
 
-Use this path if you want the full 4-container setup.
+Use this path if you want the full setup in containers, with either interface.
 
 ### What gets started
 
 | Compose file | Containers | When to run |
 |--------------|------------|-------------|
 | `docker-compose.ingest.yml` | C3 ChromaDB + C1 Ingestion | Once (or when PDF changes) |
-| `docker-compose.app.yml` | C3 ChromaDB + C2 Backend + C4 Streamlit | Every time you use the app |
+| `docker-compose.app.yml` | C3 ChromaDB + C2 Backend + C4 Streamlit | Every time you use the app with Streamlit |
+| `docker-compose.react.app.yml` | C3 ChromaDB + C2 Backend + C5 React | Every time you use the app with React |
 
-Both share the named volume `glygen_chroma_data` so the app can read the index built by ingest.
+All share the named volume `glygen_chroma_data` so the app can read the index built by ingest.
+
+Images and containers are named after what they do:
+
+| Service | Container | Image |
+|---------|-----------|-------|
+| `postgres` | `glycochatbot-postgres` | `postgres:16-alpine` |
+| `chromadb` | `glycochatbot-chromadb` | `chromadb/chroma:0.6.3` |
+| `ingestion` | `glycochatbot-ingestion` | `glycochatbot-ingestion` |
+| `migrate` | `glycochatbot-migrate` | `glycochatbot-migrate` |
+| `backend` | `glycochatbot-backend` | `glycochatbot-backend` |
+| `streamlit` | `glycochatbot-streamlit` | `glycochatbot-streamlit` |
+| `react` | `glycochatbot-frontend` | `glycochatbot-frontend` |
+
+`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is still called `glygen`: the data volumes are named after it, so renaming it would start the app with an empty database.
+
+On a server that still has the earlier `glygen-...` names, the next start or update replaces those containers and keeps all data. The old images stay on the disk until you delete them with `docker rmi`.
 
 ### Step 1 — Install and start Docker Desktop
 
@@ -426,20 +493,32 @@ What this does:
 
 First run may take a long time (image build + model download + ~1300 pages).
 
-### Step 4 — Build and run the app (C2 + C3 + C4)
+### Step 4 — Build and run the app (C2 + C3 + C4 or C5)
+
+Run the command for the interface you want. Add `-d` to run it in the background.
 
 ```bash
+# Streamlit
 docker compose -f docker-compose.app.yml up --build
+
+# React
+docker compose -f docker-compose.react.app.yml up --build react
+
+# Both
+docker compose -f docker-compose.react.app.yml up --build
 ```
 
 | URL | Service |
 |-----|---------|
-| http://localhost:9980 | Streamlit UI |
+| http://localhost:9980 | Streamlit UI, if started |
+| http://localhost:9981 | React UI, if started |
 | http://localhost:8000 | FastAPI backend |
 | http://localhost:8000/docs | Interactive API docs |
 | http://localhost:8001 | ChromaDB (debug) |
 
-Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker.
+Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. The React file includes the Streamlit one, so both manage the same containers and data. You can switch at any time; an interface that is already running keeps running until you stop it, for example with `docker compose -f docker-compose.app.yml stop streamlit`.
+
+For the chat widget, see [`docs/react-frontend.md`](docs/react-frontend.md#chat-widget).
 
 The one-time `migrate` container creates or updates the database tables before the backend starts, then exits.
 
@@ -455,11 +534,20 @@ Run these one at a time, and continue only if the previous one succeeded. Users 
 git pull
 docker compose -f docker-compose.app.yml down --remove-orphans
 docker compose -f docker-compose.ingest.yml up --build --exit-code-from ingestion ingestion
-docker compose -f docker-compose.app.yml up --build -d
 ```
 
-- `--remove-orphans` also removes the stopped ingestion container of the previous run. Without it, ingestion can fail with `network ... not found`.
-- The last command also updates the database tables if needed, but makes no backup. On a server with real users, run `scripts/update_server.sh --no-pull` instead of it: that saves a backup before updating the tables.
+Then start the app again:
+
+```bash
+# Streamlit
+docker compose -f docker-compose.app.yml up --build -d
+
+# or React
+docker compose -f docker-compose.react.app.yml up --build -d react
+```
+
+- `--remove-orphans` also removes the React container, and the stopped ingestion container of the previous run. Without it, ingestion can fail with `network ... not found`.
+- The last command also updates the database tables if needed, but makes no backup. On a server with real users, run `scripts/update_server.sh --no-pull` (with `--react` for React) instead of it: that saves a backup before updating the tables.
 
 ### Alternative: start or update with the script
 
@@ -474,7 +562,10 @@ scripts/update_server.sh
 | `scripts/update_server.sh` | Gets the latest code (`git pull`), then builds, updates the database and starts the app |
 | `scripts/update_server.sh --no-pull` | The same, with the code already in the folder |
 | `scripts/update_server.sh --check` | Only reports whether the database needs an update; run it after the images have been built |
+| `scripts/update_server.sh --react` | Also starts the React interface (http://localhost:9981). `--streamlit` does this for Streamlit |
 | `scripts/update_server.sh --help` | Shows the options |
+
+Without `--react` or `--streamlit`, the script updates the interfaces that are running, whichever they are; if none is running, it starts Streamlit. So the option is only needed the first time, or after `down`. Options can be combined.
 
 What it does, in order:
 
@@ -497,7 +588,7 @@ How it compares with the Docker commands:
 - It needs Docker running and a `.env` file. On Windows, run it in Git Bash or WSL.
 - It never changes `.env` or deletes chats.
 - Backups contain users' chats, so keep them private. Git ignores the `backups/` folder; delete old backups yourself.
-- To see the logs: `docker compose -f docker-compose.app.yml logs -f backend`
+- To see the logs, with either interface: `docker compose -f docker-compose.app.yml logs -f backend`
 - To go back to an earlier version, see [docs/auth-sessions.md](docs/auth-sessions.md#updating-a-server).
 
 ### Step 6 — Stop containers
@@ -506,14 +597,14 @@ How it compares with the Docker commands:
 docker compose -f docker-compose.app.yml down --remove-orphans
 ```
 
-This keeps the Docker volumes: users and chats (`glygen_postgres_data`), the book index (`glygen_chroma_data`), downloaded models (`glygen_hf_cache`) and `glygen_chat_data`.
+This stops everything, also React. It keeps the Docker volumes: users and chats (`glygen_postgres_data`), the book index (`glygen_chroma_data`), downloaded models (`glygen_hf_cache`) and `glygen_chat_data`.
 
 > **Warning:** adding `-v` permanently deletes all of these, including every user account and chat, and makes no backup. Never use it on a server with real users.
 
 To delete everything on a test server and start again from [Step 3](#step-3--build-and-run-ingestion-c1--c3):
 
 ```bash
-docker compose -f docker-compose.app.yml down -v
+docker compose -f docker-compose.app.yml down -v --remove-orphans
 ```
 
 ### Docker file map
@@ -522,7 +613,7 @@ docker compose -f docker-compose.app.yml down -v
 |------|---------|
 | `docker-compose.ingest.yml` | ChromaDB + ingestion job |
 | `docker-compose.app.yml` | Postgres + ChromaDB + database update + backend + Streamlit |
-| `docker-compose.react.app.yml` | The app above plus the React frontend and chat widget — see [`docs/react-frontend.md`](docs/react-frontend.md) |
+| `docker-compose.react.app.yml` | The app above plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
@@ -539,11 +630,11 @@ Student (Browser)
        │
        ▼
 ┌──────────────────────┐
-│   Streamlit UI       │  streamlit_app.py
+│ Streamlit or React UI│  apps/frontend, apps/frontend_react
 │   - Chat input       │
 │   - Session sidebar  │
 └──────────┬───────────┘
-           │  HTTP (GLYGEN_API_URL)
+           │  HTTP (GLYGEN_API_URL or API_URL)
            ▼
 ┌──────────────────────┐
 │  FastAPI Backend     │  api/server.py
@@ -554,7 +645,7 @@ Student (Browser)
      ▼           ▼
 ┌─────────┐  ┌──────────────┐
 │RAG      │  │SessionStore  │
-│Pipeline │  │(SQLite)      │
+│Pipeline │  │(Postgres)    │
 └────┬────┘  └──────────────┘
      │
      ▼
@@ -564,19 +655,24 @@ Student (Browser)
 └─────────┘
 ```
 
-Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or local handler → save to SQLite → return answer with page citation.
+Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local handler → save to Postgres → return answer with page citation.
 
 ---
 
 ## Features
 
-- Streamlit UI over HTTP to FastAPI
+- Two interfaces over HTTP to FastAPI: Streamlit, and React in GlyGen style
+- Chat widget for other web pages (React)
 - PDF ingest → Chroma (`glyco_corpus`)
 - Retrieve top-20 → BGE rerank top-5 → confidence gate
 - Groq grounded JSON answers + page citations (or OpenAI when `LLM_OPTION=openai`)
-- Session memory (name, recap, follow-ups) in SQLite
+- Session memory (name, recap, follow-ups) in Postgres
+- Sign-in with a username, or none at all, set with `CHAT_ACCESS_MODE`
+- Copy button on every question and answer; answers keep their formatting in programs such as Word
+- A question goes on being answered while another chat is open
+- A page refresh opens the chat that was open
 - Question routing: textbook / name / recap / out-of-scope
-- Docker: 4 containers, 2 compose files
+- Docker Compose files for ingestion, the Streamlit app and the React app
 - Chroma HTTP mode (Docker) or embedded mode (local)
 
 ---
@@ -586,14 +682,19 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 | Component | File | Role |
 |-----------|------|------|
 | Streamlit UI | `apps/frontend/src/app.py` | Chat + sidebar |
-| HTTP client | `apps/frontend/src/client.py` | Calls backend REST API |
+| Streamlit's HTTP client | `apps/frontend/src/client.py` | Calls backend REST API |
+| Streamlit's waiting for answers | `apps/frontend/src/pending_answer.py` | Asks in the background, so other chats can be opened meanwhile |
+| React UI | `apps/frontend_react/src/App.js` | Chat + sidebar, GlyGen theme |
+| React's HTTP client | `apps/frontend_react/src/data/chatbotApi.js` | Calls backend REST API (axios) |
+| Chat widget | `apps/frontend_react/src/components/ChatbotWidget.js`, `public/widget.js` | Chat tab for other web pages |
 | FastAPI | `apps/backend/src/api/server.py` | REST entry point |
 | Orchestrator | `apps/backend/src/api/orchestrator.py` | Route + persist |
 | RAG | `apps/backend/src/rag/pipeline.py` | Retrieve → rerank → gate → generate |
 | Chat LLM | `packages/llm/` + `config/llms.json` | Groq or OpenAI from `LLM_OPTION` |
 | Chroma client | `packages/glyco_chroma/` | HTTP or embedded (shared) |
 | Ingestion | `apps/ingestion/src/ingestion/pipeline.py` | PDF/txt → Chroma |
-| Sessions | `apps/backend/src/session/store.py` | SQLite |
+| Sessions | `apps/backend/src/session/store.py` | Postgres |
+| Access modes | `apps/backend/src/api/access.py` | `CHAT_ACCESS_MODE` |
 
 ### API endpoints
 
@@ -604,7 +705,10 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 | `POST` | `/api/v1/sessions` | Create session |
 | `GET` | `/api/v1/sessions` | List sessions |
 | `GET` | `/api/v1/sessions/{id}/messages` | History |
+| `DELETE` | `/api/v1/sessions/{id}` | Delete a chat |
 | `POST` | `/api/v1/chat` | Ask a question |
+
+The chat endpoints need a sign-in token; see [`docs/auth-sessions.md`](docs/auth-sessions.md#api).
 
 ---
 
@@ -612,13 +716,13 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 
 | Layer | Technology |
 |-------|------------|
-| UI | Streamlit |
+| UI | Streamlit, or React + React-Bootstrap + MUI (built with Vite, served by nginx) |
 | API | FastAPI + Uvicorn |
 | LLM | Groq `openai/gpt-oss-20b` (default) or OpenAI `gpt-6-luna` |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
 | Reranker | `BAAI/bge-reranker-base` |
 | Vector DB | ChromaDB |
-| Sessions | SQLite |
+| Users and chats | Postgres 16 |
 | PDF | PyPDF / LangChain |
 | Containers | Docker Compose |
 
@@ -630,8 +734,8 @@ Each chat message: Streamlit → `POST /api/v1/chat` → classify → RAG or loc
 glycochatbot/
 ├── apps/
 │   ├── frontend/                 # C4 Streamlit (HTTP client only)
-│   ├── frontend_react/           # React UI in GlyGen style, and the chat widget
-│   ├── backend/                  # C2 FastAPI + RAG + SQLite
+│   ├── frontend_react/           # C5 React UI in GlyGen style, and the chat widget
+│   ├── backend/                  # C2 FastAPI + RAG + sessions
 │   └── ingestion/                # C1 one-shot corpus indexer
 ├── packages/
 │   ├── glyco_chroma/             # shared Chroma HTTP/embedded client
@@ -642,11 +746,15 @@ glycochatbot/
 │   ├── free/                     # Groq system/human prompts
 │   └── openai/                   # OpenAI system/human prompts
 ├── docs/
-│   └── choose-llm.md             # how to switch models
+│   ├── auth-sessions.md          # access modes, sign-in, database, updating a server
+│   ├── choose-llm.md             # how to switch models
+│   ├── pools.md                  # sizing for more users
+│   └── react-frontend.md         # React UI and chat widget
 ├── scripts/
 │   └── update_server.sh          # start or update the Docker app, with a database backup
 ├── docker-compose.ingest.yml
-├── docker-compose.app.yml
+├── docker-compose.app.yml        # app with Streamlit
+├── docker-compose.react.app.yml  # app with React
 ├── data/                         # local only (gitignored except .gitkeep)
 ├── .env.example
 └── README.md
@@ -662,14 +770,15 @@ glycochatbot/
 | `GROQ_API_KEY` | Yes for `LLM_OPTION=free` | Backend | Groq — [create key](https://console.groq.com/keys) |
 | `OPENAI_API_KEY` | Yes for `LLM_OPTION=openai` | Backend | OpenAI — [create key](https://platform.openai.com/api-keys) |
 | `LLM_OPTION` | No (default `free`) | Backend | Key in `config/llms.json`: `free` or `openai` |
-| `GLYGEN_API_URL` | Streamlit | UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
+| `GLYGEN_API_URL` | Streamlit | Streamlit UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
+| `REACT_PORT` | No (default `9981`) | React UI | Port of the React UI in Docker. More settings, also for the widget: [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `CHROMA_HOST` / `CHROMA_PORT` | Docker | Ingest, Backend | Set by compose; omit for local embedded Chroma |
 | `CORPUS_PATH` | No | Ingestion | Folder of PDFs, or a single PDF, in the project root (default `corpus`). Replaces `CORPUS_FILE`, which is no longer read |
 | `PDF_PATH` | Set by compose | Ingestion | Corpus path inside the container (derived from `CORPUS_PATH`) |
-| `DATA_DIR` | Docker app | Backend | SQLite / data directory |
+| `DATA_DIR` | Docker app | Backend | Data directory (`/app/data` in Docker) |
 | `DATABASE_URL` | Set by compose | Backend | Postgres connection URL (local default `postgresql://glyco:glyco@127.0.0.1:5433/glycochat`) |
 | `AUTH_SECRET` | Yes in production | Backend | Secret that signs sign-in tokens; set a long random value |
-| `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history` or `2` / `single_chat` (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
+| `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history`, `2` / `single_chat` or `3` / `widget` (React only) (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
 
 **Pools and concurrency** (all optional; a value in `.env` overrides the compose default — see [`docs/pools.md`](docs/pools.md)):
 
@@ -707,11 +816,17 @@ Change models, temperatures, or prompt paths in `config/llms.json` without editi
 
 ---
 
-## Using the Streamlit UI
+## Using the Chat
+
+The same in both interfaces:
 
 - **Chat input** — ask glycobiology questions
-- **New chat** — new SQLite session
-- **Sidebar** — switch between recent chats
+- **New chat** — starts an empty chat
+- **Sidebar** — switch between recent chats; a question still being answered goes on, and its answer is there when you come back
+- **Delete** (next to a chat) — asks first
+- **Copy icon** — above every question and answer
+
+In `single_chat` and `widget` mode there is one conversation, without a sidebar.
 
 | You say | Behavior |
 |---------|----------|
@@ -756,7 +871,7 @@ These are **not** committed to GitHub (see `.gitignore`):
 
 - `.env` (secrets)
 - `*.pdf` (textbook)
-- `data/` contents (Chroma index, `chat.db`, converted text)
+- `data/` contents (Chroma index, converted text)
 
 Only `data/.gitkeep` is kept so the folder exists after clone. You must add the PDF and run ingest yourself (local or Docker).
 
@@ -766,10 +881,11 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 
 ### Done
 
-- FastAPI + Streamlit (HTTP)
+- FastAPI + Streamlit or React (HTTP)
 - RAG with gate and citations
-- SQLite sessions
-- Docker 4-container / 2-compose setup
+- Users and chats in Postgres
+- Access modes: sign-in, per browser, single chat, widget
+- Docker setup for both interfaces
 - Chroma HTTP + embedded modes
 - Configurable chat LLM (`LLM_OPTION` + `config/llms.json` + `prompts/`)
 - README for local and Docker run
@@ -778,12 +894,12 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 
 | Mode | Chroma | Backend | UI |
 |------|--------|---------|-----|
-| Local | `data/chroma/` embedded | `uvicorn` | `streamlit` |
-| Docker | Chroma container | `backend` | `streamlit` container |
+| Local | `data/chroma/` embedded | `uvicorn` | `streamlit`, or `npm start` for React |
+| Docker | Chroma container | `backend` | `streamlit` or `react` container |
 
 ### Still planned
 
-- React UI + SSE streaming
+- SSE streaming
 - NCBI chapter/section metadata
 - Evaluation question bank
 - Rate limiting / CI/CD / cloud pilot
@@ -799,11 +915,13 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 | Missing `OPENAI_API_KEY` with `LLM_OPTION=openai` | Set `OPENAI_API_KEY` or switch back to `LLM_OPTION=free` |
 | PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` in the `corpus` folder |
 | Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_API_URL=http://127.0.0.1:8000` |
-| Chroma empty in Docker app | Run `docker-compose.ingest.yml` before `docker-compose.app.yml` |
+| React shows "The chatbot is not available right now" | The backend is not running or still loading: check `docker compose -f docker-compose.app.yml logs backend`. Local: start it on port 8000 first |
+| React compose file gives an error about `include` | Update Docker; it needs Docker Compose 2.24 or newer |
+| Chroma empty in Docker app | Run `docker-compose.ingest.yml` before starting the app |
 | First Docker build is slow | Normal — downloads base image + HF models into `hf_cache` |
 
 ---
 
 ## Acknowledgments
 
-Built for glycomics education using *Essentials of Glycobiology*. Powered by Groq, OpenAI, HuggingFace, LangChain, ChromaDB, FastAPI, Streamlit, and Docker.
+Built for glycomics education using *Essentials of Glycobiology*. Powered by Groq, OpenAI, HuggingFace, LangChain, ChromaDB, FastAPI, Streamlit, React, and Docker.

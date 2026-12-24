@@ -1,7 +1,7 @@
 # React frontend and chat widget
 
 A GlyGen-themed interface in `apps/frontend_react`, next to the Streamlit one. It uses the same
-backend, database, chats and `.env`; nothing in the existing app changes. Built with React,
+backend, database, chats and `.env`; both interfaces have the same chat functions. Built with React,
 React-Bootstrap, MUI icons and axios, like [glygen-frontend](https://github.com/glygener/glygen-frontend),
 whose colours and folder structure it follows. The pages have a title and GlyGen's logo
 and funding information, without GlyGen's header and site map.
@@ -19,8 +19,17 @@ Open http://localhost:9981. Leave out `react` to start Streamlit (http://localho
 `docker-compose.react.app.yml` includes `docker-compose.app.yml`, so both files manage the same
 containers and data, and either can be used at any time.
 
-`scripts/update_server.sh` updates the backend, database and Streamlit only. Run the command above
-after it to update the React frontend.
+To update a server, or to start it the first time with a database backup before any schema update:
+
+```bash
+scripts/update_server.sh --react
+```
+
+Later, `scripts/update_server.sh` alone is enough: it updates the interfaces that are running. Add
+`--streamlit` to start Streamlit as well.
+
+To stop: `docker compose -f docker-compose.react.app.yml down`. This keeps users and
+chats; never add `-v` on a server with real users.
 
 ## Modes
 
@@ -32,26 +41,38 @@ The interface asks the backend for its mode (`CHAT_ACCESS_MODE` in `.env`, see
 | `login` | Sign-in with a username, chat list, Log out. New users are sent to GlyGen's contact page; the administrator creates accounts at `/register`, which no page links to |
 | `browser_history` | No sign-in; this browser's chats are listed |
 | `single_chat` | One conversation, no list; a refresh starts an empty one |
+| `widget` | A sample page with the [chat widget](#chat-widget), which works as in `single_chat`. For React only: Streamlit shows its normal `single_chat` page |
 
-As in Streamlit, the browser stores only the username and a random browser id. The access token
+As in Streamlit, the browser stores only the username and a random browser id, and each tab
+remembers the id of its open chat, so a refresh opens the same chat; a new tab opens the latest one,
+and Log out forgets it. An open chat shows its last question and the start of the answer. The access token
 stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
 
 ## Chat widget
 
 A **Chatbot** tab on the right edge of a page, like GlyGen's Feedback tab, that slides out a panel
-with the chat. The tab is the panel's top left corner and also closes it (Esc does too). It uses
-`single_chat` mode.
+with the chat. The tab is the panel's top left corner and also closes it (Esc does too). It has no sign-in
+and no history.
 
-```bash
-docker compose -f docker-compose.react.app.yml --profile widget up --build -d react-widget
+To turn it on, set the mode in `.env`:
+
+```env
+CHAT_ACCESS_MODE=widget
 ```
 
-This starts a second backend that is always in `single_chat` mode, so the widget works next to a
-chatbot in any mode. It shares the database and loads its own models (about 1.3 GB of memory).
-http://localhost:9982 shows a sample page with the widget.
+and start React as usual:
 
-If `.env` already has `CHAT_ACCESS_MODE=single_chat`, the second backend is not needed: the widget
-also works from the normal frontend (sample page: http://localhost:9981/widget-demo).
+```bash
+docker compose -f docker-compose.react.app.yml up --build -d react
+```
+
+http://localhost:9981 is then a sample page with the widget. It uses the same containers as the other
+modes. Internally the backend works in `single_chat` mode, and chats are stored as such.
+
+The mode is for the whole server: while it is on, nobody can sign in there, and the sample page takes
+the place of the chatbot's own page. Users' earlier chats are kept and appear again when the mode is
+set back to `login`. To offer both a chatbot with sign-in and the widget, run them on two servers.
+(The widget itself also works from a server in `single_chat` mode; only the home page differs.)
 
 ### In glygen-frontend (React)
 
@@ -108,7 +129,7 @@ Then add the address of the chatbot server to `src/envVariables.js`, and `REACT_
 its Dockerfile next to the other addresses:
 
 ```js
-export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9982/api/v1";
+export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9981/api/v1";
 ```
 
 and install the two packages that glygen-frontend does not have:
@@ -150,7 +171,6 @@ Optional, in `.env` or the shell:
 | Variable | Default | |
 |---|---|---|
 | `REACT_PORT` | `9981` | Port of the React frontend |
-| `REACT_WIDGET_PORT` | `9982` | Port of the widget server |
 | `WIDGET_ALLOWED_SITES` | `https://glygen.org https://*.glygen.org http://localhost:*` | Sites that may show the widget, separated by spaces |
 
 The web server (nginx) in the container passes `/api/` on to the backend; nothing else of the backend
@@ -175,9 +195,9 @@ switch the mock's mode and make it return errors.
 |---|---|
 | `src/index.js`, `App.js`, `Routes.js` | Entry point, app and its pages' paths |
 | `src/envVariables.js` | API path and outside links |
-| `src/data/` | `chatbotApi.js` (API calls, with axios), `chatbotStorage.js` (browser storage), `config.js` |
+| `src/data/` | `chatbotApi.js` (API calls, with axios), `chatbotStorage.js` (browser storage) |
 | `src/data/json/` | `routeConstants.json`, `chatbotData.json` (texts shown to visitors) |
-| `src/pages/` | `Home`, `Register`, `Widget` (the chat inside the widget), `WidgetDemo` (sample page) |
+| `src/pages/` | `Home`, `Register`, `Widget` (the chat inside the widget), `WidgetDemo` (home page in `widget` mode) |
 | `src/components/` | `ChatbotWidget.js`, `PageLayout.js`, and by area: `chat`, `navigation`, `input`, `alert` |
 | `src/utils/` | `useSession.js` (access modes, sign-in), `useChat.js` (chats, questions, answers) |
 | `src/index.css`, `App.css`, `css/` | GlyGen colours, page layout, `chat.css` (chat page), `chatbot.css` (conversation and widget) |

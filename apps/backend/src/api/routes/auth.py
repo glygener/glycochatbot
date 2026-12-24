@@ -43,7 +43,11 @@ def _auth_response(user: UserRecord | None, browser_id: str | None = None) -> Au
 def mode() -> AccessModeResponse:
     """How this deployment lets users in (CHAT_ACCESS_MODE); read by the UI on start-up."""
     current = access.access_mode()
-    return AccessModeResponse(mode=current, show_history=access.shows_history(current))
+    return AccessModeResponse(
+        mode=current,
+        show_history=access.shows_history(current),
+        widget=access.shows_widget(),
+    )
 
 
 @router.post("/register", response_model=AuthResponse)

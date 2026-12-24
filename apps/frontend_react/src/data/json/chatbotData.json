@@ -2,7 +2,7 @@
   "title": "GlyGen Chatbot",
   "tagline": "What would you like to know?",
   "welcome": {
-    "text": "Answers come from glycobiology books and papers, with links to the sources.",
+    "text": "Answers come from Essentials of Glycobiology, Fourth Edition, with links to the chapters.",
     "examples": [
       "What is an N-glycan?",
       "How are O-GalNAc glycans synthesized?",
@@ -33,6 +33,6 @@
     "unknownUsername": "We could not find that username. Please check the spelling."
   },
   "widget": {
-    "needsSingleChat": "The chat widget needs a server that runs in single chat mode. This one asks users to sign in."
+    "needsSingleChat": "The chat widget needs a server that runs in widget mode. This one asks users to sign in."
   }
 }

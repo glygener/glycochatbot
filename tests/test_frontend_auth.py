@@ -6,7 +6,9 @@ automatically, and what logout removes.
 """
 
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,11 +16,12 @@ FRONTEND = Path(__file__).resolve().parents[1] / "apps" / "frontend" / "src"
 if str(FRONTEND) not in sys.path:
     sys.path.insert(0, str(FRONTEND))
 
-pytest.importorskip("streamlit")
+streamlit = pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 import browser_auth  # noqa: E402
 import client as client_module  # noqa: E402
+import pending_answer  # noqa: E402
 from client import ApiError  # noqa: E402
 
 USERS = {"alice": {"user_id": "u1", "username": "alice", "first_name": "Alice", "last_name": "Lee"}}
@@ -29,7 +32,7 @@ BROWSER_USER = {"user_id": "b1", "username": "browser_x", "first_name": "Browser
 def browser(monkeypatch):
     """Fake localStorage. ``answer=False`` simulates a browser that has not replied yet."""
     state = {"storage": {"glyco_browser_id": "browser-1"}, "answer": True, "logins": [],
-             "mode": "login", "disabled": set(), "blocked_browsers": set(), "browser_logins": [],
+             "mode": "login", "open_chat": None, "disabled": set(), "blocked_browsers": set(), "browser_logins": [],
              "sessions": [{"session_id": "s1", "preview": "Earlier chat"}]}
 
     def fake_storage(op, username=None):
@@ -41,7 +44,7 @@ def browser(monkeypatch):
         elif op == "clear":
             storage.pop("glyco_username", None)
         return {"op": op, "ok": True, "username": storage.get("glyco_username"),
-                "browser_id": storage["glyco_browser_id"]}
+                "browser_id": storage["glyco_browser_id"], "open_chat": state["open_chat"]}
 
     def login(self, username, browser_id=None, user_agent=None):
         state["logins"].append((username, browser_id))
@@ -167,9 +170,8 @@ def test_single_chat_mode_has_no_history_logout_or_new_chat(browser, monkeypatch
     at = run_app()
     assert not at.text_input
     assert browser["browser_logins"] == ["browser-1"]
-    assert not labels(at)  # no Log out, no New chat, no past chats
+    assert not at.sidebar.button  # no Log out, no New chat, no past chats
     assert not listed  # past chats are never requested
-    assert not at.info  # no "Click New chat" hint either
 
 
 def test_single_chat_mode_starts_empty_after_refresh(browser, monkeypatch):
@@ -258,7 +260,7 @@ def test_api_clients_share_one_http_pool_but_not_tokens():
     assert "Authorization" not in api._http().headers
 
 
-def test_phone_scroll_runs_after_a_new_answer_only(browser, monkeypatch):
+def test_scroll_runs_after_a_new_answer_only(browser, monkeypatch):
     browser["mode"] = "single_chat"
     monkeypatch.setattr(client_module.GlygenApiClient, "create_session",
                         lambda self: {"session_id": "s1"})
@@ -273,7 +275,7 @@ def test_phone_scroll_runs_after_a_new_answer_only(browser, monkeypatch):
         return [t for t in ("question", "answer") for b in bodies if f'const target = "{t}"' in b]
 
     at = run_app()
-    assert scroll_targets(at) == []  # nothing on a plain page load
+    assert scroll_targets(at) == []  # nothing on an empty chat
     at.chat_input[0].set_value("Q?").run()
     assert "answer" in scroll_targets(at)  # after the rerun: question at the top, answer below
     at.run()
@@ -319,7 +321,8 @@ def _next(answers):
 
 
 def marked(at):
-    return [b.label for b in at.sidebar.button if b.label.startswith("•")]
+    """The open chat in the list: bold and in a frame."""
+    return [b.label for b in at.sidebar.button if b.label.startswith("**")]
 
 
 @pytest.mark.parametrize("mode", ["login", "browser_history"])
@@ -338,8 +341,197 @@ def test_new_chat_is_current_and_stays_so_after_a_refresh(browser, monkeypatch, 
     monkeypatch.setattr(client_module.GlygenApiClient, "get_messages",
                         lambda self, sid: {"messages": saved[sid]})
     at = run_app()
-    assert marked(at) == ["• What are N-glycans?"]  # marked on the very first run
+    assert marked(at) == ["**What are N\\-glycans?**"]  # marked on the very first run
     next(b for b in at.sidebar.button if b.label == "New chat").click().run()
     for page in (at, run_app()):  # after the click, and after a refresh
-        assert marked(page) == ["• New chat"]
+        assert marked(page) == ["**New chat**"]
         assert page.session_state["session_id"] == "new" and not page.chat_message
+
+
+# --- Chats, errors and the question box ------------------------------------------------------
+
+@pytest.fixture
+def chats(browser, monkeypatch):
+    """Browser history mode with two saved chats; set ``fail`` to make a call fail."""
+    browser["mode"] = "browser_history"
+    saved = {"new": [{"role": "user", "content": "Newer"}, {"role": "assistant", "content": "B"}],
+             "old": [{"role": "user", "content": "Older"}, {"role": "assistant", "content": "A"}]}
+    state = {"saved": saved, "fail": {}, "browser": browser}
+
+    def api(name, action):
+        def call(self, *args):
+            if name in state["fail"]:
+                raise state["fail"][name]
+            return action(*args)
+        monkeypatch.setattr(client_module.GlygenApiClient, name, call)
+
+    def get_messages(sid):
+        if sid not in saved:
+            raise ApiError(404, "Session not found.")
+        return {"messages": list(saved[sid])}
+
+    def chat(sid, question):
+        saved[sid] += [{"role": "user", "content": question}, {"role": "assistant", "content": "Yes."}]
+        return {"answer": "Yes."}
+
+    api("list_sessions", lambda: [{"session_id": k, "preview": v[0]["content"] if v else "New chat"}
+                                  for k, v in saved.items()])
+    api("get_messages", get_messages)
+    api("delete_session", lambda sid: saved.pop(sid))
+    api("create_session", lambda: saved.update(made=[]) or {"session_id": "made"})
+    api("chat", chat)
+    return state
+
+
+def button(at, label=None, key=None):
+    return next(b for b in at.button if (b.label == label if label else b.key == key))
+
+
+def errors(at):
+    return [e.value for e in at.error]
+
+
+def test_refresh_opens_the_chat_that_was_open(chats):
+    at = run_app()
+    assert at.session_state["session_id"] == "new"  # a new tab opens the latest chat
+    button(at, key="chat_old").click().run()
+    assert any('"glyco_open_chat", "old"' in e.proto.body for e in at.get("html"))
+    chats["browser"]["open_chat"] = "old"
+    assert run_app().session_state["session_id"] == "old"
+    chats["browser"]["open_chat"] = "deleted-elsewhere"
+    assert run_app().session_state["session_id"] == "new"
+
+
+def test_failed_answer_keeps_the_question_and_hides_details(chats):
+    at = run_app()
+    chats["fail"]["chat"] = RuntimeError("HTTPConnectionPool(host='backend', port=8000)")
+    at.chat_input[0].set_value("Why?").run()
+    assert errors(at) == [client_module.NO_ANSWER]
+    assert at.chat_input[0].proto.value == "Why?" and at.chat_input[0].proto.set_value
+    assert at.chat_message[-1].markdown[0].value == "Why?"
+    chats["fail"].clear()
+    at.chat_input[0].set_value("Why?").run()
+    assert not at.error and at.chat_message[-1].markdown[0].value == "Yes."
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_question_goes_on_while_another_chat_is_open(chats, monkeypatch, fails):
+    answer_now = threading.Event()
+    asked = []
+
+    def chat(self, sid, question):
+        asked.append((sid, question))
+        chats["saved"][sid].append({"role": "user", "content": question})  # saved at once
+        assert answer_now.wait(10)
+        if fails:
+            raise ApiError(503, "Busy.")
+        chats["saved"][sid].append({"role": "assistant", "content": "Late answer"})
+        return {"answer": "Late answer"}
+
+    class Interrupted(threading.Event):
+        def wait(self, timeout=None):
+            streamlit.stop()  # a click ends the run that is waiting for the answer
+
+    monkeypatch.setattr(client_module.GlygenApiClient, "chat", chat)
+    monkeypatch.setattr(pending_answer, "threading",
+                        SimpleNamespace(Event=Interrupted, Thread=threading.Thread))
+    at = run_app()
+    at.chat_input[0].set_value("Slow one?").run()
+    assert at.chat_input[0].disabled and at.chat_message[-1].markdown[0].value == "Slow one?"
+    button(at, key="chat_old").click().run()
+    assert at.session_state["session_id"] == "old" and not at.exception
+    assert not at.chat_input[0].disabled  # another question can be asked here
+    assert [m.markdown[0].value for m in at.chat_message] == ["Older", "A"]
+    button(at, key="chat_new").click().run()  # back too early: still waiting
+    assert at.chat_input[0].disabled and at.chat_message[-1].markdown[0].value == "Slow one?"
+    assert len(at.chat_message) == 3
+
+    pending = at.session_state["pending_answers"]["new"]
+    answer_now.set()
+    assert threading.Event.wait(pending.done, 10)
+    at.run()
+    assert asked == [("new", "Slow one?")] and not at.session_state["pending_answers"]
+    last = at.chat_message[-1].markdown[0].value
+    if fails:
+        assert errors(at) == ["Busy."] and last == "Slow one?"
+        assert at.chat_input[0].proto.value == "Slow one?"
+    else:
+        assert not at.error and last == "Late answer"
+    assert not at.chat_input[0].disabled
+
+
+def test_opening_a_chat_deleted_elsewhere(chats):
+    at = run_app()
+    chats["fail"]["get_messages"] = ApiError(404, "Session not found.")
+    button(at, key="chat_old").click().run()
+    assert errors(at) == ["This chat no longer exists."] and not at.exception
+    assert "session_id" not in at.session_state
+
+
+def test_delete_asks_first(chats):
+    at = run_app()
+    button(at, key="del_new").click().run()
+    assert set(chats["saved"]) == {"new", "old"}
+    button(at, "Delete").click().run()
+    assert set(chats["saved"]) == {"old"} and not at.exception
+    assert at.session_state["session_id"] == "old"
+
+
+def test_welcome_example_fills_the_box_and_first_question_starts_a_chat(chats):
+    chats["saved"].clear()
+    at = run_app()
+    assert any("No chats yet" in c.value for c in at.sidebar.caption)
+    button(at, "What do siglecs bind?").click().run()
+    assert at.chat_input[0].proto.value == "What do siglecs bind?"
+    assert not chats["saved"]  # not sent yet
+    at.chat_input[0].set_value("What do siglecs bind?").run()
+    assert len(chats["saved"]["made"]) == 2 and len(at.chat_message) == 2
+    assert not any(b.label == "What do siglecs bind?" and b.key is None for b in at.main.button)
+
+
+def test_login_page_says_how_to_get_an_account(browser):
+    assert any("glygen.org/contact-us" in c.value for c in run_app().caption)
+
+
+def test_stored_username_is_kept_while_the_api_is_down(browser, monkeypatch):
+    browser["storage"]["glyco_username"] = "alice"
+    working = client_module.GlygenApiClient.login
+
+    def down(self, *args, **kwargs):
+        raise ApiError(0, client_module.NOT_REACHED)
+
+    monkeypatch.setattr(client_module.GlygenApiClient, "login", down)
+    at = run_app()
+    assert at.error and not at.exception and not at.text_input
+    assert browser["storage"]["glyco_username"] == "alice"
+    monkeypatch.setattr(client_module.GlygenApiClient, "login", working)
+    assert signed_in(at.run())
+
+
+def test_api_failures_have_messages_for_visitors(monkeypatch):
+    import requests
+
+    api = client_module.GlygenApiClient("http://backend:8000")
+
+    def answer(status, body):
+        response = requests.Response()
+        response.status_code, response._content = status, body
+        return lambda *a, **k: response
+
+    def refuse(*a, **k):
+        raise requests.ConnectionError("HTTPConnectionPool(host='backend', port=8000)")
+
+    def slow(*a, **k):
+        raise requests.ReadTimeout("read timed out")
+
+    for request, expected in (
+        (refuse, client_module.NOT_REACHED), (slow, client_module.TIMEOUT),
+        (answer(500, b'{"detail": "Traceback"}'), client_module.NO_ANSWER),
+        (answer(502, b"<html>Bad gateway</html>"), client_module.NO_ANSWER),
+        (answer(503, b'{"detail": "Very busy."}'), "Very busy."),
+        (answer(404, b'{"detail": "Session not found."}'), "Session not found."),
+    ):
+        monkeypatch.setattr(client_module._http(), "request", request)
+        with pytest.raises(ApiError) as caught:
+            api.access_mode()
+        assert caught.value.message == expected

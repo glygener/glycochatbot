@@ -30,7 +30,9 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const { status, mode, user } = session;
 
-  if (status === "ready" && mode !== LOGIN) return <Navigate to={routeConstants.home} replace />; // no accounts here
+  if (status === "widget" || (status === "ready" && mode !== LOGIN)) {
+    return <Navigate to={routeConstants.home} replace />; // no accounts here
+  }
   if (status === "ready") {
     return (
       <PageLayout subtitle="You are signed in">

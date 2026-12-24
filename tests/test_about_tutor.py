@@ -56,5 +56,6 @@ def test_chat_answers_without_search_or_model():
     assert response.answer.strip() == ABOUT_ANSWER
     assert response.in_scope and response.sources == []
     assert "Essentials of Glycobiology" in response.answer
+    assert "paper" not in response.answer and "library" not in response.answer
     assert response.question_type == "about_tutor"
     assert [m["role"] for m in saved] == ["user", "assistant"]

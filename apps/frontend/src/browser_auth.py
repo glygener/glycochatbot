@@ -5,6 +5,9 @@ The browser stores only two values in localStorage:
 * ``glyco_username``: the signed-in username (removed on logout);
 * ``glyco_browser_id``: a random id for this browser, sent to the API on login.
 
+Each tab also keeps the id of its open chat (``glyco_open_chat``) in sessionStorage, so a page
+refresh opens the same chat. It is gone when the tab closes, and removed on logout.
+
 When the server's CHAT_ACCESS_MODE skips sign-in (``browser_history`` or ``single_chat``),
 only the browser id is used: ``ensure_browser_session`` exchanges it for a token, and no
 username is ever stored.
@@ -35,7 +38,10 @@ _storage_component = components.declare_component(
 )
 
 # Session keys cleared on logout.
-_AUTH_KEYS = ("access_token", "user", "session_id", "messages", "pending_username", "access_error")
+_AUTH_KEYS = (
+    "access_token", "user", "session_id", "messages", "pending_username", "access_error",
+    "stored_chat", "chat_error", "refill_question",
+)
 
 # API answers that mean "you may not use the chatbot": shown as a message, not a login form.
 BLOCKING_CODES = ("user_disabled", "browser_blocked")
@@ -69,6 +75,13 @@ def user_agent() -> str | None:
         return None
 
 
+def _forget_chat() -> None:
+    """A new sign-in opens the latest chat, not the one an earlier user had open."""
+    for key in ("session_id", "stored_chat", "chat_error", "refill_question", "pending_answers"):
+        st.session_state.pop(key, None)
+    st.session_state.messages = []
+
+
 def _sign_in(client, username: str) -> None:
     result = client.login(
         username, browser_id=st.session_state.get("browser_id"), user_agent=user_agent()
@@ -82,8 +95,7 @@ def remember_login(client, username: str) -> None:
     """Sign in from the login form; the username is saved to the browser on the next run."""
     _sign_in(client, username)
     st.session_state.pending_username = username
-    st.session_state.pop("session_id", None)
-    st.session_state.messages = []
+    _forget_chat()
 
 
 def remember_registration(result: dict) -> None:
@@ -91,8 +103,7 @@ def remember_registration(result: dict) -> None:
     st.session_state.access_token = result["access_token"]
     st.session_state.user = result["user"]
     st.session_state.pending_username = result["user"]["username"]
-    st.session_state.pop("session_id", None)
-    st.session_state.messages = []
+    _forget_chat()
 
 
 def sign_out() -> None:
@@ -146,6 +157,7 @@ def ensure_signed_in(client) -> bool:
     username = stored.get("username")
     if not username:
         return False
+    st.session_state.stored_chat = stored.get("open_chat")
     try:
         _sign_in(client, username)
     except Exception as exc:
@@ -153,6 +165,10 @@ def ensure_signed_in(client) -> bool:
             # Keep the stored username: once it is enabled again, a refresh signs in.
             show_blocked(exc)
             return False
+        if not (isinstance(exc, ApiError) and exc.status == 401):
+            # The API is down or busy: keep the username, so the next try signs in.
+            st.session_state.storage_checked = False
+            raise
         # The stored user no longer exists: forget it and ask again.
         sign_out()
         st.rerun()
@@ -184,6 +200,7 @@ def ensure_browser_session(client) -> bool:
             st.caption("Loading…")
             st.stop()
         st.session_state.browser_id = stored.get("browser_id") or str(uuid.uuid4())
+        st.session_state.stored_chat = stored.get("open_chat")
 
     try:
         result = client.browser_login(st.session_state.browser_id, user_agent=user_agent())

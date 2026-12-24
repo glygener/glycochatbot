@@ -8,9 +8,12 @@ const device = () => ({ browser_id: browserId(), user_agent: navigator.userAgent
 /**
  * Lets the visitor in the way the server asks for (CHAT_ACCESS_MODE).
  *
- * status: loading | login (show the sign-in form) | ready | blocked | unavailable
+ * status: loading | login (show the sign-in form) | ready | blocked | unavailable |
+ * widget (the server is in widget mode: the page shows the chat widget, which signs in itself)
+ *
+ * inWidget: for the widget's own chat, which never signs in with a username.
  */
-export function useSession({ allowLogin = true } = {}) {
+export function useSession({ inWidget = false } = {}) {
   const [state, setState] = useState({ status: "loading", mode: null, user: null, error: null });
   const modeRef = useRef(null);
   const nameRef = useRef(null); // the signed-in username, also when storage is blocked
@@ -68,12 +71,17 @@ export function useSession({ allowLogin = true } = {}) {
     setState({ status: "loading", mode: null, user: null, error: null });
     let mode = null;
     try {
-      ({ mode } = await api.accessMode());
+      const server = await api.accessMode();
+      mode = server.mode;
+      if (server.widget && !inWidget) {
+        setState({ status: "widget", mode, user: null, error: null });
+        return;
+      }
       if (mode !== LOGIN) {
         enter(mode, await api.browserLogin(device()));
         return;
       }
-      const username = allowLogin ? storedUsername() : null;
+      const username = inWidget ? null : storedUsername();
       if (!username) {
         askToSignIn();
         return;
@@ -89,7 +97,7 @@ export function useSession({ allowLogin = true } = {}) {
       // A blocked username stays stored: once it is enabled, a refresh signs in.
       setState({ status: error.blocked ? "blocked" : "unavailable", mode, user: null, error });
     }
-  }, [api, allowLogin, askToSignIn, enter]);
+  }, [api, inWidget, askToSignIn, enter]);
   startRef.current = start;
 
   const started = useRef(false);

@@ -1,7 +1,7 @@
 """Retrieval + reranking throughput on the backend's CPU, with no LLM calls.
 
 Run inside the backend container (same models, same Chroma):
-    docker cp bench_retrieval.py glygen-backend-1:/tmp/ && docker exec glygen-backend-1 python /tmp/bench_retrieval.py
+    docker cp bench_retrieval.py glycochatbot-backend:/tmp/ && docker exec glycochatbot-backend python /tmp/bench_retrieval.py
 Prints one JSON line per thread count: latency per query and queries per second.
 """
 

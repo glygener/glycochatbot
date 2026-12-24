@@ -54,7 +54,7 @@ def code_of(call):
 
 @pytest.mark.parametrize("raw,mode", [
     (None, "login"), ("login", "login"), ("0", "login"), ("1", "browser_history"),
-    ("2", "single_chat"), (" Browser_History ", "browser_history"), ("bogus", "login"),
+    ("2", "single_chat"), ("widget", "single_chat"), ("3", "single_chat"), (" Browser_History ", "browser_history"), ("bogus", "login"),
 ])
 def test_mode_values(monkeypatch, raw, mode):
     if raw is None:
@@ -64,6 +64,7 @@ def test_mode_values(monkeypatch, raw, mode):
     assert access.access_mode() == mode
     assert auth.mode().mode == mode
     assert auth.mode().show_history == (mode != "single_chat")
+    assert auth.mode().widget == (raw in ("widget", "3"))
 
 
 def test_login_mode_refuses_browser_sign_in(store, monkeypatch):

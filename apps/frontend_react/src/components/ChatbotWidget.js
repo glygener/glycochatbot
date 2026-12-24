@@ -71,10 +71,10 @@ function Conversation({ session }) {
 
 /**
  * What the widget shows: one conversation, without sign-in or history, so the chatbot server
- * behind it runs in single_chat mode.
+ * behind it runs in widget mode (or single_chat, which works the same for the widget).
  */
 export function ChatbotPanel() {
-  const session = useSession({ allowLogin: false });
+  const session = useSession({ inWidget: true });
   if (session.status === "ready") return <Conversation session={session} />;
   return (
     <>

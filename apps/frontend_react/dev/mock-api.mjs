@@ -2,12 +2,17 @@
 //   npm run mock                          (port 8010, login mode, user "demo")
 //   MOCK_MODE=single_chat npm run mock
 //   API_URL=http://127.0.0.1:8010 npm start
-// PUT /mock/mode/browser_history switches the mode while it runs. Usernames: "demo" works,
+// PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
 // "off" is disabled. Questions with "busy" or "fail" return those errors. Kept in memory only.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
-let mode = process.env.MOCK_MODE || "login";
+let mode, widget;
+function setMode(name) {
+  widget = name === "widget"; // like the backend: single_chat with another home page
+  mode = widget ? "single_chat" : name;
+}
+setMode(process.env.MOCK_MODE || "login");
 const DELAY = Number(process.env.MOCK_DELAY || 1500);
 const users = { demo: { first_name: "Demo", last_name: "User" }, off: { first_name: "Off", last_name: "User" } };
 const tokens = new Map(); // token -> { mode, owner }
@@ -62,8 +67,11 @@ function login({ username = "" }) {
 
 async function handle(method, path, body, token) {
   let m;
-  if (method === "PUT" && (m = path.match(/^\/mock\/mode\/(\w+)$/))) return { mode: (mode = m[1]) };
-  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat" };
+  if (method === "PUT" && (m = path.match(/^\/mock\/mode\/(\w+)$/))) {
+    setMode(m[1]);
+    return { mode, widget };
+  }
+  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat", widget };
   if (path === "/api/v1/auth/login") return login(body);
   if (path === "/api/v1/auth/register") {
     if (!/^\w{3,32}$/.test(body.username)) throw new Refused(400, "Username must be 3–32 characters and use only letters, numbers, or underscore.");
@@ -78,6 +86,7 @@ async function handle(method, path, body, token) {
 
   const who = tokens.get(token);
   if (!who || who.mode !== mode) throw new Refused(401, "Please reload the page.");
+  if (path === "/api/v1/auth/me") return who.mode === "login" ? user(who.owner) : nobody; // Streamlit
   const mine = (id) => {
     const chat = chats.find((c) => c.id === id && c.owner === who.owner && c.mode === mode);
     if (!chat) throw new Refused(404, "Session not found.");
@@ -138,5 +147,5 @@ createServer(async (req, res) => {
     reply(error.status ?? 500, { detail: error.detail ?? "Internal server error." });
   }
 }).listen(Number(process.env.PORT || 8010), "127.0.0.1", function () {
-  console.log(`Mock API on http://127.0.0.1:${this.address().port} (${mode} mode)`);
+  console.log(`Mock API on http://127.0.0.1:${this.address().port} (${widget ? "widget" : mode} mode)`);
 });

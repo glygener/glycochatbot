@@ -6,6 +6,9 @@
   localStorage), so the browser sees its past chats after a refresh. No log out.
 * ``single_chat`` (also ``2``): no sign-in and no history. The user sees one conversation;
   a page refresh starts an empty one. Chats are still stored under the browser id.
+* ``widget`` (also ``3``): for the React interface only, whose home page becomes a sample page
+  with the chat widget. Everything else works as in ``single_chat``, which is also the mode
+  that tokens and stored chats get. Streamlit shows its normal ``single_chat`` page.
 
 Access can be turned off for a username (``users.is_enabled``) or for a browser id
 (``browser_uuids.is_active``). Blocked requests get a 403 whose ``detail`` is
@@ -24,15 +27,27 @@ logger = logging.getLogger("api.access")
 LOGIN = "login"
 BROWSER_HISTORY = "browser_history"
 SINGLE_CHAT = "single_chat"
+WIDGET = "widget"  # single_chat with another home page in React; see shows_widget()
 MODES = (LOGIN, BROWSER_HISTORY, SINGLE_CHAT)
-_ALIASES = {"0": LOGIN, "1": BROWSER_HISTORY, "2": SINGLE_CHAT}
+_ALIASES = {"0": LOGIN, "1": BROWSER_HISTORY, "2": SINGLE_CHAT, "3": WIDGET}
+
+
+def _setting() -> str:
+    raw = os.getenv("CHAT_ACCESS_MODE", LOGIN).strip().lower()
+    return _ALIASES.get(raw, raw)
+
+
+def shows_widget() -> bool:
+    return _setting() == WIDGET
 
 
 def access_mode() -> str:
-    raw = os.getenv("CHAT_ACCESS_MODE", LOGIN).strip().lower()
-    mode = _ALIASES.get(raw, raw)
+    """One of MODES; ``widget`` counts as ``single_chat``."""
+    mode = _setting()
+    if mode == WIDGET:
+        return SINGLE_CHAT
     if mode not in MODES:
-        logger.warning("Unknown CHAT_ACCESS_MODE %r; using %r.", raw, LOGIN)
+        logger.warning("Unknown CHAT_ACCESS_MODE %r; using %r.", mode, LOGIN)
         return LOGIN
     return mode
 
@@ -72,8 +87,7 @@ def user_not_found() -> HTTPException:
     return denied(
         401,
         "user_not_found",
-        "We could not find that username. Check the spelling, or create an account at "
-        "/register.",
+        "We could not find that username. Please check the spelling.",
     )
 
 

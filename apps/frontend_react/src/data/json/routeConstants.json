@@ -1,6 +1,5 @@
 {
   "home": "/",
   "register": "/register",
-  "widget": "/widget",
-  "widgetDemo": "/widget-demo"
+  "widget": "/widget"
 }

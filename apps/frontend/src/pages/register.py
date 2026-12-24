@@ -7,7 +7,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from browser_auth import ensure_signed_in, remember_registration, user_agent
-from client import GlygenApiClient
+from client import GlygenApiClient, error_text
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
     env_file = parent / ".env"
@@ -34,7 +34,11 @@ if mode != "login":
     # No accounts in the sign-in-free modes: /register is not a page there.
     st.switch_page("app.py")
 
-signed_in = ensure_signed_in(client)
+try:
+    signed_in = ensure_signed_in(client)
+except Exception as exc:
+    st.error(error_text(exc))
+    st.stop()
 
 st.title("Create an account")
 st.caption("Choose a unique username. You can sign in with that username on the home page.")
@@ -58,7 +62,7 @@ if submitted:
             user_agent=user_agent(),
         )
     except Exception as exc:
-        st.error(str(exc))
+        st.error(error_text(exc))
     else:
         remember_registration(result)
         st.success("Account created. You are signed in — open the Home page to chat.")

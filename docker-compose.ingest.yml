@@ -1,8 +1,10 @@
+# Same project as docker-compose.app.yml, so both use the same chromadb container and volume.
 name: glygen
 
 services:
   chromadb:
     image: chromadb/chroma:0.6.3
+    container_name: glycochatbot-chromadb
     ports:
       - "8001:8000"
     volumes:
@@ -22,6 +24,8 @@ services:
       start_period: 10s
 
   ingestion:
+    image: glycochatbot-ingestion
+    container_name: glycochatbot-ingestion
     build:
       context: .
       dockerfile: apps/ingestion/Dockerfile

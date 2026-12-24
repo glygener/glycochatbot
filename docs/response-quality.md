@@ -28,7 +28,7 @@ The Docker health check called `GET /health` every 10 s. That handler:
 
 and any exception on that path returned **HTTP 500**, which is exactly what the issue's `docker inspect` output shows. Separately, LLM calls had no timeout. A stalled Groq/OpenAI request could hold a worker thread indefinitely; enough of them exhaust the thread pool that the synchronous `/health` handler also runs on.
 
-The exact exception was not logged anywhere: the app had no logging configuration or exception handler. After this change, unhandled errors are logged with a traceback (`docker logs glygen-backend-1`).
+The exact exception was not logged anywhere: the app had no logging configuration or exception handler. After this change, unhandled errors are logged with a traceback (`docker logs glycochatbot-backend`).
 
 ## What changed
 

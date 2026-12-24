@@ -77,14 +77,18 @@
   gap: 2px;
 }
 .gg-message-row + .gg-message-row[data-role="user"] {
-  margin-top: 8px; /* a little more room before the next question */
+  margin-top: 10px; /* a little more room before the next question */
 }
+.gg-message-row + .gg-message-row[data-role="assistant"] {
+  margin-top: 2px;
+}
+/* Blue on the grey of the chat list, in a plain box like the answer */
 .gg-question {
   max-width: 85%;
   padding: 10px 14px;
-  border-radius: 4px;
-  background: var(--gg-blue);
-  color: #fff;
+  border: 1px solid var(--gg-line, #ced2d6);
+  background: var(--gg-grey, #f5f5f5);
+  color: var(--gg-blue);
   white-space: pre-wrap;
 }
 .gg-answer {

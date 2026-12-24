@@ -7,10 +7,10 @@ Username-only login, or no sign-in at all (see Access modes), with Postgres-back
 1. **Login** (`/`) — username only (no password). Register is **not** shown here.  
 2. **Register** (`/register`) — open manually; first name, last name, email, unique username. Creates user with `is_enabled=true`.  
 3. Login fails if `is_enabled=false` (Contact Administrator message).  
-4. Browser **localStorage** keeps the username (never the token) until **Log out**; reopening the app signs in again with it.  
+4. Browser **localStorage** keeps the username (never the token) until **Log out**; reopening the app signs in again with it. Each tab also remembers the id of its open chat (sessionStorage), so a refresh opens the same chat; **Log out** forgets it.  
 5. Chat UI shows **Hello, {first_name}!**  
 6. Sidebar lists **only that user’s** sessions, the one they last asked a question in first (a chat without questions counts from when it was created). It shows the latest 100 (`limit` in `list_sessions`, `apps/backend/src/session/store.py`); older ones stay in the database  
-7. **New chat** / **Delete** per session  
+7. **New chat** / **Delete** (asks first) per session. A question goes on being answered while another chat is open  
 8. Session memory (“My name is XYZ”) stays on that session only  
 
 Same username on another browser loads the same sessions (owned by `user_id` in Postgres). `browser_uuids` tracks browser ids from localStorage.
@@ -24,6 +24,12 @@ Set in `.env` for the backend; the UI asks the backend (`GET /api/v1/auth/mode`)
 | `login` (or `0`, default) | Username | Yes, in any browser | Both shown | The username |
 | `browser_history` (or `1`) | None | Yes, in this browser after a refresh | New chat only | This browser's id |
 | `single_chat` (or `2`) | None | No; a refresh starts an empty chat | Neither | This browser's id |
+| `widget` (or `3`), React only | None | As `single_chat` | As `single_chat` | As `single_chat` |
+
+`widget` is `single_chat` with another home page in React: a sample page with the
+[chat widget](react-frontend.md#chat-widget). `GET /api/v1/auth/mode` then answers
+`{"mode": "single_chat", "show_history": false, "widget": true}`, and tokens and chats are stored as
+`single_chat`. Streamlit does not use it and shows its normal `single_chat` page.
 
 The browser id is the random `glyco_browser_id` kept in localStorage. In the two browser modes chats
 belong to the browser id itself; no user is created. `single_chat` chats are stored but never shown,
@@ -140,6 +146,9 @@ scripts/update_server.sh            # pull, build, back up, update the schema if
 scripts/update_server.sh --check    # only report whether the schema needs an update
 ```
 
+It updates the interfaces that are running (Streamlit, React). To start one that is not running, add
+`--react` or `--streamlit`.
+
 The backup goes to `backups/` (it contains users' chats: keep it private). If the update fails, the
 database is unchanged and the previous version starts again. A plain
 `docker compose -f docker-compose.app.yml up --build -d` also updates the schema, through the
@@ -156,6 +165,13 @@ docker compose -f docker-compose.app.yml exec -T postgres psql -U glyco -d postg
 docker compose -f docker-compose.app.yml exec -T postgres pg_restore -U glyco -d glycochat < backups/NAME.dump
 git checkout PREVIOUS_COMMIT
 docker compose -f docker-compose.app.yml up --build -d
+```
+
+With React running, use these as the first and the last command instead:
+
+```bash
+docker compose -f docker-compose.react.app.yml stop react streamlit backend
+docker compose -f docker-compose.react.app.yml up --build -d react
 ```
 
 Chats written after the backup are lost. Without Docker, run `python -m session.migrate` before
@@ -182,7 +198,7 @@ message instead of the chat:
 |---|---|---|
 | `user_disabled` | Username has `is_enabled = FALSE` | "Your username is not enabled"; offers to sign in with a different username. The stored username is kept, so a refresh signs in once it is enabled again. |
 | `browser_blocked` | Browser id has `is_active = FALSE` (any mode) | "This browser is blocked", with the browser id to quote to the administrator |
-| `user_not_found` | Unknown username | Error under the login form |
+| `user_not_found` | Unknown username | "We could not find that username. Please check the spelling." under the login form, which also links to GlyGen's contact page for new accounts |
 
 ## Docker Postgres
 

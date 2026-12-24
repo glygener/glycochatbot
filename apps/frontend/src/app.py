@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -12,7 +14,9 @@ from browser_auth import (
     show_blocked,
     sign_out,
 )
-from client import GlygenApiClient
+from client import ApiError, GlygenApiClient, error_text
+from copy_button import COPY_CSS, copy_button
+from pending_answer import PendingAnswer
 
 for parent in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
     env_file = parent / ".env"
@@ -60,25 +64,52 @@ MOBILE_CSS = """
 """
 st.markdown(MOBILE_CSS, unsafe_allow_html=True)
 
-# An unknown path such as /foo already opens this home page; hide Streamlit's "Page not found"
-# pop-up that comes with it. The app has no dialogs of its own (don't add st.dialog without
-# removing this).
-st.markdown('<style>[data-testid="stDialog"] { display: none !important; }</style>',
-            unsafe_allow_html=True)
+st.markdown(COPY_CSS, unsafe_allow_html=True)
 
-# Phones: Streamlit follows new chat messages only while the view is already at the very
-# bottom. Opening and closing the on-screen keyboard resizes the page, so after sending a
-# question the view often stays where it was. On phone-sized or touch screens these scripts
-# scroll explicitly instead: "question" closes the keyboard and shows the question just sent;
-# "answer" puts that question at the top with the start of the answer below it. Desktop keeps
-# Streamlit's own behaviour.
+# Names in the chat list start at the left, as in any list, and all at the same place: the open
+# chat has a frame, the others get the same room without one. Example questions look like links.
+st.markdown(
+    '<style>.st-key-chat_list [class*="st-key-chat_"] button '
+    "{ padding: 0.25rem 0.5rem; border-width: 1px; border-style: solid; } "
+    '.st-key-chat_list [class*="st-key-chat_"] button[kind="tertiary"] '
+    "{ border-color: transparent; } "
+    '.st-key-chat_list [class*="st-key-chat_"] button > div { justify-content: flex-start; } '
+    ".st-key-examples button p { text-decoration: underline; }</style>",
+    unsafe_allow_html=True,
+)
+
+# An unknown path such as /foo already opens this home page; hide Streamlit's "Page not found"
+# pop-up that comes with it. The app's own dialog is recognised by its container's key.
+st.markdown(
+    '<style>[data-testid="stDialog"]:not(:has(.st-key-delete_chat)) '
+    "{ display: none !important; }</style>",
+    unsafe_allow_html=True,
+)
+
+GLYGEN_CONTACT = "https://www.glygen.org/contact-us/"
+UNAVAILABLE = "The chatbot is not available right now. Please try again in a few minutes."
+CHAT_GONE = "This chat no longer exists."
+WELCOME = (
+    "Answers come from *Essentials of Glycobiology, Fourth Edition*, with links to the chapters."
+)
+EXAMPLES = (
+    "What is an N-glycan?",
+    "How are O-GalNAc glycans synthesized?",
+    "What do siglecs bind?",
+)
+
+# Streamlit follows new chat messages only while the view is already at the very bottom, and
+# then shows the end of an answer. These scripts scroll explicitly instead. "question": the end
+# of the chat, with the question just sent (phones: also closes the keyboard). "answer", also
+# used when a chat opens: the last question with the start of its answer below it; on phones at
+# the top, on larger screens a quarter down, after the end of the previous answer.
 SCROLL_JS = """
 <script>
 (() => {
   const target = "%(target)s";  // run %(run)d
-  if (!window.matchMedia("(max-width: 640px), (pointer: coarse)").matches) return;
+  const phone = window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
   const doc = window.document;
-  if (target === "question" && doc.activeElement) doc.activeElement.blur();
+  if (phone && target === "question" && doc.activeElement) doc.activeElement.blur();
   const scroll = () => {
     const box = doc.querySelector('[data-testid="stAppScrollToBottomContainer"]');
     const users = doc.querySelectorAll('[data-testid="stChatMessageAvatarUser"]');
@@ -89,13 +120,33 @@ SCROLL_JS = """
     const header = doc.querySelector('[data-testid="stHeader"]');  // overlays the top
     const covered = header ? header.getBoundingClientRect().height : 0;
     if (target === "answer") {
-      box.scrollTop += top - covered - 8;  // question just below the top bar, answer below
+      // just below the top bar and the question's copy button, or a quarter down
+      box.scrollTop += top - (phone ? covered + 32 : box.clientHeight / 4);
     } else {
       box.scrollTop = box.scrollHeight;  // question (and "Thinking...") in view
     }
   };
-  // Content keeps laying out for a moment after a rerun; repeat so the position holds.
-  [0, 150, 400, 900].forEach((ms) => setTimeout(scroll, ms));
+  // Content keeps laying out for a moment after a rerun, and Streamlit may scroll to the end
+  // itself; repeat so the position holds, until the user acts or a newer script takes over.
+  window.glycoScroll?.abort();
+  const run = (window.glycoScroll = new AbortController());
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    doc.addEventListener(type, () => run.abort(), { signal: run.signal, passive: true });
+  }
+  // Counted in drawn frames, so a tab opened in the background scrolls when it is shown.
+  const times = [0, 150, 400, 900, 1500, 2200, 3000];
+  let start = null;
+  const frame = (now) => {
+    if (run.signal.aborted) return;
+    start ??= now;
+    if (now - start >= times[0]) {
+      times.shift();
+      scroll();
+    }
+    if (times.length) requestAnimationFrame(frame);
+    else run.abort();
+  };
+  requestAnimationFrame(frame);
 })();
 </script>
 """
@@ -105,6 +156,16 @@ def scroll_chat(target: str) -> None:
     run = st.session_state.get("_scroll_run", 0) + 1
     st.session_state["_scroll_run"] = run  # new text each time, so the script runs again
     st.html(SCROLL_JS % {"target": target, "run": run}, unsafe_allow_javascript=True)
+
+
+def remember_open_chat(session_id: str | None) -> None:
+    """Tell this browser tab which chat is open, for a page refresh (see browser_auth.py)."""
+    change = (
+        f'sessionStorage.setItem("glyco_open_chat", {json.dumps(session_id)})'
+        if session_id
+        else 'sessionStorage.removeItem("glyco_open_chat")'
+    )
+    st.html(f"<script>try {{ {change}; }} catch (e) {{}}</script>", unsafe_allow_javascript=True)
 
 
 LOGIN = "login"
@@ -131,6 +192,11 @@ def get_access_mode(client: GlygenApiClient) -> str:
     return st.session_state.access_mode
 
 
+def render_unavailable() -> None:
+    st.title("GlyGen Chatbot")
+    st.error(UNAVAILABLE)
+
+
 def render_blocked() -> None:
     error = st.session_state.access_error
     st.title("GlyGen Chatbot")
@@ -152,6 +218,10 @@ def render_login(client: GlygenApiClient) -> None:
     with st.form("login_form"):
         username = st.text_input("Username")
         submitted = st.form_submit_button("Sign in", use_container_width=True)
+    st.caption(
+        "To create an account, please contact the administrator through the "
+        f"[GlyGen contact page]({GLYGEN_CONTACT})."
+    )
     if submitted:
         username = username.strip()
         if not username:
@@ -163,9 +233,18 @@ def render_login(client: GlygenApiClient) -> None:
             if blocked(exc):
                 show_blocked(exc)
                 st.rerun()
-            st.error(str(exc))
+            st.error(error_text(exc))
         else:
             st.rerun()
+
+
+def show_chat(session_id: str | None, messages: list[dict] | None = None) -> None:
+    """Make a chat the open one; None for no chat."""
+    st.session_state.pop("session_id", None)
+    if session_id:
+        st.session_state.session_id = session_id
+    st.session_state.messages = messages or []
+    st.session_state.pop("chat_error", None)
 
 
 def load_history(client: GlygenApiClient, session_id: str) -> None:
@@ -175,33 +254,91 @@ def load_history(client: GlygenApiClient, session_id: str) -> None:
 
 def open_session(client: GlygenApiClient, session_id: str) -> None:
     """Switch to an existing chat — never creates a new one."""
-    st.session_state.session_id = session_id
-    load_history(client, session_id)
+    show_chat(session_id)
+    try:
+        load_history(client, session_id)
+    except Exception as exc:
+        if isinstance(exc, ApiError) and exc.status == 404:  # deleted in another tab
+            show_chat(None)
+            st.session_state.chat_error = CHAT_GONE
+        else:
+            st.session_state.pop("messages", None)  # tried again on the next run
+            st.session_state.chat_error = error_text(exc)
+    else:
+        if st.session_state.messages:
+            st.session_state.scroll_to = "answer"
 
 
 def resolve_session_id(client: GlygenApiClient, mode: str) -> str | None:
-    """The open chat, or after a page load the top one in the list: the chat last written in,
-    or a newer empty one. Never creates a chat."""
+    """The open chat. After a page load: the chat this tab had open, otherwise the top one in
+    the list, which is the chat last written in or a newer empty one. Never creates a chat."""
     if st.session_state.get("session_id"):
         return st.session_state.session_id
     if mode == SINGLE_CHAT:
         return None  # one conversation per page load; it starts with the first question
+    if st.session_state.get("chat_error"):
+        return None  # show why no chat is open before opening another
 
     try:
         sessions = client.list_sessions()
     except Exception:
-        return None
+        return None  # the sidebar reports it
 
     if not sessions:
         return None
 
-    open_session(client, sessions[0]["session_id"])
-    return sessions[0]["session_id"]
+    ids = [session["session_id"] for session in sessions]
+    stored = st.session_state.pop("stored_chat", None)
+    open_session(client, stored if stored in ids else ids[0])
+    return st.session_state.get("session_id")
 
 
-def render_message(message: dict) -> None:
+def render_message(message: dict, key: str) -> None:
+    question = message["role"] == "user"
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        if question:
+            copy_button(message["content"], "Copy question", f"question_{key}")
+        else:
+            copy_button(message["content"], "Copy answer", f"answer_{key}")
+
+
+def refill(question: str) -> None:
+    """Put a question in the "Ask a question" box, ready to send, on the next run."""
+    st.session_state.refill_question = question
+
+
+def render_welcome() -> None:
+    st.subheader("What would you like to know?", anchor=False)
+    st.markdown(WELCOME)
+    with st.container(horizontal=True, gap="small", vertical_alignment="center", key="examples"):
+        st.markdown("Example(s):", width="content")
+        for example in EXAMPLES:
+            st.button(example, type="tertiary", on_click=refill, args=(example,))
+
+
+@st.dialog("Delete Chat")
+def confirm_delete(client: GlygenApiClient, session_id: str) -> None:
+    with st.container(key="delete_chat"):  # this key keeps the dialog visible, see above
+        st.write("Do you want to delete this chat?")
+        with st.container(horizontal=True, horizontal_alignment="right"):
+            if st.button("Cancel"):
+                st.rerun()
+            if st.button("Delete", type="primary"):
+                try:
+                    client.delete_session(session_id)
+                except Exception as exc:
+                    if not (isinstance(exc, ApiError) and exc.status == 404):  # already gone
+                        st.session_state.chat_error = error_text(exc)
+                        st.rerun()
+                if st.session_state.get("session_id") == session_id:
+                    show_chat(None)
+                st.rerun()
+
+
+def chat_label(preview: str) -> str:
+    """Button labels are Markdown: show the characters of a question as they are."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|~:$<>])", r"\\\1", " ".join(preview.split()))
 
 
 def render_sidebar(client: GlygenApiClient, mode: str) -> None:
@@ -209,6 +346,7 @@ def render_sidebar(client: GlygenApiClient, mode: str) -> None:
     if mode == SINGLE_CHAT:
         return
     user = st.session_state.user
+    to_delete = None
     with st.sidebar:
         if mode == LOGIN:
             st.write(f"**{user['first_name']} {user['last_name']}**")
@@ -218,39 +356,112 @@ def render_sidebar(client: GlygenApiClient, mode: str) -> None:
                 st.rerun()
 
         if st.button("New chat", use_container_width=True):
-            session = client.create_session()
-            st.session_state.session_id = session["session_id"]
-            st.session_state.messages = []
+            try:
+                show_chat(client.create_session()["session_id"])
+            except Exception as exc:
+                st.session_state.chat_error = error_text(exc)
             st.rerun()
 
-        st.subheader("Your chats")
+        st.subheader("Your chats", anchor=False)
         try:
             sessions = client.list_sessions()
         except Exception as exc:
-            st.error(f"Could not load sessions: {exc}")
-            sessions = []
+            st.error(f"Could not load your chats. {error_text(exc)}")
+        else:
+            if not sessions:
+                st.caption("No chats yet.")
+            current_id = st.session_state.get("session_id")
+            with st.container(key="chat_list", gap="xxsmall"):
+                for session in sessions:
+                    session_id = session["session_id"]
+                    is_open = session_id == current_id
+                    label = chat_label(session["preview"])
+                    cols = st.columns([5, 1], gap="xxsmall", vertical_alignment="center")
+                    if cols[0].button(
+                        f"**{label}**" if is_open else label,
+                        key=f"chat_{session_id}",
+                        help=label,  # the full name: long ones are cut to fit
+                        type="secondary" if is_open else "tertiary",
+                        use_container_width=True,
+                    ):
+                        open_session(client, session_id)
+                        st.rerun()
+                    if cols[1].button(
+                        "",
+                        icon=":material/delete:",
+                        key=f"del_{session_id}",
+                        help="Delete chat",
+                        type="tertiary",
+                    ):
+                        to_delete = session_id
+    if to_delete:
+        confirm_delete(client, to_delete)
 
-        current_id = st.session_state.get("session_id")
-        for session in sessions:
-            cols = st.columns([4, 1])
-            label = session["preview"]
-            if session["session_id"] == current_id:
-                label = f"• {label}"
-            with cols[0]:
-                if st.button(
-                    label,
-                    key=f"chat_{session['session_id']}",
-                    use_container_width=True,
-                ):
-                    open_session(client, session["session_id"])
-                    st.rerun()
-            with cols[1]:
-                if st.button("🗑", key=f"del_{session['session_id']}", help="Delete chat"):
-                    client.delete_session(session["session_id"])
-                    if st.session_state.get("session_id") == session["session_id"]:
-                        st.session_state.pop("session_id", None)
-                        st.session_state.messages = []
-                    st.rerun()
+
+def pending_answers() -> dict[str, PendingAnswer]:
+    """Questions of this browser tab that are still being answered, by chat."""
+    return st.session_state.setdefault("pending_answers", {})
+
+
+def ask_question(client: GlygenApiClient, question: str) -> None:
+    """Send a question in the background; the next run waits for its answer."""
+    messages = st.session_state.setdefault("messages", [])
+    messages.append({"role": "user", "content": question})
+    render_message(messages[-1], key=str(len(messages) - 1))
+    st.session_state.scroll_to = "question"
+    try:
+        if not st.session_state.get("session_id"):
+            st.session_state.session_id = client.create_session()["session_id"]
+    except Exception as exc:
+        question_failed(question, exc)
+    else:
+        session_id = st.session_state.session_id
+        pending_answers()[session_id] = PendingAnswer(client, session_id, question)
+    st.rerun()
+
+
+def question_failed(question: str, exc: Exception) -> None:
+    if blocked(exc):
+        show_blocked(exc)
+        st.rerun()
+    st.session_state.chat_error = error_text(exc)
+    refill(question)  # ready to send again
+    st.session_state.scroll_to = "question"
+
+
+def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnswer | None:
+    """The open chat's question if it is still being answered; shows the result if it is done."""
+    pending = pending_answers().get(session_id)
+    if pending is None:
+        return None
+    finished = pending.done.is_set()  # before loading, so a finished answer is in the history
+    messages = st.session_state.setdefault("messages", [])
+    asked = {"role": "user", "content": pending.question}
+    if finished:
+        del pending_answers()[session_id]
+        try:
+            load_history(client, session_id)
+        except Exception:  # the answer is here all the same
+            if pending.error is None:
+                messages.append({"role": "assistant", "content": pending.answer})
+        if pending.error is None:
+            st.session_state.scroll_to = "answer"
+            return None
+        question_failed(pending.question, pending.error)
+        messages = st.session_state.messages
+    # The backend may not have saved the question yet, or not at all.
+    if not messages or messages[-1]["role"] != "user":
+        messages.append(asked)
+    st.session_state.scroll_to = "question"
+    return None if finished else pending
+
+
+def wait_for_answer(pending: PendingAnswer) -> None:
+    with st.spinner("Thinking..."):
+        while not pending.done.wait(0.2):
+            # Using the session state lets Streamlit stop this run when something is clicked.
+            st.session_state.get("session_id")
+    st.rerun()
 
 
 def render_chat(client: GlygenApiClient, mode: str) -> None:
@@ -265,63 +476,53 @@ def render_chat(client: GlygenApiClient, mode: str) -> None:
         st.caption("Ask a question about glycobiology.")
 
     session_id = resolve_session_id(client, mode)  # first, so the sidebar can mark it
+    pending = show_pending(client, session_id)
     render_sidebar(client, mode)
 
     if session_id and "messages" not in st.session_state:
-        load_history(client, session_id)
+        open_session(client, session_id)
+
+    # The box stays at the bottom of the page; asked for first, so that the welcome text is
+    # gone while the first question is answered.
+    if "refill_question" in st.session_state:
+        st.session_state.question = st.session_state.pop("refill_question")
+    question = st.chat_input("Ask a question...", key="question", disabled=pending is not None)
+    if question:
+        st.session_state.pop("chat_error", None)
 
     messages = st.session_state.get("messages") or []
-    if not session_id and mode != SINGLE_CHAT:
-        st.info("Click **New chat** to start, or pick a chat in the sidebar.")
-    else:
-        for message in messages:
-            render_message(message)
+    error = st.session_state.get("chat_error")
+    welcome = st.empty()  # a place of its own, so the text goes as soon as a question is sent
+    if not messages and not question:
+        with welcome.container():
+            render_welcome()
+    for number, message in enumerate(messages):
+        render_message(message, key=str(number))
+    if error:
+        st.error(error)
+    if question:
+        ask_question(client, question)
 
-    if question := st.chat_input("Ask a question..."):
-        if not session_id:
-            session = client.create_session()
-            session_id = session["session_id"]
-            st.session_state.session_id = session_id
-            st.session_state.messages = []
-
-        with st.chat_message("user"):
-            st.markdown(question)
-        scroll_chat("question")
-
-        with st.spinner("Thinking..."):
-            try:
-                result = client.chat(session_id, question)
-            except Exception as exc:
-                if blocked(exc):
-                    show_blocked(exc)
-                    st.rerun()
-                st.error(f"Something went wrong: {exc}")
-                st.stop()
-
-        with st.chat_message("assistant"):
-            st.markdown(result["answer"])
-
-        load_history(client, session_id)
-        st.session_state["scroll_to_answer"] = True
-        st.rerun()
-
-    if st.session_state.pop("scroll_to_answer", False):
-        scroll_chat("answer")
+    if mode != SINGLE_CHAT:
+        remember_open_chat(st.session_state.get("session_id"))
+    if target := st.session_state.pop("scroll_to", None):
+        scroll_chat(target)
+    if pending:
+        wait_for_answer(pending)  # last: everything else on the page is ready to use
 
 
 def main() -> None:
     client = get_api_client()
     try:
         mode = get_access_mode(client)
+        if mode == LOGIN:
+            signed_in = ensure_signed_in(client)
+        else:
+            signed_in = ensure_browser_session(client)
     except Exception:
-        st.title("GlyGen Chatbot")
-        st.error("The chatbot is not available right now. Please try again in a few minutes.")
+        render_unavailable()
         return
 
-    if mode == LOGIN:
-        signed_in = ensure_signed_in(client)
-    else:
-        signed_in = ensure_browser_session(client)
     if st.session_state.get("access_error"):
         render_blocked()
         return
@@ -339,8 +540,7 @@ def main() -> None:
             st.rerun()
         if st.session_state.get("reauth_failed"):
             # A fresh token was rejected too: stop instead of retrying in a loop.
-            st.title("GlyGen Chatbot")
-            st.error("The chatbot is not available right now. Please try again in a few minutes.")
+            render_unavailable()
             return
         st.session_state.reauth_failed = True
         st.session_state.pop("access_mode", None)  # ask again: the mode may have changed
