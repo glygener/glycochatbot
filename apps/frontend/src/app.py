@@ -87,6 +87,20 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Printing: a message is a row with its icon and text, and browsers move a row to the next page
+# as a whole if it fits there, which leaves the page with the question almost empty. As a plain
+# block it starts below the question and goes on on the next page; the icon stays at its left.
+# The question box is not printed.
+st.markdown(
+    """<style>@media print {
+      [data-testid="stChatMessage"] { display: block; }
+      [data-testid^="stChatMessageAvatar"] { position: absolute; }
+      [data-testid="stChatMessageContent"] { margin-left: 2.5rem; }
+      [data-testid="stBottom"] { display: none; }
+    }</style>""",
+    unsafe_allow_html=True,
+)
+
 # An unknown path such as /foo already opens this home page; hide Streamlit's "Page not found"
 # pop-up that comes with it. The app's own dialog is recognised by its container's key.
 st.markdown(
