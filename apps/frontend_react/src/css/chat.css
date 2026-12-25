@@ -134,6 +134,10 @@ li.active .gg-chat-name {
     min-height: 0;
     height: 100%;
   }
+  .gg-chat-list ul {
+    margin-right: -16px; /* the scroll bar is at the edge of the sidebar, as in the menu */
+    padding-right: 16px;
+  }
   .gg-sidebar-opener {
     display: flex;
   }
@@ -267,6 +271,7 @@ li.active .gg-chat-name {
     display: block;
     width: auto;
     height: auto;
+    margin: 0;
     padding: 0;
     overflow: visible;
   }
