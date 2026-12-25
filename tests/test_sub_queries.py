@@ -4,6 +4,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+import pytest
 from langchain_core.documents import Document
 
 from llm.config import resolve_llm_option
@@ -109,8 +110,11 @@ class FakeReranker:
     def __init__(self):
         self.calls = 0
 
-    def rerank(self, query, documents, routed_chapters=None):
+    def rerank(self, query, documents, routed_chapters=None, known=None):
         return [(d, 5.0 - i) for i, d in enumerate(documents)]
+
+    def score(self, query, documents, known):
+        return self.rerank(query, documents)
 
     def rerank_many(self, queries, document_lists, routed_chapters=None):
         self.calls += 1
@@ -141,6 +145,7 @@ def make_pipeline(results, plan, **changes):
     pipeline.gate = SimpleNamespace(passes=lambda ranked, scores_are_calibrated: bool(ranked))
     pipeline.generator = FakeGenerator(plan)
     pipeline._executor = ThreadPoolExecutor(max_workers=1)
+    pipeline._planners = ThreadPoolExecutor(max_workers=1)
     pipeline._cpu_slots = threading.BoundedSemaphore(1)
     return pipeline
 
@@ -174,7 +179,8 @@ def test_question_chunks_never_take_a_place_from_the_parts():
     for count in (0, 2):
         pipeline = make_pipeline(results, ["part a"], sub_queries=4, sub_query_chunks=3,
                                  max_extra_chunks=2, question_chunks=count)
-        added = pipeline._sub_query_chunks(["part a"], [], main, question="whole question")
+        added = pipeline._sub_query_chunks(["part a"], [], main,
+                                           question_ranked=pipeline._search_deeper("whole question", []))
         texts[count] = [d.page_content for d in added]
     assert texts[0] == ["a1", "a2"]
     # The same chunks, then the best ones for the whole question that are not shown yet.
@@ -203,7 +209,8 @@ def test_part_scores_do_not_hide_chapters_related_to_the_question():
     results = {"part": [doc("p1", 18)], "whole question": [doc("m1", 10), doc("w1", 9)]}
     pipeline = make_pipeline(results, ["part"], sub_queries=4, question_chunks=1)
     score_of = {id(main[0]): 4.0}
-    added = pipeline._sub_query_chunks(["part"], [], main, score_of, question="whole question")
+    added = pipeline._sub_query_chunks(["part"], [], main, score_of,
+                                       question_ranked=pipeline._search_deeper("whole question", []))
     by_text = {d.page_content: score_of.get(id(d)) for d in added}
     assert by_text["p1"] is None
     assert by_text["w1"] is not None
@@ -272,15 +279,62 @@ def test_rerank_many_scores_all_queries_in_one_model_call():
     assert [d.page_content for d, _ in reranker.rerank("q", lists[0])] == ["aaaa", "aa"]
 
 
-def test_refused_question_makes_no_planner_call():
-    class CountingGenerator(FakeGenerator):
-        calls = 0
+def test_known_scores_are_used_again_and_change_nothing():
+    from rag.reranker import BGEReranker
 
-        def plan_queries(self, question):
-            CountingGenerator.calls += 1
-            return self.sub_queries
+    class Model:
+        def __init__(self):
+            self.scored = []
 
-    pipeline = make_pipeline({"q": []}, ["part"], sub_queries=4)  # nothing found -> refused
-    pipeline.generator = CountingGenerator(["part"])
+        def predict(self, pairs, show_progress_bar=False):
+            self.scored += [text for _, text in pairs]
+            return [len(text) for _, text in pairs]
+
+    first = [doc("aa", 1), doc("aaaa", 2)]
+    second = [*first, doc("aaa", 3), doc("a", 4)]
+    reranker = BGEReranker(config_with(top_k_rerank=4, max_chunks_per_chapter=0))
+    reranker._model = Model()
+    known = {}
+    reranker.rerank("q", first, known=known)
+    again = reranker.rerank("q", second, known=known)
+    assert reranker._model.scored == ["aa", "aaaa", "aaa", "a"]  # none of them twice
+    assert again == reranker.rerank("q", second)
+
+
+def test_planning_runs_during_the_search_in_the_context_of_the_request():
+    from contextvars import ContextVar
+
+    results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=4)
+    request, started, seen = ContextVar("request", default=None), threading.Event(), []
+    rerank = pipeline.reranker.rerank
+    pipeline.reranker.score = lambda q, docs, known: [(d, 5.0) for d in docs]
+
+    def plan(question):
+        seen.append(request.get())
+        started.set()
+        return ["part"]
+
+    def rank(query, documents, **kwargs):
+        assert started.wait(5)  # would never be set if planning waited for all the scores
+        return rerank(query, documents, **kwargs)
+
+    pipeline.generator.plan_queries, pipeline.reranker.rerank = plan, rank
+    request.set("mine")
     response = pipeline.ask("q")
-    assert not response.in_scope and CountingGenerator.calls == 0
+    assert seen == ["mine"] and "part chunk" in pipeline.generator.context
+    assert list(response.step_seconds) == ["search", "planning", "more_search", "answer", "total"]
+
+
+@pytest.mark.parametrize("first,final,calls", [(-9, -9, 0), (-9, 3, 1), (3, 3, 1)])
+def test_refused_questions_make_no_planner_call_and_others_one(first, final, calls):
+    """Also when the first few passages are poor and a later one is good."""
+    from rag.gate import RetrievalGate
+
+    pipeline = make_pipeline({"q": [doc("main chunk", 9)], "part": []}, ["part"], sub_queries=4)
+    pipeline.gate = RetrievalGate(pipeline.config)
+    pipeline.reranker.score = lambda q, docs, known: [(d, first) for d in docs]
+    pipeline.reranker.rerank = lambda q, docs, routed_chapters=None, known=None: [(d, final) for d in docs]
+    planned = []
+    pipeline.generator.plan_queries = lambda q: planned.append(q) or ["part"]
+    assert pipeline.ask("q").in_scope == bool(calls) and len(planned) == calls

@@ -127,7 +127,8 @@ FROM messages GROUP BY session_id;
 |---|---|
 | `follow_up` | Rewriting a follow-up question so that it can be searched; only for those |
 | `search` | Searching the book and ranking what was found |
-| `planning`, `more_search` | Splitting the question into parts, and searching for each |
+| `planning` | Splitting the question into parts. It starts during `search`, so this is only the time still needed after it. Meanwhile the whole question is searched once more |
+| `more_search` | Searching for each part |
 | `first_words`, `writing` | With streaming: until the model's first words, and until its last |
 | `answer` | Without streaming: both together |
 

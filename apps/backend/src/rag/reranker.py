@@ -62,8 +62,25 @@ class BGEReranker:
         query: str,
         documents: list[Document],
         routed_chapters: list[int] | None = None,
+        known: dict[str, float] | None = None,
     ) -> list[tuple[Document, float]]:
-        return self.rerank_many([query], [documents], routed_chapters)[0]
+        """``known`` keeps the model's scores for ``query`` by passage text, so that a second
+        search for the same query scores only the passages that are new to it."""
+        if known is None:
+            return self.rerank_many([query], [documents], routed_chapters)[0]
+        return self._finish(self.score(query, documents, known), routed_chapters)
+
+    def score(
+        self, query: str, documents: list[Document], known: dict[str, float]
+    ) -> list[tuple[Document, float]]:
+        """The documents with their scores, best first, before anything is boosted or left out."""
+        model = self._get_model()
+        new = list(dict.fromkeys(d.page_content for d in documents if d.page_content not in known))
+        if model is not None and new:
+            scores = model.predict([(query, text) for text in new], show_progress_bar=False)
+            known.update(zip(new, map(float, scores)))
+        scores = None if model is None else [known[d.page_content] for d in documents]
+        return sorted(self._scored(documents, scores), key=lambda item: item[1], reverse=True)
 
     def rerank_many(
         self,
@@ -80,14 +97,17 @@ class BGEReranker:
                 scores = [float(s) for s in model.predict(pairs, show_progress_bar=False)]
         results, start = [], 0
         for documents in document_lists:
-            if model is None:
-                # No model: keep retrieval order with a rank-based score (always passes the gate).
-                scored = [(doc, -index / 100.0) for index, doc in enumerate(documents)]
-            else:
-                scored = list(zip(documents, scores[start:start + len(documents)]))
-                start += len(documents)
-            results.append(self._finish(scored, routed_chapters))
+            own = None if model is None else scores[start:start + len(documents)]
+            start += len(documents)
+            results.append(self._finish(self._scored(documents, own), routed_chapters))
         return results
+
+    @staticmethod
+    def _scored(documents: list[Document], scores: list[float] | None) -> list[tuple[Document, float]]:
+        if scores is None:
+            # No model: keep retrieval order with a rank-based score (always passes the gate).
+            return [(doc, -index / 100.0) for index, doc in enumerate(documents)]
+        return list(zip(documents, scores))
 
     def _finish(
         self,

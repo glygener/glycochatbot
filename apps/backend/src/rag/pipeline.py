@@ -3,6 +3,7 @@ import os
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -31,6 +32,7 @@ NOT_FOUND_ANSWER = (
 )
 
 
+EARLY_CHECK = 4  # passages scored first, to start planning before the others are scored
 LIST_ITEM_CANDIDATES = 5  # candidates per item search for "list N items" questions
 
 
@@ -74,6 +76,10 @@ class RAGPipeline:
         # Runs the sub-question searches in parallel (several per question, for all users).
         self._executor = ThreadPoolExecutor(
             max_workers=_env_int("RAG_SEARCH_THREADS", 16), thread_name_prefix="search"
+        )
+        # Splits questions into parts while the first search runs; as many as may call the LLM.
+        self._planners = ThreadPoolExecutor(
+            max_workers=_env_int("LLM_MAX_CONCURRENCY", 32), thread_name_prefix="planner"
         )
         # Embedding + reranking use every CPU core for one question, so running many at
         # once only makes each slower (measured: ~5 questions/s on 16 cores whether 4 or
@@ -120,9 +126,23 @@ class RAGPipeline:
         routed = self.catalog.match_query(routing_text) if routing_text else []
         if not routed:
             routed = self.catalog.match_query(query)
+        planning = None  # the LLM splits the question while the CPU goes on searching
+        plan_text = routing_text if condense and routing_text else (question or query)
+
+        def start_planning():
+            # With this request's context: token counting and the visitor's address in the log.
+            return self._planners.submit(copy_context().run, self.generator.plan_queries, plan_text)
+
+        scores_known: dict[str, float] = {}
         with self._cpu_slots:
             candidates = self.retriever.retrieve(query, routed_chapters=routed)
-            ranked = self.reranker.rerank(query, candidates, routed_chapters=routed)
+            if self.config.sub_queries > 0:
+                # One good passage is enough to know that the question will not be refused below,
+                # so planning can start. Refused questions never make an LLM call.
+                first = self.reranker.score(query, candidates[:EARLY_CHECK], scores_known)
+                if self.gate.passes(first, scores_are_calibrated=self.reranker.gate_applies):
+                    planning = start_planning()
+            ranked = self.reranker.rerank(query, candidates, routed_chapters=routed, known=scores_known)
         timer.done("search")
         logger.info(
             "query=%r routed=%s ranked=%s",
@@ -150,11 +170,12 @@ class RAGPipeline:
         sub_queries: list[str] = []
         score_of = {id(doc): score for doc, score in ranked}
         if self.config.sub_queries > 0:
-            # Planned only after the refusal check, so refused questions make no LLM call.
-            plan_text = routing_text if condense and routing_text else (question or query)
-            sub_queries = self.generator.plan_queries(plan_text)
-            timer.done("planning")
+            planning = planning or start_planning()
             items = requested_count(plan_text)
+            # Does not depend on the parts, so it is done while they are still being planned.
+            deeper = [] if items else self._search_deeper(query, routed, scores_known)
+            sub_queries = planning.result()
+            timer.done("planning")
             if items:
                 # One search per expected item: each adds its best new chunk, so every
                 # item can bring its own supporting passage.
@@ -167,7 +188,7 @@ class RAGPipeline:
                 )
             else:
                 extra = self._sub_query_chunks(
-                    sub_queries, routed, docs, score_of, question=query
+                    sub_queries, routed, docs, score_of, question_ranked=deeper
                 )
             docs = docs + extra
             timer.done("more_search")
@@ -212,6 +233,24 @@ class RAGPipeline:
             update={"sources": sources, "answer": answer, "step_seconds": timer.seconds()}
         )
 
+    def _search_deeper(
+        self, question: str, routed: list[int], known: dict[str, float] | None = None
+    ) -> list[tuple[Document, float]]:
+        """The whole question searched once more with the larger candidate pool, ranked.
+
+        ``known`` has the scores of the first search, whose passages are found again here."""
+        if self.config.question_chunks <= 0:
+            return []
+        try:
+            with self._cpu_slots:
+                found = self.retriever.retrieve(
+                    question, routed_chapters=routed, k=self.config.sub_query_candidates
+                )
+                return self.reranker.rerank(question, found, routed_chapters=routed, known=known)
+        except Exception:  # an extra search must not break the answer
+            logger.exception("Second search for the question failed")
+            return []
+
     def _sub_query_chunks(
         self,
         sub_queries: list[str],
@@ -222,7 +261,7 @@ class RAGPipeline:
         max_extra: int | None = None,
         candidates: int | None = None,
         replace_seen: bool = True,
-        question: str | None = None,
+        question_ranked: list[tuple[Document, float]] | None = None,
     ) -> list[Document]:
         """The best new chunks for each part of the question.
 
@@ -234,11 +273,11 @@ class RAGPipeline:
         already shown is replaced by the part's next best one, unless ``replace_seen`` is
         off (searches for list items, where one good chunk per item is enough).
 
-        ``question`` is searched once more with the larger candidate pool, and up to
-        ``question_chunks`` new chunks are added after the others. They come on top of
+        Up to ``question_chunks`` new chunks of ``question_ranked`` (see ``_search_deeper``)
+        are added after the others. They come on top of
         ``max_extra_chunks``, so they never take a place from a part of the question.
 
-        ``score_of`` receives the scores of the ``question`` chunks only. A part is a
+        ``score_of`` receives the scores of the ``question_ranked`` chunks only. A part is a
         different, shorter query with much higher scores (about 10 against 4), and related
         chapters are chosen by how close they score to the user's question.
         """
@@ -247,9 +286,6 @@ class RAGPipeline:
         seen = {doc.page_content.strip(): doc for doc in have}
         extra: list[Document] = []
         texts = [self.query_processor.process(q) for q in sub_queries]
-        question_take = self.config.question_chunks if question else 0
-        if question_take > 0:
-            texts.append(question)
 
         def search(text: str) -> list[Document]:
             try:
@@ -269,7 +305,6 @@ class RAGPipeline:
             except Exception:
                 logger.exception("Sub-query reranking failed")
                 return []
-        question_ranked = ranked_lists.pop() if question_take > 0 else []
         queues = [iter(ranked if replace_seen else ranked[:take]) for ranked in ranked_lists]
         for _ in range(take):
             for queue in queues:
@@ -284,8 +319,8 @@ class RAGPipeline:
         extra = extra[:cap]
         shown = {doc.page_content.strip() for doc in [*have, *extra]}
         deeper: list[Document] = []
-        for doc, score in question_ranked:
-            if len(deeper) >= question_take:
+        for doc, score in question_ranked or []:
+            if len(deeper) >= self.config.question_chunks:
                 break
             key = doc.page_content.strip()
             if key in shown:
