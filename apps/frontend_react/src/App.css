@@ -217,6 +217,13 @@ h2 {
 .gg-panel .form-label {
   font-weight: 600;
 }
+/* as the question box (chatbot.css), instead of Bootstrap's glow */
+.gg-panel .form-control:focus {
+  border-color: var(--gg-blue);
+  outline: 1px solid var(--gg-blue);
+  outline-offset: 0;
+  box-shadow: none;
+}
 
 @media (max-width: 991px) {
   .gg-username {

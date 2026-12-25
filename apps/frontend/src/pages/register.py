@@ -44,8 +44,8 @@ st.title("Create an account")
 st.caption("Choose a unique username. You can sign in with that username on the home page.")
 
 with st.form("register_form"):
-    first_name = st.text_input("First name")
-    last_name = st.text_input("Last name")
+    first_name = st.text_input("First Name")
+    last_name = st.text_input("Last Name")
     email = st.text_input("Email (Gmail)")
     username = st.text_input("Username (unique)")
     submitted = st.form_submit_button("Create account", use_container_width=True)

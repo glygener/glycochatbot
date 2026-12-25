@@ -8,8 +8,8 @@ import routeConstants from "../data/json/routeConstants.json";
 import { useSession } from "../utils/useSession";
 
 const FIELDS = [
-  { name: "first_name", label: "First name", autoComplete: "given-name", maxLength: 120 },
-  { name: "last_name", label: "Last name", autoComplete: "family-name", maxLength: 120 },
+  { name: "first_name", label: "First Name", autoComplete: "given-name", maxLength: 120 },
+  { name: "last_name", label: "Last Name", autoComplete: "family-name", maxLength: 120 },
   { name: "email", label: "Email (optional)", type: "email", autoComplete: "email" },
   {
     name: "username",

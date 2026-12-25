@@ -174,8 +174,8 @@ test("login: new accounts go through the administrator; an unknown username is e
 test("register creates the account and signs in", async () => {
   server = newServer("login");
   const user = openApp("/register");
-  await user.type(await screen.findByLabelText("First name"), "Ada");
-  await user.type(screen.getByLabelText("Last name"), "Lee");
+  await user.type(await screen.findByLabelText("First Name"), "Ada");
+  await user.type(screen.getByLabelText("Last Name"), "Lee");
   await user.type(screen.getByLabelText("Username"), "ada_l");
   await user.click(screen.getByRole("button", { name: "Create account" }));
   await screen.findByText("Signed in as @ada_l.");
