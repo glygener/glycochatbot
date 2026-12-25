@@ -215,6 +215,13 @@
   align-items: flex-end;
   gap: 8px;
 }
+/* Phones, also held sideways: more room for the conversation */
+@media (max-width: 640px), (max-width: 991px) and (max-height: 500px) {
+  .gg-chat .gg-ask .gg-ask-row {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
 /* 16px or more: iOS zooms the page when a smaller input gets focus. */
 .gg-ask textarea {
   flex: 1;

@@ -37,7 +37,7 @@ MOBILE_CSS = """
 <style>
 @media (max-width: 640px) {
   [data-testid="stBottomBlockContainer"] {
-    padding: 0.5rem 0.75rem 0.75rem 0.75rem;
+    padding: 20px 0.75rem 10px; /* scrolling text stops 20px above the question box */
   }
   [data-testid="stChatInput"] > div {
     padding: 0.25rem 0.375rem 0.25rem 0.75rem;
