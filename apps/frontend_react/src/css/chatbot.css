@@ -410,7 +410,7 @@
   padding: 12px 14px;
 }
 
-/* Phones: the panel fills the screen, with the button in its top left corner. */
+/* Phones: the panel fills the screen, with the button in its top right corner. */
 @media (max-width: 767px) {
   .gg-chatbot {
     --gg-chatbot-top: calc(30% + 25px); /* GlyGen's tabs are lower on phones */
@@ -435,15 +435,15 @@
   .gg-chatbot.active .gg-chatbot-tab {
     z-index: 3001; /* on top of the panel */
     top: 0;
-    right: auto;
-    left: 0;
     width: 48px;
-    height: 62px;
+    height: 84px; /* down to the line below the heading */
     transform: none;
     transition: none;
   }
   .gg-chatbot-panel .gg-chatbot-heading {
-    padding-left: 60px;
+    box-sizing: border-box;
+    height: 85px; /* the button and the line */
+    padding-right: 56px; /* room for it, not too close to Start over */
   }
 }
 @media (prefers-reduced-motion: reduce) {

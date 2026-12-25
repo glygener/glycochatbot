@@ -38,8 +38,12 @@ function Chat({ session }) {
     return () => window.removeEventListener("beforeprint", beforePrint);
   }, [withList, sidebar]);
 
+  // Phones have no room for the footer below the question box: it is in the menu with the chats or,
+  // without one, goes when the conversation starts (css/chat.css).
+  const footerAway = withList || chat.messages.length > 0;
+
   return (
-    <div className="gg-app">
+    <div className={footerAway ? "gg-app gg-footer-away" : "gg-app"}>
       <TitleBar
         user={user}
         onSignOut={mode === LOGIN ? signOut : undefined}
@@ -64,6 +68,7 @@ function Chat({ session }) {
             <Offcanvas.Body>
               <ChatList chat={chat} onPick={() => setListOpen(false)} />
             </Offcanvas.Body>
+            <Footer />
           </Offcanvas>
         )}
         {withList && (

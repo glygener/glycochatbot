@@ -53,6 +53,8 @@ stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
 
 - **Hide the chat list:** on wide screens, the grey strip with an arrow next to the list hides and shows it,
   as on GlyGen's list pages. On phones and tablets the menu button opens the list over the page.
+  On phones the footer with the funding information is in this menu too, to leave the room to the
+  conversation; without a list (`single_chat`) it is on the page until the first question.
 - **Print:** the PRINT button (or the browser's own Print) prints the whole open chat or saves it as one PDF,
   with sources and links but without buttons and the question box. The chat list is included only if it is
   visible next to the chat. The widget has a print icon next to Start over; it prints only the conversation,
@@ -109,8 +111,8 @@ The widget's script is then at `https://SERVER/glycochat/widget.js`.
 ## Chat widget
 
 A **Chatbot** tab on the right edge of a page, like GlyGen's Feedback tab, that slides out a panel
-with the chat. The tab is the panel's top left corner and also closes it (Esc does too). It has no sign-in
-and no history.
+with the chat. The tab is the panel's top left corner, on phones its top right corner, and also closes
+it (Esc does too). It has no sign-in and no history.
 
 To turn it on, set the mode in `.env`:
 

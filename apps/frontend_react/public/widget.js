@@ -6,9 +6,10 @@
  *
  *   <script src="https://CHATBOT-SERVER/widget.js" defer></script>
  *
- * The tab is the panel's top left corner and also closes it. Optional attributes:
- * data-label="Chatbot" (text on the tab), data-top="38%" (height of the tab; without it, where
- * GlyGen's Feedback tab is). From a script: GlyGenChatbot.open(), .close(), .remove().
+ * The tab is the panel's top left corner (on phones its top right corner) and also closes it.
+ * Optional attributes: data-label="Chatbot" (text on the tab), data-top="38%" (height of the tab;
+ * without it, where GlyGen's Feedback tab is). From a script: GlyGenChatbot.open(), .close(),
+ * .remove().
  */
 (function () {
   "use strict";
@@ -42,10 +43,10 @@
     ".open .tab{top:" + openTop + ";transform:translateX(-400px)}" +
     ".open .tab span{display:none}.open .tab svg{display:block}" +
     "iframe{display:block;width:100%;height:100%;border:0}" +
-    // Phones: the panel fills the screen, with the button in its top left corner.
+    // Phones: the panel fills the screen, with the button in its top right corner.
     "@media (max-width:767px){.panel{top:0;width:100%;height:100%;max-height:none;padding-top:48px;border-radius:0}" +
-    ".tab{top:" + phoneTop + "}.open .tab{top:0;right:auto;left:0;transform:none;transition:none;" +
-    "width:48px;height:48px}}" +
+    ".tab{top:" + phoneTop + "}.open .tab{top:0;transform:none;transition:none;" +
+    "width:48px;height:48px}iframe{border-top:1px solid #ced2d6}}" +
     "@media (prefers-reduced-motion:reduce){.tab,.panel{transition:none}}";
 
   var host = document.createElement("div");

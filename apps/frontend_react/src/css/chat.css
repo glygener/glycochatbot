@@ -163,6 +163,30 @@ li.active .gg-chat-name {
   opacity: 1;
 }
 
+/* On phones, also held sideways, the footer is in the menu instead of below the question box */
+.gg-sidebar .gg-footer {
+  display: none;
+}
+@media (max-width: 640px), (max-width: 991px) and (max-height: 500px) {
+  .gg-footer-away > .gg-footer {
+    display: none;
+  }
+  .gg-sidebar .gg-footer {
+    display: block;
+    margin-top: 10px; /* the list scrolls up to here, not up to the footer */
+    font-size: 12px;
+  }
+}
+@media (max-width: 991px) and (max-height: 500px) {
+  .gg-sidebar {
+    overflow-y: auto; /* all of it: too low for a list that scrolls between the buttons and the footer */
+  }
+  .gg-sidebar .offcanvas-body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gg-sidebar {
     transition: none !important;
