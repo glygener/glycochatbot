@@ -12,6 +12,7 @@ services:
     environment:
       IS_PERSISTENT: "TRUE"
       ANONYMIZED_TELEMETRY: "FALSE"
+      TZ: America/New_York
     healthcheck:
       test:
         [
@@ -53,6 +54,7 @@ services:
     cap_drop: [ALL]
     # Only what it needs from .env, not the LLM keys or the database login.
     environment:
+      TZ: America/New_York
       CHROMA_COLLECTION:
       HF_TOKEN: ${HF_TOKEN}
       HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN}

@@ -21,6 +21,7 @@ services:
     ports:
       - "9980:8501"
     environment:
+      TZ: America/New_York
       GLYGEN_API_URL: http://backend:8000
       GLYGEN_API_POOL_SIZE: ${GLYGEN_API_POOL_SIZE:-100}
     healthcheck:

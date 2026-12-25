@@ -31,11 +31,16 @@ In `.env`; restart the backend after a change.
 - Git ignores `log/` in the project folder. If you choose another folder inside the project, add it to
   `.gitignore`. A folder outside the project needs nothing.
 - If the folder cannot be written, the chatbot runs all the same, and its log is in Docker only.
-- Without Docker, there are files only if `LOG_DIR` is set in the environment of the backend.
+- Without Docker, there are files only if `LOG_DIR` is set in the environment of the backend, and times
+  are those of the computer.
 
 ## Looking for problems
 
-Times are in UTC in Docker. To see only warnings and errors:
+Times, and the day in a file's name, are in US Eastern time (EST or EDT, whichever applies). It is set as
+`TZ` in the compose files. Lines from before this change are in UTC, 4 or 5 hours ahead. When the
+clocks go back in November, the hour from 1 to 2 AM appears twice.
+
+To see only warnings and errors:
 
 ```bash
 grep -E " (WARNING|ERROR) " log/backend-*.log

@@ -7,6 +7,8 @@
 # Logins and secrets are in .env only, which scripts/setup_env.sh prepares. Ports that start with
 # 127.0.0.1 can be reached from the server itself only; from elsewhere through SSH, see
 # docs/server-access.md.
+#
+# TZ: logs, the names of the log files and the times shown by Postgres are in US Eastern time.
 name: glygen
 
 services:
@@ -17,9 +19,13 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?run scripts/setup_env.sh once}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup_env.sh once}
       POSTGRES_DB: glycochat
+      TZ: America/New_York
     # Room for the backend's connection pools (BACKEND_WORKERS x DATABASE_POOL_SIZE)
     # plus health checks and admin sessions.
-    command: postgres -c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}
+    # The time zones are set here because a database keeps the ones it was created with.
+    command: >-
+      postgres -c max_connections=${POSTGRES_MAX_CONNECTIONS:-200}
+      -c timezone=America/New_York -c log_timezone=America/New_York
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -43,6 +49,7 @@ services:
     environment:
       IS_PERSISTENT: "TRUE"
       ANONYMIZED_TELEMETRY: "FALSE"
+      TZ: America/New_York
     healthcheck:
       test:
         [
@@ -67,6 +74,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/glycochat
+      TZ: America/New_York
     command: python -m session.migrate
     cap_drop: [ALL]
     restart: "no"
@@ -113,6 +121,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      TZ: America/New_York
       HF_TOKEN: ${HF_TOKEN}
       HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN}
       GROQ_API_KEY: ${GROQ_API_KEY}

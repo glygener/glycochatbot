@@ -141,6 +141,10 @@ FROM messages, jsonb_each_text(step_seconds) AS s(step, seconds) GROUP BY step O
 
 ### When the time columns change
 
+Every time column stores an exact moment. Postgres shows it in US Eastern time with its difference from
+UTC, for example `2026-12-24 20:05:16-05` (`-04` in summer), also for rows from before this was set. The
+API gives the difference too.
+
 | Column | Set |
 |---|---|
 | `browser_uuids.last_seen_at` | Each time the browser opens or refreshes the chatbot (in `login` mode, when a user is signed in), and when a token is renewed |
