@@ -23,6 +23,7 @@ from rag.retriever import VectorRetriever
 from rag.schemas import RAGResponse, SourceCitation
 from rag.source_meta import build_citations, inline_source_ids, link_inline_citations, number_sources
 from rag.stage_timer import StageTimer
+from rag.whole_sentences import complete_sentences
 
 logger = logging.getLogger(__name__)
 
@@ -197,7 +198,9 @@ class RAGPipeline:
         score_of = {id(doc): score_of.get(id(origin[id(doc)]), float("-inf")) for doc in docs}
         # Main results come first, so the follow-up ones start after the last of them.
         follow_up_from = sum(id(origin[id(doc)]) in main for doc in docs)
-        context = build_context(docs, self.catalog, follow_up_from, sub_queries)
+        # Only for the model: scores and citations below go by the passages themselves.
+        whole = complete_sentences(docs, self.retriever)
+        context = build_context(whole, self.catalog, follow_up_from, sub_queries)
 
         writing = False
 

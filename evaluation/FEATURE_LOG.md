@@ -120,6 +120,8 @@ The latest, not yet committed, round targets **completeness**. Its goal is that 
 | Streamlit: a chat can be deleted while its question is still being answered; the Delete button did nothing and the dialog closed when the answer came | `apps/frontend/src/app.py` | `tests/test_frontend_auth.py`; Chrome with the mock backend, React and Streamlit |
 | Streamlit: while a question waits, the half-written answer of the chat that was open before is no longer shown below it | `apps/frontend/src/app.py` | Chrome with the mock backend, two chats at once |
 | Streamlit: the copy buttons are not printed, in all modes | `apps/frontend/src/copy_button.py` | Printed to PDF in Chrome |
+| More complete and more careful answers: a question about how something is made gets a search for where in the cell and in what order; passages that start mid-sentence are shown to the model with the beginning of that sentence; findings the book calls early or uncertain are stated with that caution | `rag/generator.py`, `rag/whole_sentences.py`, `rag/pipeline.py`, `prompts/openai/system.txt`, `rag/prompts.py` | `tests/test_whole_sentences.py`; example questions and 15 study questions, see the end of this file |
+| "What is X" for a glycan or epitope searches for and gives its structure; "the most X" says when no single one is named, then gives examples | `rag/generator.py`, `prompts/openai/system.txt`, `rag/prompts.py` | example questions, see the end of this file |
 | React on wide screens: the scroll bar of the chat list is at the edge of the sidebar, next to the strip that hides the list, as in the menu on phones; it was 16px away from it. Streamlit's already was at the edge | `src/css/chat.css` | Interface tests; browser with 40 chats, desktop and phone size, React and Streamlit |
 | Streamlit on phones: scrolling text stops 20px above the question box (was 8px), and 10px are left below it (was 12px). Wider screens as before | `apps/frontend/src/app.py` | Measured in the browser at phone size and desktop |
 | React on phones: 10px instead of 20px above and below the question box, on the chat page and in the widget. Wider screens as before | `src/css/chatbot.css` | Measured in the browser at phone size, upright and sideways, and desktop |
@@ -621,3 +623,73 @@ The seven study questions that gained most when answers got longer (1, 6, 8, 10,
 | 180 to 300, dense wording | 28 | 0.819 | 7.96 | 4 | 169 | 1,344 (964) |
 
 100 output tokens take about 0.7 s. Measured times are not a fair comparison: the version without the check wrote as many tokens as the current one but was 2.4 s faster, so the service's speed varied more than the versions did.
+
+**Example questions graded, three gaps closed (2026-12-25).**
+The three example questions of the start page were graded against the book: 9.00 (N-glycan 10, O-GalNAc 8, siglecs 9). Suggested: Golgi location and order, B3GNT6 and GCNT3 (O-GalNAc); CD22, masking by ligands on the same cell, and more caution about cardiolipin and hyaluronan (siglecs). All are in the book.
+
+Causes found:
+- Golgi: the passage often did not reach the model (3 of 8 answers).
+- Cardiolipin: a passage starts in the middle of the sentence, after "Early evidence indicates that". 1,655 of the 3,036 passages start in lowercase. The prompt also banned any mention of evidence.
+
+8 answers per question and version, gpt-6-luna writes and checks (`example_queries.json`, `example_queries_2.json`):
+
+| Fact stated | Before | Wording rules only | Adopted |
+|---|---|---|---|
+| O-GalNAc: made in the Golgi | 4 of 8 | 2 of 8 | 8 of 8 |
+| O-GalNAc: early steps cis, late steps trans | 2 of 8 | 1 of 8 | 8 of 8 |
+| O-GalNAc: B3GNT6 makes core 3 / GCNT3 makes core 4 | 8 / 8 | 7 / 7 | 8 / 8 |
+| O-GalNAc: C1GALT1 needs COSMC | 8 of 8 | 8 of 8 | 5 of 8 |
+| Siglecs: cardiolipin and hyaluronan with caution | 0 of 8 | 1 of 8 | 7 of 8 |
+| Siglecs: masking by ligands on the same cell | 5 of 8 | 7 of 8 | 5 of 8 |
+| Siglecs: CD22 prefers alpha2-6 | 1 of 8 | 1 of 8 | 0 of 8 |
+
+Two questions the changes were not written for (galectins, glycosphingolipids): no clear change.
+
+15 study questions, 3 runs each (`example_study.json`), old against adopted: book key 8.04 to 8.16, overall 8.07 to 8.07, errors listed 5 to 2, words 226 in both. The differences are within normal variation. The 109 broad questions were not run.
+
+Whole sentences: 1,628 of the 1,655 passages repaired, about 100 characters added to each; 6 ms per question. Done when the question is asked, so no new ingestion is needed.
+
+Not adopted: a writing rule for questions on how something is made (no gain), and a search for the best-known members of a family (two wordings, CD22 found in 0 of 8 with both; the planner named Siglec-1 instead).
+
+**Example questions, second grading: 11 questions (2026-12-25).**
+Average 8.54, 94 of 110 points; weakest Q5, "most complex glycosphingolipid" (5.00). Causes of the new gaps:
+- Q5: the prompt told the model not to say that no single one is named, with this question as its example.
+- Q10, structure of sialyl Lewis x: only in a table of Chapter 10, found in 0 of 8 searches.
+- Q8, Q9, Q11, the same question in three wordings: the passages on rolling and integrins are found in some searches and not in others.
+- Q6, people without Sda have no disease: the passage is always found, and the version in beta stated it in 5 of 5 new answers, so the lost point was run-to-run variation.
+
+Answers stating the fact (`example_queries_3_part0.json`, `_part1.json`; the tested version also had the function rules below):
+
+| Fact stated | Beta | With the new rules |
+|---|---|---|
+| Q5: no single most complex one is named | 0 of 5 | 5 of 5 |
+| Q10: structure of sialyl Lewis x | 0 of 4 | 4 of 4 |
+| Lewis y structure (not in the grading) | 0 of 4 | 4 of 4 |
+| Most abundant glycan is still cellulose | 3 of 4 | 4 of 4 |
+| Sda: CT antigen in mice | 2 of 4 | 0 of 4 |
+
+15 study questions, 3 runs (`example_study_v3.json`): book key 8.04 (beta) to 8.18, overall 8.07 to 8.11, errors 5 to 5, words 226 to 235. Within normal variation. The adopted searches were checked for the passages they find; full answers of the exact adopted set and the 109 broad questions were not run.
+
+Not adopted, for questions about a function:
+- Three searches (mechanism, disease, what happens when missing): the integrin step was stated in 2 of 8 sialyl Lewis x answers, against 6 of 9 before.
+- One extra search for cancer: finds the loss of Sda in colon cancer (8 of 8, before 1 of 8), but the integrin passage in 3 of 24 searches, against 9 of 24.
+
+Still open: CD22 (Q3), polyglycosylceramides (Q5, found in 0 of 8), Sda in colon cancer (Q6).
+
+**Final check of the five changes together (2026-12-25).**
+Exact code and prompts of this version, gpt-6-luna writes and grades.
+
+| | Before | This version |
+|---|---|---|
+| 109 broad questions (`start_broad`, 2026-12-24, against `check_broad`): answers | 4.64 | 4.67 |
+| groundedness | 4.84 | 4.88 |
+| groundedness below 4 | 2 | 0 |
+| expected chapter listed | 0.991 | 1.0 |
+| median words / seconds | 227 / 18.0 | 203 / 16.9 |
+| 15 study questions (beta 3 runs, this version 2 runs): book key | 8.04 | 8.05 |
+| overall | 8.07 | 8.13 |
+| errors listed per run | 1.7 | 0 |
+
+All limits of `regression_check.py` passed; the differences are within normal variation. Broad answers: 12 better, 10 worse, the rest equal; Q82 and Q95 fell from 5 to 3.
+
+11 example questions, 5 answers each (`check_examples_0.json`): Golgi and order 5 of 5, structure of sialyl Lewis x 5 of 5, no single most complex one named 5 of 5, cardiolipin and hyaluronan with caution 5 of 5, CT antigen for the Sda epitope 3 of 5. Rolling was stated in 10 and integrins in 10 of the 15 answers on the function of sialyl Lewis x. GCNT3 for core 4 in 3 of 5, masking for siglecs in 1 of 5. Never: CD22, polyglycosylceramides, Sda in colon cancer.

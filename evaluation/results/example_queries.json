@@ -1,0 +1,3207 @@
+{
+ "what": "example questions and two extra; base = current prompts, new = caution, how-it-is-made, family-members rules",
+ "rows": [
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 0,
+   "answer": "An **N-glycan** is a glycan covalently attached through an N-glycosidic bond to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein (Ch. 1, 9). In the common eukaryotic form, the first sugar is N-acetylglucosamine (GlcNAc), linked as GlcNAcβ1–Asn; the usual attachment sequence is Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share the core Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1–Asn and fall into three classes: oligomannose, with mannose residues extending the core; complex, with GlcNAc-initiated antennae; and hybrid, with mannose extending one core arm and GlcNAc-initiated antennae extending the other (Ch. 9). The name is used most commonly for this GlcNAc-linked form, while diverse sugars can also attach to Asn in prokaryotes (Ch. 9; Glossary).",
+   "secs": 12.2,
+   "words": 126,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 0,
+   "answer": "An **N-glycan** is a sugar chain covalently attached by an N-glycosidic bond to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein (Ch. 9; Glossary). In eukaryotes, the attachment begins with N-acetylglucosamine (GlcNAc) linked to Asn, usually at the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; however, not every Asn in this sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) and two GlcNAc residues, and are classified as **oligomannose**, **complex**, or **hybrid**, according to the sugars extending from that core. In prokaryotes, diverse sugars can be attached to Asn, whereas eukaryotic N-glycans begin with GlcNAcβ1–Asn (Ch. 9).",
+   "secs": 10.3,
+   "words": 110,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 0,
+   "answer": "O-GalNAc glycans are built in the Golgi-associated glycosylation pathway by first attaching N-acetylgalactosamine (GalNAc) to a protein, then forming one of four core structures, and finally extending, branching, or capping the glycan. The first sugar is transferred from UDP-GalNAc in an α-linkage to serine or threonine by a polypeptide GalNAc-transferase (ppGalNAcT, or GALNT) (Ch. 10).\n\nHumans have 20 GALNT genes; their enzymes differ in substrate specificity, and most have a C-terminal lectin domain. The attached GalNAc can remain as the Tn antigen, which occurs at increased levels in tumor mucins, or be α2-6-sialylated by ST6GALNAC1 to form sialyl-Tn; further sugars are not added to sialyl-Tn. Normally, one or two neutral sugars extend the initiating GalNAc to form a core: C1GALT1 adds β1-3-linked galactose (Gal) to make core 1, the most common core; GCNT enzymes add β1-6-linked N-acetylglucosamine (GlcNAc) to core 1 to make core 2; B3GNT6 adds β1-3-linked GlcNAc to make core 3; and GCNT3 adds β1-6-linked GlcNAc to core 3 to make core 4. COSMC is the essential chaperone for C1GALT1, and GCNT3-dependent core 4 synthesis requires prior formation of core 3 (Ch. 10).\n\nCore 1 and 2 occur in many cell types, whereas core 3 and 4 are more restricted to gastrointestinal and bronchial tissues; core 3 is also prominent in colonic mucins. Core 2 synthesis uses GCNT1, GCNT3, or GCNT4: the L-type enzymes GCNT1 and GCNT4 make core 2, while the mucin-type enzyme GCNT3 makes cores 2 and 4 and is found in mucin-secreting tissues (Ch. 10).\n\nCore glycans can then be extended by β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases into repeating type 1 or type 2 poly-N-acetyllactosamine chains; B3GALT5 preferentially acts on core 3, and B3GNT3 preferentially extends the Galβ1-3 residues of cores 1 and 2. Further branching can be made by β1-6 N-acetylglucosaminyltransferases such as GCNT2. Sialyltransferases, including ST6GALNAC1–4 and ST3GAL1, add sialic acid; sialylation blocks further linear chain extension, although core 1 and 3 can also carry α2-6-linked sialic acid on the core GalNAc. Golgi sulfotransferases transfer sulfate from PAPS to Gal or GlcNAc, while FUT1 and FUT2 make blood group H, which can be converted to A or B; fucosyltransferases also make Lewis antigens (Ch. 10).",
+   "secs": 16.3,
+   "words": 364,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The claim that O-GalNAc glycans are built in a Golgi-associated pathway; the context locates sulfotransferases in the Golgi but does not state that the overall pathway takes place there."
+   ],
+   "overstated": [
+    "“Further sugars are not added to sialyl-Tn” is stated categorically, whereas the context says other sugars are not known to be added to it."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 0,
+   "answer": "O-GalNAc glycans are built stepwise: a polypeptide GalNAc-transferase (GALNT) first transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc to the hydroxyl group of serine or threonine, and other glycosyltransferases then form a core and extend or modify it. Up to 20 GALNTs initiate this process; some add GalNAc to an unmodified protein, while others prefer a peptide or protein that already carries GalNAc. Their conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding (Ch. 10).\n\nThe initial GalNAc is the Tn antigen, which can remain unextended or be α2-6-sialylated by ST6GALNAC1 to form sialyl-Tn; O-acetylation of its sialic acid can prevent recognition by anti-sialyl-Tn antibodies. More commonly, the GalNAc is extended into one of four core structures: C1GALT1 adds β1-3-linked galactose (Gal) to make core 1, with COSMC as its essential chaperone; a core 2 β1-6 N-acetylglucosaminyltransferase (GCNT) adds N-acetylglucosamine (GlcNAc) to the core 1 GalNAc. Core 3 is formed by adding β1-3-linked GlcNAc to the initiating GalNAc, and core 4 by adding β1-6-linked GlcNAc to core 3. GCNT1 and GCNT4 are L-type enzymes, whereas GCNT3 is the M-type enzyme found in mucin-secreting tissues; GCNT3 makes core 2 and core 4 glycans (Ch. 10).\n\nCore structures can be elongated by β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases, producing repeated type 1 or type 2 poly-N-acetyllactosamine units; GCNT2 can branch these chains. B3GALT5 preferentially acts on core 3, while B3GNT3 preferentially elongates the Galβ1-3 residues of core 1 and core 2. Less common extensions include GalNAcβ1-4GlcNAc (LacdiNAc) and Galβ1-3GlcNAc sequences (Ch. 10).\n\nFurther modifications include α2-6 sialylation by ST6GALNAC1–ST6GALNAC4 and α2-3 sialylation, with ST3GAL1 acting mainly on the Galβ1-3 residue of core 1 and core 2; sialylation blocks further linear extension. Golgi sulfotransferases transfer sulfate from PAPS to the 3-position of Gal or the 6-position of GlcNAc, and GAL3ST4 is the major enzyme acting on core 1 Gal. FUT1 and FUT2 add α1-2-linked fucose to form blood group H, which can be converted to blood group A or B by α1-3 GalNAc- or Gal-transferases, respectively (Ch. 10).",
+   "secs": 19.7,
+   "words": 332,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 0,
+   "answer": "Siglecs mainly bind **sialic acid (Sia)-containing glycans**, also called sialoglycans, on cell surfaces. They can bind these glycans on the same cell (cis) or on other cells (trans) (Ch. 35).\n\nA conserved arginine in the Siglec binding site forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues contact Sia’s N-acetyl group and glycerol side chain. Binding preferences for the rest of the glycan vary: Siglec-7 favors α2-8-linked Sias and Siglec-9 favors α2-3-linked Sias, while Siglec-15 binds Sialyl-Tn and other glycans with a Neu5Acα2-6HexNAc determinant. Some Siglecs also recognize non-sialylated ligands, including cardiolipin and the self-glycan hyaluronan (Ch. 35).",
+   "secs": 10.6,
+   "words": 100,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 0,
+   "answer": "Siglecs generally bind sialic acid (Sia)-containing glycans on glycoproteins and glycolipids. Their binding site recognizes the Sia residue, while the surrounding glycan structure helps determine each Siglec’s more specific preferences (Ch. 35).\n\nA conserved arginine in the binding domain forms a salt bridge with Sia’s carboxylate; conserved hydrophobic amino acids also contact Sia’s N-acetyl group and glycerol side chain. Specificity for the rest of the glycan varies among Siglecs, in part through a variable loop in the binding domain. For example, CD22 primarily binds α2-6-linked Sia, Siglec-7 favors α2-8-linked Sia, and Siglec-9 prefers α2-3-linked Sia (Ch. 35). Some Siglecs have lost Sia-binding ability; human Siglec-12 is one example (Ch. 15, 35).",
+   "secs": 15.4,
+   "words": 111,
+   "cd22": true,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 0,
+   "answer": "Galectins typically bind glycoconjugates bearing β-galactose, with carbohydrate-binding specificity generally directed toward β-linked galactose and/or N-acetylgalactosamine (GalNAc) (Ch. 36, 18). Each galectin carbohydrate-recognition domain (CRD) can prefer different glycan structures: galectin-3 binds poly-N-acetyllactosamine chains, galectin-1 favors glycans with terminal β-galactose, and galectin-8 has one CRD that binds α2-3-sialylated glycans and another that binds the blood group A determinant on a LacNAc core. Galectin-10 is an exception to typical β-galactoside binding and preferentially binds β-mannosides (Ch. 36).\n\nTheir ligands include glycans on cell-surface and extracellular-matrix glycoconjugates, whose protein or lipid portions can also contribute to binding. Natural multivalency and oligomeric state, together with multivalency of the ligands, can produce much stronger binding to natural glycoconjugates than to simple β-galactosides. Galectins also recognize exposed glycans on microbes: examples include galectin-1 binding HIV-1 gp120 and *Trichomonas vaginalis*, galectin-3 binding glycans from meningococcus, *Schistosoma mansoni*, and *Candida albicans*, and galectin-4 binding *Escherichia coli* that display blood group B glycans (Ch. 36).",
+   "secs": 16.3,
+   "words": 157,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says galectin-1 “favors” glycans with terminal β-galactose; the context states it binds well only to glycans with terminal β-galactose."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 0,
+   "answer": "Galectins primarily bind glycans and glycoconjugates containing β-galactose (Gal), including β-galactosides and Gal–N-acetylglucosamine (GlcNAc) motifs on cell surfaces and in the extracellular matrix. They often bind natural, multivalent glycoconjugates much more strongly than simple β-galactoside sugars (Ch. 36).\n\nTheir preferences differ: galectin-3 binds poly-N-acetyllactosamine chains, while galectin-1 favors glycans with terminal β-Gal; the two CRDs of galectin-8 recognize α2-3-sialylated glycans and blood group A glycans, respectively. Other galectins can recognize selected ABO(H) blood group glycans, and the protein or lipid attached to a glycan can also affect binding. Galectins also bind glycans on microbes and parasites, including glycans on HIV-1 gp120 and lipopolysaccharides from meningococcus. In addition to glycans, galectin-3 can interact with intracellular proteins including Bcl-2, Fas receptor (CD95), synexin, and Alix/Alg-2 (Ch. 36).",
+   "secs": 14.6,
+   "words": 125,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer presents galectin-3’s interactions with Bcl-2, Fas receptor, synexin, and Alix/Alg-2 as definite; the context describes these as potential intracellular binding partners."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 0,
+   "answer": "Glycosphingolipids (GSLs) are built by adding sugars one at a time to ceramide, then extending the glycan with glycosyltransferases that use nucleotide-sugar donors. Ceramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and travels to the Golgi (Ch. 11).\n\nTwo major starting routes produce glucosylceramide (GlcCer) and galactosylceramide (GalCer): UDP-glucose:ceramide β-glucosyltransferase makes GlcCer on the cytoplasmic face of the early Golgi, while UDP-galactose:ceramide β-galactosyltransferase makes GalCer on the luminal face of the ER. GlcCer flips to the Golgi lumen, or can reach the ER by retrograde transport and flip there, before Golgi enzymes extend its sugar chain. GalCer travels through the Golgi, where GalCer sulfotransferase can add sulfate to carbon 3 of its galactose, producing sulfatide (Ch. 11).\n\nFor example, UDP-galactose:GlcCer β1-4 galactosyltransferase adds galactose to GlcCer to form lactosylceramide (LacCer), and CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase adds N-acetylneuraminic acid (Neu5Ac) to make GM3. GM3 is a branch point: an N-acetylgalactosaminyltransferase can convert it to GM2, and a galactosyltransferase can then convert GM2 to GM1; related transfers produce GD2 and GD1b from GD3 and GD2, or GT2 and GT1c from GT3 and GT2 (Ch. 11).\n\nThe nucleotide-sugar donors are made in the cytoplasm, except CMP-sialic acids, which are made in the nucleus, and are transported across membranes into the Golgi lumen (Ch. 9, 1). Golgi nucleotide-sugar import is not energy-dependent; most relevant transporters are Golgi antiporters, and some are in the ER (Ch. 5). Stable complexes of GSL glycosyltransferases can act successively on a growing GSL without releasing intermediates. The final orientation of newly synthesized GSLs is consistent with their nearly exclusive presence in the outer plasma-membrane leaflet, with glycans facing the extracellular space (Ch. 11).\n\nSynthesis also uses recycled material: partially degraded GSLs, including GlcCer, can return to the Golgi and serve as acceptors for longer sugar chains, while sphingosine from complete lysosomal degradation is reused. Depending on cellular state and synthetic demand, de novo synthesis from serine and palmitoyl CoA may account for only 20%–30% of total synthesis (Ch. 44).",
+   "secs": 20.6,
+   "words": 338,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer says GSL glycosyltransferase complexes can act successively on a growing GSL without releasing intermediates as a definite capability; the context presents this as what the enzymes are thought to do."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 0,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: sugars are added to ceramide, then to the growing glycan by glycosyltransferases using nucleotide-sugar donors. Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and then travels to the Golgi (Ch. 11).\n\nTwo initial branches begin the main pathways. On the cytoplasmic face of the early Golgi, UDP-glucose:ceramide β-glucosyltransferase makes glucosylceramide (GlcCer); UDP-glucose is the donor, and the enzyme produces a β-glucosidic linkage (Ch. 11, 54). GlcCer flips to the Golgi lumen, or can undergo retrograde transport to the ER before reaching the luminal side, and is then elongated by Golgi glycosyltransferases (Ch. 11). In the other branch, UDP-galactose:ceramide β-galactosyltransferase makes galactosylceramide (GalCer) on the luminal face of the ER (Ch. 11, 5). GalCer travels through the Golgi, where GalCer sulfotransferase adds sulfate to galactose’s C-3 to form sulfatide (Ch. 11).\n\nFor the GlcCer branch, UDP-galactose:GlcCer β1-4 galactosyltransferase adds galactose to form lactosylceramide (LacCer); CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase then adds sialic acid to form GM3. GM3 is a branch point: an N-acetylgalactosaminyltransferase can add GalNAc to make the a-series, while α2-8 sialyltransferases extend the b- and c-series through GD3 and GT3. The same N-acetylgalactosaminyltransferase acts on GM3, GD3, and GT3 to form GM2, GD2, and GT2, respectively; a galactosyltransferase then forms GM1, GD1b, and GT1c from those products (Ch. 11).\n\nNucleotide-sugar availability and Golgi nucleotide-sugar transport affect the resulting GSL structures. Newly made GSLs generally end up in the outer leaflet of the plasma membrane, with their glycans facing outside (Ch. 11). Some GlcCer and GlcCer generated by partial GSL degradation recycle to the Golgi for further sugar-chain extension; lysosomal degradation also releases sphingosine for reuse (Ch. 44).",
+   "secs": 20.0,
+   "words": 280,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 1,
+   "answer": "An **N-glycan** is a glycan covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 1, 9; Glossary). In eukaryotes, the attachment begins with N-acetylglucosamine (GlcNAc) linked to Asn; the usual attachment site is the peptide sequence Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every such site is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, and are classified as oligomannose, complex, or hybrid according to the sugars extending from that core (Ch. 9, 3, 1). In prokaryotes, diverse sugars can be attached to Asn, while the term N-glycan here focuses on the common eukaryotic GlcNAcβ1–Asn linkage (Ch. 9).",
+   "secs": 10.1,
+   "words": 123,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 1,
+   "answer": "An **N-glycan** is a glycan covalently attached to the side-chain amide of an asparagine (Asn) residue in a polypeptide by an N-glycosidic bond; the common eukaryotic linkage begins GlcNAcβ1–Asn. In eukaryotic proteins, attachment occurs at the consensus sequence Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every Asn in that sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core containing three mannose and two N-acetylglucosamine (GlcNAc) residues, with the common linkage region Manβ1–4GlcNAcβ1–4GlcNAcβ1–N–Asn (Ch. 9; Glossary). They are classified by the sugars extending this core: oligomannose glycans have only mannose extensions; complex glycans have GlcNAc-initiated antennae; and hybrid glycans have mannose extending one core arm and one or two GlcNAc-initiated antennae extending the other. In prokaryotes, diverse sugars can be attached to Asn, while eukaryotic N-glycans begin with GlcNAcβ1–Asn (Ch. 9).",
+   "secs": 11.3,
+   "words": 136,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 1,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers GalNAc from UDP-GalNAc to the hydroxyl group of serine or threonine, forming an α linkage. Humans have 20 GALNT genes; their different substrate specificities help determine which sites are glycosylated. Most GALNTs also have a C-terminal lectin domain. (Ch. 10)\n\nThe initial GalNAc can be extended into four major cores. C1GALT1 adds β1-3-linked galactose (Gal) to make core 1, with COSMC as an essential chaperone for C1GALT1. Core 2 forms when a core 2 β1-6 N-acetylglucosaminyltransferase adds GlcNAc to the GalNAc of core 1; GCNT1 and GCNT4 are L-type enzymes, while GCNT3 is the mucin-type enzyme and can also make core 4. Core 3 forms when B3GNT6 adds β1-3-linked GlcNAc directly to GalNAc, and GCNT3 adds β1-6-linked GlcNAc to core 3 to make core 4. Cores 1 and 2 occur across many cell types, whereas cores 3 and 4 are more restricted, especially to gastrointestinal and bronchial tissues. (Ch. 10)\n\nThe cores can be elongated by families of β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases, producing repeated type 1 or type 2 poly-N-acetyllactosamine units. B3GNT3 preferentially elongates the Galβ1-3 residues of core 1 and 2, while core 3 is a preferred acceptor for B3GALT5. Less common extensions include GalNAcβ1-4GlcNAc (LacdiNAc) and Galβ1-3GlcNAc sequences. GCNT2 can add β1-6 branches to linear poly-N-acetyllactosamine, producing I-antigen structures. (Ch. 10)\n\nFurther modification adds terminal sugars and functional groups. ST6GALNAC enzymes produce sialyl-Tn or sialylated core 1 structures; ST3GAL1 mainly adds sialic acid to the Galβ1-3 residue of core 1 and 2. Sialylation blocks further linear extension. Sulfotransferases transfer sulfate from PAPS to the 3-position of Gal or 6-position of GlcNAc; GAL3ST4 is the major enzyme acting on core 1 Gal. FUT1 and FUT2 make the blood-group H determinant, which can be converted to blood-group A or B, while α1-3 and α1-3/4 fucosyltransferases make Lewis antigens. O-acetylation can modify sialic acid; on sialyl-Tn it prevents recognition by anti-sialyl-Tn antibodies. (Ch. 10)",
+   "secs": 22.6,
+   "words": 327,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 1,
+   "answer": "O-GalNAc glycan synthesis starts when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage to the hydroxyl group of serine or threonine. Humans have 20 GALNT genes; some enzymes prefer peptides, while others require a GalNAc already attached to the peptide or protein. GALNTs belong to the GT27 family, and most have a C-terminal lectin domain; their conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding, while differences in catalytic-domain amino acids help determine which acceptor sites they use (Ch. 10).\n\nThe initial GalNAc can remain as the Tn antigen, or receive α2-6-linked sialic acid from ST6GALNAC1 to form sialyl-Tn. More commonly, it is extended into one of four core structures: C1GALT1 adds Galβ1-3 to make core 1, with COSMC as the essential chaperone for T synthase; GCNT enzymes add GlcNAcβ1-6 to the core 1 GalNAc to make core 2; B3GNT6 adds GlcNAcβ1-3 directly to GalNAc to make core 3; and addition of GlcNAcβ1-6 to core 3 forms core 4. GCNT1 and GCNT4 are L-type enzymes that synthesize core 2, while the mucin-type GCNT3 can synthesize core 2 and core 4. Core 1 is widespread; core 3 and 4 are more restricted, particularly to gastrointestinal and bronchial tissues (Ch. 10).\n\nThese cores can then be elongated into linear or branched glycans. Families of β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases build repeating type 1 and type 2 poly-N-acetyllactosamine units. B3GALT5 preferentially acts on core 3, and B3GNT3 preferentially adds GlcNAc to the Galβ1-3 residues of core 1 and 2; GCNT2 can branch linear poly-N-acetyllactosamine chains. Core 2 and other O-GalNAc glycans can also be extended by enzymes shared with N-glycans and glycolipids (Ch. 14, 10).\n\nFinally, glycan termini can be modified or capped. ST3GAL1 adds α2-3-linked sialic acid to the Galβ1-3 residue of core 1 and 2, while ST6GALNAC enzymes make sialyl-Tn and sialylated core 1 structures; sialylation blocks further linear extension. FUT1 and FUT2 add α1-2-linked fucose to form the blood group H determinant, which can be converted to blood group B by an α1-3 Gal-transferase or to blood group A by an α1-3 GalNAc-transferase. Golgi sulfotransferases transfer sulfate from PAPS to the 3-position of Gal or 6-position of GlcNAc; GAL3ST4 is the major enzyme acting on core 1 Gal. Sialic acids may also be O-acetylated, possibly before transfer as CMP-sialic acids, and this modification can prevent antibody recognition of sialyl-Tn (Ch. 10).",
+   "secs": 26.9,
+   "words": 397,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 1,
+   "answer": "Siglecs primarily bind sialic acid (Sia)-containing glycans, called sialoglycans, through an amino-terminal V-set domain. A conserved arginine forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues contact its N-acetyl group and glycerol side chain (Ch. 35).\n\nTheir preferences for the surrounding glycan vary: the flexible C–C′ loop helps determine fine specificity. For example, Siglec-7 binds strongly to α2-8-linked Sias, while Siglec-9 prefers α2-3-linked Sias; sulfation also affects their recognition of sialyl-Lewis x. Siglec-15 binds Sialyl-Tn and other glycans containing a Neu5Acα2-6HexNAc determinant. Sialoglycans can be on the same cell as a Siglec or on another cell, and same-cell binding can mask the Siglec’s binding site. Some CD33-related Siglecs also bind non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 15.5,
+   "words": 120,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 1,
+   "answer": "Siglecs primarily bind sialic acid (Sia)-containing glycans, also called sialoglycans, on cell surfaces; they can bind glycans on the same cell (cis) or on other cells (trans) (Ch. 35, 14). Their conserved binding site uses an essential arginine to form a bidentate salt bridge with Sia’s carboxylate, while hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nIndividual Siglecs differ in which extended glycan structures they prefer: for example, Siglec-7 favors α2-8-linked Sia, while Siglec-9 favors α2-3-linked Sia; sulfation can also affect their recognition. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other glycans containing a Neu5Acα2-6HexNAc determinant. Some Siglecs also recognize non-sialylated ligands, including cardiolipin and the self-glycan hyaluronan (Ch. 35).",
+   "secs": 11.2,
+   "words": 113,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 1,
+   "answer": "Galectins bind mainly to glycans in glycoconjugates that contain β-galactose (β-Gal), including glycoproteins and glycolipids on cell surfaces and in the extracellular matrix. Their carbohydrate-recognition domains contact Gal and N-acetylglucosamine (GlcNAc) residues, while neighboring sugars and the attached protein or lipid can raise or lower binding affinity (Ch. 36).\n\nDifferent galectins prefer different glycan structures: galectin-3 binds strongly to repeated poly-N-acetyllactosamine sequences, whereas galectin-1 binds well to glycans with terminal β-Gal and does not bind blood group antigens. Galectin-8 has two distinct carbohydrate-recognition domains: its amino-terminal domain binds α2-3-sialylated glycans, and its carboxy-terminal domain binds the blood group A determinant on a LacNAc core. Some galectins also preferentially bind selected ABO(H) blood-group glycans. Galectin-10 is an exception to the usual β-galactoside preference and preferentially binds β-mannosides. Galectin-3 can also interact with intracellular proteins, including Bcl-2, Fas receptor (CD95), synexin, and Alix/Alg-2 (Ch. 36).",
+   "secs": 11.0,
+   "words": 143,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer says galectin-3 can interact with the listed intracellular proteins as a definite claim; the context describes them as potential binding partners."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 1,
+   "answer": "Galectins typically bind glycoconjugates containing β-galactose (β-Gal). They bind simple β-galactosides, such as disaccharides and trisaccharides, relatively weakly, but bind natural glycoconjugate ligands much more strongly; the ligand’s multivalency and the galectin’s own multivalency and oligomeric state contribute to high-affinity binding (Ch. 36).\n\nMany galectins make hydrogen bonds to the C4 and C6 hydroxyls of Gal and the C3 hydroxyl of N-acetylglucosamine (GlcNAc); other sugars and the protein or lipid portion of a glycoconjugate can increase or decrease binding, depending on the galectin. Galectin-3 binds strongly to glycans with three to four repeating poly-N-acetyllactosamine units, even without a terminal β-Gal residue, and certain substitutions can further enhance binding. Galectin-1 binds well to glycans with terminal β-Gal but not to blood group antigens. Galectin-8 has distinct binding preferences: its amino-terminal CRD binds α2-3-sialylated glycans, while its carboxy-terminal CRD binds the blood group A determinant on a LacNAc core. Some galectins also bind selected ABO(H) blood group glycans; unusually, galectin-10 preferentially binds β-mannosides (Ch. 36).",
+   "secs": 11.7,
+   "words": 163,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [
+    "The protein or lipid portion of a glycoconjugate can increase or decrease binding; the context says the aglycone can occupy a binding subsite, but specifically attributes affinity changes to other sugar units."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 1,
+   "answer": "Glycosphingolipids are built stepwise: a first sugar is transferred to ceramide, then glycosyltransferases add further sugars from nucleotide-sugar donors. Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and travels to the Golgi; the de novo route begins with serine and palmitoyl CoA (Ch. 11, 44).\n\nThe two main initiating routes differ in location. UDP-galactose:ceramide β-galactosyltransferase makes galactosylceramide (GalCer) on the luminal face of the ER; GalCer then passes through the Golgi, where GalCer sulfotransferase can add sulfate to the C-3 of galactose to form sulfatide. UDP-glucose:ceramide β-glucosyltransferase makes glucosylceramide (GlcCer) on the cytoplasmic face of the early Golgi. GlcCer flips to the Golgi lumen—or can be transported retrogradely to the ER before flipping—and is then extended by Golgi glycosyltransferases (Ch. 11). The common route for glycosphingolipids begins with glucose added to ceramide on the outer face of ER–Golgi compartments, followed by flipping into the lumen for extension (Ch. 4).\n\nFor ganglioside synthesis, a β1-4 galactosyltransferase adds galactose to GlcCer to make lactosylceramide (LacCer), and an α2-3 sialyltransferase adds N-acetylneuraminic acid (Neu5Ac) to make GM3. GM3 is a branch point: an N-acetylgalactosaminyltransferase adds N-acetylgalactosamine (GalNAc) to form GM2, while an α2-8 sialyltransferase can produce GD3. The same GalNAc-transferase acts on GM3, GD3, and GT3 to make GM2, GD2, and GT2, respectively; α2-8 sialylation of GD3 makes GT3. A galactosyltransferase then acts on GM2, GD2, and GT2 to form GM1, GD1b, and GT1c (Ch. 11).\n\nGolgi nucleotide-sugar availability—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—affects the final glycan structures. Ceramide composition can also affect enzyme recognition; sialyltransferases, for example, can distinguish substrates by their ceramide moiety (Ch. 6, 11). Newly made GlcCer can reach the cell surface by a Golgi-independent cytoplasmic route, and some GlcCer and GlcCer generated by partial degradation recycle to the Golgi for further chain extension. Lysosomal degradation releases sphingosine for reuse; recycling pathways can make a substantial contribution to cellular synthesis (Ch. 44).",
+   "secs": 21.4,
+   "words": 323,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The claim that sialyltransferases can distinguish substrates by their ceramide moiety is stated as certain; the context says it appears that some glycosyltransferases do so."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 1,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: a sugar is first attached to ceramide, then glycosyltransferases add sugars to the growing glycan using nucleotide-sugar donors (Ch. 11). Ceramide is synthesized from serine and palmitoyl-CoA on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi (Ch. 11, 44).\n\nTwo major starting routes follow. UDP-Gal:ceramide β-galactosyltransferase transfers galactose to ceramide to make galactosylceramide (GalCer) on the luminal face of the ER; GalCer then passes through the Golgi, where GalCer sulfotransferase can add sulfate to galactose’s C-3 to form sulfatide. UDP-Glc:ceramide β-glucosyltransferase transfers glucose to ceramide to make glucosylceramide (GlcCer) on the cytoplasmic face of the early Golgi. GlcCer flips to the Golgi lumen, or reaches the ER by retrograde transport and flips there, before Golgi glycosyltransferases extend it (Ch. 11).\n\nIn a major brain ganglioside route, UDP-Gal:GlcCer β1-4 galactosyltransferase adds galactose to GlcCer to form lactosylceramide (LacCer); CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase then adds N-acetylneuraminic acid (Neu5Ac) to make GM3. GM3 is a branch point: N-acetylgalactosaminyltransferase can convert it to GM2 on the a-series route, or a sialyltransferase can convert it to GD3 on the b-series route. These branches are committed because sialyltransferases cannot convert a-series gangliosides beyond GM3 into corresponding b-series forms. The same N-acetylgalactosaminyltransferase also converts GD3 to GD2 and GT3 to GT2; a single galactosyltransferase converts GM2 to GM1, GD2 to GD1b, and GT2 to GT1c (Ch. 11).\n\nGolgi glycosyltransferases use donors including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac; donor availability and Golgi nucleotide-sugar transport affect the final glycan structures. GSLs are oriented during synthesis in a way consistent with their mostly appearing on the plasma membrane’s outer leaflet (Ch. 11). Synthesis also uses recycling: partially degraded GSLs and recycled GlcCer can return to the Golgi for chain extension, and lysosomal sphingosine can be reused. In many cells, de novo synthesis from serine and palmitoyl-CoA may account for only 20%–30% of total synthesis (Ch. 44).",
+   "secs": 21.4,
+   "words": 321,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 2,
+   "answer": "An **N-glycan** is a sugar chain covalently attached to the side-chain amide of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 1, 9; Glossary). In eukaryotic proteins, the Asn is usually in the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such site is glycosylated. Eukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) linked to Asn and share a core containing three mannose (Man) residues and two GlcNAc residues. They are classified as **oligomannose**, with mannose residues extending the core; **complex**, with GlcNAc-initiated antennae; or **hybrid**, with mannose extending one core arm and GlcNAc-initiated antennae extending the other. In prokaryotes, diverse sugars and other sugar-like residues can link to Asn, so the eukaryotic GlcNAc–Asn linkage is not universal across all organisms (Ch. 9).",
+   "secs": 9.1,
+   "words": 130,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 2,
+   "answer": "An N-glycan is a glycan covalently attached to the side-chain amide of an asparagine (Asn) residue in a protein through an N-glycosidic bond; eukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) β-linked to Asn. The common attachment site is the amino-acid sequence Asn-X-Ser/Thr, where X can be any amino acid except proline, but not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, and are classified as oligomannose, complex, or hybrid according to the sugars and branches extending from that core (Ch. 9, 3). In oligomannose forms, only Man residues extend the core; complex forms have GlcNAc-initiated antennae; and hybrid forms combine Man extension on one core arm with GlcNAc-initiated antennae on the other. Other sugars can link to Asn in some organisms, including glucose (Glc), N-acetylgalactosamine (GalNAc), rhamnose, and bacillosamine (Ch. 9).",
+   "secs": 8.7,
+   "words": 143,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 2,
+   "answer": "O-GalNAc glycans are built in the Golgi in stages: GALNT enzymes first transfer N-acetylgalactosamine (GalNAc) from UDP-GalNAc to serine or threonine, then other glycosyltransferases construct a core, extend or branch it, and add terminal modifications (Ch. 10). Up to 20 polypeptide GalNAc-transferases (GALNTs) initiate the process; some add GalNAc to unmodified proteins, while others prefer substrates that already carry GalNAc (Ch. 56, 10). Their substrate preferences depend on features including the catalytic domain, a lectin domain that can recognize existing GalNAc, and, in some GALNTs, a proline pocket (Ch. 10).\n\nCore formation adds one or two neutral sugars. Core 1 is Galβ1-3GalNAc-O-Ser/Thr, made by core 1 β1-3 galactosyltransferase 1 (C1GALT1); its essential chaperone is COSMC (C1GALT1C1) (Ch. 10). Core 2 has a β1-6-linked GlcNAc branch alongside the core 1 Gal, and core 2 β1-6 N-acetylglucosaminyltransferases (GCNTs) make this branch (Ch. 3). GCNT1 and GCNT4 are L-type enzymes, whereas GCNT3 is the M-type enzyme; the M type also synthesizes core 4 and occurs in mucin-secreting tissues, while L-type activity is found in many tissues. Core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6) is listed among the core-synthesizing enzymes (Ch. 10).\n\nFurther elongation uses β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases to build repeating type 1 or type 2 poly-N-acetyllactosamine units. β3GalT5 (B3GALT5) preferentially acts on core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially extends Galβ1-3 residues of cores 1 and 2; GCNT2 can branch linear poly-N-acetyllactosamine. Terminal additions include sialic acid, fucose, Gal, GalNAc, GlcNAc, and sulfate; sialylation blocks further linear extension. ST6GALNAC enzymes make sialyl-Tn and sialylated core 1 structures, while ST3GAL1 mainly sialylates the Galβ1-3 residue of core 1 and 2 glycans. FUT1 and FUT2 make the blood group H determinant, which can be converted to blood group A or B; sulfation transfers sulfate from PAPS, and sialic acid can also be O-acetylated (Ch. 10).",
+   "secs": 16.2,
+   "words": 304,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 2,
+   "answer": "O-GalNAc glycans are built on serine or threonine residues in the Golgi: enzymes add the first sugar, form a core structure, and then extend or modify that core. The glycosyltransferases are type II transmembrane proteins, arranged in an assembly line in which early reactions occur mainly in the cis-Golgi and later reactions in the trans-Golgi (Ch. 10).\n\nThe first step is transfer of N-acetylgalactosamine (GalNAc) from UDP-GalNAc to the hydroxyl group of Ser or Thr, forming an α-linked GalNAc, by a polypeptide GalNAc-transferase (ppGalNAcT; GALNT). Humans have 20 GALNT genes; their enzymes differ in substrate specificity, and include transferases that act on unmodified peptides and transferases that prefer substrates already bearing GalNAc. Most GALNTs have a C-terminal lectin domain, and their conserved DXH motif coordinates manganese and UDP-GalNAc binding. The initial GalNAc alone is the Tn antigen; ST6GALNAC1 can add sialic acid (Sia) in an α2-6 linkage to form sialyl-Tn (Ch. 10).\n\nNext, transferases add one or two neutral sugars to generate core structures. C1GALT1 makes core 1, Galβ1-3GalNAc-O-Ser/Thr, and requires the COSMC chaperone for T-synthase function (Ch. 10). Core 2 β1-6 N-acetylglucosaminyltransferases (GCNT1, GCNT3, and GCNT4) add a GlcNAc branch; the resulting core 2 structure includes GlcNAcβ1-6[Galβ1-3]GalNAc (Ch. 10, 3). B3GNT6 makes core 3, and GCNT3, the mucin-type enzyme, synthesizes core 2 and core 4; GCNT1 and GCNT4 are leukocyte-type enzymes. Core 1 is essentially ubiquitous, while core 2 is more cell-type-specific; core 3 synthesis is concentrated in gastrointestinal and respiratory mucus epithelia and salivary glands (Ch. 10).\n\nCore glycans can be elongated with repeating type 1 or type 2 poly-N-acetyllactosamine units by β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases; B3GNT3 preferentially extends Galβ1-3 residues of core 1 and 2. Further modifications include α2-6 sialylation by ST6GALNAC enzymes, α2-3 sialylation, especially by ST3GAL1 on core 1 and 2, and fucosylation. Sialylation blocks further linear extension; sulfotransferases add sulfate from PAPS in the Golgi, and FUT1 or FUT2 can form blood group H, which can be converted to blood group A or B (Ch. 10).",
+   "secs": 18.0,
+   "words": 335,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 2,
+   "answer": "Siglecs bind **sialic acids (Sias)** presented in sialylated glycans on glycoproteins and glycolipids. They can bind sialoglycans on other cells (trans) or on their own cell surface (cis); cis binding can mask the Siglec’s binding site. A shared recognition feature is an essential arginine that forms a bidentate salt bridge with Sia’s carboxylate, while conserved hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nThe glycan structures recognized vary among Siglecs. Siglec-7 binds strongly to α2-8-linked Sias in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sias; sulfation also affects their recognition of sialyl-Lewis x. Siglec-15 binds Sialyl-Tn and other structures with a Neu5Acα2-6HexNAc determinant (Ch. 35). CD22 (Siglec-2) recognizes Siaα2-6Galβ1-4GlcNAcβ1- termini (Ch. 20).",
+   "secs": 9.8,
+   "words": 119,
+   "cd22": true,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 2,
+   "answer": "Siglecs primarily bind sialic acid (Sia)-containing glycans, but their preferences for glycan linkages and extended structures differ among family members. In the binding site, an essential arginine forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues interact with its N-acetyl group and glycerol side chain. The variable loop between the C and C′ β-strands helps determine each Siglec’s finer glycan specificity (Ch. 35).\n\nFor example, Siglec-7 binds strongly to α2-8-linked Sias and also recognizes sulfated sialyl-Lewis x; Siglec-9 prefers α2-3-linked Sias and 6-sulfo-sialyl-Lewis x. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other glycans with a Neu5Acα2-6HexNAc determinant. Siglecs can bind sialoglycans on the same cell (cis) or on other cells (trans), and cis binding can mask their Sia-binding sites. Some CD33-related Siglecs also bind non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 10.5,
+   "words": 132,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 2,
+   "answer": "Galectins bind mainly glycans containing β-galactose (β-Gal), including glycans attached to proteins or lipids on cell surfaces and in the extracellular matrix. They usually bind simple β-galactosides weakly, but bind natural glycoconjugate ligands much more strongly; binding can also depend on the other sugars linked to the Gal–GlcNAc core and on the galectin’s carbohydrate-recognition domain (CRD) (Ch. 36).\n\nTheir specific preferences differ: galectin-3 binds poly-N-acetyllactosamine repeats, while human galectin-1 favors glycans with terminal β-Gal and does not bind blood group antigens. The two CRDs of galectin-8 have distinct preferences: its amino-terminal CRD binds α2-3-sialylated glycans, and its carboxy-terminal CRD binds the blood group A determinant. Galectins also recognize microbial and parasite glycans—for example, galectin-1 binds glycans on HIV-1 gp120, galectin-3 binds glycans from meningococcus and Candida albicans, and galectin-4 recognizes Escherichia coli displaying blood group B glycans. Galectin-10 is an exception to typical β-galactoside binding and preferentially binds β-mannosides (Ch. 36).",
+   "secs": 10.2,
+   "words": 151,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says human galectin-1 “favors” glycans with terminal β-Gal, whereas the context states it binds well only to glycans with terminal β-Gal."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 2,
+   "answer": "Galectins bind glycans, especially β-galactose (β-Gal)-containing glycoconjugates; their specificity is generally directed toward β-linked Gal and/or N-acetylgalactosamine (GalNAc), but preferences differ among galectins (Ch. 36, 18). Most bind simple β-galactosides weakly and natural multivalent glycoconjugates much more strongly. Their carbohydrate-recognition domains can contact Gal and N-acetylglucosamine (GlcNAc), while additional sugars and protein or lipid portions can increase or decrease binding (Ch. 36).\n\nGalectin-1 favors glycans with terminal β-Gal, whereas galectin-3 binds repeating poly-N-acetyllactosamine sequences; galectin-3 binding can be enhanced by α1-3-linked Gal, α1-3-linked GalNAc, or α1-2-linked fucose. Galectin-8’s amino-terminal domain binds α2-3-sialylated glycans, while its carboxy-terminal domain binds blood group A glycans. Galectins also recognize exposed glycans on viruses, bacteria, fungi, and parasites. A notable atypical case is galectin-10, which preferentially binds β-mannosides (Ch. 36).",
+   "secs": 13.6,
+   "words": 125,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [
+    "The answer suggests that protein or lipid portions can increase or decrease binding; the context says the aglycone can occupy a binding subsite, but attributes increased or decreased affinity specifically to other sugar units."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 2,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: a sugar is first attached to ceramide, and glycosyltransferases then add further sugars from nucleotide-sugar donors. The initial sugar and the side of the membrane where it is added determine whether the pathway proceeds through glucosylceramide or galactosylceramide (Ch. 11).\n\nCeramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi; de novo synthesis begins with serine and palmitoyl-CoA (Ch. 11, 44). In the early Golgi, a glucosyltransferase makes glucosylceramide (GlcCer) on the cytoplasmic face. GlcCer is then flipped to the Golgi lumen, or returned to the ER and flipped there, before Golgi glycosyltransferases extend its sugar chain. In the other main route, galactosylceramide (GalCer) is made on the luminal face of the ER and travels through the Golgi; there, GalCer sulfotransferase can add sulfate to form sulfatide (Ch. 11).\n\nFor example, Golgi UDP-Gal:GlcCer β1-4 galactosyltransferase converts GlcCer to lactosylceramide (LacCer), and CMP-Neu5Ac:LacCer α2-3 sialyltransferase makes the ganglioside GM3. GM3 can enter different ganglioside branches: a β1-4 N-acetylgalactosaminyltransferase acts on GM3 or GD3 to initiate a-series gangliosides, while an α2-8 sialyltransferase acting on GM3 forms GD3 and the b-series; α2-8 sialylation of GD3 forms GT3 and the c-series. A shared N-acetylgalactosaminyltransferase acts across the a-, b-, and c-series, and a shared galactosyltransferase adds galactose in corresponding elongation steps. Golgi nucleotide-sugar availability—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—also affects the final GSL structures (Ch. 11).\n\nGSL synthesis also uses recycled material: GlcCer from partial degradation and simple GSLs can return to the Golgi for elongation, while lysosomal degradation releases sphingosine for reuse. In many cells, de novo synthesis may account for only 20%–30% of total synthesis; vimentin intermediate filaments are implicated in shuttling recycled components among organelles (Ch. 44). Most newly synthesized GlcCer reaches the cell surface by a Golgi-independent cytoplasmic pathway, and GSLs are found nearly exclusively in the plasma membrane’s outer leaflet, with exceptions including lactosylceramide concentrated in neutrophil granules (Ch. 11, 44).",
+   "secs": 16.5,
+   "words": 330,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The claim that the initial sugar and the side of the membrane where it is added determine which pathway proceeds through GlcCer or GalCer; the context describes the two routes and their locations but does not state this relationship as a rule."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 2,
+   "answer": "Glycosphingolipids (GSLs) are built by adding sugars one at a time to ceramide, then extending the growing glycan with glycosyltransferases that transfer sugars from nucleotide-sugar donors. Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and travels to the Golgi (Ch. 11).\n\nTwo major starting routes follow. On the cytoplasmic face of the early Golgi, UDP-glucose:ceramide β-glucosyltransferase adds glucose to make glucosylceramide (GlcCer); GlcCer then flips to the Golgi lumen, or is transported back to the ER before reaching the lumen, where Golgi glycosyltransferases extend it. In the other route, UDP-galactose:ceramide β-galactosyltransferase makes galactosylceramide (GalCer) on the luminal face of the ER. GalCer travels through the Golgi, where GalCer sulfotransferase adds sulfate to carbon 3 of its galactose, forming sulfatide. In the brain, GalCer and sulfatide synthesis occurs in oligodendrocytes (Ch. 11).\n\nIn the GlcCer route, UDP-galactose:GlcCer β1-4 galactosyltransferase adds galactose to form lactosylceramide (LacCer). CMP-N-acetylneuraminic acid:lactosylceramide α2-3 sialyltransferase then adds sialic acid to form ganglioside GM3. GM3 is a branch point: an N-acetylgalactosaminyltransferase can convert GM3 to GM2, GD3 to GD2, or GT3 to GT2; a galactosyltransferase can then make GM1, GD1b, or GT1c from those respective products. Other branches form GD3 from GM3 and GT3 from GD3 through α2-8 sialyltransferase activity (Ch. 11).\n\nThe available nucleotide-sugar donors—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—and Golgi nucleotide-sugar transport affect the final glycan structures; human gangliosides contain N-acetylneuraminic acid (Neu5Ac) as their sialic acid. GSL orientation during synthesis largely accounts for their presence on the outer plasma-membrane leaflet, with their glycans facing outside; GlcCer and certain exceptions have different distributions (Ch. 11). Newly made GlcCer can also reach the cell surface by a Golgi-independent cytoplasmic route. Some GlcCer, including material produced by partial GSL breakdown, returns to the Golgi and is elongated; lysosomal degradation releases reusable sphingosine. These recycling pathways can contribute substantially to GSL synthesis, while de novo synthesis from serine and palmitoyl CoA may account for only 20%–30%, depending on cellular conditions (Ch. 44).",
+   "secs": 15.9,
+   "words": 333,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 3,
+   "answer": "An **N-glycan** is a glycan covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 9; Glossary). In eukaryotes, this linkage commonly begins with N-acetylglucosamine (GlcNAc) in a GlcNAcβ1–Asn bond; the usual attachment site is the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline, though not every such site is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, linked to Asn (Ch. 9, 3). They are grouped into three types: **oligomannose**, with mannose residues extending the core; **complex**, with GlcNAc-initiated antennae; and **hybrid**, with mannose extending one core arm and GlcNAc-initiated antennae extending the other. Prokaryotes can attach other sugars to Asn, while eukaryotic N-glycans begin with GlcNAcβ1–Asn (Ch. 9).",
+   "secs": 8.0,
+   "words": 132,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“In eukaryotes, this linkage commonly begins with GlcNAc” is more cautious than the context, which states that all eukaryotic N-glycans begin with GlcNAcβ1–Asn."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 3,
+   "answer": "An **N-glycan** is a sugar chain covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a polypeptide; in eukaryotes, the common linkage is GlcNAcβ1–Asn (Ch. 9, 1). The usual acceptor sequence is Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every Asn in this sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of Man₃GlcNAc₂ linked to Asn: Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn. They are classified as **oligomannose**, when only mannose residues extend the core; **complex**, when GlcNAc-initiated antennae extend it; or **hybrid**, when the Manα1-6 arm is extended by mannose and the Manα1-3 arm by one or two GlcNAc-initiated antennae. Other sugars can also link to Asn in particular organisms or glycoproteins, including glucose, GalNAc, rhamnose, and bacillosamine (Ch. 9).",
+   "secs": 9.4,
+   "words": 126,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 3,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers GalNAc from UDP-GalNAc in α-linkage to a serine or threonine residue, forming the Tn antigen; this first step occurs in the Golgi, where glycosyltransferases are arranged roughly as an assembly line from early cis-Golgi to later trans-Golgi reactions. Humans have 20 GALNT genes with differing substrate specificities; some GALNTs add GalNAc only when another GalNAc is already present on the protein, while others act on modified or unmodified proteins (Ch. 10).\n\nThe initial GalNAc can be extended into different core structures. C1GALT1 makes core 1, Galβ1-3GalNAc-O-Ser/Thr, and requires COSMC as its essential chaperone (Ch. 10). Core 2 is formed by adding a β1-6-linked GlcNAc branch; the enzymes include GCNT1, GCNT3, and GCNT4 (Ch. 10, 3). GCNT1 and GCNT4 are L-type enzymes, whereas GCNT3 is the M-type enzyme, found in mucin-secreting tissues and able to synthesize core 2 and core 4 glycans. Core 3 is made by core 3 β1-3 N-acetylglucosaminyltransferase 6 (C3GnT-6; B3GNT6) and is concentrated mainly in gastrointestinal and respiratory mucus epithelia and salivary glands (Ch. 10).\n\nFurther extension uses β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases to build repeating type 1 or type 2 poly-N-acetyllactosamine units; B3GALT5 preferentially acts on core 3, and B3GNT3 favors Galβ1-3 residues of core 1 and 2. Branching enzymes such as GCNT2 can add β1-6-linked GlcNAc to these chains (Ch. 10).\n\nGlycans can also be capped or otherwise modified. ST6GALNAC1 adds sialic acid in α2-6 linkage to GalNAc to form sialyl-Tn, while ST6GALNAC1–4 make sialyl-Tn and sialylated core 1 glycans; ST3GAL1 mainly sialylates the Galβ1-3 residue of core 1 and 2. Sialylation blocks further linear chain extension, though sialic acid can be O-acetylated. FUT1 and FUT2 make the blood group H determinant, which can be converted to blood group A or B; sulfation can add negative charge, with GAL3ST4 acting mainly on core 1 Gal (Ch. 10).",
+   "secs": 15.4,
+   "words": 315,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer says core 3 is “concentrated mainly” in certain tissues; the context states more cautiously that its synthesis “appears to be restricted mostly” to those tissues."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 3,
+   "answer": "O-GalNAc glycan synthesis starts when a polypeptide N-acetylgalactosaminyltransferase (GALNT) transfers GalNAc from UDP-GalNAc to the hydroxyl group of a serine or threonine, forming the GalNAcα1-O-Ser/Thr linkage and the Tn structure (Ch. 10; Glossary). The GALNT family includes up to 20 isoenzymes (Ch. 10, 56). Nucleotide-sugar antiporters deliver donor sugars into the ER or Golgi lumen while returning nucleoside monophosphate to the cytoplasm; in vitro, these transporters raise lumenal nucleotide-sugar concentrations 10- to 50-fold (Ch. 5).\n\nThe initial GalNAc is built into one of four major cores. Core 1 forms when core 1 β1-3 galactosyltransferase 1 (C1GALT1) adds Galβ1-3; its essential chaperone is COSMC (C1GALT1C1). Core 2 forms when a core 2 β1-6 N-acetylglucosaminyltransferase adds GlcNAc to the GalNAc of core 1; the enzymes include GCNT1, GCNT3, and GCNT4. GCNT1 and GCNT4 are L-type enzymes found in many tissues, whereas the M-type enzyme GCNT3 is associated with mucin-secreting tissues and also synthesizes core 4. Core 3 forms when core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6) adds GlcNAc directly to the initial GalNAc; adding β1-6-linked GlcNAc to core 3 forms core 4. Core 1 is widespread, while cores 3 and 4 are more restricted, particularly to gastrointestinal and bronchial tissues (Ch. 10).\n\nCores can then be elongated by β1-3 N-acetylglucosaminyltransferases and β1-3 or β1-4 galactosyltransferases, producing repeated type 1 or type 2 poly-N-acetyllactosamine units. B3GALT5 preferentially acts on core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially elongates the Galβ1-3 residues of cores 1 and 2; GCNT2 can add β1-6 branches to poly-N-acetyllactosamine. Less common extensions include LacdiNAc and Galβ1-3GlcNAc sequences (Ch. 10).\n\nFurther modifications include α2-3 sialylation by ST3GAL1, especially on core 1 and 2, and α2-6 sialylation by ST6GALNAC1–ST6GALNAC4; sialylation blocks further linear extension. ST6GALNAC1 can add sialic acid to the initial GalNAc to form sialyl-Tn. FUT1 and FUT2 add α1-2-linked fucose to form the H determinant, which can be converted to blood group B by an α1-3 galactosyltransferase or to blood group A by an α1-3 N-acetylgalactosaminyltransferase. Sulfotransferases use PAPS to sulfate Gal or GlcNAc, with GAL3ST4 the major enzyme acting on Gal in core 1 glycans. Sialic acids can also be O-acetylated, although the responsible O-acetyltransferases are poorly characterized (Ch. 10).",
+   "secs": 21.5,
+   "words": 361,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says GCNT3 is “associated with” mucin-secreting tissues; the context states that the M-type enzyme GCNT3 is found only in mucin-secreting tissues."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 3,
+   "answer": "Siglecs mainly bind sialic acid (Sia)-containing glycans on cell surfaces, including glycans carried by glycoproteins and glycolipids. Some bind sialoglycans on their own cell surface (cis), while others bind them on different cells (trans) (Ch. 15, 35).\n\nTheir shared recognition mechanism uses an essential arginine in the V-set domain to form a bidentate salt bridge with Sia’s carboxylate; conserved hydrophobic residues also contact Sia’s N-acetyl group and glycerol side chain. Binding preferences for the surrounding glycan differ among Siglecs, in part because of variation in the C–C′ loop. For example, Siglec-7 binds α2-8-linked Sias in b-series gangliosides and some glycoproteins, while Siglec-9 prefers α2-3-linked Sias; Siglec-15 binds Sialyl-Tn and other structures with a Neu5Acα2-6HexNAc determinant. Heavily sialylated glycodelin also appears to bind Siglec-6. Some CD33-related Siglecs also have non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 10.2,
+   "words": 136,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 3,
+   "answer": "Siglecs bind sialic acids (Sias), usually as parts of sialylated glycans (sialoglycans) on cell surfaces. They can bind glycans on their own cell in cis or on another cell in trans; binding in cis can mask the Siglec’s binding site (Ch. 35).\n\nA conserved arginine in the Siglec binding site forms a bidentate salt bridge with the sialic acid’s carboxylate, while hydrophobic residues contact its N-acetyl group and glycerol side chain. The exact glycan preferences vary: Siglec-7 binds α2-8-linked Sias in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sias; sulfation also affects their recognition. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAc) and other glycans containing a Neu5Acα2-6HexNAc determinant (Ch. 35).\n\nSome CD33-related Siglecs also have reported nonsialylated ligands, including cardiolipin and hyaluronan (Ch. 35). Human Siglec-12 has lost its sialic-acid-binding ability (Ch. 15, 35).",
+   "secs": 12.2,
+   "words": 133,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 3,
+   "answer": "Galectins bind glycans, typically β-galactose-containing glycoconjugates on cell surfaces and in the extracellular matrix; their carbohydrate-binding specificity is generally directed toward β-linked galactose and/or N-acetylgalactosamine (Ch. 36, 18). Most bind simple β-galactosides weakly but bind natural multivalent glycoconjugates much more strongly, and the preferred glycan varies among galectins (Ch. 36).\n\nFor example, galectin-3 binds poly-N-acetyllactosamine chains, while galectin-1 binds well to glycans with terminal β-galactose and does not bind blood group antigens. Galectin-8 has two distinct binding sites: its amino-terminal domain binds α2-3-sialylated glycans, and its carboxy-terminal domain binds the blood group A determinant. Other sugars attached to the Gal–GlcNAc unit, as well as the attached protein or lipid, can increase or decrease binding, depending on the galectin. Galectins also recognize glycans on microbes, including LacNAc, LacdiNAc, oligomannans, and blood group B glycans. A notable exception is galectin-10, which preferentially binds β-mannosides (Ch. 36).",
+   "secs": 8.9,
+   "words": 144,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 3,
+   "answer": "Galectins typically bind glycoconjugates that contain β-galactose (β-Gal), but each galectin’s carbohydrate-recognition domain has its own glycan preferences. They bind simple β-galactosides relatively weakly and natural multivalent glycoconjugates much more strongly; the number and arrangement of galectin and ligand binding sites contribute to high-affinity interactions (Ch. 36).\n\nThe preferred structures differ: galectin-1 binds well to glycans with terminal β-Gal, while galectin-3 binds poly-N-acetyllactosamine chains with three to four repeating units, whether or not they have terminal β-Gal. Galectin-8 has two CRDs: its amino-terminal CRD binds α2-3-sialylated glycans, and its carboxy-terminal CRD binds the blood group A determinant on a LacNAc core. Galectins-4 and -8 can preferentially bind selected ABO(H) blood-group glycans (Ch. 36).\n\nTheir ligands include glycans on cell surfaces and in the extracellular matrix, as well as exposed glycans on viruses, bacteria, fungi, and parasites. Galectins can also interact with intracellular proteins; reported galectin-3 partners include Bcl-2, Fas receptor, synexin, and Alix/Alg-2. Galectin-10 is an exception to typical β-galactoside recognition: it preferentially binds β-mannosides (Ch. 36).",
+   "secs": 9.4,
+   "words": 167,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 3,
+   "answer": "Glycosphingolipids (GSLs) are assembled by adding sugars stepwise: a first sugar is transferred to ceramide, and further sugars are added by glycosyltransferases using nucleotide-sugar donors (Ch. 11, 4). Ceramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi; the de novo pathway begins with serine and palmitoyl CoA (Ch. 11, 44).\n\nTwo major routes start with different sugars. In the glucosylceramide (GlcCer) route, UDP-Glc:ceramide β-glucosyltransferase makes GlcCer on the cytoplasmic face of the early Golgi. GlcCer then flips to the Golgi lumen, or reaches the ER by retrograde transport and flips there, before Golgi glycosyltransferases extend its glycan. In the major brain ganglioside pathway, UDP-Gal:GlcCer β1-4 galactosyltransferase makes lactosylceramide (LacCer), and CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase makes GM3. GM3 is a branch point: a β1-4 N-acetylgalactosaminyltransferase produces a-series gangliosides, while an α2-8 sialyltransferase produces GD3 and b-series gangliosides; further α2-8 sialylation of GD3 makes GT3 and c-series gangliosides. The same N-acetylgalactosaminyltransferase can convert GM3, GD3, and GT3 to GM2, GD2, and GT2, respectively, and one galactosyltransferase can then form GM1, GD1b, and GT1c from those products (Ch. 11).\n\nIn the galactosylceramide (GalCer) route, UDP-Gal:ceramide β-galactosyltransferase makes GalCer on the luminal face of the ER. GalCer travels through the Golgi, where GalCer sulfotransferase adds sulfate to the C-3 of its galactose to produce sulfatide. GSLs are oriented during biosynthesis so that they appear almost exclusively in the outer leaflet of the plasma membrane, with their glycans facing the extracellular space (Ch. 11).\n\nSynthesis also uses recycled material: some newly made GlcCer and GlcCer generated by partial degradation of complex GSLs return to the Golgi, where simple GSLs can be elongated. Complete lysosomal degradation releases sphingosine for reuse; depending on cell state and synthetic demand, the de novo pathway may account for only 20%–30% of total synthesis, and recycled components may supply much of complex glycolipid synthesis (Ch. 44).",
+   "secs": 16.9,
+   "words": 317,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 3,
+   "answer": "Glycosphingolipids (GSLs) are built by adding sugars stepwise to ceramide, then extending the glycan with glycosyltransferases that use nucleotide-sugar donors (Ch. 11, 1). Ceramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi (Ch. 11).\n\nTwo initial pathways use ceramide as the acceptor. In one, UDP-Gal:ceramide β-galactosyltransferase makes galactosylceramide (GalCer) on the luminal face of the ER; a portion of the UDP-Gal transporter binds GalCer synthase and is retained in the ER to provide its donor (Ch. 11, 5). GalCer then passes through the Golgi, where GalCer sulfotransferase adds sulfate to galactose’s C-3 to form sulfatide (Ch. 11). In the other pathway, UDP-Glc:ceramide β-glucosyltransferase—glucosylceramide synthase (GCS)—makes glucosylceramide (GlcCer) on the cytoplasmic face of the early Golgi (Ch. 11, 54). GlcCer flips to the Golgi lumen, or can reach the ER by retrograde transport before flipping, and is then elongated by Golgi glycosyltransferases (Ch. 11). GCS transfers glucose from UDP-glucose to ceramide, releases UDP, and converts the donor’s α-glucosidic configuration into the β-linkage of GlcCer; the enzyme’s active site selects donor and acceptor and controls linkage position (Ch. 54).\n\nA major GlcCer-derived sequence is GlcCer → lactosylceramide (LacCer), made by UDP-Gal:GlcCer β1-4 galactosyltransferase, then LacCer → GM3, made by CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase. GM3 is a branch point: N-acetylgalactosaminyltransferase makes GM2 and starts the a-series, while α2-8 sialyltransferase makes GD3 and starts the b-series; further α2-8 sialylation of GD3 makes GT3 and starts the c-series. These branches are committed: sialyltransferases do not directly convert a-series gangliosides beyond GM3 into corresponding b-series forms. Shared enzymes can extend the branches—for example, one N-acetylgalactosaminyltransferase makes GM2, GD2, or GT2 from GM3, GD3, or GT3, respectively (Ch. 11).\n\nNucleotide-sugar availability and Golgi nucleotide-sugar transporters also influence the final structures; donors include UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac (Ch. 11). Newly synthesized GlcCer can reach the cell surface by a Golgi-independent cytoplasmic pathway, and GSLs are oriented predominantly with their glycans facing the extracellular milieu (Ch. 44, 11). Recycled GlcCer and partially degraded GSLs can return to the Golgi and serve as acceptors for further sugar-chain synthesis; this recycling can contribute substantially to complex GSL production (Ch. 44).",
+   "secs": 19.0,
+   "words": 363,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The GalCer description may imply that GalCer is always sulfated in the Golgi; the context says it may be sulfated to form sulfatide."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 4,
+   "answer": "An **N-glycan** is a glycan covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 9; Glossary). In eukaryotes, attachment commonly occurs at the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; however, not every such sequence is glycosylated (Ch. 9, 52). Eukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) linked to Asn, and share a core containing three mannose (Man) residues and two GlcNAc residues (Ch. 9).\n\nEukaryotic N-glycans are classified as **oligomannose**, with only mannose residues extending the core; **complex**, with GlcNAc-initiated antennae extending it; or **hybrid**, with mannose extending one core arm and one or two GlcNAc-initiated antennae extending the other (Ch. 9). The common linkage region is Manβ1-4GlcNAcβ1-4GlcNAcβ1-N-Asn (Glossary). In prokaryotes, diverse sugars can also attach to Asn (Ch. 9).",
+   "secs": 6.4,
+   "words": 135,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 4,
+   "answer": "An N-glycan is a glycan covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 9; Glossary). In eukaryotes, the attachment begins with N-acetylglucosamine (GlcNAc) linked to Asn; the usual target sequence is Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core containing three mannose (Man) residues and two GlcNAc residues, attached to Asn (Ch. 9, 3). They are classified as **oligomannose** when only mannose residues extend the core, **complex** when GlcNAc-initiated antennae extend it, and **hybrid** when the two core arms are extended in different ways. In prokaryotes, sugars linked to Asn can differ from the common eukaryotic GlcNAc–Asn linkage (Ch. 9).",
+   "secs": 8.6,
+   "words": 128,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 4,
+   "answer": "O-GalNAc glycans are built on serine (Ser) or threonine (Thr) residues in the Golgi, beginning with transfer of N-acetylgalactosamine (GalNAc) in an α-linkage from UDP-GalNAc by a polypeptide GalNAc-transferase (ppGalNAcT; GALNT). Subsequent glycosyltransferases make one of four common core structures, then extend, branch, or cap them (Ch. 10).\n\nHumans have 20 GALNT genes, whose enzymes differ in substrate preferences and provide redundancy; some add GalNAc to unmodified proteins, whereas glycopeptide-preferring GALNTs require a pre-existing GalNAc on the substrate. Most GALNTs have a C-terminal lectin domain that recognizes existing O-GalNAc residues and can position the catalytic domain for further additions; catalytic-domain features, including proline pockets in some GALNTs, also influence site preference. A conserved DXH motif coordinates manganese (Mn++) and UDP-GalNAc binding. O-GalNAc glycosyltransferases are type II transmembrane proteins, with catalytic domains in the Golgi lumen; early reactions occur mainly in the cis-Golgi and later ones in the trans-Golgi, although many enzymes are distributed diffusely among Golgi compartments (Ch. 10).\n\nCore 1 is made by adding β1-3-linked galactose (Gal) to GalNAc, a reaction catalyzed by core 1 β1-3 galactosyltransferase 1 (C1GALT1); its essential chaperone is COSMC (C1GALT1C1). Core 2 forms when a core 2 β1-6 N-acetylglucosaminyltransferase (GCNT) adds β1-6-linked N-acetylglucosamine (GlcNAc) to the GalNAc of core 1. The GCNT1 and GCNT4 L-type enzymes make core 2, while the GCNT3 M-type enzyme makes cores 2 and 4; GCNT1, GCNT3, and GCNT4 are named among the core 2-synthesizing enzymes. Core 3 forms by adding β1-3-linked GlcNAc directly to GalNAc, catalyzed by core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6); adding β1-6-linked GlcNAc to core 3 produces core 4. Core 1 and 2 occur across many cell types, whereas cores 3 and 4 are more restricted, particularly to gastrointestinal and bronchial tissues (Ch. 10).\n\nElongation uses β1-3 GlcNAc-transferases and β1-3 or β1-4 galactosyltransferases to build repeated poly-N-acetyllactosamine units. β3GalT5 (B3GALT5) preferentially acts on core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially elongates the Galβ1-3 residues of cores 1 and 2; less common extensions include LacdiNAc and Galβ1-3GlcNAc sequences, and GCNT2 can branch poly-N-acetyllactosamine. Sialyltransferases can add sialic acid: ST6GALNAC1 makes sialyl-Tn, and ST3GAL1 mainly sialylates the Galβ1-3 residue of cores 1 and 2; sialylation blocks further linear extension. FUT1 and FUT2 add fucose to form blood group H determinants, which can be converted to blood group A or B by the corresponding α1-3 transferases. Sulfotransferases transfer sulfate from PAPS, with GAL3ST4 the major enzyme acting on core 1 Gal; sialic acid residues can also be O-acetylated (Ch. 10).",
+   "secs": 19.4,
+   "words": 412,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 4,
+   "answer": "O-GalNAc glycans are assembled on serine or threonine residues in the Golgi through initiation, core formation, chain extension, and terminal modification. UDP-N-acetylgalactosamine (UDP-GalNAc) is transported into the Golgi, where polypeptide N-acetylgalactosaminyltransferases (ppGalNAcTs; GALNTs) transfer GalNAc in an α-linkage to Ser/Thr as the first essential step (Ch. 5, 10).\n\nHumans have 20 GALNT genes. Some GALNTs add GalNAc to unmodified or modified proteins, while glycopeptide-preferring GALNTs require a GalNAc already present on the peptide or protein before adding another; their substrate preferences differ. GALNTs are Golgi glycosyltransferases, and their conserved DXH motif coordinates manganese and UDP-GalNAc binding (Ch. 10).\n\nThe initial GalNAc can remain as the Tn antigen, or receive additional sugars to form one of four major cores. Core 1 is Galβ1-3GalNAc-O-Ser/Thr, made by core 1 β1-3 galactosyltransferase 1 (C1GALT1), with COSMC (C1GALT1C1) as its essential chaperone. Core 2 forms when a β1-6-linked N-acetylglucosamine (GlcNAc) is added to core 1; core 3 forms by adding β1-3-linked GlcNAc to the initial GalNAc; and core 4 forms by adding β1-6-linked GlcNAc to core 3. Core 2 synthesis involves GCNT1, GCNT3, and GCNT4; the M-type enzyme GCNT3 makes cores 2 and 4. Core 3 is made by core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6). Core 1 is widespread, whereas cores 3 and 4 are more restricted, especially to gastrointestinal and bronchial tissues (Ch. 10).\n\nGolgi glycosyltransferases extend cores into linear or branched chains. Families of β1-3 GlcNAc-transferases and β1-3 or β1-4 galactosyltransferases build repeating poly-N-acetyllactosamine units; B3GALT5 preferentially acts on core 3, and B3GNT3 elongates the Galβ1-3 residues of cores 1 and 2. GCNT2 can branch these chains. Sialyltransferases add sialic acid: ST6GALNAC1–ST6GALNAC4 make sialyl-Tn or sialylated core 1 glycans, while ST3GAL1 mainly sialylates the Galβ1-3 residue of cores 1 and 2. Sialylation blocks further linear extension; ST6GALNAC1 adds sialic acid to GalNAc to form sialyl-Tn. Other terminal changes include sulfation using PAPS, with GAL3ST4 the major sulfotransferase acting on core 1 Gal, and blood-group modification: FUT1 or FUT2 makes the H determinant, which can be converted to blood group A or B (Ch. 10).",
+   "secs": 19.3,
+   "words": 341,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 4,
+   "answer": "Siglecs canonically bind **sialic acid (Sia)-containing glycans**, also called sialoglycans, on other cells or on their own cell surface. A conserved arginine in the Siglec V-set domain forms a bidentate salt bridge with Sia’s carboxylate, while conserved hydrophobic residues interact with Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nTheir preferences for the surrounding glycan structure vary: Siglec-7 binds strongly to α2-8-linked Sias, whereas Siglec-9 prefers α2-3-linked Sias; the flexible C–C′ loop helps determine this fine specificity. Siglec-15 binds Sialyl-Tn and other structures containing a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs also recognize non-sialylated ligands, including cardiolipin and hyaluronan. Human Siglec-12 has lost its essential arginine and its ability to bind Sia (Ch. 35).",
+   "secs": 9.5,
+   "words": 114,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 4,
+   "answer": "Siglecs bind sialic acids (Sias), generally as parts of sialylated glycans on glycoproteins and glycolipids. They can bind sialoglycans on other cells or on their own cell surface (cis); cis binding can mask a Siglec’s binding site from ligands on other cells (Ch. 15, 35).\n\nA conserved arginine in the Siglec binding domain forms a bidentate salt bridge with the sialic acid carboxylate, while hydrophobic residues interact with the sialic acid’s N-acetyl group and glycerol side chain. Specificity for the surrounding, extended glycan varies among Siglecs, in part through differences in the flexible C–C′ loop. For example, Siglec-7 binds α2-8-linked sialic acids in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked sialic acids; sulfation also affects their recognition of sialyl-Lewis X. Siglec-15 binds Sialyl-Tn and other glycans containing a Neu5Acα2-6HexNAc determinant, and Siglec-6 appears to bind the heavily sialylated protein glycodelin (Ch. 35).",
+   "secs": 9.0,
+   "words": 144,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 4,
+   "answer": "Galectins bind glycans, typically β-galactose-containing glycoconjugates on cells and in the extracellular matrix; they can also recognize glycans on viruses, bacteria, fungi, and parasites. Their binding often involves contacts with galactose (Gal) and N-acetylglucosamine (GlcNAc), while other sugar units and the attached protein or lipid can strengthen or weaken binding (Ch. 36).\n\nDifferent galectins prefer different structures: galectin-3 binds repeating poly-N-acetyllactosamine (poly-LacNAc) sequences, while galectin-1 binds well to glycans with terminal β-Gal. The two carbohydrate-recognition domains of galectin-8 have distinct preferences: its amino-terminal domain binds α2-3-sialylated glycans, and its carboxy-terminal domain binds the blood group A determinant on a LacNAc core. Some galectins also bind selected ABO(H) blood-group glycans. Galectin-10 is an unusual family member that preferentially binds β-mannosides (Ch. 36).",
+   "secs": 7.6,
+   "words": 121,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 4,
+   "answer": "Galectins commonly bind glycoconjugates bearing β-linked galactose (Gal); some also recognize β-linked N-acetylgalactosamine (GalNAc) (Ch. 36, 18). Their binding sites make contacts with Gal and often N-acetylglucosamine (GlcNAc), while neighboring sugars and the attached protein or lipid can strengthen or weaken binding. Most galectins bind simple β-galactosides weakly but bind natural glycoconjugates much more strongly (Ch. 36).\n\nTheir preferred glycans vary: galectin-3 binds repeating poly-N-acetyllactosamine sequences, while galectin-1 favors glycans with terminal β-Gal; galectin-8 has one CRD that binds α2-3-sialylated glycans and another that recognizes the blood group A determinant. Galectins also bind glycans on cell surfaces, in the extracellular matrix, and on microbes; examples include glycans on HIV-1 gp120, bacterial lipopolysaccharides, and parasite glycoconjugates. Galectin-10 is an exception to the usual β-galactoside preference and preferentially binds β-mannosides (Ch. 36).",
+   "secs": 9.0,
+   "words": 130,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says galectin-1 “favors” glycans with terminal β-Gal, whereas the context states that it binds well only to glycans with terminal β-Gal."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 4,
+   "answer": "Glycosphingolipids (GSLs) are assembled stepwise: a glycosyltransferase first attaches a sugar to ceramide, and further glycosyltransferases extend the glycan using nucleotide-sugar donors. Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and then traffics to the Golgi (Ch. 11).\n\nTwo main starting routes produce glucosylceramide (GlcCer) or galactosylceramide (GalCer). UDP-Glc:ceramide β-glucosyltransferase makes GlcCer on the cytoplasmic face of the early Golgi; GlcCer then flips to the Golgi lumen, or reaches the ER by retrograde transport and flips there, before Golgi enzymes extend it. UDP-Gal:ceramide β-galactosyltransferase makes GalCer on the luminal face of the ER; GalCer traffics through the Golgi, where GalCer sulfotransferase can add sulfate to galactose’s C-3 to form sulfatide (Ch. 11). Golgi glycosyltransferases have catalytic regions facing the Golgi lumen, where they build glycan chains on lipids (Ch. 4).\n\nIn a major brain ganglioside pathway, a β1-4 galactosyltransferase adds galactose to GlcCer to form lactosylceramide (LacCer), and an α2-3 sialyltransferase adds N-acetylneuraminic acid (Neu5Ac) to form GM3. GM3 can be converted to GM2 by an N-acetylgalactosaminyltransferase, or to GD3 by an α2-8 sialyltransferase; GD3 can receive another sialic acid through an α2-8 sialyltransferase to form GT3. The same N-acetylgalactosaminyltransferase converts GM3, GD3, and GT3 to GM2, GD2, and GT2, respectively; a galactosyltransferase then converts GM2 to GM1, GD2 to GD1b, and GT2 to GT1c (Ch. 11). Donor-sugar availability—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—and Golgi nucleotide-sugar transport affect the final glycan structures; some glycosyltransferases, including sialyltransferases, also discriminate among substrates according to their ceramide moiety (Ch. 6, 11).\n\nGSLs generally end up in the outer leaflet of the plasma membrane, with their glycans facing the extracellular space; exceptions include high LacCer concentrations in neutrophil granules, and GSLs beyond GlcCer are not typically found on cytoplasmic-facing membrane leaflets, although they occur in the nucleus (Ch. 11). Recycling also contributes to synthesis: simple GSLs and GlcCer produced during partial degradation can return to the Golgi and serve as acceptors for longer sugar chains, while sphingosine produced by complete lysosomal degradation is reused. In many cells, de novo synthesis from serine and palmitoyl-CoA may account for only 20%–30% of total synthesis (Ch. 44).",
+   "secs": 24.4,
+   "words": 360,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The claim that some glycosyltransferases, including sialyltransferases, discriminate among substrates according to their ceramide moiety is stated as certain; the context says it appears that they do so."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 4,
+   "answer": "Glycosphingolipids (GSLs) are built by adding sugars one at a time to ceramide, then extending the glycan with glycosyltransferases that transfer sugars from nucleotide-sugar donors. Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and traffics to the Golgi. Two major routes then begin: glucosylceramide (GlcCer) is made on the cytoplasmic face of the early Golgi, whereas galactosylceramide (GalCer) is made on the luminal face of the ER (Ch. 11).\n\nIn the GlcCer route, glucosylceramide synthase condenses ceramide with UDP-glucose, releases UDP, and makes a β-glucosidic linkage by inverting the donor’s α configuration (Ch. 54). GlcCer flips to the Golgi lumen, or reaches the ER by retrograde transport and flips there, before Golgi glycosyltransferases extend it (Ch. 11). In the GalCer route, UDP-Gal:ceramide β-galactosyltransferase makes GalCer in the ER; a portion of the UDP-galactose transporter binds GalCer synthase and is retained there to supply the donor (Ch. 11, 5). GalCer moves through the Golgi and can be sulfated by GalCer sulfotransferase, which adds sulfate to galactose’s C-3 to form sulfatide (Ch. 11).\n\nFor ganglioside synthesis, GlcCer is extended by UDP-Gal:GlcCer β1-4 galactosyltransferase to form lactosylceramide (LacCer), then CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase makes GM3. GM3 is a branch point: N-acetylgalactosaminyltransferase can make GM2 from GM3, GD2 from GD3, or GT2 from GT3; a galactosyltransferase then makes GM1 from GM2, GD1b from GD2, or GT1c from GT2. Other branch-forming steps include transfer of N-acetylgalactosamine to GM3 or GD3 to initiate a-series gangliosides, and α2-8 sialyltransferase activity that converts GM3 to GD3 and GD3 to GT3, initiating b- and c-series gangliosides (Ch. 11).\n\nNucleotide sugars are made in the cytoplasm, except CMP-sialic acid, which is made in the nucleus, and are transported into the ER or Golgi lumen by energy-independent antiporters; nucleoside monophosphates exit in exchange, after nucleoside diphosphatase generates them from nucleoside diphosphates (Ch. 9, 5). Most newly made GlcCer reaches the cell surface by a Golgi-independent cytoplasmic route, while recycled GlcCer and partially degraded GSLs can return to the Golgi and be elongated; this recycling can supply much of complex GSL synthesis, while de novo synthesis from serine and palmitoyl CoA may account for only 20%–30% in some cells (Ch. 44). GSLs are oriented mainly on the outer plasma-membrane leaflet, with their glycans facing the extracellular space (Ch. 11).",
+   "secs": 14.7,
+   "words": 385,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 5,
+   "answer": "An **N-glycan** is a glycan covalently linked through an N-glycosidic bond to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein (Ch. 1, 9). In eukaryotes, the linkage usually begins with N-acetylglucosamine (GlcNAc) β-linked to Asn, and the usual attachment site is the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such sequence is necessarily glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, attached to Asn (Ch. 9, 3). They are classified as **oligomannose**, when only mannose residues extend the core; **complex**, when GlcNAc-initiated antennae extend it; or **hybrid**, when the core’s Manα1-6 arm is extended by mannose and its Manα1-3 arm by one or two GlcNAc-initiated antennae. Prokaryotes can have different sugars linked to Asn (Ch. 9).",
+   "secs": 6.9,
+   "words": 135,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“In eukaryotes, the linkage usually begins with GlcNAc” is more cautious than the context, which states that all eukaryotic N-glycans begin with GlcNAcβ1–Asn."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 5,
+   "answer": "An **N-glycan** is a sugar chain covalently linked to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein; in eukaryotes, the common linkage is GlcNAcβ1–Asn (Ch. 9, 1). The usual protein attachment site is the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline, but the sequon must be accessible to the ER lumen and its presence does not guarantee that glycosylation occurs (Ch. 9).\n\nMost eukaryotic N-glycans share a core of three mannose (Man) and two N-acetylglucosamine (GlcNAc) residues, linked to Asn, and are classified as oligomannose, complex, or hybrid: mannose extends the core in oligomannose glycans, GlcNAc-initiated branches extend it in complex glycans, and hybrid glycans combine these patterns (Ch. 9, 1). Other N-linked sugars and linkages also occur, including glucose, N-acetylgalactosamine, rhamnose, and bacillosamine linked to Asn in particular organisms (Ch. 9).",
+   "secs": 9.7,
+   "words": 140,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says “Most eukaryotic N-glycans” share the core, whereas the context states that all eukaryotic N-glycans share it."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 5,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage to serine or threonine; humans have 20 GALNT genes with differing substrate specificities. The attached GalNAc can remain as the Tn antigen or be extended to one of four common core structures, which can then be elongated, branched, and capped with additional sugars or sulfate (Ch. 10).\n\nFor core 1, core 1 β1-3 galactosyltransferase 1 (C1GALT1) adds galactose (Gal) β1-3 to GalNAc; COSMC is listed as the essential chaperone for T synthase. Core 2 forms when a β1-6 N-acetylglucosaminyltransferase adds N-acetylglucosamine (GlcNAc) to the GalNAc of core 1. The enzymes include GCNT1 and GCNT4, the L-type enzymes, and GCNT3, the M-type enzyme; GCNT3 also synthesizes core 4. Core 3 forms by adding GlcNAc β1-3 directly to GalNAc, catalyzed by core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6); adding β1-6 GlcNAc to core 3 produces core 4. Core 1 and 2 occur in many cell types, while core 3 and 4 are more restricted, especially to gastrointestinal and bronchial tissues (Ch. 10).\n\nCore glycans can be extended with β1-3-linked GlcNAc and β1-3- or β1-4-linked Gal to form repeated type 1 or type 2 poly-N-acetyllactosamine units. B3GALT5 preferentially acts on core 3, while B3GNT3 preferentially elongates the Galβ1-3 residues of core 1 and 2; GCNT2 can add β1-6 GlcNAc branches to poly-N-acetyllactosamine, producing I-antigen structures. Sialyltransferases add sialic acid: ST6GALNAC1–ST6GALNAC4 act on sialyl-Tn and sialylated core 1 structures, and ST3GAL1 mainly adds α2-3-linked sialic acid to Galβ1-3 in core 1 and 2. Sialylation blocks further linear extension; ST6GALNAC1 can create sialyl-Tn directly on the initial GalNAc (Ch. 10).\n\nOther terminal modifications include fucosylation by FUT1 or FUT2 to make blood group H, which can be converted to blood group A or B; sulfation, with GAL3ST4 the major enzyme acting on the Gal of core 1; and O-acetylation of sialic acid, which can prevent antibody recognition of sialyl-Tn. Sulfate is transferred from PAPS, and sulfotransferases are localized in the Golgi (Ch. 10). Nucleotide-sugar antiporters deliver sugar donors into ER and Golgi lumens while nucleoside monophosphates exit, enabling glycosylation reactions in those compartments (Ch. 5).",
+   "secs": 19.4,
+   "words": 357,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 5,
+   "answer": "O-GalNAc glycans are built directly on serine or threonine residues: a polypeptide GalNAc-transferase (ppGalNAcT or GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage, initiating the glycan. Humans have 20 GALNT genes; their enzymes differ in substrate specificity, and include peptide-preferring enzymes and enzymes that add GalNAc next to an existing GalNAc. A conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding, while most GALNTs also have a C-terminal lectin domain (Ch. 10).\n\nThe initial GalNAc can remain as the Tn antigen, or be extended into one of four main cores. Core 1 forms when C1GALT1 adds galactose (Gal) in a β1-3 linkage; COSMC is the essential chaperone for this enzyme. Core 2 forms when a core 2 β1-6 N-acetylglucosaminyltransferase adds N-acetylglucosamine (GlcNAc) in a β1-6 linkage to the core 1 GalNAc. Core 3 forms when B3GNT6 adds GlcNAc in a β1-3 linkage directly to GalNAc, and core 4 forms when GCNT3 adds β1-6-linked GlcNAc to core 3. GCNT1 and GCNT4 are L-type enzymes associated with core 2 synthesis, while the M-type enzyme GCNT3 acts in mucin-secreting tissues and synthesizes core 2 and core 4 (Ch. 10).\n\nAfter core formation, β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases extend the chains with repeated type 1 or type 2 units. B3GNT3 preferentially extends the Galβ1-3 residues of core 1 and core 2, while B3GALT5 preferentially acts on core 3. GCNT2 can branch linear poly-N-acetyllactosamine chains (Ch. 10).\n\nThe chains can then be modified at their termini. α2-6 sialyltransferases ST6GALNAC1–ST6GALNAC4 and α2-3 sialyltransferases, including ST3GAL1, add sialic acid; sialylation blocks further linear extension. FUT1 or FUT2 adds fucose to form the blood group H determinant, which can be converted to blood group B by an α1-3 galactosyltransferase or to blood group A by an α1-3 GalNAc-transferase. Golgi sulfotransferases transfer sulfate from PAPS to Gal or GlcNAc; GAL3ST4 is the major sulfotransferase acting on core 1 Gal. Sialic acids may also be O-acetylated, though the relevant O-acetyltransferases remain poorly characterized (Ch. 10).",
+   "secs": 17.2,
+   "words": 327,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The phrase “add GalNAc next to an existing GalNAc” implies a specific adjacent placement; the context says these GALNTs require an extant GalNAc on the peptide or protein before adding further GalNAc, but does not specify that the added residue is adjacent."
+   ],
+   "overstated": [],
+   "overcautious": [
+    "“Sialic acids may also be O-acetylated” is hedged; the context states that Sia can be O-acetylated, while noting that the relevant O-acetyltransferases are poorly characterized."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 5,
+   "answer": "Siglecs bind mainly sialic acid (Sia)-containing glycans, or sialoglycans, on the same cell surface or on other cells. A conserved arginine in the Siglec binding site forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nTheir preferences for the surrounding glycan vary: Siglec-7 binds α2-8-linked Sias in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sias; sulfated sialyl-Lewis x is also recognized by both. Siglec-15 binds Sialyl-Tn and other structures containing a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs also bind non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 10.8,
+   "words": 101,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 5,
+   "answer": "Siglecs bind sialic acid (Sia) residues presented on glycans—sialoglycans—on cell surfaces and other molecules (Ch. 35, 14). A conserved arginine in the Siglec binding site forms a salt bridge with Sia’s carboxylate, while hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nTheir preferences for the surrounding glycan structure differ: Siglec-7 favors α2-8-linked Sias and Siglec-9 favors α2-3-linked Sias, while sulfation can also affect recognition. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other structures containing a Neu5Acα2-6HexNAc determinant. Siglecs can bind sialoglycans on the same cell (cis) or on other cells (trans); cis binding can mask the binding site from trans ligands. Some CD33-related Siglecs also have non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 9.7,
+   "words": 117,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "“Siglecs bind sialic acid” may imply that all Siglecs bind Sia; the context notes that human Siglec-12 does not bind Sia and that some Siglecs have lost binding ability."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 5,
+   "answer": "Galectins typically bind β-galactose-containing glycoconjugates, including glycans on cell surfaces and in the extracellular matrix. Most bind simple β-galactosides weakly but bind natural multivalent glycoconjugates more strongly; binding preferences vary among galectins and depend on their carbohydrate-recognition domains (CRDs), oligomeric state, and ligand multivalency (Ch. 36).\n\nGalectins commonly contact galactose (Gal) and N-acetylglucosamine (GlcNAc); other sugars and the attached protein or lipid can alter binding affinity. Galectin-3 binds poly-N-acetyllactosamine (poly-LacNAc) chains, while galectin-1 binds well to glycans with terminal β-Gal and does not bind blood group antigens. The two CRDs of galectin-8 have different preferences: its amino-terminal CRD binds α2-3-sialylated glycans, and its carboxy-terminal CRD binds blood group A determinants on a LacNAc core. At higher concentrations, galectins can bind a broader range of glycoproteins (Ch. 36).",
+   "secs": 9.5,
+   "words": 127,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 5,
+   "answer": "Galectins typically bind **β-galactose-containing glycoconjugates**, including glycans on cell surfaces and in the extracellular matrix, as well as glycans displayed by microbes and parasites. Most bind simple β-galactosides weakly, but natural glycoconjugates can bind much more tightly because both galectins and their ligands can be multivalent (Ch. 36).\n\nTheir binding sites recognize galactose (Gal) and often N-acetylglucosamine (GlcNAc); additional sugars and the attached protein or lipid can increase or decrease binding, depending on the galectin. Specificities differ: galectin-1 binds well to glycans with terminal β-Gal, while galectin-3 binds poly-N-acetyllactosamine sequences and can recognize LacNAc units in bacterial lipopolysaccharides. Galectin-8 has two distinct carbohydrate-recognition domains: its amino-terminal domain binds α2-3-sialylated glycans, and its carboxy-terminal domain binds the blood group A determinant on a LacNAc core. Some galectins also recognize selected ABO(H) blood group glycans (Ch. 36).",
+   "secs": 9.2,
+   "words": 135,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“Natural glycoconjugates can bind much more tightly” is more tentative than the context, which says they typically bind much more strongly.",
+    "“Galectin-3 can recognize LacNAc units” is more tentative than the context, which states that it recognizes terminal and internal LacNAc units in bacterial lipopolysaccharides."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 5,
+   "answer": "Glycosphingolipids (GSLs) are synthesized stepwise: glycosyltransferases add a first sugar to ceramide, then transfer additional sugars from nucleotide-sugar donors to build the glycan chain (Ch. 11). Most GSLs begin with glucosylceramide (GlcCer), while galactosylceramide (GalCer) follows a distinct route (Ch. 11, 4).\n\nCeramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi (Ch. 11). GlcCer is made on the cytoplasmic face of the early Golgi; more generally, initiation of the common GSL pathway is described as addition of glucose to ceramide on the outer face of ER–Golgi compartments (Ch. 11, 4). Glucosylceramide synthase uses UDP-glucose as the activated glucose donor, releases UDP, and forms a β-glucosidic linkage by inverting the donor’s α configuration (Ch. 54). GlcCer then flips to the Golgi lumen, either there or after retrograde transport to the ER, where Golgi glycosyltransferases extend its sugar chain (Ch. 11).\n\nIn a major brain pathway, a β1-4 galactosyltransferase adds galactose from UDP-Gal to GlcCer to make lactosylceramide (LacCer); an α2-3 sialyltransferase then adds sialic acid from CMP-Neu5Ac to form GM3. GM3 is a branch point: transfer of N-acetylgalactosamine (GalNAc) produces a-series gangliosides, while α2-8 sialylation produces GD3 and then, with another α2-8 sialylation, GT3, initiating b- and c-series gangliosides, respectively. A shared GalNAc transferase converts GM3, GD3, and GT3 to GM2, GD2, and GT2; a shared galactosyltransferase then makes GM1, GD1b, and GT1c from those products, respectively. GalCer, by contrast, is synthesized on the luminal face of the ER and can be sulfated in the Golgi: GalCer sulfotransferase adds sulfate to galactose’s C-3 to form sulfatide (Ch. 11).\n\nGSL glycan structures also depend on which transferases are expressed and where they act, the available nucleotide-sugar donors, and, for some transferases such as sialyltransferases, the ceramide structure (Ch. 6, 11). Most GSLs end up on the plasma membrane’s outer leaflet, with their glycans facing the extracellular space (Ch. 11). GlcCer and partially degraded GSLs can recycle to the Golgi for further sugar-chain synthesis, and lysosomal degradation produces sphingosine that can be reused; these recycling routes can account for much of complex glycolipid synthesis in many cells, while de novo synthesis from serine and palmitoyl-CoA may contribute only 20%–30%, depending on cellular state and demand (Ch. 44).",
+   "secs": 16.3,
+   "words": 377,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 5,
+   "answer": "Glycosphingolipids (GSLs) are made by adding sugars stepwise to ceramide, using glycosyltransferases that transfer sugars from nucleotide-sugar donors. The two main starting routes produce glucosylceramide (GlcCer) or galactosylceramide (GalCer), and their different locations in the cell shape how the glycans are built (Ch. 11).\n\nCeramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and then traffics to the Golgi. UDP-Glucose:ceramide β-glucosyltransferase makes GlcCer on the cytoplasmic face of the early Golgi; GlcCer is then flipped to the Golgi lumen, or can travel retrogradely to the ER before returning for extension by Golgi glycosyltransferases. UDP-Galactose:ceramide β-galactosyltransferase makes GalCer on the luminal face of the ER; GalCer passes through the Golgi and can be sulfated on the C-3 of its galactose by GalCer sulfotransferase to form sulfatide (Ch. 11). A portion of the UDP-Gal transporter associates with GalCer synthase and is retained in the ER to supply its donor sugar (Ch. 5).\n\nFor the ganglioside route, a Golgi β1-4 galactosyltransferase adds galactose to GlcCer to make lactosylceramide (LacCer), and an α2-3 sialyltransferase adds N-acetylneuraminic acid (Neu5Ac) to make GM3. GM3 is a branch point: adding N-acetylgalactosamine (GalNAc) makes GM2, while an α2-8 sialyltransferase makes GD3; that same GalNAc-transferase converts GD3 to GD2 and GT3 to GT2, and a further α2-8 sialyltransferase converts GD3 to GT3. A galactosyltransferase then makes GM1 from GM2, GD1b from GD2, or GT1c from GT2 (Ch. 11).\n\nNucleotide sugars are supplied to Golgi-lumen glycosyltransferases by organelle-specific transporters; import into the Golgi is not energy-dependent, and donor availability helps determine the final glycan structure (Ch. 11, 5). GSL glycosyltransferases can also associate in stable complexes and act successively on a growing GSL (Ch. 11). Newly made GlcCer can reach the cell surface by a Golgi-independent cytoplasmic route, while GlcCer and partially degraded GSLs can recycle to the Golgi and serve as acceptors for longer sugar chains; recycled synthesis can be substantial, with de novo synthesis accounting for only 20%–30% in some cells (Ch. 44). GSLs are oriented predominantly with their glycans facing the extracellular space at the plasma membrane (Ch. 11).",
+   "secs": 20.0,
+   "words": 350,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The claim that glycosyltransferases in stable complexes act successively on a growing GSL is stated as certain, while the context says they are thought to act concertedly."
+   ],
+   "overcautious": [
+    "Saying newly made GlcCer can reach the cell surface by a Golgi-independent route understates the context, which says the majority follows that route."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 6,
+   "answer": "An N-glycan is a sugar chain covalently attached to the side-chain amide of an asparagine (Asn) residue in a protein through an N-glycosidic bond (Ch. 9; Glossary). In eukaryotes, the attachment begins with N-acetylglucosamine (GlcNAc) linked β1 to Asn; the usual attachment sequon is Asn-X-Ser/Thr, where X can be any amino acid except proline, although not every sequon is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, attached to Asn, and are classified as oligomannose, complex, or hybrid (Ch. 9, 3). Oligomannose glycans extend the core with mannose; complex glycans have GlcNAc-initiated antennae, which can be elongated with repeating Galβ1-4GlcNAc units; hybrid glycans have mannose extension on one core arm and one or two GlcNAc-initiated antennae on the other. Complex N-glycans can have up to five branches. In prokaryotes, other sugars can also link to Asn (Ch. 9).",
+   "secs": 8.7,
+   "words": 147,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 6,
+   "answer": "An **N-glycan** is a sugar chain covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein (Ch. 1, 9; Glossary). In eukaryotes, the linkage usually begins with N-acetylglucosamine (GlcNAc) β-linked to Asn, and the attachment site commonly lies in the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core containing three mannose (Man) residues and two GlcNAc residues, linked to Asn, and are classified as **oligomannose**, **complex**, or **hybrid** according to the sugars extending from that core (Ch. 9, 3). In prokaryotes, other sugars can also form N-linkages to Asn, so the attached sugar is not always GlcNAc (Ch. 9).",
+   "secs": 7.4,
+   "words": 120,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“Usually begins” hedges the eukaryotic GlcNAc–Asn linkage; the context states that all eukaryotic N-glycans begin with GlcNAcβ1–Asn."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 6,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide N-acetylgalactosaminyltransferase (GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc to the hydroxyl group of serine or threonine (Ser/Thr) on a protein, forming the Tn antigen. GALNTs include peptide transferases, which can modify unmodified or modified proteins, and glycopeptide-preferring transferases, which add GalNAc only when another GalNAc is already present. Their conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding, while amino acids in each catalytic domain help determine acceptor preference (Ch. 10).\n\nThe initial GalNAc is usually elaborated into one of four common cores. Core 1 is made by core 1 β1-3 galactosyltransferase 1 (C1GALT1), which adds galactose (Gal) in β1-3 linkage to GalNAc; COSMC (C1GALT1C1) is its essential chaperone. Core 2 is formed when a core 2 β1-6 N-acetylglucosaminyltransferase (GCNT1, GCNT3, or GCNT4) adds N-acetylglucosamine (GlcNAc) in β1-6 linkage to the GalNAc of core 1. The L-type enzymes GCNT1 and GCNT4 make core 2, while the M-type enzyme GCNT3 makes core 2 and core 4. Core 3 is made by core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6), which adds GlcNAc in β1-3 linkage to GalNAc; adding β1-6-linked GlcNAc to core 3 forms core 4. Cores 1 and 2 occur across many cell types, whereas cores 3 and 4 are more restricted to gastrointestinal and bronchial tissues (Ch. 10).\n\nThe cores can then be elongated into linear or branched chains. Families of β1-3 GlcNAc-transferases and β1-3 and β1-4 Gal-transferases build repeating type 1 (Galβ1-3GlcNAc) or type 2 (Galβ1-4GlcNAc) units. β1-3 galactosyltransferase 5 (B3GALT5) preferentially elongates core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) acts on the Galβ1-3 residues of core 1 and 2. GCNT2 can branch poly-N-acetyllactosamine chains to form I-antigen structures; less common extensions include GalNAcβ1-4GlcNAc (LacdiNAc) (Ch. 10).\n\nTerminal modifications include sialylation, fucosylation, sulfation, and blood-group determinants. ST6GALNAC1–ST6GALNAC4 add α2-6-linked sialic acid (Sia) to make sialyl-Tn or sialylated core 1 structures, while ST3GAL1 mainly adds α2-3-linked Sia to Galβ1-3 in core 1 and 2; sialylation blocks further linear extension. FUT1 and FUT2 add α1-2-linked fucose to form blood-group H, which can be converted to B by an α1-3 Gal-transferase or to A by an α1-3 GalNAc-transferase. Sulfotransferases transfer sulfate from PAPS, including GAL3ST4, which acts on core 1 Gal; α1-3 and α1-3/4 fucosyltransferases make Lewis antigens. Sialic acid can also be O-acetylated, and this modification can prevent antibody recognition of sialyl-Tn (Ch. 10).",
+   "secs": 15.5,
+   "words": 387,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 6,
+   "answer": "O-GalNAc glycan synthesis starts when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage to the hydroxyl group of serine or threonine (Ser/Thr) on a protein (Ch. 10, 6). The next sugars are added to form one of several core structures; these cores can then be elongated, branched, and modified (Ch. 10).\n\nHumans have 20 GALNT genes, and their enzymes differ in substrate specificity: some require an existing GalNAc on the peptide or protein, while others can modify an unmodified protein (Ch. 10). GALNTs belong to the GT27 family and have a GT-A fold; most also have a C-terminal lectin domain that can direct the enzyme to regions already carrying O-glycans (Ch. 10, 6). A conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding. If the first GalNAc remains unextended, it forms the Tn antigen; adding sialic acid (Sia) in an α2-6 linkage through ST6GALNAC1 forms sialyl-Tn, which can also be O-acetylated (Ch. 10).\n\nCore 1, Galβ1-3GalNAc-O-Ser/Thr, is made by core 1 β1-3 galactosyltransferase 1 (C1GALT1); its essential chaperone is COSMC (C1GALT1C1) (Ch. 10). Core 2 is formed when a core 2 β1-6 N-acetylglucosaminyltransferase adds a branch: the core 2 enzymes include GCNT1, GCNT4, and GCNT3 (Ch. 10, 3). GCNT1 and GCNT4 are L-type enzymes, while GCNT3 is the M-type enzyme and makes core 2 and core 4 glycans. Core 3 synthesis uses core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6); core 3 is concentrated in gastrointestinal and respiratory mucus epithelia and salivary glands (Ch. 10).\n\nAfter core formation, β1-3 N-acetylglucosaminyltransferases and β1-3 or β1-4 galactosyltransferases can build repeated type 1 or type 2 poly-N-acetyllactosamine units. β1-3 galactosyltransferase 5 (B3GALT5) preferentially elongates core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially acts on the Galβ1-3 residues of core 1 and 2. GCNT2 can branch linear poly-N-acetyllactosamine, producing the I antigen. Sialyltransferases add Sia, including ST3GAL1 on Galβ1-3 in core 1 and 2; sialylation blocks further linear extension (Ch. 10).\n\nFurther modifications include sulfation, with GAL3ST4 as the major sulfotransferase acting on core 1 Gal; sulfate is transferred from PAPS, and sulfotransferases are localized in the Golgi. FUT1 and FUT2 add α1-2-linked fucose to form the blood group H determinant, which can be converted to blood group B or A; α1-3 and α1-3/4 fucosyltransferases form Lewis antigens. Less common additions include polysialic acid made by ST8SIA4 on neuropilin-2 O-GalNAc glycans and α1-4-linked GlcNAc on core 1 and 2 glycans in gastric tissue (Ch. 10).",
+   "secs": 19.1,
+   "words": 403,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer says core 3 “is concentrated” in specified tissues, whereas the context cautiously says its synthesis “appears to be restricted mostly” to those tissues."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 6,
+   "answer": "Siglecs primarily bind **sialic acid (Sia)-containing glycans**, including sialoglycans on the same cell or on other cells. Their amino-terminal V-set domain recognizes Sia: an essential arginine forms a salt bridge with Sia’s carboxylate, while hydrophobic residues interact with its N-acetyl group and glycerol side chain (Ch. 35).\n\nTheir preferences for the rest of the glycan vary. For example, Siglec-7 binds α2-8-linked Sias and can recognize sulfated sialyl-Lewis X, whereas Siglec-9 prefers α2-3-linked Sias and 6-sulfo-sialyl-Lewis X. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other glycans with a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs also bind nonsialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 7.6,
+   "words": 100,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 6,
+   "answer": "Siglecs primarily bind sialic acid (Sia)-containing glycans, or sialoglycans, on glycoproteins and glycolipids. They can bind glycans on the same cell (cis) or on other cells (trans) (Ch. 35).\n\nTheir shared binding site uses an essential arginine to form a salt bridge with Sia, while hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain. Although this core recognition pattern is shared, Siglecs differ in their preferences for extended glycan structures: Siglec-7 binds strongly to α2-8-linked Sia in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sia. Sulfated sialyl-Lewis x is also recognized, with distinct preferences for its sulfated forms. Siglec-15 binds Sialyl-Tn and other structures containing a Neu5Acα2-6HexNAc determinant (Ch. 35).\n\nSome CD33-related Siglecs also bind non-sialylated ligands, including cardiolipin and the self-glycan hyaluronan. Sialoglycans on a Siglec’s own cell can mask its binding site; removing those glycans with sialidase can enhance its Sia-dependent binding (Ch. 35).",
+   "secs": 10.3,
+   "words": 150,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 6,
+   "answer": "Galectins typically bind glycoconjugates that contain β-galactose, including cell-surface and extracellular-matrix glycoproteins and glycolipids; some also recognize glycans on microbes and parasites. Their carbohydrate-recognition domains contact galactose and often N-acetylglucosamine (GlcNAc), while neighboring sugars and the attached protein or lipid can increase or decrease binding depending on the galectin. Most bind simple β-galactosides relatively weakly but bind natural multivalent glycoconjugates more strongly. Specificities differ: galectin-1 binds well to glycans with terminal β-galactose, galectin-3 binds poly-N-acetyllactosamine sequences, and the two CRDs of galectin-8 recognize different glycans, including α2-3-sialylated glycans and the blood group A determinant. Galectins can also bind intracellular proteins; reported galectin-3 partners include Bcl-2, Fas receptor (CD95), synexin, and Alix/Alg-2 (Ch. 36).",
+   "secs": 8.2,
+   "words": 113,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    }
+   ],
+   "unsupported": [
+    "The attached protein or lipid can increase or decrease binding: the context says the aglycone can occupy a binding subsite, but attributes affinity changes to neighboring sugar units.",
+    "Galectins can also bind intracellular proteins is stated more definitively than the context’s description of potential intracellular binding partners."
+   ],
+   "overstated": [
+    "Galectins can also bind intracellular proteins; the context describes these as potential binding partners."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 6,
+   "answer": "Galectins bind mainly to glycoconjugates that contain β-galactose (β-Gal), but each galectin has distinct glycan preferences. They bind simple β-galactosides relatively weakly, while natural multivalent glycoconjugates can bind much more strongly; multivalency of both galectins and their ligands contributes to this difference (Ch. 36).\n\nMany galectins form hydrogen bonds with the C4 and C6 hydroxyls of Gal and the C3 hydroxyl of N-acetylglucosamine (GlcNAc); other sugars and the attached protein or lipid can increase or decrease binding. Galectin-3 binds poly-N-acetyllactosamine repeats, while galectin-1 favors glycans with terminal β-Gal. The two CRDs of galectin-8 differ: its amino-terminal CRD binds α2-3-sialylated glycans, and its carboxy-terminal CRD binds the blood group A determinant on a LacNAc core. Galectin-10 is an exception to the usual β-galactoside preference and preferentially binds β-mannosides (Ch. 36).\n\nGalectins also bind glycans on cell surfaces and extracellular matrices, microbial and parasite glycans, and intracellular proteins; examples include galectin-1 binding HIV-1 gp120 glycans and galectin-3 binding meningococcal lipopolysaccharide and Candida oligomannans (Ch. 36).",
+   "secs": 10.1,
+   "words": 163,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says galectin-1 “favors” glycans with terminal β-Gal, while the context states that it binds well only to glycans with terminal β-Gal residues."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 6,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: glycosyltransferases add sugars from nucleotide-sugar donors first to ceramide and then to the growing glycan. The main pathways begin differently for glucosylceramide and galactosylceramide, then extend or modify these initial products in the Golgi (Ch. 11, 6).\n\nCeramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and traffics to the Golgi. On the cytoplasmic face of the early Golgi, UDP-glucose:ceramide β-glucosyltransferase makes glucosylceramide (GlcCer); GlcCer then flips to the Golgi lumen, or can return to the ER before flipping, for further sugar additions. In the alternative pathway, UDP-galactose:ceramide β-galactosyltransferase makes galactosylceramide (GalCer) on the luminal face of the ER. GalCer moves through the Golgi, where GalCer sulfotransferase adds sulfate to galactose’s C-3 to form sulfatide (Ch. 11).\n\nFor the GlcCer pathway, a Golgi β1-4 galactosyltransferase uses UDP-galactose to make lactosylceramide (LacCer), and an α2-3 sialyltransferase uses CMP-N-acetylneuraminic acid (CMP-Neu5Ac) to make the simple ganglioside GM3. GM3 can be elongated into different ganglioside series: transfer of N-acetylgalactosamine by a shared N-acetylgalactosaminyltransferase converts GM3, GD3, or GT3 into GM2, GD2, or GT2, respectively; a shared galactosyltransferase then converts GM2, GD2, or GT2 into GM1, GD1b, or GT1c, respectively. Sialyltransferases also convert GM3 to GD3 and GD3 to GT3, establishing additional branches. Enzyme activity at these branch points and the availability of nucleotide-sugar donors—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—influence which GSL structures are produced (Ch. 11).\n\nNewly made GSLs are oriented so their glycans are generally displayed on the outer leaflet of the plasma membrane. Much newly synthesized GlcCer reaches the cell surface by a Golgi-independent cytoplasmic pathway. Complex GSL synthesis can also use recycled material: partially degraded GSLs, and GlcCer produced during their degradation, can return to the Golgi and serve as acceptors for elongation. In many cells, recycling pathways may account for most complex glycolipid synthesis, while de novo synthesis from serine and palmitoyl-CoA may contribute only 20%–30% of total synthesis; transport of recycled components among organelles involves vimentin intermediate filaments (Ch. 11, 44).",
+   "secs": 14.2,
+   "words": 337,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer says transport of recycled components among organelles “involves vimentin intermediate filaments”; the context says it “appears to involve” them."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 6,
+   "answer": "Glycosphingolipids (GSLs) are assembled by adding sugars stepwise to ceramide, then extending the glycan with glycosyltransferases that transfer sugars from nucleotide-sugar donors (Ch. 11). Ceramide is made on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and traffics to the Golgi; de novo synthesis can begin from serine and palmitoyl-CoA (Ch. 11, 44).\n\nTwo major routes begin with different first sugars. Glucosylceramide (GlcCer) is made on the cytoplasmic face of the early Golgi, then flips to the Golgi lumen—or reaches the ER by retrograde transport and flips there—before Golgi glycosyltransferases extend its sugar chain. In a major brain ganglioside route, a β1-4 galactosyltransferase adds galactose to GlcCer to make lactosylceramide (LacCer), and an α2-3 sialyltransferase adds N-acetylneuraminic acid (Neu5Ac) to LacCer to make GM3. GM3 is a branch point: a β1-4 N-acetylgalactosaminyltransferase can direct it toward a-series gangliosides, while an α2-8 sialyltransferase makes GD3 and directs it toward b-series gangliosides; adding another sialic acid to GD3 makes GT3 and c-series gangliosides. The same N-acetylgalactosaminyltransferase can convert GM3, GD3, and GT3 to GM2, GD2, and GT2, respectively, and a galactosyltransferase can then make GM1, GD1b, and GT1c from those products (Ch. 11).\n\nThe other route makes galactosylceramide (GalCer) on the luminal face of the ER; it then passes through the Golgi, where GalCer sulfotransferase can add sulfate to galactose’s C-3 to form sulfatide (Ch. 11). A portion of the UDP-galactose transporter binds GalCer synthase and is retained in the ER to supply its sugar donor (Ch. 5). In the brain, oligodendrocytes synthesize GalCer and sulfatide, whereas cells synthesize gangliosides (Ch. 11).\n\nNew GlcCer reaches the cell surface mainly by a Golgi-independent cytoplasmic route, while some newly made GlcCer and GlcCer released by partial degradation recycle to the Golgi and accept additional sugars. Partially degraded or incomplete GSLs can also enter a functional Golgi compartment containing sugar nucleotides and glycosyltransferases, where they are elongated. Lysosomal degradation produces sphingosine that can be reused; recycling and salvage pathways can make a substantial contribution to cellular complex-GSL synthesis (Ch. 44). Nucleotide-sugar availability—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—and Golgi sugar-nucleotide transport affect the final glycan structures; human gangliosides use Neu5Ac as their sialic acid. The orientation of GSLs during biosynthesis is consistent with their nearly exclusive presence on the plasma membrane’s outer leaflet, with glycans facing the extracellular space (Ch. 11).",
+   "secs": 18.0,
+   "words": 391,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is an N-glycan?",
+   "n": 7,
+   "answer": "An **N-glycan** is a sugar chain covalently attached to the side-chain amide of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond (Ch. 9; Glossary). In eukaryotes, the linkage begins with N-acetylglucosamine (GlcNAc) joined to Asn as GlcNAcβ1–Asn. The usual attachment site is the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such site is necessarily glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, attached to Asn. They are classified as **oligomannose**, **complex**, or **hybrid**, according to the sugars extending from that core: oligomannose has mannose extensions, complex has GlcNAc-initiated antennae, and hybrid combines mannose extension on one core arm with GlcNAc-initiated antennae on the other. Prokaryotic N-glycans can begin with sugars other than GlcNAc (Ch. 9).",
+   "secs": 7.4,
+   "words": 133,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is an N-glycan?",
+   "n": 7,
+   "answer": "An **N-glycan** is a glycan covalently attached to the side-chain amide of an asparagine (Asn) residue in a protein through an N-glycosidic bond. In eukaryotes, the common linkage begins with N-acetylglucosamine (GlcNAc) β-linked to Asn, and the usual acceptor sequence is Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues, attached to Asn, and are classified as oligomannose, complex, or hybrid. Oligomannose glycans extend the core with mannose residues; complex glycans have GlcNAc-initiated antennae; and hybrid glycans combine mannose extension on one core arm with GlcNAc-initiated antennae on the other (Ch. 9, 3). In prokaryotes, diverse sugars can be attached to Asn, so the eukaryotic GlcNAc–Asn linkage is not universal (Ch. 9).",
+   "secs": 7.8,
+   "words": 135,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 7,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide N-acetylgalactosaminyltransferase (GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc to the hydroxyl group of serine or threonine, forming the GalNAcα-O-Ser/Thr starting structure (Ch. 10; Glossary). GALNTs include peptide transferases, which act on modified or unmodified proteins, and glycopeptide-preferring transferases, which require an existing GalNAc on the substrate; their conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding (Ch. 10).\n\nThe starting GalNAc is usually extended into one of four core structures. Core 1 forms when C1GALT1 adds β1-3-linked galactose (Gal); COSMC is an essential chaperone for C1GALT1. Core 2 forms when a core 2 β1-6 N-acetylglucosaminyltransferase adds N-acetylglucosamine (GlcNAc) to the core 1 GalNAc. The L-type enzymes GCNT1 and GCNT4 make core 2, while the mucin-type enzyme GCNT3 makes core 2 and core 4. Core 3 forms by adding β1-3-linked GlcNAc directly to the initiating GalNAc, through B3GNT6; adding β1-6-linked GlcNAc to core 3 forms core 4. Core 1 is widespread, whereas core 3 and 4 are more restricted, particularly to gastrointestinal and bronchial tissues (Ch. 10).\n\nCore glycans can then be elongated into linear or branched chains. Families of β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases build repeating type 1 or type 2 poly-N-acetyllactosamine units; B3GNT3 particularly elongates core 1 and 2 Galβ1-3 residues, and core 3 is a preferred acceptor for B3GALT5. Less common extensions include GalNAcβ1-4GlcNAc (LacdiNAc) and Galβ1-3GlcNAc sequences, while GCNT2 can branch poly-N-acetyllactosamine chains (Ch. 10).\n\nFinally, terminal sugars and modifications diversify or cap the chains. ST6GALNAC1–ST6GALNAC4 make sialyl-Tn or sialylated core 1 structures, and ST3GAL1 commonly adds sialic acid to core 1 or 2; sialylation blocks further linear extension. ST6GALNAC1 adds α2-6-linked sialic acid to the initiating GalNAc to form sialyl-Tn. FUT1 or FUT2 can add α1-2-linked fucose to make blood group H, which can be converted to blood group A or B. Sulfate can be transferred from PAPS, with GAL3ST4 acting prominently on core 1 Gal; sialic acid can also be O-acetylated, a modification that can prevent antibody recognition of sialyl-Tn (Ch. 10).",
+   "secs": 16.4,
+   "words": 334,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are O-GalNAc glycans synthesized?",
+   "n": 7,
+   "answer": "O-GalNAc glycan synthesis begins when a polypeptide GalNAc-transferase (GALNT) transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in α-linkage to serine or threonine; humans have 20 GALNT genes, whose enzymes differ in substrate specificity and provide some redundancy. The resulting single-GalNAc structure is the Tn antigen. From this starting point, glycosyltransferases build one of four common cores, then elongate, branch, and modify the glycan (Ch. 10).\n\nFor core 1, core 1 β1-3 galactosyltransferase 1 (C1GALT1) adds galactose (Gal) in β1-3 linkage to form Galβ1-3GalNAc; its essential chaperone is COSMC (C1GALT1C1). Core 2 forms when a β1-6 N-acetylglucosaminyltransferase adds N-acetylglucosamine (GlcNAc) to the core 1 GalNAc. Core 2 enzymes include GCNT1, GCNT3, and GCNT4: GCNT1 and GCNT4 are L-type enzymes, while GCNT3 is the M-type enzyme found in mucin-secreting tissues. For core 3, β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6) adds GlcNAc directly to GalNAc; adding β1-6-linked GlcNAc to core 3 forms core 4. Cores 1 and 2 occur across many cell types, whereas cores 3 and 4 are more restricted, especially to gastrointestinal and bronchial tissues (Ch. 10).\n\nAfter core formation, β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases extend chains with repeating type 1 and type 2 poly-N-acetyllactosamine units. Core 3 is a preferred acceptor for β1-3 galactosyltransferase 5 (B3GALT5), and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially elongates the Galβ1-3 residues of cores 1 and 2. GCNT2 can branch poly-N-acetyllactosamine chains; less common structures include LacdiNAc and Galβ1-3GlcNAc sequences (Ch. 10).\n\nFurther modifications include sialylation, fucosylation, sulfation, and O-acetylation. ST6GALNAC1–ST6GALNAC4 add α2-6-linked sialic acid (Sia) to form sialyl-Tn or sialylated core 1 structures, while ST3GAL1 mainly sialylates the Gal of core 1 and 2; sialylation blocks further linear extension. FUT1 and FUT2 make the blood group H determinant, which can be converted to blood group A or B, and α1-3 or α1-3/4 fucosyltransferases synthesize Lewis antigens. Golgi sulfotransferases transfer sulfate from PAPS to the 3-position of Gal or 6-position of GlcNAc; GAL3ST4 is the major enzyme acting on core 1 Gal. Sia residues can also be O-acetylated, although the responsible O-acetyltransferases are poorly characterized (Ch. 10).",
+   "secs": 18.3,
+   "words": 339,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do siglecs bind?",
+   "n": 7,
+   "answer": "Siglecs bind sialic acid (Sia) residues on glycans, called sialoglycans. They can bind these glycans on their own cell surface (cis) or on other cells (trans) (Ch. 35).\n\nFor Sia recognition, an essential arginine in the Siglec binding domain forms a bidentate salt bridge with Sia’s carboxylate; conserved hydrophobic amino acids also contact Sia’s N-acetyl group and glycerol side chain. Siglecs differ in which larger glycan structures they prefer: Siglec-7 binds α2-8-linked Sias and some sulfated sialyl-Lewis X structures, while Siglec-9 prefers α2-3-linked Sias and 6-sulfo-sialyl-Lewis X. Siglec-15 binds Sialyl-Tn and other structures containing a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs can also recognize non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 6.9,
+   "words": 111,
+   "cd22": true,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do siglecs bind?",
+   "n": 7,
+   "answer": "Siglecs bind **sialic acid (Sia)-containing glycans**, or sialoglycans, on the same cell (cis) or on other cells (trans); binding to a cell’s own sialoglycans can mask the Siglec’s binding site from external ligands. A conserved arginine in the Siglec binding domain forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nThe precise glycan preferences vary: Siglec-7 binds α2-8-linked Sia in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sia; sulfated sialyl Lewis x structures can also be recognized. Siglec-15 binds Sialyl-Tn and other glycans bearing a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs also recognize non-sialylated ligands, including cardiolipin and hyaluronan (Ch. 35).",
+   "secs": 7.8,
+   "words": 114,
+   "cd22": false,
+   "early": false,
+   "frag": true,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What do galectins bind?",
+   "n": 7,
+   "answer": "Galectins bind glycans on cell-surface and extracellular glycoconjugates, typically structures containing β-galactose (Gal); their binding specificity is generally directed toward β-linked Gal and/or N-acetylgalactosamine (GalNAc). Galectin-10 is an exception, preferentially binding β-mannosides (Ch. 36, 18).\n\nSimple β-galactosides such as disaccharides and trisaccharides bind most galectins relatively weakly, while natural glycoconjugates bind more strongly; multivalency of both galectins and their ligands contributes to this difference. Galectin binding sites contact Gal and N-acetylglucosamine (GlcNAc), and other sugars or the protein or lipid aglycone can increase or decrease binding, depending on the galectin (Ch. 36).\n\nSpecific ligands vary among galectins: galectin-3 binds repeating poly-N-acetyllactosamine sequences, while human galectin-1 binds well to glycans with terminal β-Gal but not to blood group antigens. The two CRDs of human galectin-8 differ: its amino-terminal CRD binds α2-3-sialylated glycans, and its carboxy-terminal CRD binds the blood group A determinant on a LacNAc core. Galectins also recognize glycans on pathogens and parasites, including HIV-1 gp120, meningococcal lipopolysaccharides, and glycans displayed by Escherichia coli (Ch. 36).",
+   "secs": 12.4,
+   "words": 166,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What do galectins bind?",
+   "n": 7,
+   "answer": "Galectins typically bind β-galactose-containing glycoconjugates on cell surfaces and in the extracellular matrix, including glycan structures attached to proteins or lipids. Most bind simple β-galactosides weakly but bind natural, multivalent glycoconjugates much more strongly (Ch. 36).\n\nTheir glycan preferences vary: galectin-3 binds poly-N-acetyllactosamine chains; galectin-1 binds well to glycans with terminal β-galactose; and the two CRDs of galectin-8 have distinct preferences, with its amino-terminal CRD binding α2-3-sialylated glycans and its carboxy-terminal CRD binding the blood group A determinant on a LacNAc core. Some galectins also preferentially bind selected ABO(H) blood group glycans. Galectins commonly make hydrogen bonds with galactose and GlcNAc, while other sugars and the protein or lipid portion can change binding affinity. Galectin-3 may also interact with intracellular proteins, including Bcl-2, Fas receptor (CD95), synexin, and Alix/Alg-2 (Ch. 36).",
+   "secs": 8.5,
+   "words": 131,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [
+    "The protein or lipid portion of a glycoconjugate can change binding affinity; the context says the aglycone may occupy a binding subsite but does not state that it changes affinity."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 7,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: a glycosyltransferase first adds a sugar to ceramide, and further sugars are transferred to the growing glycan from nucleotide-sugar donors (Ch. 11, 6). The main early products are glucosylceramide (GlcCer) and galactosylceramide (GalCer), which enter different biosynthetic routes (Ch. 11).\n\nCeramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to its luminal face, and then traffics to the Golgi. GlcCer is made on the cytoplasmic face of the early Golgi; it is then flipped to the Golgi lumen, or transported retrogradely to the ER before reaching the lumen, where Golgi glycosyltransferases extend its sugar chain. By contrast, GalCer is synthesized on the luminal face of the ER and travels through the Golgi, where GalCer sulfotransferase can add sulfate to the C-3 of its galactose, producing sulfatide (Ch. 11). A portion of the UDP-galactose transporter binds GalCer synthase and is retained in the ER to supply its donor substrate (Ch. 5).\n\nIn the major brain ganglioside route, UDP-galactose:GlcCer β1-4 galactosyltransferase converts GlcCer to lactosylceramide (LacCer), and CMP-Neu5Ac:LacCer α2-3 sialyltransferase converts LacCer to GM3. GM3 is a branch point: an N-acetylgalactosaminyltransferase makes GM2 from GM3, while an α2-8 sialyltransferase makes GD3; further α2-8 sialylation of GD3 produces GT3. The same N-acetylgalactosaminyltransferase also converts GD3 to GD2 and GT3 to GT2, and one galactosyltransferase converts GM2 to GM1, GD2 to GD1b, and GT2 to GT1c. Enzyme expression at these branch points and the availability of nucleotide-sugar donors—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—affect the final GSL products (Ch. 11).\n\nNewly made GlcCer can also reach the cell surface by a Golgi-independent cytoplasmic route, and simple GSLs can recycle to the Golgi for further chain extension. Sphingosine produced by complete lysosomal GSL degradation is reused; depending on cell state and synthetic demand, de novo synthesis may account for only 20%–30% of total synthesis (Ch. 44). The final orientation of GSLs is consistent with their near-exclusive presence on the plasma membrane’s outer leaflet, with glycans facing the extracellular milieu (Ch. 11).",
+   "secs": 14.5,
+   "words": 335,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "How are glycosphingolipids synthesized?",
+   "n": 7,
+   "answer": "Glycosphingolipids (GSLs) are built stepwise: sugars are added first to ceramide and then to the growing glycan by glycosyltransferases using nucleotide-sugar donors. Ceramide is synthesized on the cytoplasmic face of the endoplasmic reticulum (ER), equilibrates to the luminal face, and traffics to the Golgi (Ch. 11).\n\nThe two main starting products follow different routes. In the early Golgi, UDP-Glc:ceramide β-glucosyltransferase adds glucose to ceramide, forming glucosylceramide (GlcCer) on the cytoplasmic face; GlcCer then flips to the Golgi lumen, or may first travel retrogradely to the ER. In the ER lumen, UDP-Gal:ceramide β-galactosyltransferase adds galactose to ceramide, forming galactosylceramide (GalCer), which traffics through the Golgi. GalCer sulfotransferase can add sulfate to galactose’s C-3, producing sulfatide (Ch. 11).\n\nFor the GlcCer route, UDP-Gal:GlcCer β1-4 galactosyltransferase forms lactosylceramide (LacCer), and CMP-Neu5Ac:lactosylceramide α2-3 sialyltransferase then forms GM3. GM3 is a branch point: N-acetylgalactosaminyltransferase can direct it toward a-series gangliosides, while an α2-8 sialyltransferase forms GD3, the start of the b-series; further α2-8 sialylation of GD3 forms GT3, the start of the c-series. The same N-acetylgalactosaminyltransferase converts GM3 to GM2, GD3 to GD2, and GT3 to GT2; a single galactosyltransferase then converts GM2 to GM1, GD2 to GD1b, and GT2 to GT1c. Golgi nucleotide-sugar availability—including UDP-Gal, UDP-Glc, UDP-GlcNAc, UDP-GalNAc, and CMP-Neu5Ac—also affects the resulting GSL structures (Ch. 11).\n\nSynthesis can also use recycled material: partially degraded GSLs, or GlcCer produced by their degradation, can return to the Golgi and be elongated. Lysosomal degradation releases sphingosine for reuse, and these recycling routes may account for much of complex GSL synthesis in many cells; de novo synthesis from serine and palmitoyl CoA may contribute only 20%–30%, depending on cellular state and demand (Ch. 44). Newly synthesized GSLs are oriented mainly toward the extracellular side of the plasma membrane (Ch. 11).",
+   "secs": 17.1,
+   "words": 293,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  }
+ ]
+}

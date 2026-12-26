@@ -1,0 +1,2243 @@
+{
+ "what": "example questions and two extra; base = version in beta, new = first three changes, v3 = also structure and function searches and writing rules",
+ "rows": [
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 0,
+   "answer": "Yes. Pigs have glycans on glycoproteins and glycolipids, including the terminal α-Gal epitope (Ch. 57). Porcine membrane dipeptidase also carries glycan side chains on its glycosylphosphatidylinositol (GPI) anchor, and those side chains differ from the ones on human membrane dipeptidase (Ch. 12).\n\nThe α-Gal epitope is important in transplantation: humans have naturally occurring high-titer antibodies against it, and their reaction with blood-vessel endothelial cells can cause hyperacute rejection of porcine organ transplants (Ch. 57).",
+   "secs": 15.4,
+   "words": 74,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says the antibody reaction “can cause” hyperacute rejection; the context states that it results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 0,
+   "answer": "Yes. Pigs make glycans, including the terminal α-Gal epitope on glycoproteins and glycolipids. Pigs share this feature with most mammals; humans and certain other primates do not produce α-Gal (Ch. 57).\n\nThis matters in xenotransplantation: humans have naturally occurring, high-titer antibodies against α-Gal, and their reaction with endothelial cells in porcine blood vessels can trigger hyperacute rejection of a transplanted pig organ. Ways to prevent this reaction include filtering blood over glycan-affinity columns to remove xenoreactive antibodies, infusing soluble competing oligosaccharides to block the interaction, and producing transgenic pigs that lack the reactive epitope (Ch. 57).",
+   "secs": 19.0,
+   "words": 96,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 0,
+   "answer": "Yes. Pigs have glycans attached to proteins and lipids, including the terminal **α-Gal** epitope on glycoproteins and glycolipids. Pigs produce this epitope, whereas humans and certain other primates do not; humans have naturally occurring antibodies against it, which can cause hyperacute rejection of porcine organ transplants by reacting with blood-vessel endothelial cells (Ch. 57).\n\nPig glycans also occur on glycosylphosphatidylinositol (GPI)-anchored proteins: the glycan side chains of human and porcine membrane dipeptidase differ (Ch. 12). So, pig glycans are not all identical to human glycans, and some differences can matter in transplantation (Ch. 12, 57).",
+   "secs": 18.8,
+   "words": 95,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 0,
+   "answer": "Sda is a blood-group glycan determinant found on glycoproteins, including N- and O-glycans; its terminal structure has GalNAc added to a Gal residue already bearing α2-3-linked sialic acid. In mice, the Sda determinant is called the CT antigen and occurs on cytotoxic T lymphocytes; antibodies CT1 and CT2 recognize it and can block lysis of cellular targets by a murine CTL clone. Most people express Sda, while rare people who lack it form natural antibodies against it without apparent pathophysiology (Ch. 14).\n\nWhen B4GALNT2 is expressed abnormally in vascular endothelium, it adds Sda to von Willebrand factor (VWF); the liver’s asialoglycoprotein receptor rapidly clears this VWF, causing VWF deficiency and hemorrhagic disease. The related glycolipid GM2 is widely expressed in the central and peripheral nervous systems and adrenal gland; mice lacking its synthase B4GALNT1 have modest peripheral nerve conduction defects and male sterility (Ch. 14).",
+   "secs": 16.9,
+   "words": 145,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 0,
+   "answer": "Sda is an antigenic glycan determinant on glycoproteins: B4GALNT2 adds N-acetylgalactosamine (GalNAc) to a galactose residue that already carries α2-3-linked sialic acid. In mice, the Sda/CT antigen is recognized by IgM antibodies CT1 and CT2, which were isolated because they block lysis of cellular targets by a murine cytotoxic T-cell clone. Rare humans who lack Sda form natural antibodies against it without apparent pathophysiology (Ch. 14).\n\nSda can also affect glycoprotein clearance: when B4GALNT2 is expressed abnormally in vascular endothelium in mice, it adds the Sda determinant to von Willebrand factor (VWF). The liver asialoglycoprotein receptor rapidly clears this VWF glycoform from circulation, causing VWF deficiency and hemorrhagic disease. The related glycolipid GM2 shares the Sda trisaccharide terminus, but is made by GM2 synthase, B4GALNT1; GM2 is widely expressed in the central and peripheral nervous systems and adrenal gland (Ch. 14).",
+   "secs": 25.1,
+   "words": 141,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 0,
+   "answer": "Sda functions as a glycan antigen: its terminal structure, GalNAcβ1-4(Neu5Acα2-3)Gal, is carried on glycoproteins and is expressed by most people; B4GALNT2 adds the GalNAc to the sialylated Gal. In mice, this determinant is called the CT antigen and is recognized by the CT1 and CT2 IgM antibodies, which were isolated because they block lysis of target cells by a cytotoxic T-cell clone (Ch. 14).\n\nRare people who lack Sda make naturally occurring antibodies against it but show no apparent pathophysiology. When B4GALNT2 is expressed abnormally in mouse vascular endothelium, Sda on von Willebrand factor causes its rapid clearance by the liver asialoglycoprotein receptor, leading to von Willebrand factor deficiency and hemorrhagic disease (Ch. 14). Sda is abundant in the colon and is lost in colon carcinoma (Ch. 47).",
+   "secs": 27.6,
+   "words": 128,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 0,
+   "answer": "Sialyl-Lewis x (sLeX, also called CD15s) is a tetrasaccharide that serves as a canonical minimal binding determinant for selectins, found on N- and O-glycans and glycolipids (Ch. 41). Selectins recognize sLeX through their carbohydrate-recognition domains; they also bind its isomer sialyl-Lewis a (sLea), and some sulfated forms bind more strongly (Ch. 34).\n\nOn inflamed blood vessels, selectin–sLeX interactions tether circulating leukocytes to the endothelium and enable rolling adhesion. Rolling lets leukocytes encounter endothelial chemokines; signals through chemokine receptors and selectin ligands activate leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands and promote arrest. Arrested leukocytes then crawl through or between endothelial cells into tissue (extravasation) (Ch. 34). Reduced leukocyte sLeX expression decreases extravasation and is associated with increased infection risk (Ch. 41).",
+   "secs": 29.4,
+   "words": 121,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 0,
+   "answer": "Sialylated Lewis x (sLeX or CD15s) is a tetrasaccharide that serves as the canonical minimal binding determinant for selectins. It is displayed on N-glycans, O-glycans, and glycolipids, where it enables circulating leukocytes to engage endothelial selectins and roll before leaving capillaries to enter tissues (Ch. 41, 45).\n\nThis selectin-dependent interaction supports leukocyte extravasation and immune-cell circulation and homing; sLeX is commonly carried on core 2 O-GalNAc glycans. When leukocytes lack sLeX, their extravasation decreases and infection risk rises, whereas engineered sLeX expression can promote cell delivery to inflammatory sites. Sialylated Lewis x and its sulfated variants also function as selectin ligands on leukocyte and tumor-cell glycoproteins and glycolipids, with roles in leukocyte extravasation and tumor-cell metastasis (Ch. 41, 10, 14).",
+   "secs": 21.4,
+   "words": 120,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 0,
+   "answer": "**Sialyl Lewis x (sLeX, also called CD15s)** is a sialylated, fucosylated tetrasaccharide that serves as a selectin-binding ligand. On leukocytes, it enables selectin-dependent rolling along blood-vessel walls before the cells exit capillaries and enter tissues, including sites of inflammation; selectins include E-, P-, and L-selectin (Ch. 45, 34, 41).\n\nWhen leukocytes lack sLeX, their extravasation decreases, circulating leukocyte levels rise, and infection risk increases. Conversely, engineering stem-cell or leukocyte surfaces to express sLeX can promote their delivery to inflamed tissues (Ch. 45, 41). Some sulfated forms of sLeX also bind selectins, and selectins can bind certain sulfated versions more strongly (Ch. 34, 14). On tumor cells, sLeX can act as a selectin ligand and is associated with interactions that promote invasion and metastasis (Ch. 14, 47).",
+   "secs": 24.2,
+   "words": 126,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 0,
+   "answer": "Sialyl-Lewis x (sLeX; also called Slex or CD15s) is a sialylated tetrasaccharide and the canonical minimal binding determinant for selectins. It occurs on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nThe Lewis x portion has a Type-2 arrangement in which galactose is linked β1-4 and fucose is linked α1-3 to the internal N-acetylglucosamine. FUT3, FUT4, FUT5, FUT6, FUT7, and/or FUT9 can form Lewis-related epitopes, including sialylated Lewis x. Sialyl-Lewis x functions as a selectin ligand on glycoproteins and glycolipids of leukocytes and tumor cells (Ch. 14). When leukocytes lack sLeX, their extravasation decreases and infection risk increases; engineered expression can promote delivery of cells to inflammatory sites (Ch. 41).",
+   "secs": 20.5,
+   "words": 108,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 0,
+   "answer": "**Sialyl Lewis x (sLeˣ, also called sialylated Lewis x or CD15s)** is a tetrasaccharide and the canonical minimal binding determinant for selectins. It occurs on N-glycans, O-glycans, and glycolipids, and functions as a selectin ligand on leukocytes and tumor cells (Ch. 41, 14).\n\nIts Lewis x component has a type-2 arrangement: galactose is linked β1-4 to N-acetylglucosamine (GlcNAc), with fucose linked α1-3 to the GlcNAc; sLeˣ is the sialylated form of this Lewis determinant (Ch. 14). The Lewis x and sialyl-Lewis x epitopes are associated with selectin-dependent leukocyte extravasation, while tumor-cell sLeˣ can participate in selectin-related processes in cancer (Ch. 14, 47). When leukocytes lack sLeˣ expression, their extravasation decreases and infection risk increases (Ch. 41).",
+   "secs": 17.0,
+   "words": 116,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The α2-3 linkage between sialic acid and galactose in the full structure is not specified in the CONTEXT."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 0,
+   "answer": "Sialyl-Lewis x (Slex), also called CD15s, is a four-sugar glycan that serves as the canonical minimal binding determinant for selectins (Ch. 41). Its structure is Siaα2-3Galβ1-4(Fucα1-3)GlcNAc: sialic acid (Sia) is linked to galactose (Gal), which is linked to N-acetylglucosamine (GlcNAc), with fucose (Fuc) attached to the GlcNAc (Ch. 10).\n\nSlex occurs on N-glycans, O-glycans, and glycolipids, and functions as a selectin ligand on leukocytes and tumor cells (Ch. 41, 14). Selectin recognition of Slex helps mediate leukocyte extravasation from the bloodstream into tissues; reduced Slex expression on leukocytes decreases extravasation and increases infection risk (Ch. 41).",
+   "secs": 20.2,
+   "words": 96,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 0,
+   "answer": "Complex glycans occur in all organisms, and their abundance and distribution vary greatly within and between evolutionary lineages (Ch. 20). Every living cell generates a diverse array of glycans (Ch. 60).",
+   "secs": 26.2,
+   "words": 31,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 0,
+   "answer": "Cellulose is the most abundant natural polysaccharide, making it the answer to which glycan is most abundant in nature; chitin is the second most abundant. Cellulose is a plant-derived cell-wall polysaccharide, and natural cellulose used industrially comes predominantly from wood pulp (Ch. 59).",
+   "secs": 28.5,
+   "words": 43,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 0,
+   "answer": "Cellulose is the most abundant glycan in nature; chitin is the second most abundant natural polysaccharide, after cellulose. Chitin occurs in crustacean shells and insect cuticles and may also be produced by fungi and algae. It is composed of 1→4-linked β-D-N-acetylglucosamine (GlcNAc) residues. Enzymatic or chemical deacetylation converts chitin into chitosan, its cationic and more water-soluble form. Chitosan has reactive amino and hydroxyl groups that can be modified to produce materials with diverse properties and applications. The seafood-processing industry produces about 5 million metric tons of chitin as waste, motivating efforts to convert it into value-added products (Ch. 59).",
+   "secs": 28.4,
+   "words": 99,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 1,
+   "answer": "Yes. Pig glycans include the terminal α-Gal (alpha-gal) epitope on glycoproteins and glycolipids (Ch. 57). Porcine membrane dipeptidase also carries glycan side chains on its glycosylphosphatidylinositol (GPI) anchor, and these side chains differ from those on human membrane dipeptidase (Ch. 12). Thus, pig glycans occur in several contexts, including on glycoproteins, glycolipids, and GPI-anchored proteins (Ch. 12, 57).\n\nHumans have naturally occurring high-titer antibodies against α-Gal, and their reaction with endothelial cells in pig blood vessels can cause hyperacute rejection of porcine organ transplants. Approaches to prevent this reaction include filtering blood over glycan-affinity columns to remove xenoreactive antibodies, infusing soluble competing oligosaccharides to block binding, and producing transgenic pigs that lack the reactive α-Gal epitope (Ch. 57).",
+   "secs": 28.2,
+   "words": 118,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 1,
+   "answer": "Yes. A pig’s glycome consists of the glycan structures its cells synthesize, with different cell types producing subsets of that repertoire according to their differentiation state and physiological environment (Ch. 8). These include N-glycans linked to asparagine and O-glycans linked to serine or threonine on proteins. Animal cell surfaces and extracellular matrices also contain glycosaminoglycans (GAGs), including chondroitin sulfate, dermatan sulfate, heparan sulfate, hyaluronic acid, and keratan sulfate (Ch. 3).",
+   "secs": 26.2,
+   "words": 70,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 1,
+   "answer": "Yes. Pigs have glycans on glycoproteins and glycolipids, including the terminal **α-Gal epitope**, which pigs and most other mammals produce but humans and certain other primates do not (Ch. 57). Porcine glycans also include side chains on glycosylphosphatidylinositol (GPI)-anchored proteins; the glycan side chains of porcine membrane dipeptidase differ from those of the human protein (Ch. 12).\n\nThe α-Gal epitope matters in xenotransplantation: humans naturally have high-titer antibodies against it, and antibody binding to porcine blood-vessel endothelial cells can cause hyperacute rejection of a transplanted pig organ (Ch. 57).",
+   "secs": 24.2,
+   "words": 89,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 1,
+   "answer": "Sda is a glycan antigen expressed by most people, and its best-defined biological effects involve immune recognition and the clearance of an abnormally glycosylated blood-clotting protein. On glycoproteins, the Sda determinant includes terminal GalNAcβ1-4 linked to Gal already substituted with α2-3-linked sialic acid; the related mouse antigen is called the CT antigen (Ch. 14).\n\nIn mice, IgM antibodies CT1 and CT2 recognize the CT antigen and were isolated because they block lysis of cellular targets by a murine cytotoxic T-lymphocyte clone. Rare people who lack Sda make naturally occurring antibodies against it, but have no apparent pathophysiology. When B4GALNT2 is expressed abnormally in vascular endothelial cells in a mouse model of von Willebrand disease, it adds the Sda determinant to von Willebrand factor (VWF); the liver asialoglycoprotein receptor rapidly clears this VWF glycoform, causing VWF deficiency and hemorrhagic disease. The same trisaccharide terminus is also found on the ganglioside GM2, which is made by GM2 synthase (B4GALNT1) and is widely expressed in the central and peripheral nervous systems and adrenal gland (Ch. 14).",
+   "secs": 21.5,
+   "words": 173,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 1,
+   "answer": "Sda is a terminal glycan antigen in which N-acetylgalactosamine (GalNAc) is added to galactose already carrying an α2-3-linked sialic acid; it is expressed on glycoproteins in most people and is also called the CT antigen in mice. In mice, IgM antibodies CT1 and CT2 recognize the antigen, and they were isolated because they blocked lysis of cellular targets by a cytotoxic T-lymphocyte clone (Ch. 14).\n\nSda can also have a pathological effect when it is produced in the wrong tissue: in a mouse model of von Willebrand disease, abnormal B4GALNT2 expression in vascular endothelium adds Sda to von Willebrand factor, which is then rapidly cleared from the blood by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease. Rare people who lack Sda form natural antibodies against it but show no apparent pathophysiology. The related glycolipid GM2 carries the same trisaccharide terminus (Ch. 14).",
+   "secs": 21.3,
+   "words": 147,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 1,
+   "answer": "Sda is a blood group glycan found on glycoproteins in most people, with abundant expression in the colon. Its terminal determinant is GalNAc added to a Gal residue already carrying α2-3-linked sialic acid; the mouse counterpart is called the CT antigen. In mice, IgM antibodies CT1 and CT2 recognize the CT antigen and were isolated because they block lysis of cellular targets by a cytotoxic T-cell clone. Rare people who lack Sda form natural antibodies against it but show no apparent pathophysiology (Ch. 14, 47).\n\nSda is lost in colon carcinoma. When the enzyme B4GALNT2 is expressed abnormally in vascular endothelium, it adds Sda to von Willebrand factor (VWF); the liver’s asialoglycoprotein receptor rapidly clears this VWF glycoform, causing VWF deficiency and hemorrhagic disease. The related glycolipid GM2 carries the same trisaccharide terminus, but is made by GM2 synthase, B4GALNT1, rather than B4GALNT2 (Ch. 14, 47).",
+   "secs": 30.1,
+   "words": 146,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The VWF-clearance statement is not limited to mice with dominantly inherited von Willebrand’s disease, whereas the context describes the effect in that mouse model."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 1,
+   "answer": "Sialyl Lewis x (sLeX; CD15s) is a tetrasaccharide that acts as a canonical minimal binding determinant for selectins. It occurs on N-glycans, O-glycans, and glycolipids, where it enables selectin–ligand interactions involved in leukocyte recruitment to inflamed tissues (Ch. 41, 14).\n\nThese interactions tether circulating leukocytes to activated endothelium and support rolling adhesion through bonds that form and dissociate rapidly. Rolling lets leukocytes encounter endothelial chemokines; chemokine and selectin-ligand signaling then activates leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands, slowing rolling and promoting arrest. The arrested cells crawl through or between endothelial cells into tissue by diapedesis, also called extravasation. E-selectin can bind sLeX on glycoproteins and possibly long-chain glycolipids; glycoprotein N- and O-glycans facilitate initial recruitment and rapid rolling, while sialofucosylated glycolipids may contribute to slow rolling and the transition toward arrest (Ch. 34). Reduced leukocyte sLeX expression decreases extravasation and is associated with increased infection risk (Ch. 41).",
+   "secs": 27.5,
+   "words": 149,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 1,
+   "answer": "Sialylated Lewis x (sLeX or CD15s) is a tetrasaccharide that acts as the canonical minimal binding determinant for selectins. On leukocyte surface glycans, it enables selectin-dependent interactions with endothelial cells, supporting leukocyte rolling in capillaries before extravasation into tissues and helping direct immune cells to target sites (Ch. 41, 45).\n\nsLeX occurs on N-glycans, O-glycans, and glycolipids; selectin ligands on leukocytes commonly carry it on core 2 O-GalNAc glycans. Reduced leukocyte sLeX expression decreases extravasation and is associated with increased infection risk, whereas adding sLeX to cell surfaces can promote delivery to inflammatory sites. Sialylated Lewis x and sulfated variants also act as selectin ligands on tumor-cell glycoconjugates and are implicated in tumor-cell metastasis (Ch. 41, 14, 10).",
+   "secs": 24.1,
+   "words": 118,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 1,
+   "answer": "**Sialyl-Lewis x (sLeX)** is the canonical minimal binding determinant for selectins, which are adhesion receptors that help circulating cells engage endothelial surfaces (Ch. 41). On leukocytes, sLeX supports rolling along blood-vessel walls before the cells leave capillaries and enter tissues; it is carried on N-glycans, O-glycans, and glycolipids, and is commonly attached to core 2 O-GalNAc glycans (Ch. 45, 10). When leukocytes lack sLeX, their extravasation decreases and infection risk rises; increasing sLeX on stem cells or leukocytes can promote their delivery to inflammatory sites (Ch. 41).\n\nTumor cells also display sLeX and related selectin ligands, which can participate in selectin-dependent interactions associated with tumor-cell metastasis (Ch. 14). Sialyl-Lewis x added to tumor-cell N- or O-glycans can also dysregulate some receptor glycoproteins and downstream signaling pathways (Ch. 47).",
+   "secs": 27.0,
+   "words": 128,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says tumor-cell sLeX “can participate” in interactions associated with metastasis; the context states that sLeX-related determinants function as selectin ligands and are implicated in tumor-cell metastasis.",
+    "The answer says sLeX “can also dysregulate” some receptor glycoproteins and signaling pathways; the context states that these are dysregulated by addition of sLeX and related structures."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 1,
+   "answer": "**Sialyl Lewis x (sLeˣ, or CD15s)** is a sialylated Lewis x tetrasaccharide and a canonical minimal binding determinant for selectins. It occurs on N-glycans, O-glycans, and glycolipids (Ch. 41). Lewis x has a type-2 arrangement, with galactose linked β1-4 to N-acetylglucosamine (GlcNAc) and fucose linked α1-3 to GlcNAc; sLeˣ also contains a sialic acid residue (Ch. 57, 14).\n\nOn leukocytes, sLeˣ acts as a selectin ligand and helps mediate their movement from the bloodstream into tissues. Reduced sLeˣ expression decreases leukocyte extravasation and is associated with increased infection risk. Sialylated Lewis x and sulfated variants also function as selectin ligands on leukocyte and tumor-cell glycoproteins and glycolipids (Ch. 41, 14).",
+   "secs": 10.8,
+   "words": 110,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The sialic acid–galactose linkage is α2-3; CONTEXT does not specify this linkage."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 1,
+   "answer": "Sialyl Lewis x (sialyl-Lex or SLeX; also called CD15s) is a sialylated, fucosylated tetrasaccharide glycan and a canonical minimal binding determinant for selectins (Ch. 41, 34). It occurs on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nSLeX binds selectins and helps mediate leukocyte recruitment from the bloodstream into tissues, including at sites of inflammation; selectin–SLeX interactions also occur in tumor-cell biology (Ch. 14, 41, 34).",
+   "secs": 8.3,
+   "words": 64,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The exact structure and linkages Siaα2-3Galβ1-4(Fucα1-3)GlcNAc are not specified in the CONTEXT."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 1,
+   "answer": "Sialyl Lewis x (sLeˣ, also called CD15s) is a tetrasaccharide that serves as a canonical minimal binding determinant for selectins (Ch. 41). Its structure is sialic acid (Sia) α2-3-linked to galactose (Gal), with fucose (Fuc) α1-3-linked to N-acetylglucosamine (GlcNAc): Siaα2-3Galβ1-4(Fucα1-3)GlcNAc (Ch. 10).\n\nSialyl Lewis x occurs on N-glycans, O-glycans, and glycolipids, including on leukocytes and tumor cells, where it functions as a selectin ligand (Ch. 41, 14). Selectin binding helps mediate leukocyte extravasation from blood into tissues; reduced leukocyte expression of sialyl Lewis x decreases extravasation and increases infection risk (Ch. 41). Selectin interactions involving these glycans are also implicated in tumor-cell metastasis. Related Lewis x determinants can carry sulfate groups, and sulfated variants of sialyl Lewis x also function as selectin ligands (Ch. 14).",
+   "secs": 9.8,
+   "words": 125,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 1,
+   "answer": "Cellulose is the most abundant glycan in nature. Chitin is the second most abundant natural polysaccharide; it occurs in crustacean shells and insect cuticles and may also be produced by fungi and algae (Ch. 59).",
+   "secs": 7.6,
+   "words": 35,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 1,
+   "answer": "Cellulose is the most abundant natural polysaccharide, and therefore the answer to which glycan is most abundant in nature. It is a plant-derived cell-wall polysaccharide; natural cellulose used industrially is obtained predominantly from wood pulp. Chitin is the second most abundant natural polysaccharide. It occurs in crustacean shells and insect cuticles and may also be produced by fungi and algae; its chain consists of 1→4-linked β-D-N-acetylglucosamine (GlcNAc) residues (Ch. 59).",
+   "secs": 8.0,
+   "words": 70,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The conclusion that cellulose is the most abundant glycan overall: the context says it is the most abundant natural polysaccharide, but does not explicitly compare it with all types of glycans."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 1,
+   "answer": "Cellulose is the most abundant natural polysaccharide, so it is the answer when “glycan” refers to the natural polysaccharide class; chitin is second most abundant (Ch. 59). Structural polysaccharides—including cellulose, hemicellulose, chitin, and glycosaminoglycans—are among nature’s most abundant biopolymers and provide structural support for capsules, cell walls, exoskeletons, and extracellular matrices. Cellulose and chitin contain repeated β1-4 glycosidic linkages; these linkages are chemically resistant because most organisms cannot hydrolyze them. Compared with other glycan types, structural polysaccharides show relatively little evolutionary variation, consistent with stringent selection for the chemical and mechanical properties needed for their structural functions. Some structural polysaccharides, including glycosaminoglycans, also serve nonstructural roles such as cell signaling (Ch. 20).",
+   "secs": 11.7,
+   "words": 112,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [
+    "The answer presents stringent selection for structural properties as certain; the context says the limited variation “may indicate” more stringent selection."
+   ],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 2,
+   "answer": "Yes. Pigs produce glycans, including the terminal α-Gal epitope on glycoproteins and glycolipids. Unlike pigs and most other mammals, humans and certain other primates do not produce this epitope; humans have naturally occurring high-titer antibodies against it (Ch. 57).\n\nThose antibodies can react with α-Gal on the endothelial cells lining porcine blood vessels and trigger hyperacute rejection of a transplanted pig organ. Approaches to prevent this reaction include filtering blood through glycan-affinity columns to remove xenoreactive antibodies, infusing soluble oligosaccharides to compete with the epitope, and producing transgenic pigs that lack it (Ch. 57).",
+   "secs": 10.9,
+   "words": 94,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 2,
+   "answer": "Yes. Pigs make glycans, including the terminal “α-Gal” epitope on glycoproteins and glycolipids (Ch. 57). The glycome is the set of glycan structures an organism synthesizes, and each cell type makes a subset according to its differentiation state and physiological environment, so a tissue’s glycan repertoire can vary (Ch. 8). Humans and certain other primates do not produce α-Gal, and humans have naturally occurring high-titer antibodies against it. When these antibodies bind α-Gal on endothelial cells of porcine blood vessels, they can cause hyperacute rejection of transplanted pig organs. Transgenic pigs lacking the reactive epitope have been produced. Approaches to prevent this reaction include filtering blood over glycan-affinity columns to remove xenoreactive antibodies and infusing soluble competing oligosaccharides to block the interaction (Ch. 57).",
+   "secs": 15.0,
+   "words": 124,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says antibodies “can cause” hyperacute rejection, while the context states that their reaction with porcine endothelial cells results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 2,
+   "answer": "Yes. Pigs make glycans, including the terminal “α-Gal” epitope on glycoproteins and glycolipids. Humans have naturally occurring high-titer antibodies against this epitope; when they react with endothelial cells of porcine blood vessels, they can cause hyperacute rejection of a pig organ transplant. Transgenic pigs lacking the reactive epitope have been produced, and other approaches include removing xenoreactive antibodies by filtering blood over glycan-affinity columns or blocking antibody binding with soluble competing oligosaccharides (Ch. 57). A pig’s glycan repertoire varies by tissue or cell type and can change during development, differentiation, and under different environmental conditions; the glycome of a cell is a subset of the glycans the organism can make (Ch. 8).",
+   "secs": 10.5,
+   "words": 112,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "Saying the antibodies “can cause” hyperacute rejection is more tentative than the context, which says their reaction with porcine blood-vessel endothelial cells results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 2,
+   "answer": "Sda is a terminal β-linked N-acetylgalactosamine (GalNAc) blood-group determinant on glycoproteins, formed when B4GALNT2 adds GalNAc to a galactose already substituted with α2-3-linked sialic acid. In humans, most people express Sda; in mice, it was identified on cytotoxic T lymphocytes as the CT antigen, which is recognized by IgM antibodies CT1 and CT2. People who lack Sda can form naturally occurring antibodies against it, yet show no apparent pathophysiology (Ch. 14).\n\nAn important pathological consequence occurs when B4GALNT2 is expressed aberrantly in vascular endothelium: it adds Sda to von Willebrand factor, which is rapidly cleared from circulation by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease. The related glycolipid GM2 carries an equivalent terminus but is made by GM2 synthase, B4GALNT1 (Ch. 14).",
+   "secs": 12.6,
+   "words": 127,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 2,
+   "answer": "Sda is a terminal β-linked N-acetylgalactosamine (GalNAc) determinant on glycoproteins, formed when B4GALNT2 adds GalNAc to an α2-3-sialylated galactose; it is expressed by most people. In mice, the related CT antigen occurs on cytotoxic T lymphocytes, and IgM antibodies CT1 and CT2 recognize it; these antibodies were isolated because they block lysis of cellular targets by a murine CTL clone. Rare humans who lack Sda form naturally occurring antibodies against it, with no apparent pathophysiology (Ch. 14).\n\nSda can also have a pathological effect when B4GALNT2 is expressed in the wrong tissue: in a mouse model, endothelial expression produces von Willebrand factor carrying Sda, which is rapidly cleared from the circulation by the liver asialoglycoprotein receptor. The resulting von Willebrand factor deficiency causes hemorrhagic disease. The related glycolipid determinant occurs in ganglioside GM2, made by GM2 synthase (B4GALNT1); GM2 is widely expressed in the central and peripheral nervous systems and adrenal gland (Ch. 14).",
+   "secs": 14.0,
+   "words": 154,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 2,
+   "answer": "Sda functions as a blood-group antigen: it is a glycan determinant on glycoproteins, expressed by most people, and its terminal motif has GalNAc added to a Gal residue already bearing α2-3-linked sialic acid. In mice, Sda (the CT antigen) is recognized by the IgM antibodies CT1 and CT2; those antibodies were isolated because they block a cytotoxic T-cell clone from lysing target cells. Rare people who lack Sda can form natural antibodies against it but show no apparent pathophysiology (Ch. 14).\n\nSda can also have a harmful consequence when expressed in the wrong place: endothelial B4GALNT2 adds the Sda determinant to von Willebrand factor, which is then rapidly cleared from the blood by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease in affected mice (Ch. 14). Sda is abundantly expressed in the colon and is lost in colon carcinoma (Ch. 47).",
+   "secs": 14.8,
+   "words": 145,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 2,
+   "answer": "Sialyl Lewis x (sLeX or SLex; CD15s) is a tetrasaccharide that serves as a canonical minimal binding determinant for selectins and helps mediate leukocyte trafficking to tissues (Ch. 41, 34). Selectin carbohydrate-recognition domains bind sLeX on glycoproteins and glycolipids; on leukocytes, this interaction mediates rolling in capillaries before the cells exit the bloodstream and enter tissues (Ch. 45, 14, 34). sLeX occurs on N- and O-glycans and glycolipids, and selectin-mediated interactions between endothelial cells and leukocytes can require it, including when it is attached to core 2 O-GalNAc glycans (Ch. 41, 10).\n\nWhen leukocytes lack sLeX, their extravasation decreases and infection risk rises; increasing sLeX expression on cell surfaces can promote delivery of cells to inflammatory sites (Ch. 41). Selectin ligands also include sialyl Lewis a, and selectins bind some sulfated versions of these motifs more strongly; sialylated and sulfated Lewis determinants also contribute to selectin-dependent tumor-cell metastasis (Ch. 14, 34).",
+   "secs": 8.6,
+   "words": 151,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 2,
+   "answer": "The sLeX (sialyl-Lewis x) motif functions as a ligand for selectins, helping circulating leukocytes tether to and roll along activated blood-vessel endothelium during inflammation (Ch. 34, 14). It occurs on leukocyte glycoproteins and glycolipids; E-selectin binds sLeX on N- or O-glycans of glycoproteins such as PSGL-1 and HCELL, and may also bind sLeX-bearing long-chain glycolipids (Ch. 34).\n\nSelectin bonds form and dissociate rapidly, enabling rolling leukocytes to encounter endothelial chemokines; chemokine and selectin-ligand signaling then activates leukocyte integrins, which promote arrest and movement through the vessel wall into tissue (Ch. 34). Sialylated and sulfated Lewis determinants, including sLeX and its sulfated variants, also act as selectin ligands on tumor cells and are implicated in selectin-dependent tumor metastasis (Ch. 14, 34).",
+   "secs": 8.2,
+   "words": 120,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The answer groups PSGL-1 with glycoproteins whose N- or O-glycans express sLeX; the context identifies PSGL-1 as an E-selectin ligand but does not explicitly state that it bears sLeX."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 2,
+   "answer": "Sialyl-Lewis x (sLeX, or CD15s) is a sialylated, fucosylated tetrasaccharide that serves as a canonical minimal binding determinant for selectins. On leukocytes, it helps mediate leukocyte rolling and subsequent extravasation from capillaries into tissues, especially during recruitment to inflammatory sites; it occurs on N- and O-glycans and glycolipids (Ch. 45, 41). Selectin carbohydrate-recognition domains bind sLeX with modest affinity, while some sulfated forms bind more strongly (Ch. 34).\n\nWhen leukocytes lack sLeX, their extravasation decreases, circulating leukocyte levels can rise, and infection risk increases; restoring sLeX can return elevated circulating neutrophil levels toward normal (Ch. 45, 41). On tumor cells, sLeX can act as a selectin ligand and contribute to tumor-cell interactions associated with cancer progression and metastasis (Ch. 14). Sialylated Lewis structures on tumor glycans can also alter receptor signaling and cell motility (Ch. 47).",
+   "secs": 10.2,
+   "words": 136,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The claim that sialylated Lewis structures themselves affect tumor-cell motility; the context links motility to increased α2-6 sialylation generally, not specifically to sLeX or other sialylated Lewis structures."
+   ],
+   "overstated": [],
+   "overcautious": [
+    "“Can act as a selectin ligand” is more cautious than the context, which states that sLeX functions as a selectin ligand on tumor cells."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 2,
+   "answer": "Sialyl-Lewis x (sLeˣ, also called CD15s) is a tetrasaccharide glycan and the canonical minimal binding determinant for selectins (Ch. 41). It is the sialylated form of Lewis x, whose type-2 structure has galactose (Gal) β1-4 linked to N-acetylglucosamine (GlcNAc), with fucose (Fuc) α1-3 linked to GlcNAc (Ch. 14). Sialyl-Lewis x occurs on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nOn leukocytes and tumor cells, sialylated Lewis x structures can act as selectin ligands and participate in selectin-dependent leukocyte extravasation (Ch. 14). When leukocytes have reduced sialyl-Lewis x expression, their extravasation decreases and infection risk increases; glycoengineering to increase its expression can promote cell delivery to inflammatory sites (Ch. 41).",
+   "secs": 16.8,
+   "words": 108,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“Can act as selectin ligands” is more tentative than the context, which states that sialyl-Lewis x functions as a selectin ligand."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 2,
+   "answer": "Sialyl Lewis x (sLeˣ, also called CD15s) is a sialylated, fucosylated tetrasaccharide and a canonical minimal binding determinant for selectins (Ch. 41, 51). Its four sugar residues include sialic acid, galactose, N-acetylglucosamine (GlcNAc), and fucose; the Lewis x portion has galactose linked β1-4 to GlcNAc, with fucose linked α1-3 to GlcNAc (Ch. 57, 14).\n\nSialyl Lewis x occurs on N-glycans, O-glycans, and glycolipids, including on leukocytes, where it can act as a selectin ligand (Ch. 41, 14). Selectin recognition of sialyl Lewis x helps mediate leukocyte trafficking and extravasation from the bloodstream into tissues; reduced expression on leukocytes is associated with decreased extravasation and increased infection risk (Ch. 41).",
+   "secs": 11.8,
+   "words": 109,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 2,
+   "answer": "Sialyl-Lewis x (sLeˣ, also called SLeX or CD15s) is a tetrasaccharide with the structure Siaα2-3Galβ1-4(Fucα1-3)GlcNAc: sialic acid (Sia), galactose (Gal), fucose (Fuc), and N-acetylglucosamine (GlcNAc), joined in the linkages shown (Ch. 41, 10). It is the canonical minimal binding determinant for selectins and occurs on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nOn leukocytes, sialyl-Lewis x acts as a selectin ligand that mediates rolling and helps the cells extravasate from capillaries into tissues (Ch. 45). When leukocytes express too little of it, extravasation decreases and infection risk rises; fucose-deficient patients can also have elevated circulating leukocyte levels (Ch. 41, 45).",
+   "secs": 17.7,
+   "words": 99,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 2,
+   "answer": "The most abundant glycan in nature is **cellulose**, a plant-derived cell-wall polysaccharide; chitin is the second most abundant natural polysaccharide. Cellulose is one of several plant cell-wall polysaccharides, alongside xyloglucan, mannan, and xylan, that are used to produce polymeric materials. These plant-derived materials are biorenewable and biocompatible. Cellulose is also modified to make cellulose-based polymers. Cellophane films and rayon fibers are produced from regenerated cellulose, made by dissolving natural cellulose—predominantly from wood pulp—in alkali and carbon disulfide, then precipitating the polymer; this viscose process has been used for at least 125 years (Ch. 59).",
+   "secs": 15.2,
+   "words": 94,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 2,
+   "answer": "Every living cell generates a complex and diverse array of glycans, whose abundance and distribution vary within and between evolutionary lineages (Ch. 60, 20).",
+   "secs": 7.8,
+   "words": 24,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 2,
+   "answer": "Cellulose is the most abundant natural polysaccharide in nature; chitin is the second most abundant. Chitin is composed of 1→4-linked β-D-N-acetylglucosamine (GlcNAc) residues (Ch. 59).",
+   "secs": 10.3,
+   "words": 25,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 3,
+   "answer": "Yes. Pigs have glycans on glycoproteins and glycolipids, including the terminal α-Gal epitope. Humans naturally have high-titer antibodies against α-Gal, which can react with blood-vessel endothelial cells and cause hyperacute rejection of porcine organ transplants (Ch. 57).\n\nPig glycans also occur as side chains on glycosylphosphatidylinositol (GPI) anchors: the GPI glycan side chains of porcine membrane dipeptidase differ from those of the human protein (Ch. 12).",
+   "secs": 11.1,
+   "words": 66,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 3,
+   "answer": "Yes. Pigs synthesize glycans, including terminal α-Gal epitopes carried on glycoproteins and glycolipids. The complete set of glycan structures synthesized by an organism is its glycome, and different cell types make subsets that vary with their differentiation state and physiological environment (Ch. 57, 8).\n\nPigs and most other mammals produce the α-Gal epitope, unlike humans and certain other primates. Humans have naturally occurring high-titer antibodies against α-Gal; when these antibodies react with endothelial cells in porcine blood vessels, they can cause hyperacute rejection of transplanted pig organs. Transgenic pigs lacking the reactive epitope have been produced (Ch. 57).",
+   "secs": 15.1,
+   "words": 98,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says α-Gal antibodies “can cause” hyperacute rejection; the context states that this reaction results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 3,
+   "answer": "Yes. Pigs have glycans on glycoproteins and glycolipids. One specifically noted porcine feature is the terminal α-Gal epitope, which pigs and most other mammals produce; humans and certain other primates do not. Humans naturally have high-titer antibodies against α-Gal, and their reaction with the epitope on porcine blood-vessel endothelial cells can trigger hyperacute rejection of pig-organ transplants. Transgenic pigs lacking this reactive epitope have also been produced (Ch. 57).\n\nPigs also have glycosylphosphatidylinositol (GPI)-anchored proteins. The GPI glycan side chains of porcine membrane dipeptidase differ from those of human membrane dipeptidase, so α-Gal is not the only porcine glycan feature (Ch. 12).",
+   "secs": 16.3,
+   "words": 102,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says the antibody reaction “can trigger” hyperacute rejection, while the context states that it results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 3,
+   "answer": "Sda is a glycan antigen expressed by most people on glycoproteins; in mice, the related antigen is called the CT antigen and was first described on cytotoxic T lymphocytes (CTLs). Mouse IgM antibodies CT1 and CT2 recognize Sda, and they were isolated because they blocked a murine CTL clone from lysing cellular targets. Rare people who lack Sda form naturally occurring antibodies against it, without apparent pathophysiology (Ch. 14).\n\nB4GALNT2 adds GalNAc to Gal that already carries an α2-3-linked sialic acid, forming Sda on glycoproteins; the same terminal trisaccharide is also found on the ganglioside GM2, which is synthesized by B4GALNT1. When B4GALNT2 is expressed abnormally in mouse vascular endothelium, it adds Sda to von Willebrand factor (VWF). The liver asialoglycoprotein receptor then rapidly clears this VWF glycoform from circulation, causing VWF deficiency and hemorrhagic disease (Ch. 14).",
+   "secs": 16.9,
+   "words": 138,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 3,
+   "answer": "Sda is a carbohydrate antigen on glycoproteins, recognized by antibodies; in mice, the corresponding determinant is called the CT antigen. The human Sda antigen is expressed by most people, and rare people who lack it form naturally occurring antibodies against it without apparent pathophysiology (Ch. 14).\n\nThe determinant is made when β1-4-N-acetylgalactosaminyltransferase 2 (B4GALNT2) adds N-acetylgalactosamine to a galactose that already carries an α2-3-linked sialic acid. In mice, IgM monoclonal antibodies CT1 and CT2 recognize the CT antigen and were isolated because they block lysis of cellular targets by a cytotoxic T-lymphocyte clone (Ch. 14).\n\nSda can have a harmful consequence when B4GALNT2 is expressed abnormally in vascular endothelium: von Willebrand factor (VWF) acquires the Sda determinant and is rapidly cleared from the circulation by the liver asialoglycoprotein receptor, causing VWF deficiency and hemorrhagic disease (Ch. 14).",
+   "secs": 15.0,
+   "words": 137,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 3,
+   "answer": "Sda (also called Cad) is a blood-group glycan expressed by most people and abundantly in the colon. It is formed by adding N-acetylgalactosamine (GalNAc) to a galactose (Gal) residue that already carries α2-3-linked sialic acid; human Sda occurs on glycoproteins, while the related glycolipid determinant is GM2 (Ch. 14, 47).\n\nRare people who lack Sda form natural antibodies against it but show no apparent pathophysiology. In mice, the Sda-related CT antigen is recognized by the monoclonal antibodies CT1 and CT2, which were isolated because they block lysis of target cells by a cytotoxic T-lymphocyte clone. Sda can have a harmful effect when B4GALNT2 is expressed abnormally in mouse vascular endothelium: it adds the determinant to von Willebrand factor (VWF), which is then rapidly cleared by the liver asialoglycoprotein receptor, causing VWF deficiency and hemorrhagic disease (Ch. 14). Sda is also lost in colon carcinoma (Ch. 47).",
+   "secs": 19.4,
+   "words": 146,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 3,
+   "answer": "sLeX (sialylated Lewis x, also called CD15s) is a tetrasaccharide that serves as the canonical minimal binding determinant for selectins. It occurs on N- and O-glycans and glycolipids, including selectin ligands on leukocytes; E-selectin also binds sLeX-bearing glycoproteins such as PSGL-1 and CD44/HCELL (Ch. 41, 34, 14).\n\nIn inflamed vessels, selectin binding to sLeX-bearing ligands tethers circulating leukocytes to the endothelium and supports their rolling along the vessel wall. Rolling lets leukocytes encounter endothelial chemokines; signaling through chemokine receptors together with selectin-ligand signaling activates leukocyte integrins, which bind endothelial counterreceptors to slow rolling and arrest the cells. The arrested leukocytes then crawl through or between endothelial cells into tissues (diapedesis or extravasation) (Ch. 34). Leukocyte deficiency of sLeX reduces extravasation and is associated with increased infection risk (Ch. 41).",
+   "secs": 11.7,
+   "words": 129,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [
+    "The answer groups PSGL-1 with sLeX-bearing glycoproteins; the context identifies PSGL-1 as a physiological E-selectin ligand but does not explicitly state that PSGL-1 bears sLeX."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 3,
+   "answer": "sLeX (sialyl-Lewis x, also called CD15s) is a tetrasaccharide selectin ligand and the canonical minimal binding determinant for selectins; it occurs on N- and O-glycans and glycolipids (Ch. 41). By binding selectins, it enables leukocytes to roll along the vascular endothelium before leaving capillaries and entering tissues, and helps recruit leukocytes to inflammatory sites (Ch. 45, 34). Selectin carbohydrate-recognition domains bind sLeX with modest affinity, with stronger binding to some sulfated forms and to specific macromolecular ligands that carry sialylated, fucosylated glycans (Ch. 34).\n\nWhen leukocytes lack sLeX, their extravasation decreases and infection risk rises (Ch. 41). Sialylated and sulfated Lewis x determinants also act as selectin ligands on glycoproteins and glycolipids of tumor cells, contributing to selectin-dependent tumor cell metastasis (Ch. 14).",
+   "secs": 12.8,
+   "words": 123,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 3,
+   "answer": "Sialyl Lewis x (sLeX, also called CD15s) is a tetrasaccharide that serves as the canonical minimal binding determinant for selectins; it occurs on leukocyte N- and O-glycans and glycolipids (Ch. 41). Selectin binding to sLeX helps leukocytes roll along blood vessels before leaving the circulation and entering tissues, including sites of inflammation (Ch. 45, 34). Selectin carbohydrate-recognition domains bind sLeX with modest affinity, and some sulfated versions bind more strongly (Ch. 34).\n\nWhen leukocytes lack sLeX, their extravasation decreases, circulating leukocyte levels rise, and infection risk increases (Ch. 45, 41). sLeX and related selectin ligands on tumor cells also contribute to selectin-dependent tumor metastasis (Ch. 14).",
+   "secs": 13.6,
+   "words": 106,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "partly",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "The answer says sLeX “helps” leukocytes roll; the context states that it mediates leukocyte rolling."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 3,
+   "answer": "Sialyl Lewis x (sLeX; also called CD15s) is a sialylated, fucosylated tetrasaccharide and the canonical minimal binding determinant for selectins. It is displayed on N- and O-glycans and glycolipids (Ch. 41). The amino-terminal C-type carbohydrate-recognition domain of each selectin binds sLeX with modest affinity; selectins bind specific macromolecular ligands more strongly, and some sulfated versions of these motifs bind with increased affinity (Ch. 34). Sialyl-Lex and its sulfated variants act as selectin ligands on glycoproteins and glycolipids of leukocytes and tumor cells (Ch. 14).\n\nSelectin–glycan interactions mediate leukocyte trafficking from blood into tissues. Reduced sLeX expression on leukocytes decreases extravasation and increases infection risk, while glycoengineering to increase sLeX can promote cell delivery to inflammatory sites (Ch. 41). Selectin interactions also contribute to tumor progression and metastasis (Ch. 14, 47). Sialyl-Lewis a (SLea) is an isomer that selectins also bind (Ch. 34).",
+   "secs": 14.9,
+   "words": 142,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "partly",
+     "in_answer": "no"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [
+    "The claim that reduced (rather than deficient) sLeX expression decreases extravasation and increases infection risk generalizes beyond the deficiency described in the context."
+   ],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 3,
+   "answer": "Sialyl-Lewis x (sialyl-Lex, sLeX, or CD15s) is a sialylated, fucosylated tetrasaccharide glycan and a canonical minimal binding determinant for selectins. Its structure is Neu5Acα2-3Galβ1-4(Fucα1-3)GlcNAc: sialic acid and fucose are attached to a galactose–N-acetylglucosamine unit (Ch. 41, 14, 54).\n\nSialyl-Lex occurs on N-glycans, O-glycans, and glycolipids, including those on leukocytes. It binds selectins and participates in leukocyte trafficking from the bloodstream into tissues; selectin binding to sialyl-Lex itself is modest, while some sulfated versions bind more strongly. When leukocytes lack sialyl-Lex, their extravasation decreases and infection risk increases (Ch. 41, 14, 34).",
+   "secs": 10.8,
+   "words": 91,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 3,
+   "answer": "Sialyl-Lewis x (sLeˣ; SLeˣ), also called CD15s, is a tetrasaccharide glycan and the canonical minimal binding determinant for selectins. Its structure is sialic acid (Sia) α2-3-linked to galactose (Gal), which is β1-4-linked to N-acetylglucosamine (GlcNAc); fucose (Fuc) is α1-3-linked to the GlcNAc: Siaα2-3Galβ1-4(Fucα1-3)GlcNAc. Sialyl-Lewis x occurs on N-glycans, O-glycans, and glycolipids (Ch. 41, 10).\n\nOn leukocytes, it acts as a selectin ligand that mediates rolling before the cells leave capillaries and enter tissues. Reduced or deficient leukocyte expression of sialyl-Lewis x decreases extravasation and is associated with increased infection risk (Ch. 41, 45).",
+   "secs": 13.7,
+   "words": 93,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 3,
+   "answer": "Cellulose is the most abundant glycan in nature. It is a plant-derived cell-wall polysaccharide, alongside xyloglucan, mannan, and xylan. Natural cellulose used to make regenerated cellulose comes predominantly from wood pulp; in the viscose process, it is dissolved in alkali and carbon disulfide, then precipitated to form material used for films such as cellophane and fibers such as rayon (Ch. 59).\n\nChitin is the second most abundant natural polysaccharide after cellulose. It occurs in crustacean shells and insect cuticles and may also be produced by fungi and algae; it consists of 1-4-linked β-D-GlcNAc residues and can be deacetylated to produce chitosan (Ch. 59).",
+   "secs": 13.4,
+   "words": 103,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 3,
+   "answer": "Cellulose is the most abundant biopolymer in nature. It is a linear glycan made of β-D-glucose (β-D-Glcp) residues joined by 1→4 linkages. Several cellulose chains hydrogen-bond to form paracrystalline microfibrils, each predicted to contain 18–24 glucan chains (Ch. 24).\n\nA cellulose synthase complex makes the glucan chains at the plasma membrane. Three cellulose synthases, encoded by three different genes, are believed to interact as a trimeric complex, which assembles into a hexameric rosette. Each synthase has a catalytic site in the cytosol that transfers glucose from UDP-glucose (UDP-Glcp) to the growing chain (Ch. 24).",
+   "secs": 7.3,
+   "words": 94,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 3,
+   "answer": "Cellulose is the most abundant biopolymer in nature. It is a linear glycan made of repeating 1→4-linked β-D-glucopyranose (Glc) residues (Ch. 24).\n\nCellulose chains hydrogen-bond to one another to form paracrystalline microfibrils, each predicted to contain 18–24 glucan chains. A cellulose synthase complex at the plasma membrane builds the chains, transferring glucose from UDP-glucose onto the growing polymer (Ch. 24). The β linkage distinguishes cellulose from starch, a glucose polymer with α linkages (Ch. 3).",
+   "secs": 7.8,
+   "words": 75,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 4,
+   "answer": "Yes. Pigs have glycans, including the terminal α-Gal epitope on glycoproteins and glycolipids. Unlike humans and certain other primates, pigs produce this epitope; humans have naturally occurring antibodies against it. When those antibodies react with α-Gal on porcine blood-vessel endothelial cells, they can trigger hyperacute rejection of a transplanted pig organ (Ch. 57).",
+   "secs": 5.9,
+   "words": 53,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "Saying α-Gal antibodies “can trigger” hyperacute rejection is more cautious than the context, which states that their reaction with porcine blood-vessel endothelial cells results in hyperacute rejection."
+   ]
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 4,
+   "answer": "Yes. Pigs produce glycans, including the terminal α-Gal epitope on glycoproteins and glycolipids. This pig-cell surface feature matters in xenotransplantation: humans have naturally occurring high-titer antibodies against α-Gal, which can bind endothelial cells in porcine blood vessels and trigger hyperacute rejection of transplanted pig organs (Ch. 57).",
+   "secs": 8.6,
+   "words": 47,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 4,
+   "answer": "Yes. Pig tissues have glycans; a named example is the terminal α-Gal epitope on glycoproteins and glycolipids. Pigs, like most mammals, produce this epitope, unlike humans and certain other primates. Pig organs also contain high levels of the nonhuman sialic acid N-glycolylneuraminic acid (Neu5Gc), against which most humans have antibodies (Ch. 57).\n\nThese glycans matter in xenotransplantation: human antibodies can bind α-Gal on porcine blood-vessel endothelial cells and cause hyperacute rejection. Transgenic pigs lacking the reactive α-Gal epitope have been produced, but other glycan and protein differences can contribute to later graft rejection (Ch. 57). A cell’s glycan repertoire can vary with its tissue or cell type and developmental stage (Ch. 8).",
+   "secs": 11.3,
+   "words": 112,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": [
+    "“Human antibodies can bind … and cause hyperacute rejection” is hedged; the context states that the antibody reaction results in hyperacute rejection.",
+    "“Other glycan and protein differences can contribute to later graft rejection” is hedged; the context says those differences cause later stages of graft rejection."
+   ]
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 4,
+   "answer": "Sda is a blood-group antigen on glycoproteins, expressed by most people, and its mouse counterpart is called the CT antigen. It acts as a recognition determinant: rare people who lack it make naturally occurring antibodies against it, while mouse IgM antibodies CT1 and CT2 recognize it and can block lysis of cellular targets by a murine cytotoxic T-cell clone (Ch. 14).\n\nIn mice with a dominantly inherited form of von Willebrand disease, abnormal expression of β1-4GalNAc transferase 2 (B4GALNT2) in vascular endothelium adds the Sda determinant to von Willebrand factor (VWF). The liver’s asialoglycoprotein receptor (ASGR) rapidly clears this VWF glycoform from circulation, causing VWF deficiency and hemorrhagic disease. Rare humans lacking Sda show no apparent pathophysiology. The same terminal trisaccharide is also found on the ganglioside GM2 (Ch. 14).",
+   "secs": 12.1,
+   "words": 130,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 4,
+   "answer": "Sda is a terminal glycan antigen on glycoproteins, expressed by most people. In mice, the related CT antigen is recognized by IgM antibodies CT1 and CT2; these antibodies were isolated because they block lysis of cellular targets by a murine cytotoxic T-cell clone (Ch. 14).\n\nSda can also affect glycoprotein clearance: when B4GALNT2 is expressed abnormally in mouse vascular endothelium, it adds Sda to von Willebrand factor (VWF). The liver asialoglycoprotein receptor rapidly clears this VWF glycoform, causing VWF deficiency and hemorrhagic disease. Rare humans who lack Sda form natural antibodies against it but show no apparent pathophysiology. The related glycolipid GM2 carries the same trisaccharide terminus; GM2 is widely expressed in the central and peripheral nervous systems and adrenal gland (Ch. 14).",
+   "secs": 9.5,
+   "words": 123,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "partly"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "no",
+     "in_answer": "no"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 4,
+   "answer": "Sda (also called Cad) is a blood-group glycan antigen with the terminal structure GalNAcβ1-4(Neu5Acα2-3)Gal; it is expressed by most people and is abundant in the colon (Ch. 14, 47). In mice, the corresponding CT antigen is recognized by IgM antibodies CT1 and CT2, which were identified because they block lysis of target cells by a cytotoxic T-cell clone. The same terminal trisaccharide occurs on the glycolipid GM2, which is made by GM2 synthase (B4GALNT1) and is widely expressed in the nervous system and adrenal gland (Ch. 14).\n\nSda is lost in colon carcinoma, while rare people who lack it can form natural antibodies to it without apparent disease (Ch. 14, 47). Abnormal expression can have a harmful effect: when B4GALNT2 produces Sda on von Willebrand factor in vascular endothelium, the modified factor is rapidly cleared by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease in mice (Ch. 14).",
+   "secs": 12.7,
+   "words": 152,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 4,
+   "answer": "sLeX (sialyl Lewis x, or CD15s) is the canonical minimal binding determinant for selectins, displayed on N- and O-glycans and glycolipids (Ch. 41). Its selectin binding helps tether circulating leukocytes to activated endothelium and supports rolling adhesion, with bonds forming and dissociating rapidly. Rolling brings leukocytes into contact with endothelial chemokines; signaling through chemokine receptors together with selectin-ligand signaling activates leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands to slow rolling and arrest the cells. The arrested leukocytes then crawl through or between endothelial cells into tissues. Glycoprotein O- and N-glycans bearing sLeX contribute to initial recruitment and rapid rolling, while sialofucosylated glycolipids can contribute to slow rolling and the transition to arrest (Ch. 34). Leukocyte deficiency in sLeX reduces extravasation and increases infection risk, and sLeX on leukocyte or tumor-cell glycoproteins and glycolipids can function in selectin-dependent extravasation or tumor-cell metastasis (Ch. 41, 14).",
+   "secs": 10.1,
+   "words": 144,
+   "cd22": false,
+   "early": false,
+   "frag": false,
+   "points": [
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    },
+    {
+     "in_context": "yes",
+     "in_answer": "yes"
+    }
+   ],
+   "unsupported": [],
+   "overstated": [],
+   "overcautious": []
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 4,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "are there glycans in pig",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "are there glycans in pig",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "are there glycans in pig",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is the function of Sda",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is the function of Sda",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of Sda",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is the function of the sLeX motif",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is the function of the sLeX motif",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is the function of the sLeX motif",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is siayl lewis x",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is siayl lewis x",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is siayl lewis x",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "base",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "new",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 5,
+   "error": "cost cap"
+  },
+  {
+   "v": "v3",
+   "q": "What is the most abundant glycan in nature?",
+   "n": 5,
+   "error": "cost cap"
+  }
+ ]
+}
