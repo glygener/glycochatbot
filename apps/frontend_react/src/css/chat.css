@@ -60,6 +60,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A long question in the dialog that deletes a chat */
+.gg-delete-name {
+  max-height: 30vh;
+  overflow-y: auto;
+}
 li.active .gg-chat-name {
   color: var(--gg-text);
   font-weight: 600;

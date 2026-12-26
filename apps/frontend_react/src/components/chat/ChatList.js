@@ -7,6 +7,7 @@ import UserPermission from "../alert/UserPermission";
 import Tip from "./Tip";
 
 const { deleteChat } = chatbotData;
+const DELETE_WIDTH = 42; // the names' tooltips are to the right of the delete button, not over it or other chats
 
 /** "New chat" and the user's (or this browser's) chats. */
 export default function ChatList({ chat, onPick }) {
@@ -30,7 +31,7 @@ export default function ChatList({ chat, onPick }) {
       <ul>
         {sessions.map(({ session_id: id, preview }) => (
           <li key={id} className={id === currentId ? "active" : undefined}>
-            <Tip text={preview} placement="bottom-start">
+            <Tip text={preview} placement="right" gap={DELETE_WIDTH}>
               <button
                 type="button"
                 className="gg-chat-name"
@@ -65,7 +66,7 @@ export default function ChatList({ chat, onPick }) {
         message={
           <>
             {deleteChat.message}
-            <div className="fw-bold text-break mt-2">{toDelete?.preview}</div>
+            <div className="gg-delete-name fw-bold text-break mt-2">{toDelete?.preview}</div>
           </>
         }
         okText={deleteChat.button}

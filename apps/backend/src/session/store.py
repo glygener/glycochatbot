@@ -7,6 +7,8 @@ from session.db import connect, fetchall, fetchone, init_db
 from session.owner import ChatOwner
 from session.tokens import message_tokens
 
+MAX_PREVIEW = 1000  # characters of a chat's first question in the list of chats
+
 
 def _utc_now():
     return datetime.now(timezone.utc)
@@ -253,7 +255,8 @@ class SessionStore:
             preview = row["title"] or "New chat"
             if row["first_user_message"]:
                 text = row["first_user_message"]
-                preview = text[:60] + ("..." if len(text) > 60 else "")
+                # The whole question: the interface cuts it to the width of the list
+                preview = text[:MAX_PREVIEW] + ("..." if len(text) > MAX_PREVIEW else "")
             summaries.append(
                 SessionSummary(
                     id=str(row["session_id"]),

@@ -96,6 +96,12 @@ def test_upgrade_keeps_every_chat_and_moves_it_to_its_owner(empty, capsys):
     assert len(titles(ChatOwner("browser_history", browser_id=B3))) == 1
     assert titles(ChatOwner("browser_history", browser_id=B2)) == []
 
+    question = "How do N-glycans differ? " * 10  # longer than the list is wide: the tooltip has it all
+    owner = ChatOwner("login", user=alice)
+    for text, shown in ((question, question), ("x" * 1001, "x" * 1000 + "...")):
+        store.add_message(store.create_session(owner).id, "user", text)
+        assert shown in titles(owner)
+
 
 def test_failed_update_changes_nothing(empty):
     old_database()

@@ -739,3 +739,5 @@ gpt-6-luna gets the question, the sources and the draft, and returns corrections
 | Extra seconds (median) | - | 3.9 | 5.1 | 19.9 |
 
 The first two were told to change little and left 32 of 52 answers as they were. The thorough one goes through the sources one by one: 64 additions, mostly correct but beside the point; book key 9 better, 10 worse. It did not add the known gaps (alpha/beta rule worked through for each sugar, sialic acid stability), although the sources had them. Of the known gaps only Asn-X-Cys was added, in 1 of 2 drafts without it. Weibel-Palade bodies were not in the sources.
+
+**Full chat names in the tooltips (2026-12-26).** The list of chats has the whole first question (up to 1,000 characters, before 60). In React the tooltip is to the right of the list, so it does not cover other chats or the delete buttons; without room there it is below. Streamlit shows the whole question above the chat; the place of its tooltips cannot be set. No effect on answers.

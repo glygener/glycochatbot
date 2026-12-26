@@ -5,8 +5,9 @@ import { useState } from "react";
  * The tooltip of all buttons, in GlyGen's style. The button needs its own aria-label. A button that
  * can be disabled goes in a <span className="gg-tip-anchor">: disabled buttons get no mouse events.
  * open: keeps the tooltip on the screen, also without the mouse.
+ * gap: extra space in pixels between the button and the tooltip, if it is where placement says.
  */
-export default function Tip({ text, placement = "bottom", open = false, children }) {
+export default function Tip({ text, placement = "bottom", open = false, gap = 0, children }) {
   const [hover, setHover] = useState(false);
   return (
     <Tooltip
@@ -20,7 +21,18 @@ export default function Tip({ text, placement = "bottom", open = false, children
       onClose={() => setHover(false)}
       onMouseDown={() => setHover(false)} // not over the dialog or page that the click opens
       title={text}
-      slotProps={{ popper: { style: { zIndex: 3002 } } }} // above the widget on phones
+      slotProps={{
+        popper: {
+          style: { zIndex: 3002 }, // above the widget on phones
+          modifiers: [
+            { name: "offset", options: { offset: ({ placement: side }) => [0, side === placement ? gap : 0] } },
+            // no room at the right: below or above, not over the list
+            ...(placement === "right"
+              ? [{ name: "flip", options: { fallbackPlacements: ["bottom-start", "top-start"] } }]
+              : []),
+          ],
+        },
+      }}
     >
       {children}
     </Tooltip>
