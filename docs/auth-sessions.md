@@ -71,7 +71,8 @@ So that one visitor or program cannot use up the LLM credit. Per minute, in ever
 - The limit per address is needed because a program can make up a new browser id for each question. It
   is higher because the people of a university or class may share one address. Raise it for a workshop.
 - Over the limit, the API answers 429 (`too_many_requests`) and the chatbot says how many seconds to
-  wait. The question stays in the input box, no LLM is called and nothing is saved.
+  wait. No LLM is called. The question and this message stay in the chat, saved like a failed answer (at
+  most 10 a minute per visitor and 60 per address), and the question is in the input box to send again.
 - 0 turns a limit off, for example for `evaluation/loadtest`.
 - The counts are in memory: a restart clears them, and with `BACKEND_WORKERS` above 1 each process
   counts for itself.

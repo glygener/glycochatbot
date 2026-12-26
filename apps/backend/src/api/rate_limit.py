@@ -5,7 +5,8 @@
   a new browser id for each question; and as many sign-ins, counted separately. Higher, because the
   people of a university or class may share one address.
 
-0 turns one off. Counted in memory: a restart starts again, and with ``BACKEND_WORKERS`` above 1
+0 turns one off. A refused question is saved in the chat with the message about it, like one that
+failed; only so many of them a minute, so that a program cannot fill the database. Counted in memory: a restart starts again, and with ``BACKEND_WORKERS`` above 1
 each worker counts for itself.
 """
 
@@ -18,15 +19,17 @@ import threading
 import time
 from collections import deque
 
-from fastapi import Depends, HTTPException
+from fastapi import HTTPException
 
-from api.auth import get_current_owner
 from api.visitor import known_address
 from session.owner import ChatOwner
 
 logger = logging.getLogger("api.rate_limit")
 
 WINDOW = 60.0  # seconds
+# Refused questions that are saved, per minute
+SAVED_PER_VISITOR = 10
+SAVED_PER_ADDRESS = 60
 
 
 class Counter:
@@ -100,7 +103,7 @@ def limit_sign_ins() -> None:
     _check_address("sign-in", "Too many sign-ins from your network in a short time.")
 
 
-def limit_questions(owner: ChatOwner = Depends(get_current_owner)) -> None:
+def limit_questions(owner: ChatOwner) -> None:
     _check(
         "visitor",
         owner.user_id or owner.browser_id,
@@ -108,3 +111,11 @@ def limit_questions(owner: ChatOwner = Depends(get_current_owner)) -> None:
         "You have asked many questions in a short time.",
     )
     _check_address("question", "Too many questions from your network in a short time.")
+
+
+def may_save_refused(owner: ChatOwner) -> bool:
+    """Whether one more refused question of this visitor is saved."""
+    if counter.wait(("saved", owner.user_id or owner.browser_id), SAVED_PER_VISITOR):
+        return False
+    address = known_address()
+    return not (address and counter.wait(("saved from", address), SAVED_PER_ADDRESS))

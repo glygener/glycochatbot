@@ -130,6 +130,7 @@ button:disabled,
   grid-column: 2;
   margin: 0;
   font-size: 34px;
+  text-align: center;
 }
 .gg-title-right {
   display: flex;
@@ -244,6 +245,9 @@ h2 {
     gap: 8px;
     padding: 12px;
     font-size: 13px;
+  }
+  .gg-title-left {
+    min-width: auto; /* zoomed in, the title goes on two lines and not over the menu button */
   }
   .gg-title-bar h1 {
     font-size: 21px;

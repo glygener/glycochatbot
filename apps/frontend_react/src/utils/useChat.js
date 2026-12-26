@@ -279,8 +279,10 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT, isOpen = tr
         }
         return true;
       } catch (problem) {
-        // The server saves the message about a failed question; without a connection it cannot.
-        const all = id && problem.status >= 500 ? await api.getMessages(id).catch(() => null) : null;
+        // The server saves the message about a question that failed or was over the limit (429);
+        // without a connection it cannot.
+        const saves = problem.status >= 500 || problem.status === 429;
+        const all = id && saves ? await api.getMessages(id).catch(() => null) : null;
         const last = all?.at(-1);
         // Without a connection, also when the page is being refreshed, the server still answers.
         if (id && problem.status) answered(id);

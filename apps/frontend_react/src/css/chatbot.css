@@ -453,6 +453,27 @@
     padding-right: 56px; /* room for it, not too close to Start over */
   }
 }
+/* Zoomed in far: the line below the title goes on two lines and not under the button. */
+@media (max-width: 319px) {
+  .gg-chatbot-panel .gg-chatbot-heading {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 85px;
+    row-gap: 0;
+  }
+  .gg-chatbot-panel .gg-chatbot-heading > div:first-child {
+    display: contents;
+  }
+  .gg-chatbot-panel .gg-chatbot-heading h5 {
+    flex: 1 1 0;
+  }
+  .gg-chatbot-panel .gg-chatbot-heading p {
+    flex: 0 0 100%;
+    order: 1; /* below the title and the buttons */
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .gg-chatbot-tab,
   .gg-chatbot-panel {

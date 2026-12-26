@@ -1,11 +1,15 @@
 """The limits on questions and sign-ins, and which address counts as the visitor's."""
 
+from types import SimpleNamespace
+
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from api import rate_limit, visitor
 from api.auth import get_current_owner
+from api.orchestrator import ChatOrchestrator
+from api.routes import chat
 from api.server import app
 from session.owner import ChatOwner
 
@@ -27,16 +31,16 @@ def clock(monkeypatch):
 
 @pytest.fixture
 def ask(clock, monkeypatch):
-    """Asks as a browser from an address; the question is empty, so nothing is answered (400/422)."""
+    """Asks as a browser from an address; the question is blank, so nothing is answered (400)."""
     client = TestClient(app, client=("172.20.0.5", 1), raise_server_exceptions=False)
     who = {}
     monkeypatch.setitem(
         app.dependency_overrides, get_current_owner, lambda: ChatOwner("single_chat", browser_id=who["id"])
     )
 
-    def send(browser="b1", address=HOME, path="/api/v1/chat"):
+    def send(browser="b1", address=HOME, path="/api/v1/chat", question=" "):
         who["id"] = browser
-        body = {"session_id": "x", "question": ""}
+        body = {"session_id": "x", "question": question}
         return client.post(path, json=body, headers={"X-Forwarded-For": address})
 
     return send
@@ -98,6 +102,39 @@ def test_sign_in_routes_are_limited_too(clock, monkeypatch):
         codes = [client.post(f"/api/v1/auth/{path}", json={}, headers={"X-Forwarded-For": f"198.51.100.{n}"}).status_code
                  for _ in range(2)]
         assert codes == [422, 429], path  # {} is not a valid sign-in, so the database is not asked
+
+
+@pytest.mark.parametrize("path", ["/api/v1/chat", "/api/v1/chat/stream"])
+def test_a_refused_question_stays_in_the_chat(ask, monkeypatch, path):
+    monkeypatch.setenv("RATE_LIMIT_VISITOR", "1")
+    saved, tokens = [], []
+
+    def add_message(session_id, **message):
+        saved.append(message)
+        return SimpleNamespace(id=str(len(saved)))
+
+    store = SimpleNamespace(
+        get_session=lambda sid, owner: object() if owner.browser_id != "stranger" else None,
+        add_message=add_message,
+        set_input_tokens=lambda message_id, count: tokens.append((message_id, count)),
+    )
+    orchestrator = ChatOrchestrator(store, SimpleNamespace(config=None))
+    monkeypatch.setattr(chat, "get_orchestrator", lambda: orchestrator)
+    ask(path=path)
+    answer = ask(path=path, question=" What is mucin? ")
+    assert answer.status_code == 429
+    assert saved == [
+        {"role": "user", "content": "What is mucin?"},
+        {"role": "assistant", "content": answer.json()["detail"]["message"], "failed": True,
+         "output_tokens": 0, "total_tokens": 0},
+    ]
+    assert tokens == [("1", 0)]
+    for _ in range(30):  # a program does not fill the database
+        assert ask(path=path, question="Again?").status_code == 429
+    assert len(saved) == 2 * rate_limit.SAVED_PER_VISITOR
+    ask("stranger", path=path)
+    assert ask("stranger", path=path, question="Not my chat").status_code == 429
+    assert len(saved) == 2 * rate_limit.SAVED_PER_VISITOR
 
 
 def test_zero_turns_the_limits_off(ask, monkeypatch):

@@ -149,6 +149,32 @@ test("a question over the limit is not lost", async () => {
   expect((await box()).value).toBe("What is mucin?");
 });
 
+test.each(["login", "browser_history", "single_chat"])("%s: questions over the limit stay when others follow", async (mode) => {
+  server = newServer(mode);
+  localStorage.setItem("glyco_username", "ada_l");
+  server.override["post /chat"] = ({ data }) => {
+    const items = server.chats[data.session_id];
+    const message = `Please try again after ${data.question}`;
+    items.push({ id: `${items.length}`, role: "user", content: data.question });
+    items.push({ id: `${items.length}`, role: "assistant", content: message, failed: true });
+    fail(429, { code: "too_many_requests", message });
+  };
+  const user = openApp();
+  const input = await box();
+  for (const question of ["First", "Second"]) {
+    await user.clear(input);
+    await user.type(input, `${question}{Enter}`);
+    await screen.findByText(`Please try again after ${question}`);
+  }
+  delete server.override["post /chat"];
+  await user.clear(input);
+  await user.type(input, "Third{Enter}");
+  await screen.findByText("to Third", { exact: false });
+  screen.getByText("Please try again after First");
+  screen.getByText("Please try again after Second");
+  expect(document.querySelectorAll('[data-role="user"]')).toHaveLength(3);
+});
+
 test("a page with an old token asks for a refresh and keeps the username", async () => {
   server = newServer("login");
   localStorage.setItem("glyco_username", "ada_l");

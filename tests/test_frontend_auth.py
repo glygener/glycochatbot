@@ -639,15 +639,16 @@ def test_status_follows_the_stages():
     assert normal.done.wait(5) and normal.status == "Thinking..."
 
 
+@pytest.mark.parametrize("status", [503, 429])  # failed, over the request limit
 @pytest.mark.parametrize("saved_by_backend", [True, False])
-def test_failed_question_is_shown_once_and_stays(chats, monkeypatch, saved_by_backend):
+def test_failed_question_is_shown_once_and_stays(chats, monkeypatch, saved_by_backend, status):
     chats["saved"]["new"].append({"id": "f1", "role": "assistant", "content": "No answer.", "failed": True})
 
     def chat(self, sid, question):
         chats["saved"][sid].append({"id": "q2", "role": "user", "content": question})
         if saved_by_backend:
             chats["saved"][sid].append({"id": "f2", "role": "assistant", "content": "Busy.", "failed": True})
-        raise ApiError(503, "Busy.")
+        raise ApiError(status, "Busy.")
 
     monkeypatch.setattr(client_module.GlygenApiClient, "chat", chat)
     at = run_app()

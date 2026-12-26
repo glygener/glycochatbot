@@ -115,6 +115,19 @@ class ChatOrchestrator:
         self.store.set_input_tokens(asked.id, usage.input_tokens)
         return response
 
+    def save_refused(self, session_id: str, question: str, owner: ChatOwner, message: str) -> None:
+        """Keeps a question that was over the request limit, like one that failed."""
+        try:
+            if self.store.get_session(session_id, owner) is None:
+                return
+            asked = self.store.add_message(session_id, role="user", content=question)
+            self.store.add_message(
+                session_id, role="assistant", content=message, output_tokens=0, total_tokens=0, failed=True
+            )
+            self.store.set_input_tokens(asked.id, 0)
+        except Exception:  # the visitor gets the message about the limit all the same
+            logger.exception("Could not save a question over the limit")
+
     def _save_failure(self, session_id: str, asked_id: str, exc: Exception, usage) -> None:
         """The tokens are those of the model calls that did work, 0 if there were none."""
         try:
