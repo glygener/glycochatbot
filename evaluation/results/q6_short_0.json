@@ -1,0 +1,310 @@
+[
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 0,
+  "answer": "The apparent discrepancy arises because **α** specifies anomeric configuration relative to a reference group; it does not mean that the aglycone must always be axial. In D-glucose, the α-glycoside places the aglycone axially (Ch. 2). In Neu5Ac, the anomeric center is C-2 and the carboxyl group is attached at C-1; the α-anomer is identified by that carboxyl group being axial, so the glycosidic aglycone is equatorial. Thus the two α-glycosides differ in the axial/equatorial orientation of the aglycone because the anomeric configurations are described using different reference groups—not because α has a universally fixed axial or equatorial meaning. For sialic acids, the α-anomer is typical in glycosidically bound states, whereas the β-anomer is more abundant in solution and is the norm in CMP-sialic acids (Ch. 15).",
+  "secs": 20.9,
+  "words": 126,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [
+   "The claim that the discrepancy arises because α is described using different reference groups is not stated in the provided context."
+  ],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 0,
+  "answer": "“α” does not mean “axial.” Cyclization creates an anomeric stereocenter; a sugar is α when its configuration at the anomeric carbon matches that of the stereogenic center farthest from it, and β when the configurations differ. Axial or equatorial describes a substituent’s orientation in the ring, so it is not the rule that defines α or β (Ch. 2).\n\nIn D-glucose, the α configuration places the anomeric aglycone axially (Ch. 2). Neu5Ac has its anomeric carbon at C-2, and in the α form its C-1 carboxyl group is axial, while the glycosidic aglycone is equatorial (Ch. 15, 2). Thus, the two cases are not contradictory: the α designation reports a relative configuration, while axial/equatorial reports the orientation of a particular substituent in that sugar’s ring structure (Ch. 2, 15).",
+  "secs": 23.8,
+  "words": 129,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 1,
+  "answer": "The apparent discrepancy arises because **α** specifies anomeric configuration; it does not mean that the aglycone must always be axial. In D-glucose, the α-glycoside has an axial aglycone, whereas in Neu5Ac the C-2 anomeric center is α when the C-1 carboxyl group is axial. With that carboxyl group axial, the glycosidic aglycone is equatorial, so the two α-glycosides have different axial/equatorial orientations (Ch. 2, 15).\n\nFor Neu5Ac, the α configuration is typical of glycosidically bound sialic acid. The β anomer is more abundant for unbound sialic acid in solution and is the norm in CMP-sialic acids (Ch. 15).",
+  "secs": 19.3,
+  "words": 98,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 1,
+  "answer": "The apparent discrepancy arises because **α** describes relative configuration, not an axial orientation: an anomer is α when the configuration at the anomeric carbon matches that of the stereogenic center farthest from it, and β when the configurations differ. In D-glucose, the anomeric carbon is C-1, and an α-glycoside places its aglycone axially; that axial placement is a consequence of glucose’s structure, not the definition of α (Ch. 2).\n\nIn Neu5Ac, the anomeric carbon is C-2, and the C-1 carboxyl group is axial in the α-anomer, while the glycosidic aglycone is equatorial (Ch. 15, 2). The α designation therefore does not require the aglycone itself to be axial: it reflects the relative stereochemistry at the anomeric center and the most distant stereogenic center, while the axial or equatorial orientation depends on which substituent is being considered and the sugar’s structure (Ch. 2, 15).",
+  "secs": 20.2,
+  "words": 143,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 2,
+  "answer": "The apparent discrepancy comes from treating **α** as if it always meant “axial”; it does not. The α/β designation describes configuration at the anomeric carbon relative to the sugar’s reference stereocenter: matching configurations are α, while differing configurations are β (Ch. 2).\n\nIn D-glucose, that α configuration places the glycosidic aglycone axially. In sialic acid (Neu5Ac), the anomeric carbon is C-2, and the α form is associated with the C-1 carboxyl group in the axial orientation; the glycosidic aglycone is equatorial (Ch. 15). Thus, the same α designation can accompany different axial/equatorial orientations of the aglycone in these two sugars. Axial or equatorial describes a substituent’s orientation in the ring conformation, whereas α or β identifies anomeric configuration; the ring’s structure determines how those descriptions correspond (Ch. 2).",
+  "secs": 23.5,
+  "words": 128,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 2,
+  "answer": "The α/β designation describes the configuration at the anomeric carbon relative to the stereogenic center farthest from it: matching configurations define α, and different configurations define β. It does not mean that the aglycone must occupy an axial position. (Ch. 2)\n\nIn D-glucose, an α-glycoside has an axial aglycone, as stated in the question. Sialic acid has its anomeric carbon at C-2; its α form is characterized by the C-1 carboxyl group being axial, including in the configuration typical of glycosidically bound sialic acid. The aglycone’s equatorial position therefore does not make the linkage β: α/β refers to anomeric configuration, while axial/equatorial describes a substituent’s position in the ring. The two labels refer to different structural features, so the stated orientations are compatible. (Ch. 15, 2)",
+  "secs": 25.4,
+  "words": 126,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 3,
+  "answer": "The apparent discrepancy arises because **α** specifies an anomeric configuration; it does not universally mean that the aglycone is axial. Axial and equatorial describe the orientation of a particular group in a sugar’s ring, so the group’s orientation depends on the sugar’s structure and on which substituent is being considered (Ch. 15, 2).\n\nIn an α-glycoside of D-glucose, the aglycone is axial (Ch. 2). In Neu5Ac, the anomeric center is C-2, and the C-1 carboxyl group is attached to it; for sialic acids, the α configuration has that carboxyl group axial (Ch. 15). The glycosidic aglycone is the other substituent at the anomeric center, so it is equatorial in an α-Neu5Ac glycoside (Ch. 2, 15). Thus, the α designation is consistent in both sugars even though the aglycone’s axial/equatorial orientation differs. Glycosidically bound sialic acids typically occur in the α form, while the β form is more abundant in solution and is the norm in CMP-sialic acids (Ch. 15).",
+  "secs": 23.9,
+  "words": 159,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 3,
+  "answer": "“α” specifies a relative configuration at the anomeric center; it does not mean that the aglycone must be axial. When a sugar cyclizes, the α anomer has the same configuration at the anomeric carbon and the stereogenic center furthest from it, whereas the β anomer has different configurations (Ch. 2).\n\nFor D-glucose, applying that rule in the pyranose chair gives the α-glycoside with its aglycone axial. Sialic acid has its anomeric center at C-2, and its α form is conventionally drawn with the C-1 carboxyl group axial; consequently, the aglycone at C-2 is equatorial. Thus, the two α-glycosides differ in axial/equatorial orientation because the α designation is assigned by relative stereochemistry in each sugar’s structure, not by a universal axial-or-equatorial rule (Ch. 15, 2).",
+  "secs": 17.8,
+  "words": 124,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 4,
+  "answer": "The apparent discrepancy comes from treating **α** as if it always meant “the aglycone is axial.” It does not: α describes configuration at the anomeric center, while axial and equatorial describe a substituent’s orientation in the ring conformation (Ch. 1, 2).\n\nIn D-glucose, the α-glycoside has its aglycone axial (Ch. 2). In N-acetylneuraminic acid (Neu5Ac), the anomeric center is C-2, and the α configuration is associated with the C-1 carboxyl group being axial; the aglycone is therefore equatorial. Thus both are α-glycosides, but the group that is axial differs between the sugars. Sialic acids commonly occur in this α configuration when glycosidically bound (Ch. 15).",
+  "secs": 23.0,
+  "words": 105,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 4,
+  "answer": "The key is that **α does not mean “aglycone axial”**; it is a relative stereochemical designation. After ring closure, the anomeric carbon is a new asymmetric center. The α configuration means that its configuration matches the configuration at the stereogenic center furthest from it; β means those configurations differ. Axial or equatorial describes the resulting ring geometry, not the definition of α (Ch. 2).\n\nIn D-glucose, the α relationship places the glycosidic aglycone axially (Ch. 2). In Neu5Ac, the anomeric carbon is C-2, and the C-1 carboxyl group is axial in the α configuration; the aglycone at C-2 is therefore equatorial (Ch. 15). Both linkages are α because they follow the same relative-configuration rule, even though the aglycone occupies different orientations in these two sugar structures (Ch. 15, 2).",
+  "secs": 20.3,
+  "words": 129,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 5,
+  "answer": "**α does not mean “axial.”** It identifies the relative configuration at the anomeric carbon compared with the stereogenic center furthest from it: matching configurations define α, while different configurations define β (Ch. 2).\n\nIn D-glucose, the α glycosidic aglycone is axial; in Neu5Ac, the α configuration is associated with the C-1 carboxyl group at the C-2 anomeric center being axial, while the aglycone is equatorial (Ch. 15). The apparent discrepancy disappears because α describes a relative stereochemical relationship, not a fixed axial or equatorial orientation; those orientations depend on the sugar’s structure and the group being considered (Ch. 15, 2).",
+  "secs": 16.8,
+  "words": 100,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 5,
+  "answer": "The α designation is based on relative configuration, not on whether the aglycone is axial or equatorial: an anomer is α when the configuration at the anomeric carbon matches that at the stereogenic center furthest from it, and β when they differ (Ch. 2).\n\nApplying that rule, an α-D-glucose glycoside can have its aglycone axial, whereas an α-Neu5Ac glycoside has its aglycone equatorial; those orientations do not change the α designation (Ch. 2). In sialic acids, the anomeric center is C-2, and the C-1 carboxyl group is axial in the α-anomer, the configuration commonly found in glycosidically bound sialic acid (Ch. 15). Thus, α does not mean “aglycone axial”: the orientation depends on the sugar’s structure, while α/β names the relative anomeric configuration (Ch. 15, 2).",
+  "secs": 21.4,
+  "words": 126,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 6,
+  "answer": "The apparent discrepancy comes from treating α as if it always meant “axial.” It instead identifies the configuration at the anomeric center; axial and equatorial describe how substituents are oriented in a particular ring structure (Ch. 1, 2).\n\nIn D-glucose, the α-glycoside places the aglycone axially, as stated in the comparison. In Neu5Ac, the anomeric center is C-2, and the α configuration places the C-1 carboxyl group axially; the aglycone attached at C-2 is equatorial (Ch. 15). Thus, the axial group identified for an α-sialic acid is the carboxyl group, not the aglycone. The different positions reflect the different anomeric structures of glucose and sialic acid, not a different meaning of α (Ch. 15, 1).",
+  "secs": 18.2,
+  "words": 115,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 6,
+  "answer": "The key distinction is that **α/β describes configuration at the anomeric carbon relative to a reference stereocenter; it does not mean “axial” or “equatorial.”** A monosaccharide is α when the configurations at the anomeric carbon and the stereogenic center farthest from it are the same, and β when they differ (Ch. 2). Axial and equatorial, by contrast, describe how a substituent is oriented in the particular ring structure. Thus, the α relationship in D-glucose places the aglycone axially, while that orientation is not a universal consequence of the α label.\n\nIn Neu5Ac, the anomeric carbon is C-2, and the C-1 carboxyl group is attached to it. The α configuration of sialic acids is associated with the carboxyl group being axial; in the α-glycoside described here, the aglycone is therefore equatorial. The two glycosides do not contradict the anomeric rule: α identifies a relative configuration, while the ring framework and the substituents at the anomeric center determine whether the aglycone sits axial or equatorial (Ch. 15, 2). Sialic acids also commonly occur in the α configuration when glycosidically bound, whereas the β-anomer is more abundant in solution and is the norm in CMP-sialic acids (Ch. 15).",
+  "secs": 24.3,
+  "words": 195,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation.",
+  "n": 7,
+  "answer": "The apparent discrepancy disappears once **α** is treated as a stereochemical designation at the anomeric center, not as a synonym for “axial.” In the glucose ring, an α-glycoside can place the aglycone axially; in Neu5Ac, the anomeric center is C-2, and the α configuration is associated with the C-1 carboxyl group being axial, while the aglycone is equatorial (Ch. 2, 15). Thus, the same α designation can correspond to different axial/equatorial orientations of the aglycone in these two sugars. Axial and equatorial describe orientations in the ring, whereas α/β distinguish anomeric configurations (Ch. 1). Glycosidically bound sialic acids typically have the α configuration; unbound sialic acid is more abundant as the β anomer in solution, and β is the norm in CMP-sialic acids (Ch. 15).",
+  "secs": 18.5,
+  "words": 125,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "“An α-glycoside can place the aglycone axially” is weaker than the context’s categorical statement that α-glycosides of glucose position the aglycone axially."
+  ]
+ },
+ {
+  "q": "α-Glycosides of D-glucose position the aglycone group in the axial orientation, whereas α-Glycosides of sialic acid (Neu5Ac) position this group in the equatorial orientation. Explain this structural discrepancy using the formal rules of anomeric stereochemistry.",
+  "n": 7,
+  "answer": "The key rule is that **α** and **β** describe relative configuration at the anomeric carbon, not a universal axial or equatorial position: an anomer is α when the anomeric configuration matches that of the stereogenic center farthest from it, and β when they differ. Thus, axiality is a consequence of a sugar’s ring structure and stereochemistry, not the definition of α (Ch. 2).\n\nIn D-glucose, the α configuration places the glycosidic aglycone axially in the usual ring form. In Neu5Ac, the anomeric center is C-2, and the α configuration characteristic of glycosidically bound sialic acid has the C-1 carboxyl group axial; the aglycone is therefore equatorial (Ch. 15). The apparent discrepancy arises because the two sugars have different anomeric-center and ring stereochemistry: the same formal α designation does not require the aglycone to occupy the same axial/equatorial position in both (Ch. 15, 2).",
+  "secs": 12.9,
+  "words": 143,
+  "facts": [
+   "states the rule: alpha if the anomeric carbon and the stereocenter furthest from it have the same configuration"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ }
+]

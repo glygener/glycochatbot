@@ -693,3 +693,47 @@ Exact code and prompts of this version, gpt-6-luna writes and grades.
 All limits of `regression_check.py` passed; the differences are within normal variation. Broad answers: 12 better, 10 worse, the rest equal; Q82 and Q95 fell from 5 to 3.
 
 11 example questions, 5 answers each (`check_examples_0.json`): Golgi and order 5 of 5, structure of sialyl Lewis x 5 of 5, no single most complex one named 5 of 5, cardiolipin and hyaluronan with caution 5 of 5, CT antigen for the Sda epitope 3 of 5. Rolling was stated in 10 and integrins in 10 of the 15 answers on the function of sialyl Lewis x. GCNT3 for core 4 in 3 of 5, masking for siglecs in 1 of 5. Never: CD22, polyglycosylceramides, Sda in colon cancer.
+
+**Run 10 and the second example set (commit b35a747, 2026-12-25).**
+Run 10: 9.26, 139 of 150 (run 9: 143). Example questions: 9.18, 101 of 110 (first set: 94).
+
+- Q6 (5, run 9: 8) was asked without its last sentence, "Explain this structural discrepancy using the formal rules of anomeric stereochemistry." Same version, 8 answers each (`q6_short_0.json`): the rule is stated in 2 of 8 with the shortened question and 8 of 8 with the full one. Without Q6, runs 9 and 10 have 135 and 134 points.
+- The other lost points vary from run to run. Study answers before (5) and after (8) the changes of this day: Asn-X-Cys 1 of 5 and 3 of 8, inversion and retention for both classes 5 of 5 and 8 of 8, GDP-Man 5 of 5 and 8 of 8, phosphorylation 2 of 5 and 4 of 8, Weibel-Palade 2 of 5 and 0 of 8, sialic acid stability 0 and 0.
+
+Tried, not adopted: reading on, the first two follow-up passages continue into the next passage of their section (`readon_*.json`; 5 answers per example question, 3 study runs against 2):
+
+| | Current | Reading on |
+|---|---|---|
+| Pigs: Neu5Gc stated | 1 of 5 | 4 of 5 |
+| Q13: Weibel-Palade stated | 0 of 2 | 2 of 3 |
+| O-GalNAc: GCNT3 makes core 4 | 3 of 5 | 5 of 5 |
+| Siglecs: cardiolipin with caution | 5 of 5 | 2 of 5 |
+| Sialyl Lewis x: integrin step (3 wordings) | 10 of 15 | 9 of 15 |
+| Study questions: book key / overall | 8.05 / 8.13 | 8.10 / 8.02 |
+| Errors listed per run | 0 | 1.3 |
+
+Gains on some facts, losses on others, no change in the grades. No change to the app.
+
+**Run 10 and the second example set, asked and graded again with the full Q6 (2026-12-26).**
+Run 10: 9.46, 142 of 150, level with run 8 (142) and run 9 (143); no answer below 8. Example questions: 9.18, 101 of 110.
+
+- Sda epitope: one graded set gave the longer, related structure as Sda (Q6, Q7). In 22 saved answers to Q7 one does so ("fuller structure can be"), in 25 to Q6 none, with no difference between versions.
+- Q8, glucosidase II: the answer joined two correct statements of the book (GII removes both alpha1-3 glucoses; GI and GII together remove two to give the monoglucosylated glycan). Not linked to a version.
+- Details lost in run 10, study answers before (5) and after (11) the changes of 2026-12-25: exon deletion 4 of 5 and 9 of 11, GT-B side chains 3 of 5 and 7 of 11, phosphorylation 1 of 5 and 5 of 11. Run-to-run variation.
+- Function of sialyl Lewis x in three wordings (7, 9, 10): the main search finds the passage on rolling with none of 6 wordings, only a follow-up search can.
+
+Tried, not adopted: a search that lists the steps of the process a molecule takes part in. Integrin passage 14 of 24 searches, against 17 of 24 now.
+
+**A second call that checks the draft against its sources: tried, not adopted (2026-12-26).**
+gpt-6-luna gets the question, the sources and the draft, and returns corrections and missing facts, which are put into the draft. The same drafts are graded before and after (`check_step.json`): 15 study questions twice, 11 example questions twice.
+
+| | Draft | Check, low effort | Check, medium effort | Thorough check, medium effort |
+|---|---|---|---|---|
+| Study questions: book key | 7.90 | 7.86 | 7.97 | 7.94 |
+| Overall | 8.07 | 8.07 | 8.07 | 8.07 |
+| Errors listed (30 answers) | 3 | 4 | 4 | 9 |
+| Words | 199 | 203 | 205 | 234 |
+| Example questions: facts stated, of 106 | 77 | 78 | 81 | not run |
+| Extra seconds (median) | - | 3.9 | 5.1 | 19.9 |
+
+The first two were told to change little and left 32 of 52 answers as they were. The thorough one goes through the sources one by one: 64 additions, mostly correct but beside the point; book key 9 better, 10 worse. It did not add the known gaps (alpha/beta rule worked through for each sugar, sialic acid stability), although the sources had them. Of the known gaps only Asn-X-Cys was added, in 1 of 2 drafts without it. Weibel-Palade bodies were not in the sources.

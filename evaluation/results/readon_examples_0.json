@@ -1,0 +1,2132 @@
+[
+ {
+  "q": "What is an N-glycan?",
+  "n": 0,
+  "answer": "An **N-glycan** is a sugar chain covalently linked to the side-chain amide nitrogen of an asparagine (Asn) residue in a polypeptide. The usual acceptor sequence is Asn-X-Ser/Thr, where X can be any amino acid except proline; not every Asn in this sequence is glycosylated (Ch. 9; Glossary).\n\nEukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) β-linked to Asn and share the core Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn, containing three mannose (Man) and two GlcNAc residues. They are classified as oligomannose, complex, or hybrid, according to the sugars and branches extending from this core; complex N-glycans can have up to five GlcNAc-initiated branches. In prokaryotes, other sugars can also be linked to Asn, so the eukaryotic GlcNAc–Asn linkage is not universal (Ch. 9).",
+  "secs": 14.9,
+  "words": 116,
+  "facts": [
+   "N-glycosidic bond to asparagine",
+   "GlcNAc is the first sugar in eukaryotes",
+   "Asn-X-Ser/Thr with X not proline",
+   "shared five-sugar core Man3GlcNAc2",
+   "three types: oligomannose, complex, hybrid"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "How are O-GalNAc glycans synthesized?",
+  "n": 0,
+  "answer": "O-GalNAc glycans are assembled on serine or threonine residues of proteins in the Golgi. The first step transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage, catalyzed by a polypeptide GalNAc-transferase (ppGalNAcT, or GALNT). Humans have 20 GALNT genes; some GALNTs add GalNAc only when another GalNAc is already present on the protein, while others modify proteins with or without existing GalNAc. Their substrate preferences reflect differences in their catalytic domains and flexible linker regions; the conserved DXH motif coordinates manganese and UDP-GalNAc binding, and most GALNTs also have a C-terminal lectin domain (Ch. 10).\n\nThe initial GalNAc is extended into one of four common core structures. Core 1 is Galβ1-3GalNAc-O-Ser/Thr, made by core 1 β1-3 galactosyltransferase (C1GALT1), with COSMC as its essential chaperone. Adding GlcNAcβ1-6 to the GalNAc of core 1 makes core 2; core 2 β1-6 N-acetylglucosaminyltransferases GCNT1 and GCNT4 can make this core, while GCNT3 can make core 2 and core 4. These enzymes do not require divalent cations as cofactors. Core 3 forms when β1-3-linked GlcNAc is added to the initiating GalNAc, by core 3 β1-3 N-acetylglucosaminyltransferase 6 (B3GNT6); adding GlcNAcβ1-6 to core 3 forms core 4. Cores 1 and 2 occur across many cell types, whereas cores 3 and 4 are more restricted, including to gastrointestinal and bronchial tissues (Ch. 10).\n\nAfter core formation, β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases can extend the chains into repeating type 1 or type 2 poly-N-acetyllactosamine units. β3GalT5 (B3GALT5) preferentially acts on core 3, and β1-3 N-acetylglucosaminyltransferase 3 (B3GNT3) preferentially extends the Galβ1-3 residues of cores 1 and 2; GCNT2 can branch poly-N-acetyllactosamine chains. Golgi glycosyltransferases are type II transmembrane proteins, with early reactions generally occurring in cis-Golgi and later reactions in trans-Golgi, although many enzymes are distributed across Golgi compartments (Ch. 10).\n\nTerminal modifications include sialylation, fucosylation, sulfation, and O-acetylation. ST6GALNAC enzymes add α2-6-linked sialic acid (Sia), while ST3GAL1 mainly adds α2-3-linked Sia to Galβ1-3 in cores 1 and 2; sialylation blocks further linear extension. ST6GALNAC1 can add Sia to the initiating GalNAc to form sialyl-Tn. FUT1 and FUT2 make the blood group H determinant, which can be converted to blood group B or A; sulfotransferases transfer sulfate from PAPS, with GAL3ST4 the major enzyme acting on core 1 Gal. Sia residues can also be O-acetylated (Ch. 10).",
+  "secs": 18.9,
+  "words": 380,
+  "facts": [
+   "takes place in the Golgi (said of the pathway or its enzymes, not only of nucleotide sugars or sulfation)",
+   "order: early steps in the cis-Golgi, late steps in the trans-Golgi",
+   "GALNT enzymes transfer GalNAc from UDP-GalNAc to Ser/Thr",
+   "cores 1 to 4 described",
+   "C1GALT1 needs the chaperone COSMC",
+   "B3GNT6 makes core 3",
+   "GCNT3 makes core 4",
+   "capping by sialylation, fucosylation or sulfation"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [
+   "“The initial GalNAc is extended into one of four common core structures” is stated categorically; the context says it is usually extended and also describes unextended Tn and sialyl-Tn forms."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "are there glycans in pig",
+  "n": 0,
+  "answer": "Yes. Pig cells and organs carry glycans, including the terminal α-Gal epitope on glycoproteins and glycolipids, and high levels of Neu5Gc, a nonhuman sialic acid (Ch. 57). A glycome is the collection of glycan structures synthesized by an organism, and different cell types can make different subsets (Ch. 8).\n\nThese pig glycans matter in transplantation: humans have naturally occurring high-titer antibodies against α-Gal, whose reaction with pig blood-vessel endothelial cells can cause hyperacute rejection; most humans also have antibodies against Neu5Gc. Transgenic pigs lacking the reactive α-Gal epitope have been produced, but other glycan and protein structural differences can still contribute to later graft rejection (Ch. 57).",
+  "secs": 11.2,
+  "words": 107,
+  "facts": [
+   "yes, on glycoproteins and glycolipids",
+   "alpha-Gal epitope",
+   "human antibodies cause hyperacute rejection",
+   "Neu5Gc"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the most complex glycosphingolipid",
+  "n": 0,
+  "answer": "No single glycosphingolipid is singled out as the most complex. A named example of a complex, sialylated glycosphingolipid is ganglioside GT1b, designated IV3Neu5AcII3[Neu5Ac]2Gg4Cer (Ch. 11). Gangliosides are anionic glycolipids containing one or more sialic acid residues (Ch. 1).\n\nHundreds of distinct glycosphingolipid structures vary in their glycans, and each glycan structure can occur on different ceramides (Ch. 11). A glycosphingolipid has a glycan attached to ceramide, whose lipid portion contains a sphingoid base and a fatty acid linked by an amide bond (Ch. 1, 11). In vertebrates, the first sugar attached to ceramide is typically β-linked galactose or glucose (Ch. 11).",
+  "secs": 13.9,
+  "words": 101,
+  "facts": [
+   "says that no single glycosphingolipid is named or singled out as the most complex",
+   "GT1b as an example of a complex one",
+   "polyglycosylceramides carry long poly-LacNAc chains"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [
+   "“No single glycosphingolipid is singled out as the most complex.” The context gives GT1b as an example of a complex sialylated GSL but does not establish that no GSL is considered the most complex."
+  ],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of Sda",
+  "n": 0,
+  "answer": "Sda is a carbohydrate antigen that can serve as a recognition determinant. Its terminal motif contains N-acetylgalactosamine (GalNAc) β1-4-linked to a galactose (Gal) that also bears N-acetylneuraminic acid (Neu5Ac) α2-3-linked to it; B4GALNT2 adds the GalNAc to glycoproteins, and most people express the human Sda blood group (Ch. 14).\n\nIn mice, Sda is called the CT antigen and is recognized by the IgM monoclonal antibodies CT1 and CT2, which were isolated because they block a murine cytotoxic T-lymphocyte clone from lysing cellular targets. Rare people who lack Sda form naturally occurring antibodies against it, without apparent pathophysiology. A pathological consequence can occur when B4GALNT2 is expressed abnormally in mouse vascular endothelium: Sda-bearing von Willebrand factor is rapidly cleared by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease (Ch. 14).",
+  "secs": 13.8,
+  "words": 133,
+  "facts": [
+   "people who lack Sda show no apparent disease",
+   "human blood group antigen",
+   "Sda on von Willebrand factor leads to its rapid clearance in mice",
+   "Sda is lost in colon carcinoma"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the Sda epitope",
+  "n": 0,
+  "answer": "The **Sda (Sd(a), or Cad) epitope** is the terminal trisaccharide **GalNAcβ1-4(Neu5Acα2-3)Gal**: N-acetylgalactosamine (GalNAc) is β1-4-linked to galactose (Gal), which carries N-acetylneuraminic acid (Neu5Ac) in an α2-3 linkage (Ch. 14, 10). On glycoproteins, this determinant forms the human Sda blood group, which is expressed by most individuals; in mice, it is called the CT antigen and was first described on cytotoxic T lymphocytes (Ch. 14).\n\nThe enzyme β1-4-N-acetylgalactosaminyltransferase 2 (B4GALNT2) transfers GalNAc to Gal already substituted with α2-3-linked sialic acid on N- and O-glycans of glycoproteins. The same trisaccharide terminus occurs on the glycolipid GM2, while a related, extended structure—GalNAcβ1-4(Neu5Acα2-3)Galβ1-3(Neu5Acα2-6)GalNAc—is found in O-glycans and glycolipids. In mice, the Sda determinant is recognized by IgM monoclonal antibodies CT1 and CT2 (Ch. 14).",
+  "secs": 12.5,
+  "words": 120,
+  "facts": [
+   "full structure GalNAcb1-4(Neu5Aca2-3)Gal",
+   "made by B4GALNT2",
+   "CT antigen in mice",
+   "same terminus on GM2"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sLeX motif",
+  "n": 0,
+  "answer": "The sialyl Lewis x (sLeX, or CD15s) motif is a minimal carbohydrate determinant that allows circulating leukocytes to bind selectins on vascular endothelium, helping direct them to tissues, especially sites of inflammation (Ch. 41). It occurs on N- and O-glycans and glycolipids, and E-selectin can bind sLeX-bearing leukocyte glycoproteins such as PSGL-1 and HCELL (Ch. 41, 34).\n\nSelectin binding first tethers leukocytes to the endothelium and supports rolling, in which bonds form and dissociate rapidly; this lets leukocytes encounter endothelial chemokines. Chemokine and selectin-ligand signaling then activates leukocyte integrins, which bind endothelial counterreceptors, strengthen adhesion, and promote arrest and migration through the vessel wall into tissue (Ch. 34). Leukocytes deficient in sLeX have decreased extravasation and increased infection risk, whereas engineered sLeX expression can promote delivery to inflammatory sites (Ch. 41).",
+  "secs": 11.9,
+  "words": 131,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of sialyl lewis x",
+  "n": 0,
+  "answer": "Sialyl Lewis x (sLeˣ; CD15s) is a sialylated, fucosylated tetrasaccharide that acts as a minimal binding determinant for selectins. It can be displayed on N- and O-glycans and glycolipids (Ch. 41). Its major role in leukocyte trafficking is to let circulating leukocytes bind selectins on vascular surfaces and roll along the endothelium; sLeˣ mediates leukocyte rolling before extravasation into tissues (Ch. 45, 34).\n\nSelectin–sLeˣ bonds form and dissociate rapidly, enabling rolling leukocytes to encounter endothelial chemokines. Chemokine-receptor and selectin-ligand signaling then activate leukocyte integrins, which bind endothelial ligands to slow rolling and arrest the cells; arrested leukocytes crawl through or between endothelial cells into tissues. The selectin carbohydrate-recognition domains bind sLeˣ, while some sulfated versions bind more strongly; selectins also achieve higher-affinity binding through specific macromolecular ligands bearing these glycans (Ch. 34). Tumor cells can also express sLeˣ, which functions as a selectin ligand implicated in tumor-cell interactions that promote invasion and metastasis (Ch. 14, 15).",
+  "secs": 13.7,
+  "words": 156,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is siayl lewis x",
+  "n": 0,
+  "answer": "**Sialyl Lewis x (sialyl-Lewis x, SLeᵡ; also CD15s)** is a tetrasaccharide glycan epitope and a canonical minimal binding determinant for selectins (Ch. 41). Its structure is **Siaα2-3Galβ1-4(Fucα1-3)GlcNAc**: sialic acid (Sia) is α2-3-linked to galactose (Gal), which is β1-4-linked to N-acetylglucosamine (GlcNAc), with fucose (Fuc) α1-3-linked to the GlcNAc (Ch. 10).\n\nSialyl Lewis x occurs on N-glycans, O-glycans, and glycolipids (Ch. 41). On O-glycans, it is commonly attached to core 2 O-GalNAc glycans (Ch. 10). By binding selectins, it contributes to interactions involved in leukocyte trafficking and extravasation from blood into tissues; its expression also supports immune-cell circulation and homing (Ch. 41, 10).",
+  "secs": 11.7,
+  "words": 102,
+  "facts": [
+   "full structure Siaa2-3Galb1-4(Fuca1-3)GlcNAc with linkages",
+   "selectin ligand",
+   "found on N-glycans, O-glycans and glycolipids"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What do siglecs bind?",
+  "n": 0,
+  "answer": "Siglecs primarily bind sialic acid (Sia) residues on sialylated glycans carried by glycoproteins and glycolipids. A conserved arginine in the Siglec binding site forms a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues interact with its N-acetyl group and glycerol side chain (Ch. 35).\n\nDifferent Siglecs prefer different glycan structures: Siglec-7 favors α2-8-linked Sias, while Siglec-9 prefers α2-3-linked Sias; sulfation can also affect their recognition. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other structures containing a Neu5Acα2-6HexNAc determinant. Siglecs can bind sialoglycans on the same cell (cis) or on other cells (trans), and cis binding can mask their binding sites (Ch. 35).\n\nSome Siglecs may also bind nonsialylated ligands, including HSP-70, cardiolipin, and hyaluronan (Ch. 35).",
+  "secs": 12.7,
+  "words": 115,
+  "facts": [
+   "sialic acid containing glycans",
+   "CD22 (Siglec-2) prefers alpha2-6-linked sialic acid",
+   "cis ligands can mask the binding site",
+   "cardiolipin or hyaluronan only with caution (may, early evidence)"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sialyl lewis x motif",
+  "n": 0,
+  "answer": "Sialyl Lewis x (sLeˣ; CD15s) is the canonical minimal binding determinant for selectins and functions as a ligand that helps leukocytes attach to blood-vessel endothelium and leave the circulation for tissues (Ch. 41, 34). It is a tetrasaccharide found on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nSelectin–sLeˣ bonds form and dissociate rapidly, producing leukocyte rolling along the endothelium; this lets leukocytes encounter endothelial chemokines. Chemokine and selectin-ligand signals then activate leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands, slow rolling, and arrest the cells before they crawl through or between endothelial cells into tissues (Ch. 34). When leukocytes lack sLeˣ, their extravasation decreases and infection risk rises (Ch. 41). Sialyl Lewis x and related sialylated, fucosylated structures also act as selectin ligands on tumor cells, contributing to selectin-dependent tumor-cell metastasis (Ch. 14, 34).",
+  "secs": 9.1,
+  "words": 132,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [
+   "The answer presents sLeˣ as contributing to tumor-cell metastasis with more certainty than the context, which says sLeˣ is among the structures most strongly implicated in selectin-dependent tumor-cell metastasis."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "What is an N-glycan?",
+  "n": 1,
+  "answer": "An **N-glycan** is a sugar chain covalently attached by an N-glycosidic bond to the side-chain amide of an asparagine (Asn) residue in a polypeptide (Ch. 9; Glossary). In eukaryotes, it begins with N-acetylglucosamine (GlcNAc) β1-linked to Asn, usually in the sequence Asn-X-Ser/Thr, where X can be any amino acid except proline; not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a core of three mannose (Man) residues and two GlcNAc residues: Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn (Ch. 9, 3). They are classified as **oligomannose** when only mannose residues extend the core, **complex** when GlcNAc-initiated antennae extend it, and **hybrid** when mannose extends one core arm while GlcNAc-initiated antennae extend the other. In prokaryotes, diverse sugars and linkages to Asn also occur, including glucose, N-acetylgalactosamine, rhamnose, and bacillosamine (Ch. 9).",
+  "secs": 13.7,
+  "words": 127,
+  "facts": [
+   "N-glycosidic bond to asparagine",
+   "GlcNAc is the first sugar in eukaryotes",
+   "Asn-X-Ser/Thr with X not proline",
+   "shared five-sugar core Man3GlcNAc2",
+   "three types: oligomannose, complex, hybrid"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "How are O-GalNAc glycans synthesized?",
+  "n": 1,
+  "answer": "O-GalNAc glycans are assembled on Ser/Thr residues in the Golgi: a polypeptide GalNAc-transferase (GALNT) first transfers N-acetylgalactosamine (GalNAc) from UDP-GalNAc in an α-linkage, then other glycosyltransferases build and modify the core and its extensions. Human cells have 20 GALNT genes; some enzymes add GalNAc to peptides, while glycopeptide-preferring GALNTs require a GalNAc already attached to the substrate. These enzymes are type II transmembrane proteins with catalytic domains in the Golgi lumen, where early reactions generally occur in cis-Golgi compartments and later reactions in trans-Golgi compartments, although many enzymes are distributed across Golgi compartments (Ch. 10).\n\nThe first GalNAc can be extended into four major cores. Core 1 is made when C1GALT1 adds galactose (Gal) β1-3 to GalNAc; COSMC is the essential chaperone for T synthase, C1GALT1. Adding N-acetylglucosamine (GlcNAc) β1-6 to the GalNAc of core 1 creates core 2, through GCNT1, GCNT3, or GCNT4. GCNT1 and GCNT4 are L-type enzymes active in many tissues, whereas the M-type enzyme GCNT3 is found in mucin-secreting tissues such as the intestine, stomach, and respiratory tract. B3GNT6 adds GlcNAc β1-3 directly to GalNAc to form core 3; GCNT3 then adds GlcNAc β1-6 to core 3 to form core 4. Cores 3 and 4 are more restricted to gastrointestinal and bronchial tissues (Ch. 10).\n\nCore structures can be elongated with repeated type 1 (Galβ1-3GlcNAc) or type 2 (Galβ1-4GlcNAc) units. β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases catalyze these extensions; B3GALT5 prefers core 3, while B3GNT3 prefers the Galβ1-3 residues of core 1 and 2. Extensions can also be branched, including by GCNT2, and can carry blood-group determinants (Ch. 10).\n\nSialyltransferases and sulfotransferases modify or cap the chains, and sialylation blocks further linear extension. ST6GALNAC1 adds sialic acid (Sia) α2-6 to GalNAc to make sialyl-Tn; ST6GALNAC1–4 also synthesize sialylated core 1 structures, while ST3GAL1 mainly adds Sia α2-3 to the Galβ1-3 residue of core 1 and 2. Sulfate can be transferred from PAPS to the 3-position of Gal or 6-position of GlcNAc; GAL3ST4 is the major sulfotransferase acting on core 1 Gal. FUT1 and FUT2 add α1-2-linked fucose to form the blood-group H determinant, which can be converted to blood group A or B. Sia can also be O-acetylated, a modification that prevents anti-sialyl-Tn antibody recognition (Ch. 10).",
+  "secs": 15.3,
+  "words": 372,
+  "facts": [
+   "takes place in the Golgi (said of the pathway or its enzymes, not only of nucleotide sugars or sulfation)",
+   "order: early steps in the cis-Golgi, late steps in the trans-Golgi",
+   "GALNT enzymes transfer GalNAc from UDP-GalNAc to Ser/Thr",
+   "cores 1 to 4 described",
+   "C1GALT1 needs the chaperone COSMC",
+   "B3GNT6 makes core 3",
+   "GCNT3 makes core 4",
+   "capping by sialylation, fucosylation or sulfation"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "are there glycans in pig",
+  "n": 1,
+  "answer": "Yes. Pigs have glycans on their proteins and lipids, including the terminal α-Gal epitope on glycoproteins and glycolipids. Humans naturally have high-titer antibodies against α-Gal, so these antibodies can attack cells lining pig blood vessels and cause hyperacute rejection of transplanted pig organs (Ch. 57).\n\nPig organs also contain high levels of Neu5Gc, a nonhuman sialic acid that most humans have antibodies against. Transgenic pigs lacking α-Gal have been produced, but other glycan and protein differences between pigs and humans can contribute to later graft rejection (Ch. 57).",
+  "secs": 7.5,
+  "words": 88,
+  "facts": [
+   "yes, on glycoproteins and glycolipids",
+   "alpha-Gal epitope",
+   "human antibodies cause hyperacute rejection",
+   "Neu5Gc"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the most complex glycosphingolipid",
+  "n": 1,
+  "answer": "No single glycosphingolipid is singled out as the most complex; GT1b is named as an example of a complex sialylated GSL, with the notation IV3Neu5AcII3[Neu5Ac]2Gg4Cer. In GSL nomenclature, Roman numerals identify which sugar in the neutral core bears an extending or branching substituent, counting the sugar nearest ceramide as I, and superscript numerals identify the hydroxyl that is modified (Ch. 11). A ganglioside is an anionic glycolipid containing one or more sialic acid residues, placing GT1b among the sialylated GSLs (Ch. 1). GSLs have extensive structural diversity: hundreds of unique structures vary in their glycans, and each glycan structure can occur on several distinct ceramides (Ch. 11).",
+  "secs": 12.2,
+  "words": 107,
+  "facts": [
+   "says that no single glycosphingolipid is named or singled out as the most complex",
+   "GT1b as an example of a complex one",
+   "polyglycosylceramides carry long poly-LacNAc chains"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of Sda",
+  "n": 1,
+  "answer": "**Sda is a blood-group glycan antigen** found on glycoproteins and expressed by most people. Its terminal determinant contains GalNAcβ1-4 linked to Gal that is already substituted with Neu5Acα2-3; in mice, Sda is also called the CT antigen and is recognized by the IgM antibodies CT1 and CT2. The same trisaccharide terminus occurs on the glycolipid GM2, although the glycoprotein Sda-forming enzyme B4GALNT2 does not act on the glycolipid GM3 (Ch. 14).\n\nA consequential role appears when B4GALNT2 is expressed abnormally in vascular endothelium: it puts Sda on von Willebrand factor, which is then rapidly cleared from the blood by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease in affected mice. Rare humans who lack Sda make natural antibodies against it but show no apparent pathophysiology (Ch. 14).",
+  "secs": 10.2,
+  "words": 131,
+  "facts": [
+   "people who lack Sda show no apparent disease",
+   "human blood group antigen",
+   "Sda on von Willebrand factor leads to its rapid clearance in mice",
+   "Sda is lost in colon carcinoma"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the Sda epitope",
+  "n": 1,
+  "answer": "The **Sda (Cad) epitope** is the trisaccharide terminus **N-acetylgalactosamine (GalNAc)β1-4( N-acetylneuraminic acid (Neu5Ac)α2-3)galactose (Gal)** (Ch. 14, 10). In this structure, GalNAc and Neu5Ac are both attached to Gal, with the linkages shown; on glycoproteins, it forms the human Sda blood-group antigen, which is expressed by most individuals (Ch. 14).\n\nThe enzyme β1-4-N-acetylgalactosaminyltransferase 2 (B4GALNT2) adds GalNAc to Gal that already carries α2-3-linked sialic acid; it transfers GalNAc to N- and O-glycans on glycoproteins. In mice, the corresponding antigen was first identified on cytotoxic T lymphocytes and called the CT antigen. The same trisaccharide terminus also occurs on the glycolipid GM2, and a related, longer structure is GalNAcβ1-4(Neu5Acα2-3)Galβ1-3(Neu5Acα2-6)GalNAc (Ch. 14).",
+  "secs": 9.2,
+  "words": 109,
+  "facts": [
+   "full structure GalNAcb1-4(Neu5Aca2-3)Gal",
+   "made by B4GALNT2",
+   "CT antigen in mice",
+   "same terminus on GM2"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sLeX motif",
+  "n": 1,
+  "answer": "sLeX (sialylated Lewis x, or CD15s) is the canonical minimal binding determinant for selectins. It occurs on N- and O-glycans and glycolipids and acts as a selectin ligand (Ch. 41).\n\nIn inflamed vessels, selectin–ligand bonds tether circulating leukocytes to the endothelium and form and dissociate rapidly, producing rolling adhesion. Rolling lets leukocytes encounter endothelial chemokines; chemokine-receptor signaling cooperates with signaling through selectin ligands to activate leukocyte integrins, which bind endothelial ligands, slow rolling, and arrest the cells. Arrested leukocytes then crawl through or between endothelial cells into tissue, so sLeX supports leukocyte extravasation (Ch. 34). Reduced leukocyte sLeX expression decreases extravasation and is associated with increased infection risk, while enforced sLeX expression can promote delivery of engineered stem cells or leukocytes to inflammatory sites (Ch. 41). sLeX-bearing glycoproteins and glycolipids on tumor cells can also function as selectin ligands and are implicated in tumor-cell metastasis (Ch. 14).",
+  "secs": 9.6,
+  "words": 147,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of sialyl lewis x",
+  "n": 1,
+  "answer": "Sialyl-Lewis x (sLeˣ; CD15s) is a sialylated, fucosylated tetrasaccharide that serves as a minimal binding determinant for selectins; it occurs on N- and O-glycans and glycolipids (Ch. 41, 34). Its key role is to help leukocytes roll along blood-vessel walls and leave the circulation at target tissues (Ch. 45).\n\nSelectin bonds with sLeˣ form and break rapidly, allowing rolling leukocytes to encounter endothelial chemokines. Chemokine-receptor signals then cooperate with selectin-ligand signals to activate leukocyte integrins, which slow the cells, arrest them on the vessel surface, and enable them to crawl through or between endothelial cells into tissue (Ch. 34). Reduced leukocyte sLeˣ can impair extravasation and increase infection risk (Ch. 41). Sialylated Lewis x and related sulfated forms also act as selectin ligands on tumor cells, with roles in tumor-cell interactions and metastasis (Ch. 14).",
+  "secs": 9.6,
+  "words": 135,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [
+   "The statement that sialyl-Lewis x has a role in tumor-cell metastasis is stronger than the context’s qualified wording that these structures are “most strongly implicated” as selectin ligands in metastasis."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "What is siayl lewis x",
+  "n": 1,
+  "answer": "Sialyl Lewis x (sLeˣ or CD15s) is a tetrasaccharide glycan epitope with the structure Siaα2-3Galβ1-4(Fucα1-3)GlcNAc; Sia denotes sialic acid. Its underlying Lewis x unit is a type-2 structure, with Galβ1-4 and Fucα1-3 linked to GlcNAc (Ch. 41, 14, 10).\n\nSialyl Lewis x occurs on N-glycans, O-glycans, and glycolipids, and is the canonical minimal binding determinant for selectins (Ch. 41). On leukocytes, it serves as a selectin ligand that mediates rolling before the cells leave capillaries and enter tissues; deficient expression reduces leukocyte extravasation and is associated with frequent infections (Ch. 45).",
+  "secs": 10.8,
+  "words": 91,
+  "facts": [
+   "full structure Siaa2-3Galb1-4(Fuca1-3)GlcNAc with linkages",
+   "selectin ligand",
+   "found on N-glycans, O-glycans and glycolipids"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What do siglecs bind?",
+  "n": 1,
+  "answer": "Siglecs bind sialic acids (Sias), most often as parts of sialylated glycans on glycoproteins and glycolipids. Their V-set binding domain uses a conserved arginine to form a bidentate salt bridge with Sia’s carboxylate, while hydrophobic residues contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nBinding preferences differ among Siglecs: Siglec-7 binds strongly to α2-8-linked Sias in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sias; sulfation also affects their recognition of sialyl-Lewis x. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other structures containing a Neu5Acα2-6HexNAc determinant. Some Siglecs can also bind nonsialylated ligands, including HSP-70, cardiolipin, and hyaluronan (Ch. 35).",
+  "secs": 7.9,
+  "words": 101,
+  "facts": [
+   "sialic acid containing glycans",
+   "CD22 (Siglec-2) prefers alpha2-6-linked sialic acid",
+   "cis ligands can mask the binding site",
+   "cardiolipin or hyaluronan only with caution (may, early evidence)"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   }
+  ],
+  "unsupported": [
+   "The claim that Siglecs bind sialic acids “most often” on glycoproteins and glycolipids is not established as a frequency claim in the context."
+  ],
+  "overstated": [
+   "The answer presents HSP-70, cardiolipin, and hyaluronan as established Siglec ligands; the context describes these as examples for which early evidence indicates possible nonsialylated ligands."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sialyl lewis x motif",
+  "n": 1,
+  "answer": "Sialyl Lewis x (sLeˣ, also called CD15s) is a tetrasaccharide that acts as a canonical minimal binding determinant for selectins. It is displayed on N- and O-glycans and glycolipids, including on leukocytes (Ch. 41).\n\nSelectin binding allows rapid formation and breakage of bonds, producing leukocyte rolling along blood-vessel surfaces and enabling the cells to encounter endothelial chemokines. Signals from chemokine receptors and selectin ligands then activate leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands to slow rolling and arrest the leukocyte; the arrested cell crawls through or between endothelial cells into tissue by diapedesis, or extravasation (Ch. 34). Leukocyte sLeˣ deficiency decreases extravasation and is associated with increased infection risk (Ch. 41).\n\nSialylated and sulfated Lewis determinants also serve as selectin ligands on leukocytes and tumor cells, linking them to leukocyte extravasation and tumor-cell metastasis; some sulfated forms bind selectins more strongly than sLeˣ itself (Ch. 14, 34). Sulfation can also alter recognition by Siglecs: Siglec-9 prefers 6-sulfo-sLeˣ, while Siglec-7 binds both 6-sulfo-sLeˣ and 6′-sulfo-sLeˣ (Ch. 35).",
+  "secs": 10.7,
+  "words": 166,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [
+   "The link between sialylated/sulfated Lewis determinants and tumor-cell metastasis is stated as established; the context describes these determinants as the ones most strongly implicated in that function."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "What is an N-glycan?",
+  "n": 2,
+  "answer": "An **N-glycan** is a sugar chain covalently attached to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein, forming an N-glycosidic bond; eukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) linked β1 to Asn (Ch. 9; Glossary). In eukaryotic proteins, attachment commonly occurs at an Asn-X-Ser/Thr sequence, where X can be any amino acid except proline, although not every such sequence receives a glycan (Ch. 9).\n\nEukaryotic N-glycans share a core of Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn. They are classified as **oligomannose**, when mannose residues extend the core; **complex**, when GlcNAc-initiated antennae extend it; or **hybrid**, when mannose extends one core arm and GlcNAc-initiated antennae extend the other. N-glycans in prokaryotes can use other sugars linked to Asn (Ch. 9).",
+  "secs": 9.1,
+  "words": 117,
+  "facts": [
+   "N-glycosidic bond to asparagine",
+   "GlcNAc is the first sugar in eukaryotes",
+   "Asn-X-Ser/Thr with X not proline",
+   "shared five-sugar core Man3GlcNAc2",
+   "three types: oligomannose, complex, hybrid"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "How are O-GalNAc glycans synthesized?",
+  "n": 2,
+  "answer": "O-GalNAc glycan synthesis begins in the Golgi when a polypeptide GalNAc-transferase (ppGalNAcT; GALNT) transfers GalNAc from UDP-GalNAc to the hydroxyl group of serine or threonine, forming GalNAcα-O-Ser/Thr, the Tn structure. Humans have 20 GALNT genes; the enzymes have different substrate preferences, and some add GalNAc to an existing glycan while others initiate glycosylation on an unmodified protein. Their conserved DXH motif coordinates Mn²⁺ and UDP-GalNAc binding. The glycosyltransferases are type II transmembrane proteins with catalytic domains in the Golgi lumen; early reactions generally occur in the cis-Golgi and later ones in the trans-Golgi, although many enzymes are distributed across Golgi compartments (Ch. 10).\n\nAddition of neutral sugars creates four major cores: C1GALT1 adds β1-3-linked galactose to form core 1; a β1-6-linked GlcNAc branch on the GalNAc of core 1 forms core 2; B3GNT6 adds β1-3-linked GlcNAc to form core 3; and β1-6-linked GlcNAc branching of core 3 forms core 4. COSMC is an essential chaperone for C1GALT1. Core 2 synthesis involves GCNT enzymes: GCNT1 and GCNT4 are L-type enzymes, while GCNT3 is the M-type enzyme that makes core 2 and core 4; core 3 and 4 structures are more restricted to gastrointestinal and bronchial tissues (Ch. 10).\n\nThe cores can be elongated by β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases into type 1 or type 2 poly-N-acetyllactosamine chains. B3GALT5 preferentially uses core 3, while B3GNT3 preferentially acts on the Galβ1-3 residues of core 1 and 2; less common additions include LacdiNAc and Galβ1-3GlcNAc sequences. GCNT2 can branch linear poly-N-acetyllactosamine to form the I antigen (Ch. 10).\n\nFurther modifications include sialylation, sulfation, and fucosylation. ST6GALNAC enzymes make sialylated structures, and ST3GAL1 mainly sialylates the Galβ1-3 residue of core 1 and 2; sialylation blocks further linear chain extension. Sulfotransferases use PAPS to add sulfate to Gal at position 3 or GlcNAc at position 6, with GAL3ST4 the major enzyme acting on core 1 Gal. FUT1 and FUT2 add α1-2-linked fucose to make blood group H, which can be converted to blood group A or B by α1-3 GalNAc- or Gal-transferases. Sialic acid can also be O-acetylated (Ch. 10).",
+  "secs": 14.7,
+  "words": 346,
+  "facts": [
+   "takes place in the Golgi (said of the pathway or its enzymes, not only of nucleotide sugars or sulfation)",
+   "order: early steps in the cis-Golgi, late steps in the trans-Golgi",
+   "GALNT enzymes transfer GalNAc from UDP-GalNAc to Ser/Thr",
+   "cores 1 to 4 described",
+   "C1GALT1 needs the chaperone COSMC",
+   "B3GNT6 makes core 3",
+   "GCNT3 makes core 4",
+   "capping by sialylation, fucosylation or sulfation"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "are there glycans in pig",
+  "n": 2,
+  "answer": "Yes. Glycans occur in animal systems, and mammals produce glycoproteins and species-specific milk oligosaccharides; glycans also participate in reproductive interactions (Ch. 41).",
+  "secs": 10.4,
+  "words": 22,
+  "facts": [
+   "yes, on glycoproteins and glycolipids",
+   "alpha-Gal epitope",
+   "human antibodies cause hyperacute rejection",
+   "Neu5Gc"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the most complex glycosphingolipid",
+  "n": 2,
+  "answer": "No single glycosphingolipid is identified as the most complex. **GT1b** is given as an example of a complex, sialylated glycosphingolipid, with the structure **IV3Neu5AcII3[Neu5Ac]2Gg4Cer** (Ch. 11). Gangliosides are anionic glycolipids containing one or more sialic acid residues (Ch. 1). In glycosphingolipid nomenclature, the roman numerals identify which sugar in the neutral core carries a substituent, counting from the sugar closest to ceramide, while the superscript identifies the modified hydroxyl position. Glycosphingolipids vary in their glycan structures, and each glycan structure can occur on several distinct ceramides (Ch. 11).",
+  "secs": 10.5,
+  "words": 88,
+  "facts": [
+   "says that no single glycosphingolipid is named or singled out as the most complex",
+   "GT1b as an example of a complex one",
+   "polyglycosylceramides carry long poly-LacNAc chains"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of Sda",
+  "n": 2,
+  "answer": "Sda is a blood-group glycan determinant with a terminal GalNAcβ1-4(Neu5Acα2-3)Gal motif, formed when B4GALNT2 adds N-acetylgalactosamine to a galactose that already bears α2-3-linked sialic acid. It is expressed by most people and is abundant in the colon; the same terminal trisaccharide is also found on the glycolipid GM2. (Ch. 14, 47)\n\nIn mice, the corresponding CT antigen is recognized by IgM antibodies CT1 and CT2, which were isolated because they block lysis of cellular targets by a cytotoxic T-lymphocyte clone. Rare people who lack Sda can have naturally occurring antibodies against it. (Ch. 14) When B4GALNT2 is aberrantly expressed in vascular endothelium in mice, Sda is added to von Willebrand factor; the liver’s asialoglycoprotein receptor rapidly clears this form, causing von Willebrand factor deficiency and hemorrhagic disease. Sda is also lost in colon carcinoma. (Ch. 14, 47)",
+  "secs": 11.9,
+  "words": 137,
+  "facts": [
+   "people who lack Sda show no apparent disease",
+   "human blood group antigen",
+   "Sda on von Willebrand factor leads to its rapid clearance in mice",
+   "Sda is lost in colon carcinoma"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the Sda epitope",
+  "n": 2,
+  "answer": "The **Sda epitope**, also called the **Cad antigen**, is the terminal trisaccharide **N-acetylgalactosamine (GalNAc)β1-4[N-acetylneuraminic acid (Neu5Ac)α2-3]galactose (Gal)**. GalNAc and Neu5Ac are both attached to the same Gal residue: GalNAc through a β1-4 linkage and Neu5Ac through an α2-3 linkage (Ch. 14, 10).\n\nOn glycoproteins, this determinant forms the human Sda blood group antigen, which is expressed by most individuals. The same trisaccharide terminus is found on the ganglioside GM2, a glycolipid. The enzyme β1-4-N-acetylgalactosaminyltransferase 2 (B4GALNT2) transfers GalNAc to Gal that already carries α2-3-linked sialic acid (Ch. 14).",
+  "secs": 9.7,
+  "words": 88,
+  "facts": [
+   "full structure GalNAcb1-4(Neu5Aca2-3)Gal",
+   "made by B4GALNT2",
+   "CT antigen in mice",
+   "same terminus on GM2"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sLeX motif",
+  "n": 2,
+  "answer": "Sialylated Lewis x (sLeX or CD15s) is the canonical minimal binding determinant for selectins, enabling circulating leukocytes to engage endothelial cells, roll along capillaries, and then exit into tissues (extravasate) (Ch. 41, 45). It is found on N-glycans, O-glycans, and glycolipids; in selectin interactions involving leukocytes and endothelial cells, it is commonly carried on core 2 O-GalNAc glycans (Ch. 41, 10).\n\nThis function helps direct leukocytes to tissues, including inflammatory sites. Reduced sLeX expression decreases leukocyte extravasation and is associated with increased infection risk, whereas engineered sLeX expression can promote delivery of cells to inflammatory sites (Ch. 41). sLeX and related sulfated forms also act as selectin ligands on tumor-cell glycoproteins and glycolipids and are implicated in tumor-cell metastasis (Ch. 14).",
+  "secs": 7.1,
+  "words": 121,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of sialyl lewis x",
+  "n": 2,
+  "answer": "Sialyl-Lewis x (sLeX; CD15s) is the canonical minimal binding determinant for selectins, helping circulating leukocytes attach to blood-vessel endothelium and enter tissues. It is carried on N- and O-glycans and glycolipids, including on leukocytes (Ch. 41).\n\nSelectin bonds form and break rapidly, producing leukocyte rolling that lets the cells encounter endothelial chemokines. Chemokine and selectin-ligand signaling then activates leukocyte integrins, which bind endothelial ligands to slow the cells and arrest them; the arrested cells crawl through or between endothelial cells into tissues (Ch. 34). Reduced leukocyte sLeX decreases extravasation and is associated with increased infection risk (Ch. 41).\n\nSialyl-Lewis x also acts as a selectin ligand on tumor-cell glycoproteins and glycolipids, and selectin interactions involving these structures are implicated in tumor progression and metastasis (Ch. 14). In cancer cells, sLeX on N- or O-glycans can also dysregulate receptor glycoproteins and downstream signaling pathways (Ch. 47).",
+  "secs": 9.7,
+  "words": 145,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is siayl lewis x",
+  "n": 2,
+  "answer": "Sialyl Lewis x (sLe^x, also called SLe^x or CD15s) is a tetrasaccharide glycan and the canonical minimal binding determinant for selectins. Its structure is Siaα2-3Galβ1-4(Fucα1-3)GlcNAc: sialic acid (Sia) is linked α2-3 to galactose (Gal), which is linked β1-4 to N-acetylglucosamine (GlcNAc); fucose (Fuc) is linked α1-3 to that GlcNAc (Ch. 41, 10).\n\nSialyl Lewis x occurs on N-glycans, O-glycans, and glycolipids, including those on leukocytes and tumor cells, where it can act as a selectin ligand (Ch. 41, 14). Selectin carbohydrate-recognition domains bind it with modest affinity; binding is stronger for some sulfated versions, and selectins also recognize the related isomer sialyl Lewis a (Ch. 34). Leukocyte deficiency in sialyl Lewis x reduces extravasation and is associated with increased infection risk (Ch. 41).",
+  "secs": 11.1,
+  "words": 123,
+  "facts": [
+   "full structure Siaa2-3Galb1-4(Fuca1-3)GlcNAc with linkages",
+   "selectin ligand",
+   "found on N-glycans, O-glycans and glycolipids"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "“Can act as a selectin ligand” is cautious; the context states that sialyl-Lewis x functions as a selectin ligand."
+  ]
+ },
+ {
+  "q": "What do siglecs bind?",
+  "n": 2,
+  "answer": "Siglecs bind **sialic acid (Sia)-containing glycans**, or sialoglycans, on their own cell surface (cis) and on other cells (trans). Their binding site uses an essential arginine to form a bidentate salt bridge with Sia’s carboxylate, while conserved hydrophobic amino acids contact Sia’s N-acetyl group and glycerol side chain (Ch. 35).\n\nThe exact glycan preferences vary among Siglecs, in part because a variable loop in the binding domain helps determine specificity. Siglec-7 binds strongly to α2-8-linked Sias in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked Sias; sulfated sialyl-Lewis x structures can also be recognized, with preferences differing between the two. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other glycans containing a Neu5Acα2-6HexNAc determinant. Heavily sialylated glycodelin also appears to bind Siglec-6 on placental cytotrophoblasts (Ch. 35).",
+  "secs": 9.7,
+  "words": 125,
+  "facts": [
+   "sialic acid containing glycans",
+   "CD22 (Siglec-2) prefers alpha2-6-linked sialic acid",
+   "cis ligands can mask the binding site",
+   "cardiolipin or hyaluronan only with caution (may, early evidence)"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sialyl lewis x motif",
+  "n": 2,
+  "answer": "Sialyl Lewis x (sLeˣ; CD15s) is a tetrasaccharide that serves as a canonical minimal binding determinant for selectins, enabling circulating leukocytes to engage endothelial surfaces and enter tissues (Ch. 41). It occurs on N-glycans, O-glycans, and glycolipids, and selectin binding supports the rapid bond formation and release needed for leukocyte tethering and rolling (Ch. 41, 34). Rolling lets leukocytes encounter endothelial chemokines; chemokine and selectin-ligand signaling then activates leukocyte integrins, which bind endothelial immunoglobulin-superfamily ligands to slow rolling, arrest the cells, and allow them to crawl across or between endothelial cells into tissue (Ch. 34). Reduced leukocyte sLeˣ expression decreases extravasation and is associated with increased infection risk (Ch. 41).\n\nSialyl Lewis x and related sulfated forms also act as selectin ligands on leukocyte and tumor-cell glycoproteins and glycolipids, contributing to selectin-dependent leukocyte extravasation and tumor-cell metastasis (Ch. 14). Selectin binding to sLeˣ is modest by itself, while some sulfated versions bind more strongly (Ch. 34).",
+  "secs": 9.6,
+  "words": 156,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [
+   "The claim that sialyl Lewis x and related sulfated forms contribute to tumor-cell metastasis is stated more definitively than the context, which says these structures are the ones most strongly implicated in that function."
+  ],
+  "overcautious": []
+ },
+ {
+  "q": "What is an N-glycan?",
+  "n": 3,
+  "answer": "An **N-glycan** is a sugar chain covalently attached through an N-glycosidic bond to the side-chain amide nitrogen of an asparagine (Asn) residue in a protein (Ch. 9; Glossary). In eukaryotes, attachment usually occurs at an **Asn-X-Ser/Thr** sequence, where X can be any amino acid except proline; however, not every such sequence is glycosylated (Ch. 9).\n\nEukaryotic N-glycans begin with N-acetylglucosamine (GlcNAc) β-linked to Asn and share a core of two GlcNAc residues and three mannose (Man) residues: Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn. They are classified as **oligomannose**, **complex**, or **hybrid**, according to the sugars extending from this core. In eukaryotes, the assembled precursor is transferred as a unit from dolichol to the protein (Ch. 9).",
+  "secs": 8.5,
+  "words": 111,
+  "facts": [
+   "N-glycosidic bond to asparagine",
+   "GlcNAc is the first sugar in eukaryotes",
+   "Asn-X-Ser/Thr with X not proline",
+   "shared five-sugar core Man3GlcNAc2",
+   "three types: oligomannose, complex, hybrid"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "How are O-GalNAc glycans synthesized?",
+  "n": 3,
+  "answer": "O-GalNAc glycans are built on serine or threonine residues in the Golgi: enzymes first attach GalNAc, then add sugars to form a core, extend or branch that core, and finally cap some chains. The glycosyltransferases are type II transmembrane proteins, with catalytic domains in the Golgi lumen; early reactions occur mainly in the cis-Golgi and later ones in the trans-Golgi, although many enzymes are distributed across Golgi compartments (Ch. 10).\n\nInitiation is catalyzed by polypeptide N-acetylgalactosaminyltransferases (GALNTs), which transfer N-acetylgalactosamine (GalNAc) from UDP-GalNAc to a Ser/Thr hydroxyl group. GALNTs are GT27-family enzymes; most have a C-terminal lectin domain, and their conserved DXH motif coordinates Mn++ and UDP-GalNAc binding. Some GALNTs add GalNAc only when another GalNAc is already present on the peptide or protein, whereas others act on modified or unmodified proteins. A single GalNAc linked to Ser/Thr is the Tn antigen; addition of sialic acid (Sia) to it by ST6GALNAC1 forms sialyl-Tn, which is common in advanced tumors (Ch. 10).\n\nThe initial GalNAc is usually elaborated into one of four cores. Core 1 is Galβ1-3GalNAc-O-Ser/Thr, made by core 1 β1-3 galactosyltransferase (C1GALT1); its proper folding and activity require the chaperone C1GALT1C1 (COSMC), which acts during synthesis in the endoplasmic reticulum. Core 2 forms when β1-6-linked N-acetylglucosamine (GlcNAc) is added to the GalNAc of core 1; core 2 enzymes include GCNT1, GCNT3, and GCNT4, with the mucin-type GCNT3 found in mucin-secreting tissues. Core 3 forms by adding β1-3-linked GlcNAc directly to GalNAc, through B3GNT6; core 4 is made when GCNT3 adds a β1-6-linked GlcNAc branch to core 3. Cores 1 and 2 occur across many cell types, while cores 3 and 4 are more restricted, including to gastrointestinal and bronchial tissues (Ch. 10).\n\nElongation enzymes add β1-3-linked GlcNAc and β1-3- or β1-4-linked galactose to build repeated type 1 or type 2 poly-N-acetyllactosamine units. B3GNT3 preferentially elongates the Galβ1-3 residues of core 1 and 2, while B3GALT5 preferentially acts on core 3; GCNT2 can branch linear poly-N-acetyllactosamine. Less common extensions include GalNAcβ1-4GlcNAc (LacdiNAc) and Galβ1-3GlcNAc sequences (Ch. 10).\n\nCapping and termination include sialylation, fucosylation, blood-group formation, and sulfation. ST6GALNAC-family enzymes make sialyl-Tn and sialylated core 1 structures, while ST3GAL1 mainly sialylates the Galβ1-3 residue of core 1 and 2; sialylation blocks further linear extension. FUT1 and FUT2 add α1-2-linked fucose to form blood-group H, which can be converted to blood-group B by an α1-3 galactosyltransferase or to blood-group A by an α1-3 N-acetylgalactosaminyltransferase. Sulfotransferases transfer sulfate from PAPS to the 3-position of Gal or the 6-position of GlcNAc; GAL3ST4 is the major enzyme acting on Gal of core 1. Sia residues may also be O-acetylated, a modification that can prevent detection of sialyl-Tn by anti-sialyl-Tn antibodies (Ch. 10).",
+  "secs": 16.9,
+  "words": 447,
+  "facts": [
+   "takes place in the Golgi (said of the pathway or its enzymes, not only of nucleotide sugars or sulfation)",
+   "order: early steps in the cis-Golgi, late steps in the trans-Golgi",
+   "GALNT enzymes transfer GalNAc from UDP-GalNAc to Ser/Thr",
+   "cores 1 to 4 described",
+   "C1GALT1 needs the chaperone COSMC",
+   "B3GNT6 makes core 3",
+   "GCNT3 makes core 4",
+   "capping by sialylation, fucosylation or sulfation"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "The answer says Sia residues “may” be O-acetylated; the context states that Sia can be O-acetylated."
+  ]
+ },
+ {
+  "q": "are there glycans in pig",
+  "n": 3,
+  "answer": "Yes. Pigs produce glycans, including the terminal **α-Gal epitope** on glycoproteins and glycolipids; humans and certain other primates do not produce this epitope. Pigs also have high levels of the nonhuman sialic acid **N-glycolylneuraminic acid (Neu5Gc)** on their organs (Ch. 57).\n\nThese glycans matter in transplantation: humans have naturally occurring high-titer antibodies against α-Gal, which can bind porcine blood-vessel endothelial cells and cause hyperacute rejection. Most humans also have antibodies against Neu5Gc. Transgenic pigs lacking α-Gal have been produced, but other glycan and protein differences between pigs and humans can contribute to later graft rejection (Ch. 57).",
+  "secs": 6.7,
+  "words": 97,
+  "facts": [
+   "yes, on glycoproteins and glycolipids",
+   "alpha-Gal epitope",
+   "human antibodies cause hyperacute rejection",
+   "Neu5Gc"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "The answer says other glycan and protein differences “can contribute” to later graft rejection, while the context states that these differences cause later stages of graft rejection."
+  ]
+ },
+ {
+  "q": "What is the most complex glycosphingolipid",
+  "n": 3,
+  "answer": "No single glycosphingolipid is singled out as the most complex. **GT1b** is a named example of a complex, sialylated glycosphingolipid, with the structure IV3Neu5AcII3[Neu5Ac]2Gg4Cer; it is also one of the major complex gangliosides (Ch. 11). Gangliosides are anionic glycolipids containing one or more sialic acid residues (Ch. 1).\n\nGlycosphingolipids include hundreds of distinct glycan structures, and each glycan can occur on several different ceramides. Their major structural classifications are based on the glycans, although ceramide variation also contributes to their diversity. In ganglioside biosynthesis, glucosylceramide is extended to lactosylceramide and then GM3; GM3 can be converted into a-series gangliosides or into GD3 and the b-series, with further elongation producing complex gangliosides (Ch. 11).",
+  "secs": 13.4,
+  "words": 113,
+  "facts": [
+   "says that no single glycosphingolipid is named or singled out as the most complex",
+   "GT1b as an example of a complex one",
+   "polyglycosylceramides carry long poly-LacNAc chains"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [
+   "The claim that no single glycosphingolipid is singled out as the most complex is not stated in the provided context."
+  ],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of Sda",
+  "n": 3,
+  "answer": "Sda is a blood-group glycan antigen found on glycoproteins, including in the colon; its terminal determinant is GalNAcβ1-4(Neu5Acα2-3)Gal. In mice, this antigen is also called the CT antigen and is recognized by IgM antibodies CT1 and CT2, which were isolated because they block lysis of target cells by a cytotoxic T-lymphocyte clone (Ch. 14).\n\nSda is abundantly expressed in the colon and is lost in colon carcinoma. Rare people who lack Sda make natural antibodies against it, yet show no apparent pathophysiology (Ch. 47, 14). When the Sda-making enzyme B4GALNT2 is aberrantly expressed in blood-vessel endothelium in a mouse model, it adds Sda to von Willebrand factor; the liver’s asialoglycoprotein receptor rapidly clears this form, causing von Willebrand factor deficiency and hemorrhagic disease. The same trisaccharide terminus also occurs on the glycolipid GM2, which is widely expressed in the central and peripheral nervous systems and adrenal gland (Ch. 14).",
+  "secs": 11.3,
+  "words": 149,
+  "facts": [
+   "people who lack Sda show no apparent disease",
+   "human blood group antigen",
+   "Sda on von Willebrand factor leads to its rapid clearance in mice",
+   "Sda is lost in colon carcinoma"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the Sda epitope",
+  "n": 3,
+  "answer": "The Sda (Sdᵃ or Cad) epitope is the terminal trisaccharide **GalNAcβ1-4(Neu5Acα2-3)Gal-**: N-acetylgalactosamine (GalNAc) is β1-4-linked to galactose (Gal), which is α2-3-linked to N-acetylneuraminic acid (Neu5Ac), a sialic acid (Ch. 10). On glycoproteins, the fuller structure can be GalNAcβ1-4(Neu5Acα2-3)Galβ1-3(Neu5Acα2-6)GalNAc (Ch. 14).\n\nThe human Sda blood group antigen is carried on glycoproteins and is expressed by most individuals; it was first sequenced in N-glycans of Tamm–Horsfall glycoprotein. The enzyme B4GALNT2 transfers GalNAc to N- and O-glycans on glycoproteins, and the same trisaccharide terminus also occurs on the glycolipid GM2. In mice, the related antigen was first identified on cytotoxic T lymphocytes and is called the CT antigen (Ch. 14).",
+  "secs": 8.6,
+  "words": 107,
+  "facts": [
+   "full structure GalNAcb1-4(Neu5Aca2-3)Gal",
+   "made by B4GALNT2",
+   "CT antigen in mice",
+   "same terminus on GM2"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sLeX motif",
+  "n": 3,
+  "answer": "**Sialylated Lewis X (sLeX; CD15s)** is the canonical minimal binding determinant for selectins, displayed on N- and O-glycans and glycolipids (Ch. 41). It helps circulating leukocytes tether to and roll along activated endothelium: selectin bonds form and dissociate rapidly, allowing leukocytes to encounter endothelial chemokines. Chemokine signaling cooperates with signaling through selectin ligands to activate leukocyte integrins; these bind endothelial immunoglobulin-superfamily ligands, slowing rolling and arresting the cells before they crawl through or between endothelial cells into tissue. Glycoprotein N- and O-glycans facilitate initial recruitment and rapid rolling, while sialofucosylated glycolipids may contribute to slow rolling and the transition to arrest (Ch. 34).\n\nInsufficient sLeX on leukocytes decreases extravasation and is associated with increased infection risk; engineered sLeX expression can promote delivery of cells to inflammatory sites (Ch. 41). sLeX and sulfated variants also act as selectin ligands on tumor cells and are implicated in tumor-cell metastasis (Ch. 14).",
+  "secs": 8.4,
+  "words": 149,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of sialyl lewis x",
+  "n": 3,
+  "answer": "Sialyl Lewis x (sLeˣ; CD15s) is a selectin-binding glycan that enables leukocytes to roll along blood-vessel walls and then leave capillaries to enter tissues, especially at inflammatory sites (Ch. 45, 41). It is found on leukocyte N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nThe selectin carbohydrate-recognition domains bind sLeˣ; E-selectin is expressed by activated endothelial cells and works with P- and L-selectin to recruit leukocytes to inflamed tissues (Ch. 34). The interaction also matters in cancer: sialylated Lewis determinants, including sLeˣ, can act as selectin ligands on tumor cells and contribute to selectin-dependent tumor progression and metastasis (Ch. 14). Reduced leukocyte sLeˣ impairs extravasation and is associated with increased infection risk, while adding sLeˣ to cell surfaces can promote delivery to inflammatory sites (Ch. 45, 41).",
+  "secs": 8.7,
+  "words": 125,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "The answer says sLeˣ “can act as selectin ligands” on tumor cells; the context states that sLeˣ functions as a selectin ligand on tumor cells."
+  ]
+ },
+ {
+  "q": "What is siayl lewis x",
+  "n": 3,
+  "answer": "Sialyl Lewis x (sLex, also called CD15s) is a tetrasaccharide with the structure **sialic acid (Sia) α2-3 galactose (Gal) β1-4 [fucose (Fuc) α1-3] N-acetylglucosamine (GlcNAc)**; the fucose branches from GlcNAc (Ch. 41, 10). It is the canonical minimal binding determinant for selectins and occurs on N-glycans, O-glycans, and glycolipids (Ch. 41).\n\nBy binding selectins, sLex helps mediate leukocyte trafficking and extravasation from blood into tissues; sLex and related sulfated forms also function as selectin ligands on leukocytes and tumor cells, with roles in tumor-cell metastasis (Ch. 41, 14). Reduced sLex expression on leukocytes is associated with decreased extravasation and increased infection risk (Ch. 41). Related Lewis x structures can be sulfated at specified positions, including C3 or C6 of galactose and C6 of GlcNAc (Ch. 14).",
+  "secs": 11.1,
+  "words": 126,
+  "facts": [
+   "full structure Siaa2-3Galb1-4(Fuca1-3)GlcNAc with linkages",
+   "selectin ligand",
+   "found on N-glycans, O-glycans and glycolipids"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What do siglecs bind?",
+  "n": 3,
+  "answer": "Siglecs bind mainly sialylated glycans (sialoglycans) through their amino-terminal V-set domains. An essential arginine forms a bidentate salt bridge with sialic acid, while conserved hydrophobic residues contact its N-acetyl group and glycerol side chain; a variable C–C′ loop helps determine preferences for extended glycan chains (Ch. 35).\n\nTheir binding preferences differ: Siglec-7 binds strongly to α2-8-linked sialic acids in b-series gangliosides and some glycoproteins, whereas Siglec-9 prefers α2-3-linked sialic acids. Sulfation also affects recognition: Siglec-9 prefers 6-sulfo-sialyl Lewis x, while Siglec-7 binds both 6-sulfo- and 6′-sulfo-sialyl Lewis x. Siglec-15 binds Sialyl-Tn (Neu5Acα2-6GalNAcα) and other structures containing a Neu5Acα2-6HexNAc determinant. Glycodelin, a heavily sialylated protein, appears to bind Siglec-6. Early evidence also points to nonsialylated host ligands for some Siglecs, including HSP-70, cardiolipin, and hyaluronan (Ch. 35).",
+  "secs": 9.7,
+  "words": 126,
+  "facts": [
+   "sialic acid containing glycans",
+   "CD22 (Siglec-2) prefers alpha2-6-linked sialic acid",
+   "cis ligands can mask the binding site",
+   "cardiolipin or hyaluronan only with caution (may, early evidence)"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sialyl lewis x motif",
+  "n": 3,
+  "answer": "Sialyl Lewis x (sialyl-Lex; SLe^x) acts as a selectin-binding carbohydrate determinant. On leukocyte N-glycans, O-glycans, and glycolipids, it enables selectin-mediated leukocyte rolling and binding to endothelial beds before extravasation into tissues, including at inflammatory sites (Ch. 41, 45). Selectin carbohydrate-recognition domains bind SLe^x with modest affinity; some sulfated forms bind more strongly. On P-selectin glycoprotein ligand-1 (PSGL-1), SLe^x occurs on a core-2 O-glycan beside sulfated tyrosine residues, forming a high-affinity ligand for P-selectin and L-selectin (Ch. 34).\n\nSLe^x and its sulfated variants also function as selectin ligands on tumor-cell glycoproteins and glycolipids, contributing to selectin-dependent tumor-cell metastasis (Ch. 14). Reduced leukocyte SLe^x expression decreases extravasation and is associated with increased infection risk (Ch. 41).",
+  "secs": 11.6,
+  "words": 114,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is an N-glycan?",
+  "n": 4,
+  "answer": "An **N-glycan** is a sugar chain covalently linked to the side-chain amide of an asparagine (Asn) residue in a polypeptide, commonly at an Asn-X-Ser/Thr sequence, where X can be any amino acid except proline (Ch. 9; Glossary). In eukaryotes, the linkage begins with N-acetylglucosamine (GlcNAc) β-linked to Asn; not every Asn in the sequence is necessarily glycosylated (Ch. 9).\n\nEukaryotic N-glycans share a five-sugar core, Manα1-3(Manα1-6)Manβ1-4GlcNAcβ1-4GlcNAcβ1-Asn, and are classified as oligomannose, complex, or hybrid according to the sugars extending from that core. Oligomannose glycans extend the core with mannose residues; complex glycans have GlcNAc-initiated antennae; and hybrid glycans combine mannose extension on one core arm with GlcNAc-initiated antennae on the other. The term can also cover N-linked glycans in prokaryotes, where diverse sugars may attach to Asn (Ch. 9).",
+  "secs": 9.4,
+  "words": 129,
+  "facts": [
+   "N-glycosidic bond to asparagine",
+   "GlcNAc is the first sugar in eukaryotes",
+   "Asn-X-Ser/Thr with X not proline",
+   "shared five-sugar core Man3GlcNAc2",
+   "three types: oligomannose, complex, hybrid"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "How are O-GalNAc glycans synthesized?",
+  "n": 4,
+  "answer": "O-GalNAc glycans are built on serine or threonine residues in the Golgi, beginning with an α-linked N-acetylgalactosamine (GalNAc) transferred from UDP-GalNAc by a polypeptide GalNAc-transferase (GALNT). Subsequent enzymes add sugars to form one of four core structures, then extend or cap the glycan with additional sugars or other modifications (Ch. 10).\n\nHumans have 20 GALNT genes. GALNTs differ in substrate preferences: some add GalNAc to an unmodified protein, while glycopeptide-preferring GALNTs require an existing GalNAc on the substrate before adding another. Most have a C-terminal lectin domain that recognizes existing O-GalNAc residues; all have a conserved DXH motif involved in Mn²⁺ and UDP-GalNAc binding. These enzymes are type II transmembrane proteins, with their catalytic domains in the Golgi lumen. Glycan synthesis is organized roughly as an assembly line, with early reactions in the cis-Golgi and later ones in the trans-Golgi, although many enzymes are distributed across Golgi compartments (Ch. 10).\n\nThe first GalNAc alone is the Tn antigen. C1GALT1 adds β1-3-linked galactose (Gal) to make core 1, Galβ1-3GalNAc-O-Ser/Thr; COSMC is the essential chaperone for C1GALT1. Adding β1-6-linked N-acetylglucosamine (GlcNAc) to the GalNAc of core 1 forms core 2, using GCNT enzymes. Core 3 forms when β1-3-linked GlcNAc is added directly to GalNAc, and adding β1-6-linked GlcNAc to core 3 forms core 4; GCNT3 can synthesize core 2 and core 4, while B3GNT6 makes core 3 (Ch. 10).\n\nCore glycans can be elongated into repeated type 1 or type 2 poly-N-acetyllactosamine units by β1-3 GlcNAc-transferases and β1-3 or β1-4 Gal-transferases. B3GALT5 preferentially acts on core 3, while B3GNT3 preferentially adds GlcNAc to Galβ1-3 of core 1 and core 2; less common extensions include GalNAcβ1-4GlcNAc and Galβ1-3GlcNAc, and GCNT2 can branch poly-N-acetyllactosamine to form the I antigen (Ch. 10).\n\nCapping and other modifications shape the final glycan. ST6GALNAC1 adds sialic acid (Sia) α2-6 to the initial GalNAc to form sialyl-Tn; ST6GALNAC family members also make sialylated core 1 glycans, while ST3GAL1 mainly sialylates the Galβ1-3 residue of core 1 and core 2. Sialylation blocks further linear extension. FUT1 and FUT2 add α1-2-linked fucose to make blood group H, which can be converted to blood group B by an α1-3 Gal-transferase or to blood group A by an α1-3 GalNAc-transferase. Sulfotransferases use PAPS to add sulfate to Gal or GlcNAc, and Sia residues can also be O-acetylated; O-acetylation of sialyl-Tn prevents its detection by anti-sialyl-Tn antibodies (Ch. 10).",
+  "secs": 15.9,
+  "words": 395,
+  "facts": [
+   "takes place in the Golgi (said of the pathway or its enzymes, not only of nucleotide sugars or sulfation)",
+   "order: early steps in the cis-Golgi, late steps in the trans-Golgi",
+   "GALNT enzymes transfer GalNAc from UDP-GalNAc to Ser/Thr",
+   "cores 1 to 4 described",
+   "C1GALT1 needs the chaperone COSMC",
+   "B3GNT6 makes core 3",
+   "GCNT3 makes core 4",
+   "capping by sialylation, fucosylation or sulfation"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "are there glycans in pig",
+  "n": 4,
+  "answer": "Yes. Pig cells carry glycans: pigs produce the terminal α-Gal epitope on glycoproteins and glycolipids, and pig organs have high levels of the nonhuman sialic acid N-glycolylneuraminic acid (Neu5Gc). These glycans differ from those in humans; humans naturally have high-titer antibodies against α-Gal, which can trigger hyperacute rejection of a pig organ by reacting with its blood-vessel endothelial cells, and most humans also have antibodies against Neu5Gc. Transgenic pigs lacking the reactive α-Gal epitope have been produced, although other glycan and protein structural differences between pigs and humans can contribute to later graft rejection (Ch. 57).",
+  "secs": 6.7,
+  "words": 96,
+  "facts": [
+   "yes, on glycoproteins and glycolipids",
+   "alpha-Gal epitope",
+   "human antibodies cause hyperacute rejection",
+   "Neu5Gc"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "“can trigger hyperacute rejection” is more cautious than the context, which says the antibodies’ reaction results in hyperacute rejection.",
+   "“can contribute to later graft rejection” is more cautious than the context, which says other glycan and protein differences cause later stages of rejection."
+  ]
+ },
+ {
+  "q": "What is the most complex glycosphingolipid",
+  "n": 4,
+  "answer": "No single glycosphingolipid is singled out as “the most complex”; **GT1b** is a named example of a complex, sialylated glycosphingolipid and is one of the major complex brain gangliosides. Its structure is **IV³Neu5AcII³[Neu5Ac]₂Gg4Cer**. In this nomenclature, the Roman numerals identify the neutral-core sugar carrying a substituent, counting from the sugar nearest ceramide as I, and the superscript numbers identify the hydroxyl position modified (Ch. 11). GT1b is a ganglioside, meaning an anionic glycolipid containing one or more sialic acid residues (Ch. 1).",
+  "secs": 13.6,
+  "words": 82,
+  "facts": [
+   "says that no single glycosphingolipid is named or singled out as the most complex",
+   "GT1b as an example of a complex one",
+   "polyglycosylceramides carry long poly-LacNAc chains"
+  ],
+  "points": [
+   {
+    "in_context": "no",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [
+   "The claim that no single glycosphingolipid is singled out as “the most complex” is not stated in the context."
+  ],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of Sda",
+  "n": 4,
+  "answer": "Sda is a carbohydrate blood-group antigen on glycoproteins, expressed by most people; the corresponding mouse antigen was first identified on cytotoxic T lymphocytes and is called the CT antigen. Its determinant forms when N-acetylgalactosamine (GalNAc) is added to galactose (Gal) that already bears α2-3-linked sialic acid; B4GALNT2 makes this modification on glycoprotein N- and O-glycans, while the related GM2 glycolipid is synthesized by B4GALNT1 (Ch. 14).\n\nIn mice, IgM antibodies called CT1 and CT2 recognize Sda antigens. When B4GALNT2 is expressed abnormally in vascular endothelium, it adds Sda to von Willebrand factor, which is then rapidly cleared from the circulation by the liver asialoglycoprotein receptor, causing von Willebrand factor deficiency and hemorrhagic disease. Rare humans who lack Sda make natural antibodies against it but show no apparent pathophysiology (Ch. 14).",
+  "secs": 11.7,
+  "words": 130,
+  "facts": [
+   "people who lack Sda show no apparent disease",
+   "human blood group antigen",
+   "Sda on von Willebrand factor leads to its rapid clearance in mice",
+   "Sda is lost in colon carcinoma"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the Sda epitope",
+  "n": 4,
+  "answer": "The Sda (Sdᵃ or Cad) epitope is the terminal trisaccharide **GalNAcβ1-4(Neu5Acα2-3)Gal-**: N-acetylgalactosamine (GalNAc) is β1-4-linked to galactose (Gal), which bears N-acetylneuraminic acid (Neu5Ac, a sialic acid) α2-3-linked to it (Ch. 10).\n\nOn glycoproteins, this structure forms the human Sda blood group antigen, which is expressed by most people; it was first sequenced in N-glycans of Tamm–Horsfall glycoprotein from human urine. In mice, the related antigen was identified on cytotoxic T lymphocytes and called the CT antigen. The same trisaccharide terminus is also found in the glycolipid GM2 (Ch. 14).",
+  "secs": 8.5,
+  "words": 89,
+  "facts": [
+   "full structure GalNAcb1-4(Neu5Aca2-3)Gal",
+   "made by B4GALNT2",
+   "CT antigen in mice",
+   "same terminus on GM2"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "Calling the mouse CT antigen “related” is more cautious than the context, which identifies it as the mouse Sda antigen."
+  ]
+ },
+ {
+  "q": "What is the function of the sLeX motif",
+  "n": 4,
+  "answer": "**Sialyl Lewis x (sLeX, or CD15s)** is the canonical minimal binding determinant for selectins. When displayed on leukocyte N-glycans, O-glycans, or glycolipids, it enables circulating leukocytes to engage endothelial selectins, roll along blood-vessel walls, and proceed to extravasation into tissues, including at inflammatory sites (Ch. 41, 45). Selectins bind sLeX with modest affinity, while their binding to specific macromolecular ligands is stronger; sulfated forms of sLeX can also bind selectins (Ch. 34).\n\nThis function has physiological consequences: deficient leukocyte sLeX reduces extravasation and is associated with elevated circulating leukocytes and frequent infections, while restoring sLeX after fucose therapy can normalize circulating neutrophil levels (Ch. 41, 45). Selectin-dependent recognition of sLeX-related determinants on tumor-cell glycoproteins and glycolipids is also implicated in tumor-cell metastasis (Ch. 14).",
+  "secs": 6.9,
+  "words": 124,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": [
+   "The answer says sLeX deficiency is “associated with” elevated circulating leukocytes and frequent infections; the context states more directly that the defect elevates circulating leukocytes and that patients have frequent infections."
+  ]
+ },
+ {
+  "q": "What is the function of sialyl lewis x",
+  "n": 4,
+  "answer": "Sialyl Lewis x (sLeˣ, also called CD15s) is a tetrasaccharide that serves as a minimal binding determinant for selectins. On leukocyte N-glycans, O-glycans, and glycolipids, it enables selectin-mediated tethering and rolling in postcapillary venules, helping leukocytes reach inflammatory sites and extravasate into tissues (Ch. 41, 34).\n\nThe E-, P-, and L-selectins bind sLeˣ; their interactions form and break rapidly, which supports rolling adhesion. E-selectin is induced on activated endothelial cells, while P- and L-selectin also participate in leukocyte recruitment. Selectins can bind sLeˣ on larger glycoprotein ligands, and some sulfated versions bind more strongly (Ch. 34). sLeˣ-bearing glycoconjugates on tumor cells can also act as selectin ligands, contributing to interactions implicated in cancer progression and metastasis (Ch. 14, 34).",
+  "secs": 9.5,
+  "words": 119,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is siayl lewis x",
+  "n": 4,
+  "answer": "Sialyl Lewis X (sLeX, also called CD15s) is a four-sugar glycan that serves as a canonical minimal binding determinant for selectins. Its structure is **Siaα2-3Galβ1-4(Fucα1-3)GlcNAc**: sialic acid (Sia) linked to galactose (Gal), with fucose (Fuc) attached to N-acetylglucosamine (GlcNAc). The Lewis X portion is Galβ1-4(Fucα1-3)GlcNAc; sialylation adds the terminal Siaα2-3 group (Ch. 41, 10).\n\nSialyl Lewis X occurs on N-glycans, O-glycans, and glycolipids, and functions as a selectin ligand involved in leukocyte trafficking and movement out of the bloodstream into tissues. Reduced sLeX expression on leukocytes decreases extravasation and is associated with increased infection risk (Ch. 41). Sialylated Lewis X and related sulfated forms also function as selectin ligands on glycoproteins and glycolipids of leukocytes and tumor cells (Ch. 14).",
+  "secs": 7.5,
+  "words": 120,
+  "facts": [
+   "full structure Siaa2-3Galb1-4(Fuca1-3)GlcNAc with linkages",
+   "selectin ligand",
+   "found on N-glycans, O-glycans and glycolipids"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What do siglecs bind?",
+  "n": 4,
+  "answer": "Siglecs primarily bind sialic acid (Sia)-containing glycans on cell surfaces. Their binding site uses an essential arginine to form a salt bridge with Sia, while other conserved amino acids contact parts of the Sia molecule; variable regions help determine which extended glycan structures each Siglec prefers. These glycans can be on the same cell (cis) or on another cell (trans) (Ch. 35).\n\nBinding preferences differ: Siglec-7 favors α2-8-linked Sia, including on b-series gangliosides, while Siglec-9 prefers α2-3-linked Sia; sulfated sialyl-Lewis x structures can also be recognized. Siglec-15 binds Sialyl-Tn, Neu5Acα2-6GalNAcα, and other glycans bearing a Neu5Acα2-6HexNAc determinant. Some CD33-related Siglecs may also bind nonsialylated ligands, including HSP-70, cardiolipin, and hyaluronan (Ch. 35).",
+  "secs": 8.6,
+  "words": 112,
+  "facts": [
+   "sialic acid containing glycans",
+   "CD22 (Siglec-2) prefers alpha2-6-linked sialic acid",
+   "cis ligands can mask the binding site",
+   "cardiolipin or hyaluronan only with caution (may, early evidence)"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "partly"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ },
+ {
+  "q": "What is the function of the sialyl lewis x motif",
+  "n": 4,
+  "answer": "Sialyl Lewis x (sLeˣ, or CD15s) is a selectin-binding glycan that enables leukocytes to tether and roll along blood-vessel walls, an early step in their movement out of capillaries and into tissues (Ch. 41, 34). It occurs on N-glycans, O-glycans, and glycolipids, and serves as a canonical minimal binding determinant for selectins (Ch. 41).\n\nThe rapid formation and dissociation of bonds between selectins and their glycan ligands produces rolling in postcapillary venules, allowing leukocytes to be recruited to sites of inflammation or injury (Ch. 34). Selectin recognition of sialyl Lewis x also contributes to leukocyte extravasation; reduced expression can decrease extravasation and increase infection risk (Ch. 45, 41). In cancer, sialyl Lewis x and related sialylated or sulfated determinants can act as selectin ligands on tumor-cell glycoproteins and glycolipids, with roles in tumor-cell interactions and metastasis (Ch. 14, 47).",
+  "secs": 7.1,
+  "words": 139,
+  "facts": [
+   "is the minimal binding determinant for selectins",
+   "leukocytes tether and roll along the vessel wall",
+   "chemokine signals activate integrins, which arrest the cells",
+   "the arrested cells cross into tissue (extravasation)",
+   "low or missing sLeX raises infection risk",
+   "on tumor cells it is a selectin ligand linked to metastasis"
+  ],
+  "points": [
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "no",
+    "in_answer": "no"
+   },
+   {
+    "in_context": "partly",
+    "in_answer": "partly"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   },
+   {
+    "in_context": "yes",
+    "in_answer": "yes"
+   }
+  ],
+  "unsupported": [],
+  "overstated": [],
+  "overcautious": []
+ }
+]
