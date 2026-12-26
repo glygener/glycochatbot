@@ -690,6 +690,8 @@ Exact code and prompts of this version, gpt-6-luna writes and grades.
 | overall | 8.07 | 8.13 |
 | errors listed per run | 1.7 | 0 |
 
+Correction (2026-12-26): `start_broad` also had the trial planner sentence on how a process begins, so it is not the version before. Against the version before (`rules_broad`): answers 4.66 to 4.67, groundedness 4.90 to 4.88, below 4 for groundedness 0 to 0, words 202 to 203, 16.7 to 16.9 s.
+
 All limits of `regression_check.py` passed; the differences are within normal variation. Broad answers: 12 better, 10 worse, the rest equal; Q82 and Q95 fell from 5 to 3.
 
 11 example questions, 5 answers each (`check_examples_0.json`): Golgi and order 5 of 5, structure of sialyl Lewis x 5 of 5, no single most complex one named 5 of 5, cardiolipin and hyaluronan with caution 5 of 5, CT antigen for the Sda epitope 3 of 5. Rolling was stated in 10 and integrins in 10 of the 15 answers on the function of sialyl Lewis x. GCNT3 for core 4 in 3 of 5, masking for siglecs in 1 of 5. Never: CD22, polyglycosylceramides, Sda in colon cancer.
