@@ -26,8 +26,8 @@
 .gg-chat-list ul {
   flex: 1;
   min-height: 0;
-  margin: 0;
-  padding: 0;
+  margin: 0 -16px 0 0; /* the scroll bar is at the edge of the sidebar or menu */
+  padding: 0 16px 0 0;
   list-style: none;
   overflow-y: auto;
 }
@@ -139,10 +139,6 @@ li.active .gg-chat-name {
     min-height: 0;
     height: 100%;
   }
-  .gg-chat-list ul {
-    margin-right: -16px; /* the scroll bar is at the edge of the sidebar, as in the menu */
-    padding-right: 16px;
-  }
   .gg-sidebar-opener {
     display: flex;
   }
@@ -171,6 +167,15 @@ li.active .gg-chat-name {
 .gg-sidebar .btn-close {
   opacity: 1;
 }
+/* As on wide screens, only the chats scroll, up to the padding above the footer or the edge */
+@media (max-width: 991.98px) {
+  .gg-sidebar .offcanvas-body {
+    display: flex;
+    min-height: 0;
+    padding: 16px;
+    overflow: hidden;
+  }
+}
 
 /* On phones, also held sideways, the footer is in the menu instead of below the question box */
 .gg-sidebar .gg-footer {
@@ -180,9 +185,11 @@ li.active .gg-chat-name {
   .gg-footer-away > .gg-footer {
     display: none;
   }
+  .gg-sidebar .offcanvas-body {
+    padding-bottom: 10px; /* the list scrolls up to here, not up to the footer */
+  }
   .gg-sidebar .gg-footer {
     display: block;
-    margin-top: 10px; /* the list scrolls up to here, not up to the footer */
     font-size: 12px;
   }
 }
@@ -191,6 +198,7 @@ li.active .gg-chat-name {
     overflow-y: auto; /* all of it: too low for a list that scrolls between the buttons and the footer */
   }
   .gg-sidebar .offcanvas-body {
+    display: block;
     flex: none;
     overflow: visible;
   }
