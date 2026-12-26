@@ -194,7 +194,17 @@ its Dockerfile next to the other addresses:
 export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9980/api/v1";
 ```
 
-and install the two packages that glygen-frontend does not have:
+Next to it goes the chatbot server's [page token](auth-sessions.md#page-token-interface_token), from its
+`.env` through `REACT_APP_CHATBOT_TOKEN`:
+
+```js
+export const CHATBOT_TOKEN = process.env.REACT_APP_CHATBOT_TOKEN || "";
+```
+
+When the token of the server changes, glygen-frontend has to be built again with the new one. The script
+version below needs nothing: its page comes from the chatbot server.
+
+Then install the two packages that glygen-frontend does not have:
 
 ```bash
 npm install react-markdown remark-gfm
@@ -222,8 +232,9 @@ Before using it on a public site:
 - An https page can only show a chatbot that is served over https too.
 - Only sites in `WIDGET_ALLOWED_SITES` may show the script version. The React version calls the API
   directly, which the backend allows from any site.
-- The widget needs no sign-in and the backend has no limit per visitor, so anyone who can open it can
-  use up LLM credit. Set a spending limit with the LLM provider, or a request limit in the web server
+- The widget needs no sign-in, so anyone who can open it can use LLM credit. The
+  [request limit](auth-sessions.md#request-limit) keeps one visitor from using much of it; the
+  [page token](auth-sessions.md#page-token-interface_token) stops only simple bots. Set a spending limit with the LLM provider, or a request limit in the web server
   in front of it.
 
 ## Settings
@@ -250,7 +261,8 @@ API_URL=http://127.0.0.1:8010 npm start      # in a second terminal: http://loca
 npm test
 ```
 
-Without `API_URL`, `npm start` uses the real backend on port 8000. `dev/mock-api.mjs` explains how to
+Without `API_URL`, `npm start` uses the real backend on port 8000; start it with the backend's
+`INTERFACE_TOKEN` in the environment. `dev/mock-api.mjs` explains how to
 switch the mock's mode and make it return errors.
 
 | Path | |

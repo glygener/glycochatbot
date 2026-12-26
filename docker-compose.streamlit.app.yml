@@ -23,6 +23,7 @@ services:
     environment:
       TZ: America/New_York
       GLYGEN_API_URL: http://backend:8000
+      INTERFACE_TOKEN: ${INTERFACE_TOKEN:?run scripts/setup_env.sh once}
       GLYGEN_API_POOL_SIZE: ${GLYGEN_API_POOL_SIZE:-100}
     healthcheck:
       test:

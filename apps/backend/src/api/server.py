@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.answer_stream import BUSY, FAILED
-from api.auth import auth_secret
+from api.auth import auth_secret, interface_token
 from api.log_file import FORMAT, start_log_file
 from api.routes import auth, chat, health, sessions, status
 from api.visitor import VisitorIP
@@ -40,6 +40,8 @@ async def startup() -> None:
     # (RAG_CPU_SLOTS) and database connections by DATABASE_POOL_SIZE.
     anyio.to_thread.current_default_thread_limiter().total_tokens = _api_threads()
     auth_secret()  # does not start with a missing or public one
+    if not interface_token():
+        logger.warning("INTERFACE_TOKEN is not set: programs can call the API without the page.")
     await anyio.to_thread.run_sync(init_db)
     logger.info(
         "request threads=%d, database pool size=%d",

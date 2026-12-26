@@ -17,6 +17,7 @@ import argparse
 import asyncio
 import csv
 import json
+import os
 import statistics
 import subprocess
 import threading
@@ -110,11 +111,12 @@ def summarise(level, latencies, errors, wall, extra):
 
 
 async def token(client: httpx.AsyncClient) -> str:
-    r = await client.post(f"{API}/api/v1/auth/login", json={"username": USERNAME})
+    page = {"Authorization": f"Bearer {os.environ.get('INTERFACE_TOKEN', '')}"}  # the value in .env
+    r = await client.post(f"{API}/api/v1/auth/login", headers=page, json={"username": USERNAME})
     if r.status_code == 401:
-        await client.post(f"{API}/api/v1/auth/register", json={
+        await client.post(f"{API}/api/v1/auth/register", headers=page, json={
             "first_name": "Load", "last_name": "Test", "username": USERNAME})
-        r = await client.post(f"{API}/api/v1/auth/login", json={"username": USERNAME})
+        r = await client.post(f"{API}/api/v1/auth/login", headers=page, json={"username": USERNAME})
     r.raise_for_status()
     return r.json()["access_token"]
 

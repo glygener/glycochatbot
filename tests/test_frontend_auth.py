@@ -257,8 +257,8 @@ def test_api_clients_share_one_http_pool_but_not_tokens():
     b.set_token("token-b")
     assert api._http() is api._http()
     assert a._headers(auth=True)["Authorization"] == "Bearer token-a"
-    visitor = api.GlygenApiClient("http://x", visitor_ip="10.2.3.4")
-    assert visitor._headers() == {"X-Real-IP": "10.2.3.4"} and a._headers() == {}
+    visitor = api.GlygenApiClient("http://x", forwarded_for="10.2.3.4")
+    assert visitor._headers() == {"X-Forwarded-For": "10.2.3.4"} and a._headers() == {}
     assert b._headers(auth=True)["Authorization"] == "Bearer token-b"
     assert "Authorization" not in api._http().headers
 

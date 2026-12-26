@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from api import access
 from api.answer_stream import streaming_on
-from api.auth import check_access, create_access_token, get_current_owner
+from api.auth import check_access, create_access_token, get_current_owner, require_interface
+from api.rate_limit import limit_sign_ins
 from api.schemas import (
     AccessModeResponse,
     AuthResponse,
@@ -18,6 +19,8 @@ from session.owner import ChatOwner
 from session.users import UserRecord, UserStore
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+FROM_PAGE = [Depends(require_interface)]
+SIGN_IN = [*FROM_PAGE, Depends(limit_sign_ins)]
 
 
 def _user_response(user: UserRecord | None) -> UserResponse:
@@ -40,7 +43,7 @@ def _auth_response(user: UserRecord | None, browser_id: str | None = None) -> Au
     )
 
 
-@router.get("/mode", response_model=AccessModeResponse)
+@router.get("/mode", response_model=AccessModeResponse, dependencies=FROM_PAGE)
 def mode() -> AccessModeResponse:
     """How this deployment lets users in (CHAT_ACCESS_MODE) and whether answers are shown while
     they are written (CHAT_STREAMING); read by the UI on start-up."""
@@ -53,7 +56,7 @@ def mode() -> AccessModeResponse:
     )
 
 
-@router.post("/register", response_model=AuthResponse)
+@router.post("/register", response_model=AuthResponse, dependencies=SIGN_IN)
 def register(request: RegisterRequest) -> AuthResponse:
     if not access.uses_login():
         raise access.login_off()
@@ -76,7 +79,7 @@ def register(request: RegisterRequest) -> AuthResponse:
     return _auth_response(user, browser_id)
 
 
-@router.post("/login", response_model=AuthResponse)
+@router.post("/login", response_model=AuthResponse, dependencies=SIGN_IN)
 def login(request: LoginRequest) -> AuthResponse:
     if not access.uses_login():
         raise access.login_off()
@@ -93,7 +96,7 @@ def login(request: LoginRequest) -> AuthResponse:
     return _auth_response(user, browser_id)
 
 
-@router.post("/browser", response_model=AuthResponse)
+@router.post("/browser", response_model=AuthResponse, dependencies=SIGN_IN)
 def browser_login(request: BrowserLoginRequest) -> AuthResponse:
     """Start a chat session for a browser id, without a username (browser modes only)."""
     if access.uses_login():

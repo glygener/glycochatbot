@@ -4,8 +4,8 @@
 #   scripts/setup_env.sh
 #
 # - creates .env from .env.example if there is none (add your API keys to it afterwards)
-# - makes random values for POSTGRES_USER, POSTGRES_PASSWORD and AUTH_SECRET, if they are
-#   missing or still the example values of earlier versions, which are public on GitHub
+# - makes random values for POSTGRES_USER, POSTGRES_PASSWORD, AUTH_SECRET and INTERFACE_TOKEN, if
+#   they are missing or still the example values of earlier versions, which are public on GitHub
 # - sets APP_UID and APP_GID, the user that the backend and ingestion run as:
 #     run as root or with sudo: an account of its own on the server, which is created if needed.
 #       Nobody can log in with it. Its name, APP_USER, has a random ending and is only in .env
@@ -46,6 +46,7 @@ put() {  # name value: replaces the line, or adds one
 case "$(get AUTH_SECRET)" in
   ""|glycochat-dev-secret-change-me-32b) put AUTH_SECRET "$(random 32)" ;;
 esac
+[ -n "$(get INTERFACE_TOKEN)" ] || put INTERFACE_TOKEN "$(random 24)"
 # For the backend and tools outside of Docker; the containers get their own address.
 case "$(get DATABASE_URL)" in
   ""|*://glyco:glyco@*)

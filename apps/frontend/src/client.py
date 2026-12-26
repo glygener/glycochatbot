@@ -87,12 +87,12 @@ def _call(method: str, url: str, **options) -> requests.Response:
 
 class GlygenApiClient:
     def __init__(
-        self, base_url: str | None = None, timeout: float = 300.0, visitor_ip: str | None = None
+        self, base_url: str | None = None, timeout: float = 300.0, forwarded_for: str | None = None
     ) -> None:
         self.base_url = (base_url or os.getenv("GLYGEN_API_URL", "http://127.0.0.1:8000")).rstrip("/")
         self.timeout = timeout or 300.0
         self.token: str | None = None
-        self.visitor_ip = visitor_ip  # for the backend's log
+        self.forwarded_for = forwarded_for  # the visitor's address, see the backend's api/visitor.py
 
     def set_token(self, token: str | None) -> None:
         self.token = token
@@ -101,11 +101,14 @@ class GlygenApiClient:
         return f"{self.base_url}{path}"
 
     def _headers(self, auth: bool = False) -> dict[str, str]:
-        headers: dict[str, str] = {"X-Real-IP": self.visitor_ip} if self.visitor_ip else {}
+        headers: dict[str, str] = {"X-Forwarded-For": self.forwarded_for} if self.forwarded_for else {}
         if auth:
             if not self.token:
                 raise RuntimeError("Not logged in.")
             headers["Authorization"] = f"Bearer {self.token}"
+        elif token := os.getenv("INTERFACE_TOKEN", "").strip():
+            # Before sign-in: shows the API that this is the chatbot's own interface.
+            headers["Authorization"] = f"Bearer {token}"
         return headers
 
     def health(self) -> dict:

@@ -91,6 +91,15 @@ def user_not_found() -> HTTPException:
     )
 
 
+def page_outdated() -> HTTPException:
+    """Not 401, after which a page would sign in again: it needs the new page first."""
+    return denied(
+        403,
+        "page_outdated",
+        "This page is out of date. Please refresh it.",
+    )
+
+
 def login_off() -> HTTPException:
     return denied(
         403,

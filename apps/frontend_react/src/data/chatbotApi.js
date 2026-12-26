@@ -1,5 +1,5 @@
 import axios from "axios";
-import { CHATBOT_API } from "../envVariables";
+import { CHATBOT_API, CHATBOT_TOKEN } from "../envVariables";
 import chatbotData from "./json/chatbotData.json";
 
 const { errors } = chatbotData;
@@ -89,6 +89,7 @@ async function openStream({ url, data, headers, timeout, onProgress }) {
  * The chatbot's REST API. The access token is kept in memory only, never in the browser's
  * storage. When the server refuses it (expired, or the server's mode changed), `renew` is
  * called once to sign in again and the request is repeated.
+ * The requests before sign-in send the token of the page instead, the same for all visitors.
  */
 export function createApi({ renew, onBlocked } = {}) {
   const http = axios.create({ baseURL: CHATBOT_API, timeout: QUICK });
@@ -105,8 +106,11 @@ export function createApi({ renew, onBlocked } = {}) {
     }
   }
 
+  const bearer = (value) => (value ? { Authorization: `Bearer ${value}` } : {});
+  const first = (config) => open({ ...config, headers: bearer(CHATBOT_TOKEN) });
+
   async function secured(config) {
-    const attempt = () => open({ ...config, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const attempt = () => open({ ...config, headers: bearer(token) });
     try {
       try {
         return await attempt();
@@ -129,13 +133,13 @@ export function createApi({ renew, onBlocked } = {}) {
       token = value;
     },
     async accessMode() {
-      const server = await open({ url: "/auth/mode" });
+      const server = await first({ url: "/auth/mode" });
       streaming = Boolean(server.streaming);
       return server;
     },
-    login: (body) => open({ method: "post", url: "/auth/login", data: body }),
-    register: (body) => open({ method: "post", url: "/auth/register", data: body }),
-    browserLogin: (body) => open({ method: "post", url: "/auth/browser", data: body }),
+    login: (body) => first({ method: "post", url: "/auth/login", data: body }),
+    register: (body) => first({ method: "post", url: "/auth/register", data: body }),
+    browserLogin: (body) => first({ method: "post", url: "/auth/browser", data: body }),
     createSession: () => secured({ method: "post", url: "/sessions" }),
     listSessions: () => secured({ url: "/sessions" }),
     deleteSession: (id) => secured({ method: "delete", url: `/sessions/${id}` }),

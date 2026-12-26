@@ -53,7 +53,8 @@ them: without a value the chatbot does not start.
 scripts/setup_env.sh
 ```
 
-makes random values for `POSTGRES_USER`, `POSTGRES_PASSWORD` and `AUTH_SECRET` (it replaces the ones of
+makes random values for `POSTGRES_USER`, `POSTGRES_PASSWORD`, `AUTH_SECRET` and
+[`INTERFACE_TOKEN`](auth-sessions.md#page-token-interface_token) (it replaces the ones of
 earlier versions, which were public), adds new settings, and lets only you read the file (`chmod 600`).
 It shows no values and changes none that you have set. Keep a copy of `.env` in a safe place.
 

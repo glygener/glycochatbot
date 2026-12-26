@@ -13,7 +13,7 @@ from browser_auth import (
     session_expired,
     show_blocked,
     sign_out,
-    visitor_ip,
+    forwarded_for,
 )
 from client import NO_ANSWER, ApiError, GlygenApiClient, error_text
 from copy_button import COPY_CSS, copy_button
@@ -220,7 +220,7 @@ SINGLE_CHAT = "single_chat"
 def get_api_client() -> GlygenApiClient:
     # One client per browser tab: the client holds that tab's access token.
     if "api_client" not in st.session_state:
-        st.session_state.api_client = GlygenApiClient(visitor_ip=visitor_ip())
+        st.session_state.api_client = GlygenApiClient(forwarded_for=forwarded_for())
     return st.session_state.api_client
 
 
@@ -238,9 +238,10 @@ def get_access_mode(client: GlygenApiClient) -> str:
     return st.session_state.access_mode
 
 
-def render_unavailable() -> None:
+def render_unavailable(exc: Exception) -> None:
     st.title("GlyGen Chatbot")
-    st.error(UNAVAILABLE)
+    too_many = isinstance(exc, ApiError) and exc.code == "too_many_requests"
+    st.error(exc.message if too_many else UNAVAILABLE)
 
 
 def render_blocked() -> None:
@@ -652,8 +653,8 @@ def main() -> None:
             signed_in = ensure_signed_in(client)
         else:
             signed_in = ensure_browser_session(client)
-    except Exception:
-        render_unavailable()
+    except Exception as exc:
+        render_unavailable(exc)
         return
 
     if st.session_state.get("access_error"):

@@ -105,7 +105,7 @@ def test_lines_have_the_visitors_address(start, tmp_path):
     logging.getLogger("api").warning("started")
     client = TestClient(app, client=("172.21.0.5", 1234))
     for sent in ("10.2.3.4", "2001:DB8::1", "x\\n2026 forged", None):
-        client.get("/", headers={"X-Real-IP": sent} if sent else {})
+        client.get("/", headers={"X-Forwarded-For": sent} if sent else {})
     lines = (tmp_path / f"backend-{date.today()}.log").read_text().splitlines()
     found = [line.split(" WARNING ")[1] for line in lines if " WARNING " in line]
     assert found == ["- api: started"] + [

@@ -830,6 +830,10 @@ glycochatbot/
 | `DATABASE_URL` | Set by compose | Backend | Postgres connection URL; in `.env` for running the backend without Docker |
 | `APP_UID`, `APP_GID`, `APP_USER` | Yes | Backend, ingestion | User and group of the server that they run as, and the name of the account if `scripts/setup_env.sh` created one; the user owns the log files. Set by that script. See [`docs/server-access.md`](docs/server-access.md#users-inside-the-containers) |
 | `AUTH_SECRET` | Yes | Backend | Secret that signs sign-in tokens; made by `scripts/setup_env.sh`. No default |
+| `INTERFACE_TOKEN` | Yes | Backend, React, Streamlit | Sent by the chatbot's pages, so that programs cannot call the API directly ([details](docs/auth-sessions.md#page-token-interface_token)); made by `scripts/setup_env.sh`. No default |
+| `RATE_LIMIT_VISITOR` | No | Backend | Questions per minute of one username or browser ([details](docs/auth-sessions.md#request-limit)). Default 10; 0 = no limit |
+| `RATE_LIMIT_ADDRESS` | No | Backend | Questions per minute from one network address, and as many sign-ins. Default 60; 0 = no limit |
+| `TRUSTED_PROXIES` | No | Backend | Address of a web server on another computer that passes requests on to the chatbot |
 | `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history`, `2` / `single_chat` or `3` / `widget` (React only) (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
 | `CHAT_STREAMING` | No (default `false`) | Backend | `true` shows answers while they are written, `false` when they are complete; both interfaces, all modes |
 | `LOG_DIR` | No (default `./log`) | Backend | Folder for the server log, one text file per day: a full path, or `./` from the project folder. See [`docs/server-log.md`](docs/server-log.md) |

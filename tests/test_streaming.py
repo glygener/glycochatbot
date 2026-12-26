@@ -17,6 +17,7 @@ from api.auth import get_current_owner
 from api.orchestrator import ChatOrchestrator
 from api.routes import auth, chat
 from llm.pool import LLMBusy
+from session.owner import ChatOwner
 from llm.usage import track_usage
 from rag import generator as generator_module
 from rag.chapter_catalog import load_catalog
@@ -173,7 +174,7 @@ def api(monkeypatch):
     monkeypatch.setattr(chat, "get_orchestrator", lambda: orchestrator)
     app = FastAPI()
     app.include_router(chat.router)
-    app.dependency_overrides[get_current_owner] = lambda: None
+    app.dependency_overrides[get_current_owner] = lambda: ChatOwner("single_chat", browser_id="b")
 
     def post(path, sid="s", question="What are N-glycans?"):
         return TestClient(app).post(f"/api/v1/{path}", json={"session_id": sid, "question": question})

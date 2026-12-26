@@ -3,6 +3,7 @@
 //   MOCK_MODE=single_chat npm run mock
 //   MOCK_STREAMING=true npm run mock       (answers are shown while they are written)
 //   API_URL=http://127.0.0.1:8010 npm start
+//   INTERFACE_TOKEN=abc npm run mock       (the requests before sign-in need this token; npm start too)
 // PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
 // "off" is disabled. Questions with "busy" or "fail" return those errors. Kept in memory only.
 import { randomUUID } from "node:crypto";
@@ -72,6 +73,10 @@ async function handle(method, path, body, token, onProgress) {
   if (method === "PUT" && (m = path.match(/^\/mock\/mode\/(\w+)$/))) {
     setMode(m[1]);
     return { mode, widget };
+  }
+  const beforeSignIn = /^\/api\/v1\/auth\/(mode|login|register|browser)$/.test(path);
+  if (beforeSignIn && process.env.INTERFACE_TOKEN && token !== process.env.INTERFACE_TOKEN) {
+    throw new Refused(403, { code: "page_outdated", message: "This page is out of date. Please refresh it." });
   }
   if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat", widget, streaming: STREAMING };
   if (path === "/api/v1/auth/login") return login(body);

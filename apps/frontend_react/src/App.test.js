@@ -6,6 +6,11 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App";
 import ChatbotWidget, { useSideTab } from "./components/ChatbotWidget";
 
+// The token that the web server puts in the page; read when the app is loaded.
+vi.hoisted(() => {
+  document.head.innerHTML = '<meta name="chatbot-token" content="page-token" />';
+});
+
 // A small in-memory server; each test sets the mode and can replace any answer.
 let server;
 
@@ -22,6 +27,9 @@ function newServer(mode) {
       const key = `${method} ${url}`;
       this.calls.push({ key, data, token: headers?.Authorization });
       if (this.override[key]) return this.override[key](config);
+      if (key.includes(" /auth/") && headers?.Authorization !== "Bearer page-token") {
+        fail(403, { code: "page_outdated", message: "This page is out of date. Please refresh it." });
+      }
       const signedIn = (user) => ({ access_token: this.validToken, user });
       if (key === "get /auth/mode") return { mode: this.mode, widget: this.widget };
       if (key === "post /auth/login" || key === "post /auth/register") {
@@ -106,6 +114,49 @@ test("login: sign in, ask, and stay signed in after a refresh; only the username
   await screen.findByText("Hello, Ada!");
   await screen.findByText("Answer"); // the last chat is open again
   expect(server.count("post /sessions")).toBe(1); // opening the page never creates a chat
+});
+
+test.each(["login", "browser_history", "single_chat"])("%s: the page's token before sign-in, the visitor's after", async (mode) => {
+  server = newServer(mode);
+  localStorage.setItem("glyco_username", "ada_l");
+  const user = openApp();
+  await user.type(await box(), "What is mucin?{Enter}");
+  await screen.findByText("Answer");
+  for (const { key, token } of server.calls) {
+    expect(token, key).toBe(key.includes(" /auth/") ? "Bearer page-token" : "Bearer t1");
+  }
+});
+
+test.each([
+  ["login", "get /auth/mode"],
+  ["single_chat", "post /auth/browser"],
+])("%s: too many requests says how long to wait", async (mode, call) => {
+  server = newServer(mode);
+  const text = "Too many sign-ins from your network in a short time. Please try again in 9 seconds.";
+  server.override[call] = () => fail(429, { code: "too_many_requests", message: text });
+  openApp();
+  await screen.findByText(text);
+  screen.getByRole("button", { name: "Try again" });
+});
+
+test("a question over the limit is not lost", async () => {
+  server = newServer("single_chat");
+  const text = "You have asked many questions in a short time. Please try again in 9 seconds.";
+  server.override["post /chat"] = () => fail(429, { code: "too_many_requests", message: text });
+  const user = openApp();
+  await user.type(await box(), "What is mucin?{Enter}");
+  await screen.findByText(text);
+  expect((await box()).value).toBe("What is mucin?");
+});
+
+test("a page with an old token asks for a refresh and keeps the username", async () => {
+  server = newServer("login");
+  localStorage.setItem("glyco_username", "ada_l");
+  server.override["get /auth/mode"] = () => fail(403, { code: "page_outdated", message: "This page is out of date." });
+  openApp();
+  await screen.findByText("This page is out of date.");
+  screen.getByRole("button", { name: "Refresh" });
+  expect(localStorage.getItem("glyco_username")).toBe("ada_l");
 });
 
 test("a refresh opens the chat that was open; a new tab or a new sign-in the latest one", async () => {

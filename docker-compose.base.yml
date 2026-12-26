@@ -133,6 +133,10 @@ services:
       LOG_DIR: /app/logs  # the folder LOG_DIR of .env, see volumes
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/glycochat
       AUTH_SECRET: ${AUTH_SECRET:?run scripts/setup_env.sh once}
+      INTERFACE_TOKEN: ${INTERFACE_TOKEN:?run scripts/setup_env.sh once}
+      RATE_LIMIT_VISITOR: ${RATE_LIMIT_VISITOR:-10}
+      RATE_LIMIT_ADDRESS: ${RATE_LIMIT_ADDRESS:-60}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       # Pools (see docs/pools.md). A value set in .env wins; otherwise the default
       # after ":-" is used. Keep BACKEND_WORKERS x DATABASE_POOL_SIZE well below
       # POSTGRES_MAX_CONNECTIONS.

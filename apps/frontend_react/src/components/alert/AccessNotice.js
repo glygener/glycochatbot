@@ -31,9 +31,19 @@ export default function AccessNotice({ session }) {
       </>
     );
   }
+  if (error.code === "page_outdated") {
+    return (
+      <>
+        <Alert variant="warning">{error.message}</Alert>
+        <Button className="gg-btn-outline" onClick={() => window.location.reload()}>
+          Refresh
+        </Button>
+      </>
+    );
+  }
   return (
     <>
-      <Alert variant="danger">{errors.unavailable}</Alert>
+      <Alert variant="danger">{error.code === "too_many_requests" ? error.message : errors.unavailable}</Alert>
       <Button className="gg-btn-outline" onClick={retry}>
         Try again
       </Button>

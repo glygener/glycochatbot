@@ -20,7 +20,7 @@ Restart the backend after changing `LLM_OPTION`. Ingestion does not need a resta
 Confirm the active model:
 
 ```text
-GET http://127.0.0.1:8000/api/v1/status
+GET http://127.0.0.1:8000/api/v1/status      (header "Authorization: Bearer ", then INTERFACE_TOKEN of .env)
 ```
 
 The response includes `llm_option`, `llm_provider`, and `llm_model`.

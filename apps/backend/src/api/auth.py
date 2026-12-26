@@ -1,3 +1,4 @@
+import hmac
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -24,6 +25,26 @@ def auth_secret() -> str:
             "anyone could sign in. Run scripts/setup_env.sh, then start the backend again."
         )
     return secret
+
+
+def interface_token() -> str:
+    """INTERFACE_TOKEN of .env, the same for all visitors; empty turns the check off."""
+    return os.getenv("INTERFACE_TOKEN", "").strip()
+
+
+def require_interface(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)],
+) -> None:
+    """Only for requests from the chatbot's own pages, which send INTERFACE_TOKEN as bearer token.
+
+    For the requests before sign-in. They give out the visitor's own token, which all others need
+    (get_current_owner), so nothing works without INTERFACE_TOKEN. It keeps out programs that call
+    the API directly, but is no secret: whoever opens the page can find it there.
+    """
+    expected = interface_token()
+    sent = credentials.credentials if credentials else ""
+    if expected and not hmac.compare_digest(sent.encode(), expected.encode()):
+        raise access.page_outdated()
 
 
 def create_access_token(user: UserRecord | None, browser_id: str | None = None) -> str:

@@ -217,9 +217,11 @@ def ensure_browser_session(client) -> bool:
     return True
 
 
-def visitor_ip() -> str | None:
-    """The visitor's address for the backend's log; None on the same computer (localhost)."""
+def forwarded_for() -> str | None:
+    """The addresses that the visitor's request came through, for the backend (api/visitor.py):
+    those a web server in front sent, then the one Streamlit sees (none for this computer)."""
     try:
-        return st.context.ip_address
-    except Exception:
+        addresses = [st.context.headers.get("X-Forwarded-For"), st.context.ip_address or "127.0.0.1"]
+        return ", ".join(address for address in addresses if address)
+    except Exception:  # never keeps the page from opening
         return None

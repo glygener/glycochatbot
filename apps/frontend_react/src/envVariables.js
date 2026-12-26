@@ -6,6 +6,8 @@
 const here = import.meta.url;
 export const APP_PATH = /^https?:/.test(here) ? new URL("..", here).pathname : "/";
 export const CHATBOT_API = `${APP_PATH}api/v1`; // passed on to the backend by the web server
+// INTERFACE_TOKEN of the server, for the requests before sign-in. The web server puts it in the page.
+export const CHATBOT_TOKEN = document.querySelector('meta[name="chatbot-token"]')?.content ?? "";
 export const GLYGEN = "https://www.glygen.org/";
 export const GLYGEN_CONTACT = "https://www.glygen.org/contact-us/";
 export const NIGMS = "https://www.nigms.nih.gov/";

@@ -4,14 +4,16 @@ from fastapi.responses import StreamingResponse
 
 from api.answer_stream import stream_answer
 from api.auth import get_current_owner
+from api.rate_limit import limit_questions
 from api.schemas import ChatRequest, ChatResponse
 from api.service import get_orchestrator
 from session.owner import ChatOwner
 
 router = APIRouter(prefix="/api/v1", tags=["chat"])
+LIMITED = [Depends(limit_questions)]
 
 
-@router.post("/chat", response_model=ChatResponse)
+@router.post("/chat", response_model=ChatResponse, dependencies=LIMITED)
 def chat(
     request: ChatRequest,
     owner: ChatOwner = Depends(get_current_owner),
@@ -19,7 +21,7 @@ def chat(
     return get_orchestrator().chat(request.session_id, _question(request), owner)
 
 
-@router.post("/chat/stream")
+@router.post("/chat/stream", dependencies=LIMITED)
 async def chat_stream(
     request: ChatRequest,
     owner: ChatOwner = Depends(get_current_owner),

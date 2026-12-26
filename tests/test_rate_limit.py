@@ -1,0 +1,144 @@
+"""The limits on questions and sign-ins, and which address counts as the visitor's."""
+
+import pytest
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+
+from api import rate_limit, visitor
+from api.auth import get_current_owner
+from api.server import app
+from session.owner import ChatOwner
+
+HOME = "198.51.100.7"  # a visitor
+DOCKER = "172.20.0.1"  # a web server on the same server, as the containers see it
+PROXY = "203.0.113.9"  # a web server on another computer
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(rate_limit, "counter", rate_limit.Counter())
+    monkeypatch.setattr(rate_limit, "_warned", False)
+    for name in ("RATE_LIMIT_VISITOR", "RATE_LIMIT_ADDRESS", "TRUSTED_PROXIES", "INTERFACE_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    return now
+
+
+@pytest.fixture
+def ask(clock, monkeypatch):
+    """Asks as a browser from an address; the question is empty, so nothing is answered (400/422)."""
+    client = TestClient(app, client=("172.20.0.5", 1), raise_server_exceptions=False)
+    who = {}
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_owner, lambda: ChatOwner("single_chat", browser_id=who["id"])
+    )
+
+    def send(browser="b1", address=HOME, path="/api/v1/chat"):
+        who["id"] = browser
+        body = {"session_id": "x", "question": ""}
+        return client.post(path, json=body, headers={"X-Forwarded-For": address})
+
+    return send
+
+
+def accepted(answer):
+    assert answer.status_code != 401
+    return answer.status_code != 429
+
+
+@pytest.mark.parametrize("path", ["/api/v1/chat", "/api/v1/chat/stream"])
+def test_a_browser_has_ten_questions_a_minute(ask, clock, path):
+    for _ in range(10):
+        assert accepted(ask(path=path))
+        clock[0] += 1
+    answer = ask(path=path)
+    assert answer.status_code == 429
+    assert answer.json()["detail"] == {
+        "code": "too_many_requests",
+        "message": "You have asked many questions in a short time. Please try again in 50 seconds.",
+    }
+    assert answer.headers["retry-after"] == "50"
+    assert accepted(ask("b2", path=path))  # someone else at the same address
+    clock[0] += 49
+    assert not accepted(ask(path=path))
+    clock[0] += 1  # refused questions did not count
+    assert accepted(ask(path=path))
+
+
+def test_new_browser_ids_do_not_get_around_the_limit_of_the_address(ask):
+    assert all(accepted(ask(f"b{n}")) for n in range(60))
+    answer = ask("another")
+    assert answer.status_code == 429 and "from your network" in answer.json()["detail"]["message"]
+    assert accepted(ask("another", "198.51.100.8"))
+
+
+def test_forged_addresses_do_not_get_around_it(ask):
+    assert all(accepted(ask(f"b{n}", f"10.0.0.{n}, {HOME}, {DOCKER}")) for n in range(60))
+    assert not accepted(ask("another", f"10.9.9.9, {HOME}, {DOCKER}"))
+
+
+def test_sign_ins_are_limited_per_address(clock, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_ADDRESS", "2")
+    token = visitor.visitor_ip.set(HOME)
+    try:
+        rate_limit.limit_sign_ins()
+        rate_limit.limit_sign_ins()
+        with pytest.raises(HTTPException) as refused:
+            rate_limit.limit_sign_ins()
+    finally:
+        visitor.visitor_ip.reset(token)
+    assert refused.value.status_code == 429 and "sign-ins" in refused.value.detail["message"]
+
+
+def test_sign_in_routes_are_limited_too(clock, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_ADDRESS", "1")
+    client = TestClient(app, client=("172.20.0.5", 1))
+    for n, path in enumerate(("login", "register", "browser")):
+        codes = [client.post(f"/api/v1/auth/{path}", json={}, headers={"X-Forwarded-For": f"198.51.100.{n}"}).status_code
+                 for _ in range(2)]
+        assert codes == [422, 429], path  # {} is not a valid sign-in, so the database is not asked
+
+
+def test_zero_turns_the_limits_off(ask, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_VISITOR", "0")
+    monkeypatch.setenv("RATE_LIMIT_ADDRESS", "0")
+    assert all(accepted(ask()) for _ in range(70))
+
+
+def test_visitors_without_a_known_address_do_not_share_one_limit(ask, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_ADDRESS", "2")
+    assert all(accepted(ask(f"b{n}", DOCKER)) for n in range(5))
+
+
+def test_old_visitors_are_forgotten(clock):
+    counter = rate_limit.Counter()
+    for n in range(100):
+        counter.wait(("visitor", str(n)), 10)
+    clock[0] += 61
+    counter.wait(("visitor", "new"), 10)
+    assert list(counter._times) == [("visitor", "new")]
+
+
+@pytest.mark.parametrize("trusted, chain, found", [
+    ("", HOME, HOME),
+    ("", f"{HOME}, {DOCKER}", HOME),  # web server on the same server
+    ("", f"1.2.3.4, {HOME}", HOME),  # the visitor made up the first one
+    ("", f"{HOME}, {PROXY}", PROXY),  # not known as a web server of ours
+    (PROXY, f"{HOME}, {PROXY}", HOME),
+    ("203.0.113.0/24, bad", f"1.2.3.4, {HOME}, {PROXY}, {DOCKER}", HOME),
+    ("", f"nonsense, {DOCKER}", DOCKER),
+    ("", "nonsense", None),
+    ("", f"::ffff:{HOME}", HOME),
+])
+def test_the_visitors_address(monkeypatch, trusted, chain, found):
+    monkeypatch.setenv("TRUSTED_PROXIES", trusted)
+    assert visitor._visitor(chain) == found
+
+
+def test_an_ipv6_network_counts_as_one_address():
+    token = visitor.visitor_ip.set("2001:db8:1:2:aaaa::1")
+    try:
+        assert visitor.known_address() == "2001:db8:1:2::/64"
+    finally:
+        visitor.visitor_ip.reset(token)

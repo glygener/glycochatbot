@@ -9,6 +9,9 @@ server {
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
+    # The page shows the API with this token that a request comes from it.
+    sub_filter '<meta name="chatbot-token" content=""' '<meta name="chatbot-token" content="${INTERFACE_TOKEN}"';
+
     # Look the backend up again now and then, so it can be recreated without restarting this.
     resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
 

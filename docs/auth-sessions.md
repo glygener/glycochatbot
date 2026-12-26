@@ -37,6 +37,51 @@ not even after switching to `browser_history`. `/login` and `/register` are refu
 modes, and `/api/v1/auth/browser` is refused in `login` mode. A token works only in the mode it was
 issued in, so open pages sign in again after the server's mode changes.
 
+## Page token (`INTERFACE_TOKEN`)
+
+One token for all visitors, in every mode, so that the API answers the chatbot's pages and not
+programs that call it directly. `scripts/setup_env.sh` makes a random value in `.env`.
+
+- The page sends it as bearer token with the requests before sign-in: `mode`, `login`, `register`,
+  `browser` and `status`. Without it the API answers 403 (`page_outdated`).
+- These requests give out the visitor's own [sign-in token](#sign-in-token), which all others need. So
+  without the page token nobody can ask a question.
+- React: the web server writes it into the page when it sends it, so it is not in the code or the built
+  files. Streamlit: the Streamlit server sends it, and it never reaches the browser. There it only
+  matters to programs on the server itself, because the API is not reachable from elsewhere.
+
+**It is not a secret.** Anyone who opens the React page can read it there and use it in a program. It
+stops simple bots, not somebody who wants to get in. The [request limit](#request-limit) and a spending
+limit with the LLM provider do the rest.
+
+To change it, empty `INTERFACE_TOKEN=` in `.env`, run `scripts/setup_env.sh` and start the app again
+(`docker compose -f docker-compose.react.app.yml up -d`). Open pages go on until they have to sign in
+again; then they ask for a refresh. Outside of Docker, a backend without the setting does not check, and
+says so in its log.
+
+## Request limit
+
+So that one visitor or program cannot use up the LLM credit. Per minute, in every mode; settings in `.env`:
+
+| Setting | Default | Counts |
+|---|---|---|
+| `RATE_LIMIT_VISITOR` | 10 | Questions of one username, or of one browser in the modes without sign-in |
+| `RATE_LIMIT_ADDRESS` | 60 | Questions from one network address; also as many sign-ins, counted separately |
+
+- The limit per address is needed because a program can make up a new browser id for each question. It
+  is higher because the people of a university or class may share one address. Raise it for a workshop.
+- Over the limit, the API answers 429 (`too_many_requests`) and the chatbot says how many seconds to
+  wait. The question stays in the input box, no LLM is called and nothing is saved.
+- 0 turns a limit off, for example for `evaluation/loadtest`.
+- The counts are in memory: a restart clears them, and with `BACKEND_WORKERS` above 1 each process
+  counts for itself.
+
+**A web server in front of the chatbot** (for example the one with the HTTPS address) must send the
+visitor's address in `X-Forwarded-For`; Apache's `ProxyPass` does so by itself, nginx needs
+`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. If it runs on the same server, nothing
+else is needed. If it runs on **another computer**, put that computer's address in `TRUSTED_PROXIES`.
+Otherwise all visitors count as one address and share its limit.
+
 ## Sign-in token
 
 After sign-in (or, in the browser modes, when the page opens) the backend issues a token that the UI
@@ -244,10 +289,11 @@ docker compose -f docker-compose.base.yml up -d postgres
 
 | Method | Path | Auth |
 |--------|------|------|
-| POST | `/api/v1/auth/register` | no |
-| POST | `/api/v1/auth/login` | no (login mode) |
-| POST | `/api/v1/auth/browser` | no (browser modes) |
-| GET | `/api/v1/auth/mode` | no |
+| POST | `/api/v1/auth/register` | Page token |
+| POST | `/api/v1/auth/login` | Page token (login mode) |
+| POST | `/api/v1/auth/browser` | Page token (browser modes) |
+| GET | `/api/v1/auth/mode` | Page token |
+| GET | `/api/v1/status` | Page token |
 | GET | `/api/v1/auth/me` | Bearer JWT |
 | POST/GET/DELETE | `/api/v1/sessions` | Bearer JWT |
 | POST | `/api/v1/chat` | Bearer JWT |

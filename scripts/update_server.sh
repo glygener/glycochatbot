@@ -35,7 +35,7 @@ for arg in "$@"; do
 done
 
 [ -f .env ] || { echo "No .env file here; run scripts/setup_env.sh first." >&2; exit 1; }
-for name in POSTGRES_USER POSTGRES_PASSWORD AUTH_SECRET; do
+for name in POSTGRES_USER POSTGRES_PASSWORD AUTH_SECRET INTERFACE_TOKEN; do
   grep -q "^$name=." .env || { echo "$name is not set in .env; run scripts/setup_env.sh first." >&2; exit 1; }
 done
 
