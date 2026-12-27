@@ -37,6 +37,34 @@ not even after switching to `browser_history`. `/login` and `/register` are refu
 modes, and `/api/v1/auth/browser` is refused in `login` mode. A token works only in the mode it was
 issued in, so open pages sign in again after the server's mode changes.
 
+## The two bearer tokens
+
+The API knows two tokens. Each request sends one of them, as `Authorization: Bearer <token>`:
+
+| | [Page token](#page-token-interface_token) | [Sign-in token](#sign-in-token) |
+|---|---|---|
+| Shows | That the request comes from the chatbot's page | Which user or browser is asking |
+| Value | `INTERFACE_TOKEN` of `.env`, the same for all visitors and modes | Made by the backend for each visitor, signed with `AUTH_SECRET` |
+| Looks like (made-up examples) | `4f9a1c...`, 48 random characters | `eyJhbGci...`, a longer text (JWT) in three parts with dots between them |
+| Changes | Only when `INTERFACE_TOKEN` is changed | With each sign-in, also after a page refresh |
+| Kept on the server | In `.env` | Nowhere; the backend only checks the signature |
+| Sent with | The requests up to sign-in: `/auth/mode`, `/auth/login`, `/auth/register`, `/auth/browser`, and `/status` | All others: `/chat`, `/chat/stream`, `/sessions`, `/auth/me` |
+| Checked | Is it the value in `.env`? | Signature, expiry date, access mode, and whether the user or browser exists and is not turned off |
+| If it is wrong | 403 `page_outdated` | 401, and the page signs in again; 403 if turned off |
+
+In order: the page sends the page token and the username (or browser id), gets a sign-in token, and sends
+only that from then on. The health checks (`/health`, `/health/ready`) need no token.
+
+The two never have the same value, and one is refused in place of the other. For example, Anna and Ben
+both open the chatbot:
+
+1. Both pages send the same page token.
+2. After signing in, Anna gets one sign-in token and Ben another. By these the backend knows whose chats
+   to show.
+
+Both are not sent together, because the page token is needed to get a sign-in token in the first place. A
+second check would add almost nothing: whoever has one of the tokens can read the page token in the page.
+
 ## Page token (`INTERFACE_TOKEN`)
 
 One token for all visitors, in every mode, so that the API answers the chatbot's pages and not
@@ -56,8 +84,8 @@ limit with the LLM provider do the rest.
 
 To change it, empty `INTERFACE_TOKEN=` in `.env`, run `scripts/setup_env.sh` and start the app again
 (`docker compose -f docker-compose.react.app.yml up -d`). Open pages go on until they have to sign in
-again; then they ask for a refresh. Outside of Docker, a backend without the setting does not check, and
-says so in its log.
+again; then they ask for a refresh. To make everybody sign in again at once, change `AUTH_SECRET` too.
+Outside of Docker, a backend without the setting does not check, and says so in its log.
 
 ## Request limit
 
@@ -137,6 +165,18 @@ After sign-in (or, in the browser modes, when the page opens) the backend issues
 sends with every request. It is signed with `AUTH_SECRET` and valid for 14 days (`TOKEN_HOURS` in
 `apps/backend/src/api/auth.py`). The backend keeps no copy: on each request it checks the signature,
 the expiry date, the access mode, and whether the user or browser has been turned off.
+
+It has the same format (JWT) in all modes, but stands for somebody else:
+
+| | `login` | `browser_history`, `single_chat`, `widget` |
+|---|---|---|
+| Issued | After the username is entered | By itself, when the page opens |
+| Stands for | The user | The browser |
+| Contains | User id, username, name, mode; the browser id if known | Browser id and mode |
+| Opens the chats of | That user, in any browser | That browser |
+| Turned off with | The username or the browser id | The browser id |
+
+There is no password, so in `login` mode the token shows which username was entered, not who entered it.
 
 | | Streamlit | React |
 |---|---|---|
@@ -355,10 +395,10 @@ docker compose -f docker-compose.base.yml up -d postgres
 | POST | `/api/v1/auth/browser` | Page token (browser modes) |
 | GET | `/api/v1/auth/mode` | Page token |
 | GET | `/api/v1/status` | Page token |
-| GET | `/api/v1/auth/me` | Bearer JWT |
-| POST/GET/DELETE | `/api/v1/sessions` | Bearer JWT |
-| POST | `/api/v1/chat` | Bearer JWT |
-| POST | `/api/v1/chat/stream` | Bearer JWT |
+| GET | `/api/v1/auth/me` | Sign-in token |
+| POST/GET/DELETE | `/api/v1/sessions` | Sign-in token |
+| POST | `/api/v1/chat` | Sign-in token |
+| POST | `/api/v1/chat/stream` | Sign-in token |
 
 ## Local run
 
