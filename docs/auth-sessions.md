@@ -77,11 +77,58 @@ So that one visitor or program cannot use up the LLM credit. Per minute, in ever
 - The counts are in memory: a restart clears them, and with `BACKEND_WORKERS` above 1 each process
   counts for itself.
 
-**A web server in front of the chatbot** (for example the one with the HTTPS address) must send the
-visitor's address in `X-Forwarded-For`; Apache's `ProxyPass` does so by itself, nginx needs
-`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. If it runs on the same server, nothing
-else is needed. If it runs on **another computer**, put that computer's address in `TRUSTED_PROXIES`.
-Otherwise all visitors count as one address and share its limit.
+How the two limits work together:
+
+| | `RATE_LIMIT_VISITOR` | `RATE_LIMIT_ADDRESS` |
+|---|---|---|
+| Stops | One person or browser that asks too much | A program that makes up new usernames or browser ids |
+| Example | The 11th question within a minute waits | 30 people behind one address: 10 each, but 60 together |
+| Needs the visitor's real address | No | Yes, see below |
+
+### Web server in front of the chatbot
+
+With a reverse proxy, for example the web server with the HTTPS address, the chatbot only sees that
+server. The proxy adds the visitor's address in the header `X-Forwarded-For`. Because a program can send
+this header too, the chatbot only believes it from a proxy it knows:
+
+| Where the chatbot runs | `TRUSTED_PROXIES` in `.env` |
+|---|---|
+| Your own computer, or no proxy | Empty |
+| Proxy on the same server | Empty: the chatbot knows it by the address of Docker's gateway |
+| Proxy on another computer | The address of that computer |
+| Several proxies, or one whose address changes | All of them, or their network, if no visitors have addresses in it |
+
+```bash
+TRUSTED_PROXIES=198.51.100.5                  # one proxy (all addresses here are examples)
+TRUSTED_PROXIES=198.51.100.5, 198.51.100.6    # two
+TRUSTED_PROXIES=198.51.100.0/28               # a network
+```
+
+It is different for each server, so it is in `.env` and has no default. Use addresses, not names, and
+the one that the proxy uses to reach the chatbot server (`hostname -I` on the proxy lists its
+addresses).
+
+What it changes when the proxy is on another computer:
+
+| | With `TRUSTED_PROXIES` | Without it |
+|---|---|---|
+| 60 questions a minute | For each visitor's address | For all visitors together |
+| A program that asks all the time | Only the program is stopped | Everybody may have to wait |
+| Limit per username or browser | Works | Works |
+
+- Private networks are not trusted as a whole: visitors on a campus have such addresses too.
+- The proxy has to send the header. Apache's `ProxyPass` does so by itself, unless `ProxyAddHeaders` is
+  off; nginx needs this next to `proxy_pass`:
+
+  ```nginx
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  ```
+
+- When the proxy's address changes, change it here and start the app again
+  (`docker compose -f docker-compose.react.app.yml up -d`). Until then the chatbot works, with one limit
+  for all.
+- Without the setting on such a server, `RATE_LIMIT_ADDRESS=0` keeps visitors from sharing a limit. The
+  limit per username or browser stays, but does not stop a program that makes up browser ids.
 
 ## Sign-in token
 
@@ -217,6 +264,18 @@ GROUP BY s.session_id, s.title ORDER BY last_used DESC;
 scripts/update_server.sh            # pull, build, back up, update the schema if needed, restart
 scripts/update_server.sh --check    # only report whether the schema needs an update
 ```
+
+A version may need new settings. Get it first, let `setup_env.sh` add what is missing in `.env` (it keeps
+the values that are there), then update:
+
+```bash
+git pull --ff-only
+bash scripts/setup_env.sh           # with sudo if it was run so before
+scripts/update_server.sh --no-pull
+```
+
+If a reverse proxy on another computer passes requests on, set
+[`TRUSTED_PROXIES`](#web-server-in-front-of-the-chatbot) before the last step.
 
 It updates the interface that is running. To switch to the other one, add `--react` or `--streamlit`.
 

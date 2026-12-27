@@ -14,7 +14,8 @@ from api.server import app
 from session.owner import ChatOwner
 
 HOME = "198.51.100.7"  # a visitor
-DOCKER = "172.20.0.1"  # a web server on the same server, as the containers see it
+CAMPUS = "172.31.0.20"  # a visitor on a private network, like many at a university
+DOCKER = "172.30.0.1"  # a web server on the same server, as the containers see it
 PROXY = "203.0.113.9"  # a web server on another computer
 
 
@@ -24,6 +25,7 @@ def clock(monkeypatch):
     monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
     monkeypatch.setattr(rate_limit, "counter", rate_limit.Counter())
     monkeypatch.setattr(rate_limit, "_warned", False)
+    monkeypatch.setattr(visitor, "_gateway", lambda: DOCKER)
     for name in ("RATE_LIMIT_VISITOR", "RATE_LIMIT_ADDRESS", "TRUSTED_PROXIES", "INTERFACE_TOKEN"):
         monkeypatch.delenv(name, raising=False)
     return now
@@ -80,6 +82,25 @@ def test_new_browser_ids_do_not_get_around_the_limit_of_the_address(ask):
 def test_forged_addresses_do_not_get_around_it(ask):
     assert all(accepted(ask(f"b{n}", f"10.0.0.{n}, {HOME}, {DOCKER}")) for n in range(60))
     assert not accepted(ask("another", f"10.9.9.9, {HOME}, {DOCKER}"))
+
+
+def test_visitors_on_a_private_network_are_limited_too(ask):
+    assert all(accepted(ask(f"b{n}", f"10.0.0.{n}, {CAMPUS}, {DOCKER}")) for n in range(60))
+    assert not accepted(ask("another", f"10.9.9.9, {CAMPUS}, {DOCKER}"))
+    assert accepted(ask("another", f"172.31.0.21, {DOCKER}"))
+
+
+def test_the_gateway_is_read_from_dockers_routes(tmp_path):
+    routes = tmp_path / "route"
+    routes.write_text(
+        "Iface\tDestination\tGateway\tFlags\n"
+        "eth0\t00001EAC\t00000000\t0001\n"
+        "eth0\t00000000\t01001EAC\t0003\n"
+    )
+    read = visitor._gateway.__wrapped__
+    assert read(str(routes), str(tmp_path)) == "172.30.0.1"
+    assert read(str(routes), str(tmp_path / "not docker")) == ""
+    assert read(str(tmp_path / "missing"), str(tmp_path)) == ""
 
 
 def test_sign_ins_are_limited_per_address(clock, monkeypatch):
@@ -161,6 +182,9 @@ def test_old_visitors_are_forgotten(clock):
     ("", HOME, HOME),
     ("", f"{HOME}, {DOCKER}", HOME),  # web server on the same server
     ("", f"1.2.3.4, {HOME}", HOME),  # the visitor made up the first one
+    ("", f"{CAMPUS}, {DOCKER}", CAMPUS),
+    ("", f"1.2.3.4, {CAMPUS}, {DOCKER}", CAMPUS),
+    ("", CAMPUS, CAMPUS),  # straight to the chatbot's port
     ("", f"{HOME}, {PROXY}", PROXY),  # not known as a web server of ours
     (PROXY, f"{HOME}, {PROXY}", HOME),
     ("203.0.113.0/24, bad", f"1.2.3.4, {HOME}, {PROXY}, {DOCKER}", HOME),
@@ -170,6 +194,7 @@ def test_old_visitors_are_forgotten(clock):
 ])
 def test_the_visitors_address(monkeypatch, trusted, chain, found):
     monkeypatch.setenv("TRUSTED_PROXIES", trusted)
+    monkeypatch.setattr(visitor, "_gateway", lambda: DOCKER)
     assert visitor._visitor(chain) == found
 
 

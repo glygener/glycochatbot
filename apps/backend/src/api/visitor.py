@@ -2,20 +2,22 @@
 
 The backend itself only sees React's web server or Streamlit. Both send ``X-Forwarded-For``: the
 addresses that a request came through, the last one being whom they saw themselves. If that is a
-web server in front of the chatbot (TRUSTED_PROXIES), the one before it counts, and so on. What a
-visitor writes into the header stands further to the left and is not reached, so it changes nothing.
+web server in front of the chatbot, the one before it counts, and so on. A web server on the same
+computer is known by the address of Docker's gateway; one on another computer by TRUSTED_PROXIES.
+Whole private networks are not trusted: visitors on a campus have such addresses too. What a visitor
+writes into the header stands further to the left and is not reached, so it changes nothing.
 """
 
 import logging
 import os
+import struct
 from contextvars import ContextVar
 from functools import lru_cache
-from ipaddress import IPv4Network, IPv6Address, IPv6Network, ip_address, ip_network
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network, ip_address, ip_network
 
 logger = logging.getLogger("api.visitor")
 
-# This computer and Docker's own networks: a web server on the same server is seen as one of these.
-OWN_NETWORKS = "127.0.0.0/8 ::1 172.16.0.0/12 192.168.0.0/16"
+THIS_COMPUTER = "127.0.0.0/8 ::1"
 
 # Kept per request; also known in the thread that answers it.
 visitor_ip: ContextVar[str] = ContextVar("visitor_ip", default="-")
@@ -61,7 +63,23 @@ def _visitor(chain: str) -> str | None:
 def _is_proxy(address: str) -> bool:
     ip = ip_address(address)
     setting = os.getenv("TRUSTED_PROXIES", "")
-    return any(ip in network for network in _networks(f"{OWN_NETWORKS} {setting}"))
+    return any(ip in network for network in _networks(f"{THIS_COMPUTER} {_gateway()} {setting}"))
+
+
+@lru_cache
+def _gateway(routes: str = "/proc/net/route", in_docker: str = "/.dockerenv") -> str:
+    """The address under which containers see the server they run on; empty outside of Docker."""
+    if not os.path.exists(in_docker):
+        return ""
+    try:
+        with open(routes) as file:
+            for line in file.readlines()[1:]:
+                _, destination, gateway, *_ = line.split()
+                if destination == "00000000":
+                    return str(IPv4Address(struct.pack("<L", int(gateway, 16))))
+    except (OSError, ValueError):
+        logger.warning("Could not read the address of Docker's gateway.")
+    return ""
 
 
 @lru_cache

@@ -106,6 +106,9 @@ ProxyPass /glycochat/ http://127.0.0.1:9980/ timeout=300
 ProxyPassReverse /glycochat/ http://127.0.0.1:9980/
 ```
 
+If the web server runs on another computer than the chatbot, also set
+[`TRUSTED_PROXIES`](auth-sessions.md#web-server-in-front-of-the-chatbot).
+
 The widget's script is then at `https://SERVER/glycochat/widget.js`.
 
 ## Chat widget

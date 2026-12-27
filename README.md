@@ -833,7 +833,7 @@ glycochatbot/
 | `INTERFACE_TOKEN` | Yes | Backend, React, Streamlit | Sent by the chatbot's pages, so that programs cannot call the API directly ([details](docs/auth-sessions.md#page-token-interface_token)); made by `scripts/setup_env.sh`. No default |
 | `RATE_LIMIT_VISITOR` | No | Backend | Questions per minute of one username or browser ([details](docs/auth-sessions.md#request-limit)). Default 10; 0 = no limit |
 | `RATE_LIMIT_ADDRESS` | No | Backend | Questions per minute from one network address, and as many sign-ins. Default 60; 0 = no limit |
-| `TRUSTED_PROXIES` | No | Backend | Address of a web server on another computer that passes requests on to the chatbot |
+| `TRUSTED_PROXIES` | No | Backend | Address of a reverse proxy on another computer; empty if there is none or it is on the same server ([details](docs/auth-sessions.md#web-server-in-front-of-the-chatbot)) |
 | `CHAT_ACCESS_MODE` | No (default `login`) | Backend | `0` / `login`, `1` / `browser_history`, `2` / `single_chat` or `3` / `widget` (React only) (number or name) — see [`docs/auth-sessions.md`](docs/auth-sessions.md) |
 | `CHAT_STREAMING` | No (default `false`) | Backend | `true` shows answers while they are written, `false` when they are complete; both interfaces, all modes |
 | `LOG_DIR` | No (default `./log`) | Backend | Folder for the server log, one text file per day: a full path, or `./` from the project folder. See [`docs/server-log.md`](docs/server-log.md) |
