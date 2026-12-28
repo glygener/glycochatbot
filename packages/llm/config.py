@@ -41,6 +41,8 @@ class LLMOption:
     # Chunks added by a deeper search on the question itself, on top of max_extra_chunks.
     question_chunks: int = 0
     planner_reasoning_effort: str | None = "low"
+    # Earlier questions that the planner gets with the start of their answer (about 175 tokens each).
+    planner_earlier_answers: int = 10
     # "Related chapters": keep a chapter only if its best chunk scored within this margin
     # of the top chunk, and show at most max_related_chapters. None keeps them all.
     related_score_margin: float | None = None
@@ -122,6 +124,7 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
             str(data.get("planner_reasoning_effort", "low")).strip().lower()
             if data.get("planner_reasoning_effort", "low") else None
         ),
+        planner_earlier_answers=int(data.get("planner_earlier_answers", 10)),
         related_score_margin=(
             float(data["related_score_margin"]) if data.get("related_score_margin") is not None else None
         ),

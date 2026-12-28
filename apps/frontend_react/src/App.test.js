@@ -600,6 +600,23 @@ test("streaming: the text is shown while it is written, then the finished answer
   expect(server.count("post /chat")).toBe(0);
 });
 
+test("a question that was not searched as typed says how it was understood, also while it is answered", async () => {
+  server = newServer("browser_history");
+  const answer = streamAnswers();
+  const user = openApp();
+  await user.type(await box(), "Why not?{Enter}");
+  await answer.ready();
+  expect(screen.queryByText(/Understood as/)).toBeNull();
+  answer.write(JSON.stringify({ type: "searched_question", searched_question: "Why can humans not make it?" }) + "\n");
+  await screen.findByText("Understood as: Why can humans not make it?");
+  screen.getByText("Why not?", { selector: ".gg-question" }); // as typed
+  server.chats.s1[0].searched_question = "Why can humans not make it?"; // saved with the question
+  answer.done("A lost gene.");
+  await screen.findByText("A lost gene.");
+  expect(screen.getAllByText(/Understood as/)).toHaveLength(1);
+  screen.getByRole("button", { name: "Copy understood question" });
+});
+
 test("streaming: errors and a lost connection bring the question back; an expired token is renewed", async () => {
   server = newServer("single_chat");
   const answer = streamAnswers();

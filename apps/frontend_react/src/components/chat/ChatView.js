@@ -10,7 +10,7 @@ const { welcome, status } = chatbotData;
 
 /** The conversation and the question box; used by the full page and by the widget. */
 export default function ChatView({ chat, autoFocus = false, compact = false }) {
-  const { currentId, newChats, messages, thinking, stage, partial, loading, error, send } = chat;
+  const { currentId, newChats, messages, thinking, stage, partial, searched, loading, error, send } = chat;
   const [draft, setDraft] = useState("");
   const scroller = useRef(null);
   const input = useRef(null);
@@ -108,13 +108,18 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
               </p>
             </div>
           )}
-          {messages.map((message) =>
+          {messages.map((message, i) =>
             message.failed ? (
               <Alert key={message.id} variant="danger">
                 {message.content}
               </Alert>
             ) : (
-              <Message key={message.id} role={message.role} content={message.content} />
+              <Message
+                key={message.id}
+                role={message.role}
+                content={message.content}
+                searched={message.searched_question ?? (thinking && i === messages.length - 1 ? searched : null)}
+              />
             )
           )}
           {thinking && partial && <Message role="assistant" content={partial} writing />}

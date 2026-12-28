@@ -153,7 +153,7 @@ The latest, not yet committed, round targets **completeness**. Its goal is that 
 | Welcome text and "Who are you" answer name only *Essentials of Glycobiology*, the one source at present | `apps/frontend_react/src/data/json/chatbotData.json`, `apps/backend/src/session/about.py` | tutor introduction and interface tests |
 | Chat list shows the latest 100 chats instead of 30 (backend, so in Streamlit too) | `apps/backend/src/session/store.py` | database test with 105 chats |
 
-### Natural tone in the prompt (December 28, not yet committed)
+### Natural tone in the prompt (December 28, commit 359918d)
 
 The system prompt (`prompts/openai/system.txt`, with the same text in `apps/backend/src/rag/prompts.py`) now asks for the voice of a tutor in every answer:
 - plain, connected sentences, without catalogue wording such as "is identified as" or "a named example";
@@ -176,6 +176,153 @@ A version with three sample questions and answers in the prompt (milk oligosacch
 The 15 graded questions were run with rules and samples, not with the adopted rules-only version. Two runs: book key 7.99 and 7.94, overall 8.27 and 7.93. The old prompt, one run: 7.78 and 8.13. The differences are within normal variation. An earlier rule asking for short sentences was dropped after a test in which fewer expected facts were stated. The 109 and 384 broad questions have not been run with this prompt.
 
 Results: `evaluation/results/tone_examples.json`, `tone_study_old.json`, `tone_study_1.json`, `tone_study_2.json`.
+
+**Run 10 and the second example set, answered again with the tone rules and graded again (commit 359918d, 2026-12-28).** These grades replace the earlier ones for run 10 (142) and the example questions (101).
+- Run 10: 9.66, 145 of 150: easy 9.80, medium 9.60, hard 9.60; 11 answers at 10, none below 8 (run 9: 9.53, 143). Lost: Q6 (2), Q3, Q13 and Q15 (1 each), all missing details. The gap of Q3 (one displacement or two) is chance: stated in 11 of 11 other saved answers.
+- Example questions: 9.27, 102 of 110, none below 8. Lowest: both Sda questions (8), which give the longer, related structure as Sda.
+- Time on the test server, 15 questions in one chat: 15.3 s mean, first words after 8.0 s.
+- The lead over run 9 is within judgement and is not credited to the tone rules.
+
+**Automated check of the committed version (359918d, 2026-12-28), against the version before the tone rules (`check_study_*`, `check_broad`).** gpt-6-luna writes and judges. 15 study questions twice, 109 broad questions once.
+
+| | Before | With tone rules |
+|---|---|---|
+| Study questions: book key (each run) | 8.05 (8.09, 8.01) | 7.97 (7.93, 8.01) |
+| Study questions: overall (each run) | 8.13 (8.20, 8.07) | 7.97 (8.00, 7.93) |
+| Errors listed per run | 0 | 2.5 |
+| Broad: answers | 4.67 | 4.62 |
+| Broad: groundedness | 4.88 | 4.94 |
+| Broad: expected chapter cited | 93.6% | 94.5% |
+| Broad: median words / seconds | 203 / 16.9 | 207 / 16.2 |
+
+No refusals, no failed questions, no groundedness below 4. The score differences are within normal variation. The errors listed (Q2, Q5, Q8, Q9, Q15) are mostly wording; earlier versions had up to 1.7 per run, so this is worth watching. The follow-up "Which enzyme starts the first step of their synthesis?" fell from 5 to 2: the enzyme (ALG7) was not named. It varies in earlier versions too (1, 5, 5).
+
+The 11 example questions were not run again: the 33 answers with rules only in `tone_examples.json` used this same prompt.
+
+### The planner handles follow-up questions (December 28, not yet committed)
+
+Before, a message was rewritten as a full question only if it had a word such as "it", "that" or "one". Short follow-ups without one were searched without their topic. Now the planner decides, in up to two calls:
+
+- The first call reads the message without the chat, during the search. A question that names its own subject is used as typed; an off-topic question is refused. Neither sends the chat to the planner.
+- Only a follow-up gets a second call, with the chat, and is searched and answered as a full question. A short message that plainly points back ("Why not?", "Which enzymes make it?") goes straight to this call.
+- The second call gets the last 3 questions with answers and up to 30 older questions, the latest 10 of them with the first 700 characters of the answer. Older messages that name no topic ("Why not?") are left out.
+- It names the past answers that are needed. The answering model gets up to 3 of them in full, as conversation, not as a source.
+
+Saved chats are not changed; the database gets one new column (`messages.names_topic`).
+
+| Simulated chats | Right |
+|---|---|
+| The 10 follow-ups that were used to find the fault, 3 answers each (21 of 30 before) | 30 of 30 |
+| 5 more follow-ups, 2 answers each | 10 of 10 |
+| A second follow-up, with the topic two messages back, 2 answers each | 16 of 16 |
+| Going back to an older question or repeating it, 2 answers each | 12 of 12 |
+| Pointing to older questions or answers ("the second point of your first answer"), 8 messages, 3 answers each | 23 of 24 |
+| New questions, 6 of them on something an earlier answer mentions: used as typed | 20 of 20 |
+
+Checked by looking for the key fact and reading the openings; answers without it were read in full. In two of the 12, "which enzyme starts the chain" was answered with xylosyltransferase, which starts the linker, without naming EXTL3; this also happens without past answers in part of the answers. The one miss was "Does tunicamycin affect heparan sulfate?": it described heparan sulfate without saying that no effect is described (2 of 6 more answers with past answers, 1 of 6 without). EXTL3 was misspelled in two of 112 answers.
+
+| 12 chats of the broad set, 24 follow-ups, one run each | 359918d | Now |
+|---|---|---|
+| Answers the question (1–5) | 4.75 | 4.83 |
+| Grounded (1–5) | 4.79 | 4.87 |
+| Refused | 0 | 0 |
+
+Within normal variation.
+
+These answers were written while one planner call read the chat for every message. With the two calls: 51 of 51 right (each of these messages once), all 14 new questions used as typed without reading the chat.
+
+| 50 new questions, 59 follow-ups and 12 off-topic questions | One call with the chat | Word lists only | Two calls (used) |
+|---|---|---|---|
+| New questions recognised | 50 of 50 | 25 of 50, the others read with the chat | 50 of 50 |
+| Follow-ups taken for new questions | 1 to 3 of 59 | 0 of 59 | 3 of 59 |
+| Off-topic questions recognised without the chat | – | Not safe: 5 of 201 follow-ups would have been refused | 12 of 12 |
+| Planner input for a new question, chat of 26 questions | 3,898 tokens | 523 or 3,898 | 651 |
+
+The 3 of 59 are "Which enzyme adds fucose?", "What is the sequon?" and "Do lectins bind?", which can be read either way; the answering model still sees the last three turns.
+
+The three versions, measured in the same way:
+
+| | 359918d: rewrite if a reference word occurs | Intermediate: one planner call, always with the chat | Final: two calls, chat only for follow-ups |
+|---|---|---|---|
+| Planner gets | The message (after the rewrite, if any) | The message and the chat | The message; a follow-up again with the chat |
+| Extra call | One short rewrite call for messages with "it", "that", "one" … | None | A second planner call for follow-ups that do not plainly point back |
+| Answering model gets | Last 3 questions and answers | The same, plus past answers that the planner names | The same, plus past answers that the planner names |
+| New question | 2.9 s; 505 / 152; $0.13 | 3.5 s; 3,682 / 201; $0.47 | 2.8 s; 633 / 157; $0.14 |
+| Follow-up that points back | 5.0 s; 904 / 289; $0.23 | 4.6 s; 3,678 / 318; $0.53 | 4.5 s; 3,678 / 286; $0.51 |
+| Other follow-up | 3.0 s; 439 / 188; $0.14, but searched without its topic | 4.3 s; 3,679 / 286; $0.51 | 5.6 s; 4,309 / 349; $0.61 |
+| Off-topic, refused | 0.3 s; no call | 2.7 s; 3,680 / 188; $0.46 | 1.2 s; 681 / 32; $0.08 (2.2 s and $0.12 before searches were left out; measured later, 8 questions) |
+
+Each cell: median time until writing starts; mean planner and rewrite tokens per message, input / output; cost per 1,000 messages at list prices ($0.10 and $0.50 per million), without the answer itself. 30 messages in one chat of 15 questions (10 new, 8, 8 and 4 off-topic), one run on a laptop. An earlier run of the last two versions gave 3.8, 4.8, 4.1 and 2.2 s, and 2.9, 4.8, 5.6 and 1.5 s.
+
+In all three versions the answering model always gets the last 3 questions and shortened answers, also with a new question: about 2,850 characters, roughly 700 tokens or $0.07 per 1,000 questions. This is kept on purpose: it still gives the context if a follow-up is taken for a new question. Only the planner is spared the chat.
+
+Results of the search as typed are dropped for a follow-up, not added to: they were found without the topic. How the passages and past answers are put together is described in `docs/response-quality.md`.
+
+Compared on the way:
+
+- Planner wording, 14 new questions and 15 follow-ups in one chat, 3 times each. New questions kept as typed: 36 of 42 with the rule "a message that names its own subject is complete", 40 with "what is missing in the message", 42 with "read the message alone first" (used). Follow-ups recognised: 45, 45 and 44 of 45.
+- Start of older answers for the planner, 3 questions about older answers, 3 times each: right in 4 of 9 without, 5 with 200 characters, 9 with 700.
+- Full past answers for the answering model, "You mentioned two first steps, what is the second?": 6 of 6 with, 3 of 6 without.
+- Ranking past answers together with the book passages, not adopted: for "Explain the second point of your first answer" the wrong answer came first; with a full question past answers often ranked above the book.
+
+The 15 graded, 11 example and other 103 broad questions were not run again. The graded and example answers come from long chats, so it was checked that the planner uses these questions as typed there: 98 of 98 (each set in one chat, and both in one chat of 26 questions, twice each).
+
+**Misspelled words and off-topic questions (same version).** The old rewrite call also corrected spelling, as a side effect and only in messages with a word such as "it". Without it, "Where is kitin found and what breaks it down?" was refused. Now words that neither the books nor the embedding model know are corrected by the planner before the search, also in first questions.
+
+| Main passages the same as for the correct spelling (of 12) | 359918d | Two calls, no correction | With correction |
+|---|---|---|---|
+| "What do selctins bind?" | 0 | 0 | 12 |
+| 8 misspelled questions without "it", mean | 6.0 | 6.0 | 11.5 |
+| 4 misspelled full questions with "it", mean | 10.75 | 6.0, one refused | 11.75 |
+| 4 questions without their hyphens, mean | 10.5 | 10.75 | 11.5 |
+
+- In 582 test messages 5 have such a word: "siayl", which is misspelled, and "summarize" (twice), "curable" and "bake", which are left as they are. None of the 15 graded questions has one; "What is siayl lewis x" is a test question.
+- Real names not in the books (quimbolase, olipudase, sotatercept) are left as they are: 4 of 5 tried. "Neoglycolipidoids", an invented word, became "neoglycolipids".
+- A misspelled question waits for the planner: 3.0 s until writing starts, 2.6 s for others.
+- The question is saved as typed; the searched wording is saved in the new column `messages.searched_question` and used for the planner and the answering model later in the chat.
+- Off-topic: the first call plans no searches for them. 84 of 84 (28 questions, 3 times) recognised; 385 of 386 real questions still get their searches (the other one is about "the end of this chapter"); 24 of 25 borderline questions too (not "What is machine learning?", which is still searched as typed). Follow-ups taken for new questions: 14 of 176, 13 without this change; most of them can be read either way.
+- Four chats of three messages with real answers: 11 of 12 right; "Why not in humans?" after "Which organisms make chitin?" got facts on chitin without saying that the book gives no reason (the known weakness above). The searched wording was saved for the 10 that needed one.
+
+**Off-topic, unclear and unanswered questions get different replies (same version).** All of them used to read "I could not find sufficient information in my sources". Now the first planner call also runs for first questions and says whether they are complete; the second one can ask the user for what is missing; and the answering model reports if no source answers the question, instead of giving other facts about the topic.
+
+| Check | Before | Now |
+|---|---|---|
+| 8 questions that the book does not answer, 2 times: told so and asked for more context | 2 of 16 | 14 of 16 |
+| "What is the largest glycan known?" and similar, 6 to 10 answers: still answered | all | all (1 of 4 refused without the added exception) |
+| Off-topic, 28 questions, 3 times: recognised by the first call | 84 of 84 | 84 of 84 |
+| Real questions taken as complete | 385 of 386 | 385 of 386 |
+| Follow-ups taken for new questions | 14 of 176 | 18 of 176 (they get the last 3 questions and answers anyway) |
+
+- "Tell me something about what I mentioned in my first chat" was answered about the first question, also after 5 questions on other topics. In an empty chat it is asked for context.
+- "Tell me more about my last question" used to show the list of questions. It is answered now.
+- Not solved: "How many tonnes of it are sold each year?" gets the tonnes of chitin waste. "Why do plants not make sialic acid?" was answered once and refused once; the book only says that reports of it are doubtful.
+- Cost: a refused first question now needs one short planner call ($0.08 per 1,000, about 1 s). Other first questions send about 170 more planner tokens ($0.02 per 1,000).
+- Regression against 359918d (gpt-6-luna writes and judges). 109 broad questions, once: none refused (0 before), answers 4.64 (4.62), groundedness 4.88 (4.93), below 4 for groundedness 2 (0), expected chapter cited 92.7% (94.5%). 15 study questions, 2 runs: book key 7.81 (7.96), overall 8.06 (7.96), errors listed 7 (5). All within the usual variation between runs.
+
+**Questions too far back, pictures, and "Understood as" (same version).**
+
+- The planner gets the number of questions in the chat and the numbers it is not shown. 13 cases, 3 times each, real planner: 39 of 39 right. In a chat of 35 questions "my first chat" is asked back ("What was your first question about?"; replies ask only for the context and do not explain what the chatbot cannot see), in one of 33 it is resolved, because question 1 is then still among the 30 older ones.
+- "Explain the figure I uploaded" got "Could you upload the figure ...?", although nothing can be uploaded. It asks for a description in words now (9 of 9).
+- Both interfaces show how a question was understood, if not as typed, below the question and with a copy button. The stream sends it before the answer (`searched_question`). The reply "I understood your question as ..." is gone, as the line says it.
+- Are genuine questions wrongly asked for context or refused? New ones: 44 fresh questions, all taken as complete, 43 answered; the other one ("when was the first glycosyltransferase cloned") is not in the book. Follow-ups: 0 of 86 planner checks asked back, after two fixes ("Can you summarize this chat?" had counted as off-topic, and the planner takes the likelier of two readings now); 12 real chats of 3 questions from the broad set: 36 of 36 answered.
+- Can the search alone (score below -5.0) recognise off-topic messages? 671 messages, local search only. Off-topic: 40 of 40 below. New questions: 1 of 430 below (-5.2). Follow-ups without their chat: 44 of 176 below, 23 of them without a word that points back ("Is there a treatment?", "Explain step 2"). So it would be enough for the first question of a chat, but not later in a chat, where the planner call is needed. Decided: first questions are searched first, and the planner is asked only if nothing fits (0.3 s for the search, 1 s for the call, $0.08 per 1,000), because the reply is then the right one also for unclear questions.
+- Why no searches are planned for off-topic questions: the call is shorter (32 instead of 123 output tokens, 1.2 instead of 2.2 s, $0.08 instead of $0.12 per 1,000), and "complete, but no searches" is the sign for off-topic that the separate replies rely on.
+- Pictures, not built: gpt-6-luna described one figure of the paper correctly in one call (2.4 s, 3,113 / 130 tokens, about $0.38 per 1,000 pictures).
+
+This version counts as run 10 and example queries 2, not as a new run. Run 10 therefore stands for three improvements since run 9: the changes from the example queries, the tone of the prompt, and follow-up questions. The graded answers (145 of 150 and 102 of 110) were written by 359918d, before the follow-up change.
+
+### Free option brought up to date (December 28, not yet committed)
+
+The free option (Groq, gpt-oss-20b) had no planner and an older prompt. It now has:
+
+| Change | Files |
+|---|---|
+| Planner that only reads the question: spelling, follow-ups, separate replies for off-topic and unclear questions. Its searches are not run (`max_extra_chunks` 0), and it starts together with the search | `config/llms.json`, `rag/pipeline.py`, `rag/config.py` |
+| `planner_earlier_answers`: how many older answers the planner sees in part (10 paid, 3 free) | `packages/llm/config.py`, `session/helpers.py` |
+| Extra instruction, only without part searches, to write the topic into a follow-up. If any planner still returns a follow-up unchanged, its search terms are added | `rag/generator.py` |
+| Short version of the tone and completeness rules; no remarks on what the sources do not cover | `prompts/free/system.txt` |
+
+First questions take 1.6 s, as before (2.7 s with the planned searches, so these were left out). They now take 2 calls instead of 1, and a free Groq key allowed 100 calls a day. Checked with 11 messages per version and 7 more after the last fixes; not graded. The paid option's prompts and settings are unchanged. All differences: `docs/choose-llm.md`.
 
 ## 3. Scores against major changes
 

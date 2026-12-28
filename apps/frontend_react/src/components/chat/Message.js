@@ -26,8 +26,11 @@ function joinLines(text) {
     .join("\n\n");
 }
 
-/** writing: the answer is not finished yet; no copy button, and not printed. */
-function Message({ role, content, writing = false }) {
+/**
+ * searched: how the question was understood, if not as typed (spelling, or a follow-up made complete).
+ * writing: the answer is not finished yet; no copy button, and not printed.
+ */
+function Message({ role, content, searched, writing = false }) {
   const answer = useRef(null);
   if (role === "user") {
     const question = joinLines(content);
@@ -38,6 +41,12 @@ function Message({ role, content, writing = false }) {
           {question}
         </div>
         <CopyButton label="Copy question" text={question} />
+        {searched && (
+          <div className="gg-understood">
+            <span>Understood as: {searched}</span>
+            <CopyButton label="Copy understood question" text={searched} />
+          </div>
+        )}
       </div>
     );
   }

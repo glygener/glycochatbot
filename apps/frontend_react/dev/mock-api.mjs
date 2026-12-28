@@ -5,7 +5,7 @@
 //   API_URL=http://127.0.0.1:8010 npm start
 //   INTERFACE_TOKEN=abc npm run mock       (the requests before sign-in need this token; npm start too)
 // PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
-// "off" is disabled. Questions with "busy" or "fail" return those errors. Kept in memory only.
+// "off" is disabled. "Why not?" and "What is kitin?" are shown with how they were understood. Questions with "busy" or "fail" return those errors. Kept in memory only.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
@@ -135,6 +135,11 @@ async function handle(method, path, body, token, onProgress) {
     };
     const noAnswer = "Something went wrong and there is no answer. Please try again in a few minutes.";
     add("user", body.question);
+    if (/^(why not|what is kitin)\?/i.test(body.question)) {
+      const full = /^why/i.test(body.question) ? "Why can humans not make the sugar N-glycolylneuraminic acid (Neu5Gc)?" : "What is chitin?";
+      chat.messages.at(-1).searched_question = full;
+      onProgress?.("searched_question", full);
+    }
     for (const stage of ["searching", "preparing"]) {
       onProgress?.("stage", stage);
       await new Promise((resolve) => setTimeout(resolve, DELAY / 2));

@@ -26,6 +26,7 @@ class WordIndex:
     ) -> None:
         """``passages``: (id, text) of every passage; ``known``: words never looked up."""
         self._ids: list[str] = []
+        self._known = known
         rows: dict[str, list[int]] = defaultdict(list)
         for row, (passage_id, text) in enumerate(passages):
             self._ids.append(passage_id)
@@ -34,7 +35,18 @@ class WordIndex:
                     continue
                 if len(rows[word]) <= MAX_PASSAGES:
                     rows[word].append(row)
+        self._in_books = frozenset(rows)
         self._rows = {w: tuple(r) for w, r in rows.items() if len(r) <= MAX_PASSAGES}
+
+    def unknown(self, text: str) -> list[str]:
+        """Words that neither the books nor the embedding model know: maybe misspelled.
+
+        Codes with digits are left out. Without a vocabulary to compare with: none."""
+        if not self._known:
+            return []
+        return sorted(
+            w for w in words(text) if w.isalpha() and w not in self._known and w not in self._in_books
+        )
 
     def missing(self, query: str, found: Sequence[str]) -> dict[str, list[str]]:
         """Rare words of ``query`` that no found text contains, with their passage ids."""

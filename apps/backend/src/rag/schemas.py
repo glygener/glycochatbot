@@ -26,3 +26,8 @@ class RAGResponse(BaseModel):
     refusal_reason: str | None = None
     # Seconds per step, for the messages table only: never part of a reply to the user.
     step_seconds: dict[str, float] | None = Field(default=None, exclude=True)
+    # Whether the question names a topic itself ("Why not?" does not); None if not looked at.
+    names_topic: bool | None = Field(default=None, exclude=True)
+    # The question as it was searched: spelling corrected, hyphens restored, a follow-up made
+    # complete. Saved only if it differs from what the user typed.
+    searched_question: str | None = Field(default=None, exclude=True)

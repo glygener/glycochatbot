@@ -104,6 +104,16 @@
 .gg-message-row + .gg-message-row[data-role="assistant"] {
   margin-top: 2px;
 }
+/* How the question was understood: below it, above the answer */
+.gg-understood {
+  order: -1; /* the row is upside down */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #555;
+  font-size: 14px;
+  text-align: right;
+}
 /* Blue on the grey of the chat list, in a plain box like the answer */
 .gg-question {
   max-width: 85%;

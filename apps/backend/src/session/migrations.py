@@ -231,6 +231,18 @@ def _006_failed_answers(cursor) -> None:
     cursor.execute("ALTER TABLE messages ADD COLUMN failed BOOLEAN NOT NULL DEFAULT FALSE")
 
 
+
+def _007_names_topic(cursor) -> None:
+    """Whether a question names a topic itself. Empty for older messages, first messages and
+    answers."""
+    cursor.execute("ALTER TABLE messages ADD COLUMN names_topic BOOLEAN")
+
+
+def _008_searched_question(cursor) -> None:
+    """The question as it was searched, if it differs from what the user typed."""
+    cursor.execute("ALTER TABLE messages ADD COLUMN searched_question TEXT")
+
+
 MIGRATIONS: list[tuple[int, str, Callable]] = [
     (1, "base tables", _001_base_tables),
     (2, "browsers own their chats; browser_users table", _002_browsers_own_chats),
@@ -238,6 +250,8 @@ MIGRATIONS: list[tuple[int, str, Callable]] = [
     (4, "input, output and total tokens of the model", _004_model_usage),
     (5, "seconds per step of an answer", _005_step_seconds),
     (6, "failed answers", _006_failed_answers),
+    (7, "questions that name no topic", _007_names_topic),
+    (8, "questions as they were searched", _008_searched_question),
 ]
 LATEST = MIGRATIONS[-1][0]
 

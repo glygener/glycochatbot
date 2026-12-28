@@ -145,9 +145,10 @@ def ask(pipeline, seen, question, prior=None):
     """Ask like api/orchestrator.py does: plain for a first turn, with history after."""
     from session.helpers import (
         build_conversation_history,
+        build_planner_conversation,
         enrich_query_with_history,
         format_history,
-        is_follow_up_question,
+        past_answers,
     )
 
     seen.context = ""
@@ -160,7 +161,10 @@ def ask(pipeline, seen, question, prior=None):
             routing_text=question,
             history=format_history(history),
             question=question,
-            condense=is_follow_up_question(question),
+            condense=True,
+            conversation=build_planner_conversation(
+                prior, pipeline.config.history_turns, pipeline.config.planner_earlier_answers),
+            past_answers=past_answers(prior, pipeline.config.history_turns),
         )
     else:
         response = pipeline.ask(question, routing_text=question)
@@ -251,7 +255,7 @@ def _broad_row(pipeline, seen, judge, row, prior=None):
     refused = not response.in_scope
     out = {
         "id": int(row["id"]), "set": row["question_set"], "question": row["question"],
-        "answer": response.answer, "secs": secs, "words": len(response.answer.split()),
+        "searched": response.searched_question, "answer": response.answer, "secs": secs, "words": len(response.answer.split()),
         "refused": refused,
         "expected_cited": bool(expected & cited) if expected else None,
         "expected_listed": bool(expected & listed) if expected else None,
@@ -277,7 +281,9 @@ def run_broad(pipeline, seen, judge, workers, limit):
         for turn in turns:
             result, answer = broad_row(pipeline, seen, judge, turn, prior)
             results.append(result)
-            prior += [message("user", turn["question"], len(prior)),
+            asked = message("user", turn["question"], len(prior))
+            asked.searched_question = result.get("searched")  # like the app
+            prior += [asked,
                       message("assistant", answer, len(prior) + 1)]
         return results
 

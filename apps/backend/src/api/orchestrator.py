@@ -17,11 +17,12 @@ from session.about import ABOUT_ANSWER
 from session.helpers import (
     build_name_question_answer,
     build_conversation_history,
+    build_planner_conversation,
     build_name_statement_answer,
     enrich_query_with_history,
     extract_display_name,
     format_history,
-    is_follow_up_question,
+    past_answers,
 )
 from session.memory import build_recap_answer, is_name_statement
 from session.router import QuestionType, classify_question
@@ -113,6 +114,12 @@ class ChatOrchestrator:
             step_seconds=response.step_seconds,
         )
         self.store.set_input_tokens(asked.id, usage.input_tokens)
+        if response.names_topic is not None:
+            self.store.set_names_topic(asked.id, response.names_topic)
+        searched = response.searched_question or ""
+        if searched and searched.split() != question.split():
+            # Next to the question, which stays as the user typed it.
+            self.store.set_searched_question(asked.id, searched)
         return response
 
     def save_refused(self, session_id: str, question: str, owner: ChatOwner, message: str) -> None:
@@ -245,14 +252,18 @@ class ChatOrchestrator:
         enriched = enrich_query_with_history(question, prior_messages)
         history = build_conversation_history(prior_messages, self.config.history_turns)
         if history:
-            # The model sees the conversation, so it gets the user's own words; retrieval
-            # still uses the enriched query.
+            # The planner decides whether this is a follow-up; it need not contain "it" or
+            # "that" ("Why not?", "Which sugar is added first?").
             rag_response = self.rag.ask(
                 enriched,
                 routing_text=question,
                 history=format_history(history),
                 question=question,
-                condense=is_follow_up_question(question),
+                condense=True,
+                conversation=build_planner_conversation(
+                    prior_messages, self.config.history_turns, self.config.planner_earlier_answers
+                ),
+                past_answers=past_answers(prior_messages, self.config.history_turns),
                 **streaming,
             )
         else:
@@ -300,6 +311,7 @@ class ChatOrchestrator:
                     sources=sources,
                     created_at=message.created_at,
                     failed=message.failed,
+                    searched_question=message.searched_question,
                 )
             )
 
@@ -307,7 +319,8 @@ class ChatOrchestrator:
             session_id=session_id,
             messages=items,
             pending=pending and PendingAnswer(
-                question=pending.question, stage=pending.stage, text=pending.text
+                question=pending.question, stage=pending.stage, text=pending.text,
+                searched_question=pending.searched_question,
             ),
         )
 

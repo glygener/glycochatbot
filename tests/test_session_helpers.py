@@ -13,6 +13,10 @@ def test_unrelated_question_is_not_polluted_by_history():
         assert enrich_query_with_history(q, history()) == q
 
 
+def test_short_question_without_a_topic_gets_history():
+    assert "what are n-glycans" in enrich_query_with_history("Why not?", history())
+
+
 def test_real_follow_up_gets_history():
     out = enrich_query_with_history("Tell me more about it", history())
     assert "what are n-glycans" in out

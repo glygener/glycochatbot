@@ -91,6 +91,10 @@ COPY_CSS = """
 }
 /* An answer has no box of its own: its text starts 16px lower, and so does the button. */
 [data-testid="stChatMessage"] [class*="st-key-copy_answer_"] { top: -10px; }
+/* In the line below the question that says how it was understood */
+[data-testid="stChatMessage"] [class*="st-key-understood_"] { flex-wrap: nowrap; }
+[data-testid="stChatMessage"] [class*="st-key-understood_"] > :first-child { flex: 0 1 auto; min-width: 0; }
+[data-testid="stChatMessage"] [class*="st-key-copy_understood_"] { position: static; flex: none; }
 @media print { [data-testid="stChatMessage"] [class*="st-key-copy_"] { display: none; } }
 </style>
 """

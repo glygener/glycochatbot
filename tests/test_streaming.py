@@ -119,7 +119,7 @@ def test_a_broken_stream_falls_back_to_the_normal_way():
 
 def test_text_so_far_has_chapter_references_like_the_finished_answer(caplog):
     pipeline = RAGPipeline.__new__(RAGPipeline)
-    pipeline.config = SimpleNamespace(rewrite_follow_ups=False, sub_queries=0, related_score_margin=None,
+    pipeline.config = SimpleNamespace(rewrite_follow_ups=False, sub_queries=0, searches_parts=False, related_score_margin=None,
                                       max_related_chapters=2)
     pipeline.catalog = load_catalog(str(ROOT))
     pipeline.hyphens = SimpleNamespace(restore=lambda text: text)

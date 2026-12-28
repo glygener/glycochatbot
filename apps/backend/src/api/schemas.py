@@ -63,6 +63,8 @@ class ChatResponse(BaseModel):
     refusal_reason: str | None = None
     # Seconds per step, for the messages table only: never part of a reply to the user.
     step_seconds: dict[str, float] | None = Field(default=None, exclude=True)
+    names_topic: bool | None = Field(default=None, exclude=True)
+    searched_question: str | None = Field(default=None, exclude=True)
 
 
 class SessionCreateResponse(BaseModel):
@@ -82,6 +84,8 @@ class MessageItem(BaseModel):
     content: str
     sources: list[SourceCitation] = Field(default_factory=list)
     created_at: str
+    # On a question: how it was understood and searched, if not as typed (``content``).
+    searched_question: str | None = None
     failed: bool = False  # says that there is no answer; shown as an error
 
 
@@ -91,6 +95,7 @@ class PendingAnswer(BaseModel):
     question: str
     stage: str | None = None  # as in /chat/stream; None without streaming
     text: str = ""  # the answer so far
+    searched_question: str | None = None  # see MessageItem
 
 
 class SessionMessagesResponse(BaseModel):
@@ -136,4 +141,6 @@ def rag_to_chat(
         sources=rag.sources,
         refusal_reason=rag.refusal_reason,
         step_seconds=rag.step_seconds,
+        names_topic=rag.names_topic,
+        searched_question=rag.searched_question,
     )

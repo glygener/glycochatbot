@@ -241,8 +241,10 @@ browser with chats from the browser modes cannot be deleted; block it instead.
 | `total_tokens` | INTEGER | On the assistant's row: input + output for this question and answer |
 | `step_seconds` | JSONB | On the assistant's row, for answers from the book: how long each step took, see below. Never sent to the page |
 | `failed` | BOOLEAN | `TRUE` on the assistant's row when there is no answer: `content` is then the error message that the user saw. The model does not get it as earlier conversation |
+| `names_topic` | BOOLEAN | On the user's row, for textbook questions after the first: `FALSE` when the message names no topic itself ("Why not?"). Such messages are left out of the older questions that the planner gets. Empty otherwise |
+| `searched_question` | TEXT | On the user's row: the question as it was searched, only if that differs from `content` (hyphens restored, spelling corrected, follow-up completed). `content` always keeps what the user typed. Both are shown, this one as "Understood as: ..." below the question. Later planner and answer calls in the chat get this wording |
 
-The three token columns before it are the numbers reported by the provider (OpenAI or Groq), added up over every model
+The three token columns are the numbers reported by the provider (OpenAI or Groq), added up over every model
 call for the answer: follow-up rewrite, search planning and the answer itself. They are 0 when the
 message did not reach the model, for example "Who are you?", and empty (NULL) where they do not apply
 to the role, for messages saved before these columns, and when answering failed before failed answers were saved. A failed answer has the tokens of the model
@@ -259,7 +261,7 @@ FROM messages GROUP BY session_id;
 
 | Step | |
 |---|---|
-| `follow_up` | Rewriting a follow-up question so that it can be searched; only for those |
+| `follow_up` | Only for follow-ups: reading the message with the chat, making it a full question, choosing the past answers it needs and splitting it into parts; if a first call had to find out that it is a follow-up, that wait is included. There is then no `planning` step |
 | `search` | Searching the book and ranking what was found |
 | `planning` | Splitting the question into parts. It starts during `search`, so this is only the time still needed after it. Meanwhile the whole question is searched once more |
 | `more_search` | Searching for each part |

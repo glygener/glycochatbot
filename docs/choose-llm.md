@@ -43,6 +43,51 @@ Optional override: `LLM_CONFIG_PATH` pointing at another JSON file.
 
 To use a different Groq model, change `options.free.model` in `llms.json`.
 
+## What differs between the free and the paid option
+
+Both options use the same code, pages, database, library and search. They differ in the model, in the
+settings in `config/llms.json` and in the prompt.
+
+**Same in both:** hyphen repair, spelling correction, the check whether a message is a follow-up,
+follow-ups made into a full question, separate replies for off-topic and unclear questions, "Understood
+as: ..." with its copy button, references, saved chats, limits per user, and the core answer rules
+(tutor tone, answer every part, only facts from the sources, no remarks on what is missing).
+
+| | `openai` (paid) | `free` (Groq) | Why, and what it means |
+|---|---|---|---|
+| Model | gpt-6-luna, high reasoning effort | gpt-oss-20b, low effort (set in `packages/llm/groq.py`) | A smaller model: simpler answers, more mistakes, and it follows the rules less strictly |
+| Planner | Reads the question and plans up to 4 searches, which are run | Only reads the question (`max_extra_chunks` 0) | The extra searches took 0.5 to 1.0 s. Without them, one part of a long question can lack a passage |
+| Start of the planner, first question | Once a good passage is found | Together with the search | It adds almost no waiting time |
+| Passages for the answer | 12, plus up to 9 | 6 | Groq counts tokens per minute |
+| Passages per chapter | 6 | 3 | |
+| Search for each item of a list ("the nine ...") | Yes | No | |
+| Earlier answers the planner sees in part (`planner_earlier_answers`) | 10 | 3 | Older questions are still listed, without their answer |
+| No source answers the question | The model must say so and not write other facts | Softer rule | With the strict rule the small model refused questions that it could answer in part |
+| Prompt | Full rules | Short version | Not in the free prompt: rules for lists of a set number of items, whole definitions, exceptions and rarer forms, citing the main chapter, and the list of phrases to avoid |
+| Length asked for | 120 to 180 words, 260 to 420 for several parts | 120 to 180, 200 to 300 | The free model often writes less |
+| Graded | Yes (runs 1 to 10) | No | The grades in `evaluation/` say nothing about the free option |
+
+**Measured with the free option** (December 28, 2026; 5 study questions, one run each, one at a time):
+
+| | Before, no planner | Planner with searches | Now |
+|---|---|---|---|
+| Time per first question | 1.6 s | 2.7 s | 1.6 s |
+| Model calls, first question | 1 | 2 | 2 |
+| Tokens in / out | 2,450 / 460 | 4,450 / 490 | 3,540 / 420 |
+| "Where is kitin found and what breaks it down?" | Refused | Answered | Read as chitin; answered in 1 of 2 tries |
+| "What are the symptoms?" as first message | Guessed a disease | Asks for more context | Asks for more context |
+| Off-topic | "Could not find enough information" | "I can only help with glycobiology questions" | Same |
+
+**Limits of a free Groq key.** Ours allowed 100 calls a day and 8,000 tokens a minute, for all users
+together. That is about 50 questions a day (100 first questions without the planner) and 2 a minute, so
+the free option suits trying the chatbot, not a class. The limits of a key are on its Groq account page.
+
+**Known limits of the free option:** a question with two parts can be refused if the passages cover only
+one, and an answer can still say that the sources do not describe something.
+
+To run it without the planner, set `sub_queries` to 0: one call for a first question and two later in a
+chat, but without spelling correction and the separate replies.
+
 ## Prompts folder
 
 Prompts are files, not hardcoded in the generator:

@@ -389,6 +389,10 @@ def render_message(message: dict, key: str) -> None:
         st.markdown(message["content"])
         if question:
             copy_button(message["content"], "Copy question", f"question_{key}")
+            if searched := message.get("searched_question"):
+                with st.container(horizontal=True, gap="small", vertical_alignment="center", key=f"understood_{key}"):
+                    st.caption(f"Understood as: {chat_label(searched)}", width="content")
+                    copy_button(searched, "Copy understood question", f"understood_{key}")
         else:
             copy_button(message["content"], "Copy answer", f"answer_{key}")
 

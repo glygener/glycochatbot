@@ -44,7 +44,7 @@ The exact exception was not logged anywhere: the app had no logging configuratio
 - Chapter routing: when a question names a chapter topic, the top chunks from that chapter are fetched with a metadata filter and boosted in ranking.
 - Real reranking with `cross-encoder/ms-marco-MiniLM-L-6-v2` (~90 MB, lazy-loaded; falls back to vector order if it cannot load).
 - At most 3 chunks per chapter in the final context, so one long chapter cannot hide others.
-- Retrieval gate threshold calibrated on cross-encoder scores (`min_rerank_score: -5.0`). Off-topic questions are refused before the LLM is called.
+- Retrieval gate threshold calibrated on cross-encoder scores (`min_rerank_score: -5.0`). Below it no answer is written. Since December 28, 2026, the planner is asked why, so that the reply fits (see "Questions without an answer").
 
 **Generation and citations**
 
@@ -141,6 +141,128 @@ For a textbook question that follows earlier turns, the backend now:
    last answer", ...), asks the LLM to rewrite it as a standalone question first, and uses that for
    chapter routing and retrieval (`rewrite_follow_ups`, default on). This adds one short LLM call,
    0.6–0.9 s with gpt-4o. If the rewrite fails, the original question is used.
+
+Since December 28, 2026, the planner does step 2 for messages after the first, in the call that also
+splits the question into parts. Short follow-ups ("Why not?", "Which sugar is
+added first?") often have no word such as "it", and were searched without their topic.
+
+- **First call, without the chat** (`plan_alone`). It runs during the search, like the planner call of
+  a first question, and also says whether the message stands alone. If it names its own subject, it is
+  a complete question and is used exactly as typed, also when an earlier answer mentions that
+  subject. For an off-topic question it plans no searches, and the question is refused after this call.
+- **Second call, with the chat** (`plan_message`), only for follow-ups. The message is searched as a
+  full question, and the answering model gets both wordings. The results of the first search are
+  dropped, because they were found without the topic.
+- A short message that plainly points back ("Why not?", "Which enzymes make it?") goes straight to
+  the second call (`rag/follow_ups.py`, a word list). A wrong guess there only costs tokens, because
+  the second call recognises complete questions too.
+- The second call reads the last `history_turns` questions with their answers, and before those up to 30
+  older questions, so a follow-up can go back to "my first question". The latest 10 of these come
+  with the first 700 characters of their answer.
+- It names the past questions whose answers are needed (`refers_to`). The answering model gets up to
+  3 of these answers in full, as conversation: facts still have to come from the book passages. Past
+  answers are not ranked together with the passages, because "my first answer" has no topic to rank
+  by, and an answer must not become a source for the next one.
+- Older messages that name no topic themselves ("Why not?") are left out. The planner notes this in
+  `messages.names_topic`. The other questions keep their number in the chat.
+- If the second call fails, the message is searched together with the previous question.
+- The free option uses the planner only to read the question; the planned searches are not run
+  ([choose-llm.md](choose-llm.md)).
+- With `sub_queries` 0 there is no planner: every message after the first is
+  rewritten by a call of its own, which reads only the last `history_turns` turns.
+
+**What a follow-up is answered from**, for "Which sugar is added first?" after a question on N-glycans:
+
+1. The first call finds that it is a follow-up. The passages found for the message as typed are dropped: without the topic they can be about another pathway.
+2. The second call returns the full question ("Which sugar is added first in N-glycan synthesis?"), up to 4 short searches and the numbers of the past questions whose answers are needed.
+3. The book is searched with the full question (best 12 of 20 candidates), with the short searches (up to 8 more passages), and with the full question once more (1 more, `question_chunks`). The repeat looks at 30 candidates and adds the best passage that no other search has chosen, for example one that vector search put in place 21 to 30.
+4. The answering model gets these passages as the only source of facts and citations. The last 3 questions and shortened answers, up to 3 past answers in full and both wordings of the message only show what the user means. They are not ranked with the passages, so a mistake in one answer does not become a source for the next.
+
+**The three versions compared.**
+
+| | 359918d: rewrite if a reference word occurs | Intermediate: one planner call, always with the chat | Final: two calls, chat only for follow-ups |
+|---|---|---|---|
+| Planner gets | The message (after the rewrite, if any) | The message and the chat | The message; a follow-up again with the chat |
+| Extra call | One short rewrite call for messages with "it", "that", "one" … | None | A second planner call for follow-ups that do not plainly point back |
+| Answering model gets | Last 3 questions and answers | The same, plus past answers that the planner names | The same, plus past answers that the planner names |
+| New question | 2.9 s; 505 / 152; $0.13 | 3.5 s; 3,682 / 201; $0.47 | 2.8 s; 633 / 157; $0.14 |
+| Follow-up that points back | 5.0 s; 904 / 289; $0.23 | 4.6 s; 3,678 / 318; $0.53 | 4.5 s; 3,678 / 286; $0.51 |
+| Other follow-up | 3.0 s; 439 / 188; $0.14, but searched without its topic | 4.3 s; 3,679 / 286; $0.51 | 5.6 s; 4,309 / 349; $0.61 |
+| Off-topic, refused | 0.3 s; no call | 2.7 s; 3,680 / 188; $0.46 | 1.2 s; 681 / 32; $0.08 (2.2 s and $0.12 before searches were left out; measured later, 8 questions) |
+
+Each cell: median time until writing starts; mean planner and rewrite tokens per message, input / output; cost per 1,000 messages at list prices ($0.10 and $0.50 per million), without the answer itself. 30 messages in one chat of 15 questions (10 new, 8, 8 and 4 off-topic), one run on a laptop.
+
+In all three versions the answering model always gets the last 3 questions and shortened answers, also with a new question: about 2,850 characters, roughly 700 tokens or $0.07 per 1,000 questions. This is kept on purpose: it still gives the context if a follow-up is taken for a new question. Only the planner is spared the chat.
+
+**Questions without an answer.** Four cases get four replies, and none of them says that a book does
+not have something:
+
+| Case | Example | Who decides | Reply |
+|---|---|---|---|
+| Off-topic | "What is the capital of France?", then "And of Spain?" | Planner (plans no searches), and no passage fits | Only glycobiology questions |
+| First message without a topic | "Why not?", "What are the symptoms?" | First planner call | Needs more context: name the glycan, enzyme, pathway, organism, or disease |
+| Follow-up that nothing in the chat explains | "Explain the figure I uploaded", "What did we discuss in my other chat?" | Second planner call | A short question written by the planner for what is missing; the user can answer it in a few words ("I mean Gaucher disease") |
+| On topic, but no source answers it | "What is the melting point of sialic acid?" | Gate, or the answering model (`in_scope` false) | Could not find enough information, please add more context. The line "Understood as: ..." above it shows how a follow-up was read |
+
+**How off-topic questions are recognised.** The first question of a chat is searched first. Only if no
+passage fits is the planner asked why (about 1.3 s in all, $0.08 per 1,000 such questions). Later in a
+chat the first planner call runs during the search.
+
+That call says whether the question is complete and plans its searches. For an off-topic question it
+plans none, so "complete, but no searches" marks it as off-topic. Leaving the searches out also makes
+the call shorter: 32 instead of 123 output tokens, 1.2 instead of 2.2 s, $0.08 instead of $0.12 per
+1,000. Of 386 real questions 385 still get their searches; the other one is about "the end of this
+chapter".
+
+The search alone would do for first questions, but not for follow-ups, which look the same to it:
+
+| 671 messages, best score below the gate (-5.0) | |
+|---|---|
+| Off-topic | 40 of 40 |
+| New questions | 1 of 430 |
+| Follow-ups, searched without their chat ("Is there a treatment?") | 44 of 176, of which 23 have no word that points back |
+
+For first questions the planner is asked all the same: it costs almost nothing, and an unclear question
+("What are the symptoms?") gets a request for context instead of the reply for off-topic ones.
+
+Most off-topic questions therefore reach the planner: once if they are complete, or if they plainly
+point back, and twice for other follow-ups. No LLM call is made for a few words that are recognised locally
+(weather, football, stock price, recipe, "write code"; `session/memory.py`).
+
+The planner is told how many questions the chat has and which numbers it does not get: those before the
+30 older ones it sees, and short follow-ups such as "Why not?". If a message points to one of them ("my
+first question" after 35 questions), it asks what that question was about. It never asks for a file or
+picture, because only text can be sent, but for a description in words.
+
+"What I mentioned in my first chat" means the first question of this chat, and a message such as "Tell
+me more about my last question" is answered instead of getting the list of questions. The answering
+model no longer writes other facts about the topic if no source answers the question. Questions
+answered in part, and those for the most, largest or best, are still answered. The free option gives
+the same replies, with a softer rule for the last case.
+
+**Misspelled words.** Lost hyphens are restored locally (`rag/hyphens.py`). A word that neither the
+books nor the embedding model know ("kitin", "selctins") may be misspelled. The planner then works
+before the search and is asked to correct these words only, or to leave them if they may be real names
+("quimbolase"). A reply that changes any other word is ignored. This also holds for the first question
+of a chat. Questions without such words get the same prompts as before and no extra wait. The free
+option has no planner and corrects nothing in a first question.
+
+**What is saved, and which wording is used.** `messages.content` always keeps the question as typed.
+If it was searched in another wording (hyphens restored, spelling corrected, or
+a follow-up completed), that wording is saved next to it in `messages.searched_question`.
+The page shows it below the question, as "Understood as: ..." with a copy button, as soon as the
+planner has it and before the answer starts. It is also printed.
+
+| | Wording used |
+|---|---|
+| Search and planner | The searched one |
+| Answering model, corrected question | The corrected one |
+| Answering model, follow-up | Both, because "explain that more simply" also says how to answer |
+| Earlier questions, for the planner and the answering model | The saved searched one if there is one, otherwise as typed |
+
+Not covered: what stands after the first 700 characters of an
+older answer, and answers to more than 10 questions before the last `history_turns`, unless the
+message names the topic.
 
 **Judged multi-turn test.** Twelve 3-turn conversations (24 follow-ups), real pipeline and gpt-4o,
 judged by gpt-4o. Pairwise verdicts count only when they agree with the two conversations shown in both orders.

@@ -154,7 +154,7 @@ def test_several_sources_are_numbered_with_the_textbook_first():
     assert linked == (
         "Zero (Paper 1). One (Book 1, Ch. 3; Book 2, Ch. 3). Two. Three (Paper 1). See Book 2, Chapter 3."
     )
-    chat = [type("M", (), {"role": r, "content": c}) for r, c in (("user", "q"), ("assistant", linked))]
+    chat = [type("M", (), {"role": r, "content": c, "question_for_model": c}) for r, c in (("user", "q"), ("assistant", linked))]
     assert build_conversation_history(chat)[0][1].startswith("Zero. One. Two. Three. See")
 
 

@@ -92,8 +92,8 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT, isOpen = tr
       const end = Date.now() + LONGEST;
       let problem = null;
       while (chat.pending && !gone.current) {
-        const { stage, text } = chat.pending;
-        setProgress((all) => ({ ...all, [id]: { stage, text } }));
+        const { stage, text, searched_question } = chat.pending;
+        setProgress((all) => ({ ...all, [id]: { stage, text, searched_question } }));
         await new Promise((resolve) => setTimeout(resolve, CHECK));
         try {
           chat = await api.getChat(id);
@@ -312,6 +312,7 @@ export function useChat(api, mode, { history = mode !== SINGLE_CHAT, isOpen = tr
     thinking: Boolean(waiting[currentId ?? NEW]),
     stage: progress[currentId]?.stage,
     partial: progress[currentId]?.text ?? "",
+    searched: progress[currentId]?.searched_question, // how the question is understood, if not as typed
     open,
     newChat,
     remove,

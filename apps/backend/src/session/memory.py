@@ -62,8 +62,16 @@ def is_name_question(message: str) -> bool:
     return any(pattern.search(message) for pattern in NAME_QUESTION_PATTERNS)
 
 
+# "Tell me more about my last question" wants an answer, not the list of questions.
+_WANTS_AN_ANSWER = re.compile(
+    r"\b(?:explain|elaborate|expand|answer|more|details?|summari[sz]e|compare|simpl\w+|why|how)\b"
+    r"|\btell me (?:something |a bit )?about\b",
+    re.I,
+)
+
+
 def is_recap_question(message: str) -> bool:
-    return any(pattern.search(message) for pattern in RECAP_PATTERNS)
+    return not _WANTS_AN_ANSWER.search(message) and any(pattern.search(message) for pattern in RECAP_PATTERNS)
 
 
 def is_follow_up(message: str) -> bool:

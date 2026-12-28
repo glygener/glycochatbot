@@ -869,6 +869,8 @@ Set `LLM_OPTION` in `.env`. If it is missing, the app uses **`free`**.
 | `free` | Groq `openai/gpt-oss-20b` | Response generation |
 | `openai` | OpenAI `gpt-6-luna` | Response generation |
 
+The free option is a lighter version. What differs, and its limits: [docs/choose-llm.md](docs/choose-llm.md#what-differs-between-the-free-and-the-paid-option).
+
 Ingest embeddings always use MiniLM, even when `LLM_OPTION=openai`. Ranking uses a small cross-encoder (`reranker.model` in `config/llms.json`), not an LLM.
 
 Change models, temperatures, or prompt paths in `config/llms.json` without editing Python.
@@ -894,6 +896,8 @@ In `single_chat` and `widget` mode there is one conversation, without a sidebar.
 | "What is glycosylation?" | Full RAG + page citation |
 | "Tell me more about that" | Follow-up with prior context |
 | "What did I ask?" | Session recap |
+| "Tell me about what I mentioned first" | Answers about the first question of the chat |
+| "Why not?" as the first message | Asks for more context |
 | "What's the weather?" | Out-of-scope refusal |
 
 ---

@@ -33,7 +33,7 @@ def test_every_model_call_is_added_up_including_retries():
     generator._planner = FakeLLM((json.dumps({"queries": ["N-glycan core"]}), 30))
     with track_usage() as usage:
         generator.condense("What are they?", "User: N-glycans")
-        generator.plan_queries("What are N-glycans?")
+        generator.plan_alone("What are N-glycans?")
         generator.generate("What are N-glycans?", "context")
     planned = 30 if generator.config.sub_queries > 0 else 0
     calls = 4 if planned else 3

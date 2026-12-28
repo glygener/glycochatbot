@@ -64,7 +64,7 @@ Measured before and after each change; more in the [feature log](../evaluation/F
 | | Slowest 5% take longer than, 160 at a time | 6.5 s | 0.86 s | **-87%** |
 | | Full answers per second, 20 at a time | 0.89 | 1.08 | +21%* |
 | | Typical (median) time of a full answer, 20 at a time | 15.8 s | 13.7 s | -13%* |
-| Refusal check before planning ([34cf934](https://github.com/glygener/glycochatbot/commit/34cf934)) | LLM calls for a question that is refused | 1 | 0 | **-100%** |
+| Refusal check before planning ([34cf934](https://github.com/glygener/glycochatbot/commit/34cf934)) | LLM calls for a question that is refused (1 short call again since December 28, 2026, to tell off-topic questions from unclear ones) | 1 | 0 | **-100%** |
 | Planning during the first search ([7a5d873](https://github.com/glygener/glycochatbot/commit/7a5d873)) | Time before the answer is written, 4 cores | 7.7 s | 5.5 s | **-29%** |
 | No quoted excerpts in the model's reply ([1a068fc](https://github.com/glygener/glycochatbot/commit/1a068fc)) | Typical (median) time of an answer, same grades | 10.1 s | 7.7 s | **-24%** |
 
@@ -86,7 +86,7 @@ time (9.4 of 17.6 s on average, 15 questions).
   cores: ~5 questions/s whether 4 or 32 run at once. Raise it only on a machine with many
   more cores, and measure with `evaluation/loadtest/bench_retrieval.py`.
 - **`LLM_MAX_CONCURRENCY`**: keep it under your provider's rate limit (requests per minute
-  ÷ 60 × seconds per answer). Each question makes up to two calls (planner + answer).
+  ÷ 60 × seconds per answer). Each question makes up to two calls (planner + answer), and some follow-ups three.
 - **`BACKEND_WORKERS`**: each process loads its own models (~1.3 GB RAM) and has its own
   pools. Extra processes help the quick, Python-bound requests (sign-in, chat lists);
   they do not add search capacity on the same CPU.

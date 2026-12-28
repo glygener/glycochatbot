@@ -47,6 +47,14 @@ class MessageRecord:
     output_tokens: int | None = None
     total_tokens: int | None = None
     failed: bool = False
+    names_topic: bool | None = None
+    searched_question: str | None = None
+
+    @property
+    def question_for_model(self) -> str:
+        """An earlier question as the planner and the answering model get it: as it was searched
+        (spelling corrected, follow-up completed) if that was saved, otherwise as typed."""
+        return (self.searched_question or self.content).strip()
 
 
 class SessionStore:
@@ -180,13 +188,30 @@ class SessionStore:
                 (input_tokens, message_id),
             )
 
+    def set_names_topic(self, message_id: str, names_topic: bool) -> None:
+        """Whether this question names a topic itself; "Why not?" does not."""
+        with connect() as conn:
+            conn.cursor().execute(
+                "UPDATE messages SET names_topic = %s WHERE message_id = %s::uuid",
+                (names_topic, message_id),
+            )
+
+    def set_searched_question(self, message_id: str, searched_question: str) -> None:
+        """The question as it was searched; ``content`` keeps what the user typed."""
+        with connect() as conn:
+            conn.cursor().execute(
+                "UPDATE messages SET searched_question = %s WHERE message_id = %s::uuid",
+                (searched_question, message_id),
+            )
+
     def get_messages(self, session_id: str) -> list[MessageRecord]:
         with connect() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
                 SELECT message_id, session_id, role, content, token_count, input_tokens,
-                       output_tokens, total_tokens, failed, citations_json, created_at
+                       output_tokens, total_tokens, failed, names_topic, searched_question,
+                       citations_json, created_at
                 FROM messages
                 WHERE session_id = %s::uuid
                 ORDER BY created_at ASC
@@ -207,6 +232,8 @@ class SessionStore:
                 output_tokens=row["output_tokens"],
                 total_tokens=row["total_tokens"],
                 failed=row["failed"],
+                names_topic=row["names_topic"],
+                searched_question=row["searched_question"],
             )
             for row in rows
         ]

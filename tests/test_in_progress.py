@@ -22,7 +22,7 @@ def chats():
     saved = {"a": [], "b": []}
 
     def add(sid, role, content, failed=False, **rest):
-        message = SimpleNamespace(id=str(sum(map(len, saved.values()))), role=role, content=content, failed=failed,
+        message = SimpleNamespace(id=str(sum(map(len, saved.values()))), role=role, content=content, failed=failed, searched_question=None,
                                   citations_json=None, created_at=datetime.now(timezone.utc).isoformat())
         saved[sid].append(message)
         return message
@@ -62,7 +62,8 @@ def test_two_chats_are_answered_at_once_and_can_be_followed(chats):
     for sid, question in (("a", "Glycan one?"), ("b", "Glycan two?")):
         seen = chats.look(sid)
         assert [m.content for m in seen.messages] == [question]
-        assert seen.pending.model_dump() == {"question": question, "stage": "preparing", "text": f"Half of {question}"}
+        assert seen.pending.model_dump() == {"question": question, "stage": "preparing", "text": f"Half of {question}",
+                                             "searched_question": None}
     chats.go["Glycan two?"].set()
     second.result(5)
     assert chats.look("b").pending is None and "All of" in chats.look("b").messages[-1].content
@@ -74,7 +75,8 @@ def test_two_chats_are_answered_at_once_and_can_be_followed(chats):
 
 def test_without_streaming_and_after_a_failure(chats):
     job = chats.start("a", "A broken glycan?", streaming=False)
-    assert chats.look("a").pending.model_dump() == {"question": "A broken glycan?", "stage": None, "text": ""}
+    assert chats.look("a").pending.model_dump() == {"question": "A broken glycan?", "stage": None, "text": "",
+                                                      "searched_question": None}
     chats.go["A broken glycan?"].set()
     with pytest.raises(RuntimeError):
         job.result(5)

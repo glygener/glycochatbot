@@ -98,8 +98,17 @@ class RAGConfig:
         return self.llm.max_extra_chunks
 
     @property
+    def searches_parts(self) -> bool:
+        """Whether the planned searches are run. Without them the planner only reads the question."""
+        return self.sub_queries > 0 and self.max_extra_chunks > 0
+
+    @property
     def question_chunks(self) -> int:
         return self.llm.question_chunks
+
+    @property
+    def planner_earlier_answers(self) -> int:
+        return self.llm.planner_earlier_answers
 
     @property
     def related_score_margin(self) -> float | None:

@@ -4,7 +4,7 @@ import logging
 import re
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import ValidationError
@@ -68,6 +68,92 @@ PLAN_PROMPT = ChatPromptTemplate.from_messages([
     ),
     ("human", "QUESTION:\n{question}"),
 ])
+_PLAN_REPLY = "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}"
+# The same call says whether the message is complete (see plan_alone).
+_PLAN_ALONE = (
+    "The message comes from a chat; earlier messages, if any, are not shown. \"stands_alone\" is "
+    "true if it is a complete question by itself: it names its own subject (\"What does sialidase "
+    "do?\", \"How are lectins classified?\", \"What is the capital of France?\") or is just a "
+    "topic (\"Heparan sulfate\"). It is false if something is missing or points back: \"Why not?\", \"Which sugar is added first?\", \"What are "
+    "the symptoms?\", \"What about type O blood?\", \"Is that one larger?\", \"my first question\". "
+    "If it is false, leave \"queries\" empty. A complete question that is clearly not about "
+    "biology, chemistry, medicine or their methods (\"What is the capital of France?\", \"Who won "
+    "the match?\") still stands alone: answer true, with \"queries\" empty. "
+    "Reply in JSON: {{\"stands_alone\": true or false, \"queries\": [\"...\", \"...\"]}}"
+)
+PLAN_ALONE_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", PLAN_PROMPT.messages[0].prompt.template.replace(_PLAN_REPLY, _PLAN_ALONE)),
+    ("human", "QUESTION:\n{question}"),
+])
+# Added to the message only if it has words that neither the books nor the search model know.
+_SPELLING = (
+    "\n\nPOSSIBLY MISSPELLED: {words}\nAlso return \"corrected\": the question exactly as it is, with "
+    "only these words changed to the correct spelling. Leave a word as it is if it may be a real "
+    "name. Use the correct spelling in the queries."
+)
+# Only for a small model that leaves "it" in the question (options without searches for parts).
+_FILL_IN = (
+    "\n\nFor a follow-up, \"question\" must not be the message itself: write the topic in place of "
+    "\"it\", \"that\" or \"my first question\". Example: after a question on lectins, \"Who found "
+    "them?\" becomes \"Who discovered lectins?\"."
+)
+# For a follow-up the call also reads the conversation (see plan_message).
+_PLAN_IN_CHAT = (
+    "The user is in a running chat, and CONVERSATION shows it: older questions with the start of "
+    "their answers, if any, then the latest questions with their answers. First read the latest "
+    "message alone, as if there were no conversation. \"stands_alone\" is true if it is then a "
+    "question that a textbook could answer: it names its own subject (\"What does sialidase do?\", "
+    "\"How are lectins classified?\"), even if the conversation mentions that subject or a narrower "
+    "one. It is false if something is missing or points back: \"Why not?\", \"Which sugar is added "
+    "first?\", \"What about type O blood?\", \"Is that one larger?\", \"my first question\". A message "
+    "that just names a topic (\"Sialidase\") stands alone too, unless it answers a question that "
+    "the last answer asked the user. A message that stands alone is a complete question: never "
+    "narrow it to a topic of the conversation. Any other message is a follow-up. For a follow-up, name the actual topic from the conversation in "
+    "every query. It is about the latest topic that fits, unless it points to an earlier question "
+    "or answer (\"my first question\"). For a complete question, ignore the conversation. "
+    "\"refers_to\" lists the numbers of the questions in CONVERSATION whose answers are needed to "
+    "understand or answer a follow-up; empty for a complete question. Some earlier questions are listed "
+    "without their answer: it is looked up, so never ask the user for it. \"My first chat\" or \"my "
+    "first message\" means question 1. \"ask\" is empty, unless you cannot tell what a follow-up is "
+    "about: nothing in CONVERSATION fits it, or it points to something that is not shown, such as "
+    "another chat, a file or a picture, or a question "
+    "whose number is NOT SHOWN (never take another question for it). Then \"ask\" is one short, friendly question to the user "
+    "for exactly what is missing (\"What was your first question about?\", \"Could you describe the "
+    "figure in words?\"), and "
+    "\"queries\" is empty. Only ask: never say what you cannot see, "
+    "do or remember, and give no reason. The user can only type text: never ask for a file or picture, but for a "
+    "description in words. Do not ask if the latest topic fits; if there are two readings, take the likelier one, "
+    "because the user is shown how the message was understood. A summary of the chat is about the "
+    "topics of its questions: name them in \"question\" and search for them. "
+    "\"queries\" is also empty if the full question is clearly not about biology, chemistry, "
+    "medicine or their methods. \"question\" is the message as "
+    "one short standalone question: for a follow-up with its references and missing topic filled "
+    "in, keeping what the user wants (for example a simpler explanation), otherwise unchanged. "
+    "\"names_topic\" is true if the message itself names a specific glycan, molecule, enzyme, "
+    "organism, disease, process or method (\"What about type O blood?\"), and false if it does not "
+    "(\"Why not?\", \"Which one is larger?\"). "
+    "Reply in JSON: {{\"stands_alone\": true or false, \"refers_to\": [], \"ask\": \"\", "
+    "\"question\": \"...\", \"names_topic\": true or false, \"queries\": [\"...\", \"...\"]}}"
+)
+CHAT_PLAN_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", PLAN_PROMPT.messages[0].prompt.template.replace(_PLAN_REPLY, _PLAN_IN_CHAT)),
+    ("human", "CONVERSATION:\n{conversation}\n\nQUESTION:\n{question}"),
+])
+
+
+@dataclasses.dataclass(frozen=True)
+class MessagePlan:
+    """What the planner makes of a message in a running chat."""
+
+    follow_up: bool
+    question: str  # the message as a full question; as typed if it is not a follow-up
+    names_topic: bool
+    queries: list[str]
+    refers_to: list[int] = dataclasses.field(default_factory=list)  # numbers of past questions
+    off_topic: bool = False  # not about biology, chemistry or medicine: nothing to search for
+    ask: str = ""  # what to ask the user if the conversation does not show what is meant
+
+
 _NUMBER_WORDS = {
     "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
@@ -80,6 +166,7 @@ _COUNT_RE = re.compile(
     re.I,
 )
 MAX_LIST_QUERIES = 10
+MAX_ASK_CHARS = 300
 
 
 def requested_count(question: str) -> int:
@@ -202,33 +289,110 @@ class AnswerGenerator:
             return question
         return standalone if 3 <= len(standalone) <= 400 else question
 
-    def plan_queries(self, question: str) -> list[str]:
-        """Split ``question`` into search queries, one per part it asks about.
+    def plan_alone(self, question: str, misspelled: Sequence[str] = ()) -> MessagePlan | None:
+        """Reads a message without the conversation: is it complete, and what to search for?
 
-        "Compare N- and O-glycosylation" becomes queries for N-glycan attachment and
-        O-glycan attachment, so a search can find both sides, not only the one closest to
-        the whole question. Returns [] when turned off or on any error.
-        """
-        limit = self.config.sub_queries
-        if limit <= 0:
-            return []
+        The searches, one per part of the question, let "Compare N- and O-glycosylation" find
+        both sides, not only the one closest to the whole question. ``misspelled``: words to
+        correct if they are misspelled. None on any error."""
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
-        limit = max(limit, requested_count(question))
-        messages = PLAN_PROMPT.invoke({"question": question, "limit": max(2, limit)})
+        limit = self._query_limit(question)
+        messages = PLAN_ALONE_PROMPT.invoke(
+            {"question": question + self._spelling(misspelled), "limit": max(2, limit)}
+        )
         try:
             with llm_slot():
                 message = self._get_planner().invoke(messages)
             record_usage(message)
             data = self._pick_payload(self._content_text(message))
-        except Exception as exc:  # the answer must not fail because of the split
-            logger.warning("Sub-question split failed (%s); using the question only.", exc)
-            return []
+            follow_up = data["stands_alone"] is not True
+        except Exception as exc:  # the answer must not fail because of the plan
+            logger.warning("Planning a question failed (%s); using the question only.", exc)
+            return None
+        queries = [] if follow_up else self._clean_queries(data, limit)
+        return MessagePlan(
+            follow_up=follow_up,
+            question=question if follow_up else self._corrected(question, data, misspelled),
+            names_topic=not follow_up,
+            queries=queries,
+            off_topic=not follow_up and not queries,
+        )
+
+    @staticmethod
+    def _spelling(misspelled: Sequence[str]) -> str:
+        return _SPELLING.format(words=", ".join(misspelled)) if misspelled else ""
+
+    @staticmethod
+    def _corrected(question: str, data: dict, misspelled: Sequence[str]) -> str:
+        """The question with only words of ``misspelled`` changed; as typed otherwise."""
+        text = " ".join(str(data.get("corrected") or "").split())
+        if not misspelled or not text:
+            return question
+        kept = set(re.findall(r"[^\W_]+", question.lower())) - set(misspelled)
+        same = kept <= set(re.findall(r"[^\W_]+", text.lower()))
+        return text if same and abs(len(text) - len(question)) <= 5 * len(misspelled) else question
+
+    def plan_message(
+        self, question: str, conversation: str, misspelled: Sequence[str] = ()
+    ) -> MessagePlan | None:
+        """Like ``plan_alone`` for a message in a running chat, and in the same call: is it a
+        follow-up, and what is it as a full question. None on any error."""
+        limit = self._query_limit(question)
+        messages = CHAT_PLAN_PROMPT.invoke(
+            {
+                "question": question + self._spelling(misspelled)
+                + ("" if self.config.searches_parts else _FILL_IN),
+                "conversation": conversation,
+                "limit": max(2, limit),
+            }
+        )
+        try:
+            with llm_slot():
+                message = self._get_planner().invoke(messages)
+            record_usage(message)
+            data = self._pick_payload(self._content_text(message))
+            follow_up = data["stands_alone"] is not True
+            full = " ".join(str(data.get("question") or "").split())
+            ask = " ".join(str(data.get("ask") or "").split()) if follow_up else ""
+        except Exception as exc:  # the answer must not fail because of the plan
+            logger.warning("Planning a message in a chat failed (%s).", exc)
+            return None
+        if ask:
+            return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS])
+        if follow_up and not 3 <= len(full) <= 400:
+            return None
+        queries = self._clean_queries(data, limit)
+        if follow_up and queries and full.lower() == " ".join(question.lower().split()):
+            # The planner found the topic but left it out of the question.
+            full = f"{full} ({', '.join(queries)})"
+        return MessagePlan(
+            follow_up=follow_up,
+            question=full if follow_up else self._corrected(question, data, misspelled),
+            names_topic=not follow_up or data.get("names_topic") is not False,
+            queries=queries,
+            off_topic=not queries,
+            refers_to=self._question_numbers(data) if follow_up else [],
+        )
+
+    @staticmethod
+    def _question_numbers(data: dict) -> list[int]:
+        found = data.get("refers_to")
+        numbers = {int(n) for n in found if str(n).isdigit()} if isinstance(found, list) else set()
+        return sorted(numbers)
+
+    @staticmethod
+    def _clean_queries(data: dict, limit: int) -> list[str]:
         queries = []
         for item in data.get("queries") or []:
             text = " ".join(str(item).split()) if isinstance(item, str) else ""
             if 3 <= len(text) <= 300 and text not in queries:
                 queries.append(text)
         return queries[:limit]
+
+    def _query_limit(self, question: str) -> int:
+        """A question for nine items gets nine searches, if the planned searches are run."""
+        items = requested_count(question) if self.config.searches_parts else 0
+        return max(self.config.sub_queries, items)
 
     def _get_planner(self):
         """A low-effort copy of the answer model, in JSON mode, for splitting questions."""

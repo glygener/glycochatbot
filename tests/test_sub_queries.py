@@ -5,17 +5,16 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 import pytest
+from conftest import ROOT
 from langchain_core.documents import Document
-
 from llm.config import resolve_llm_option
 from rag.chapter_catalog import load_catalog
 from rag.config import RAGConfig
-from rag.generator import AnswerGenerator
+from rag.generator import AnswerGenerator, MessagePlan
 from rag.pipeline import RAGPipeline
 from rag.processor import QueryProcessor
 from rag.schemas import RAGResponse
-
-from conftest import ROOT
+from rag.words import WordIndex
 
 
 class FakeLLM:
@@ -35,7 +34,9 @@ class FakeLLM:
 
 
 def config_with(**changes):
+    """With the searches for the parts of a question, whichever LLM_OPTION is set."""
     config = RAGConfig.from_env(ROOT)
+    changes = {"max_extra_chunks": 8, **changes}
     return dataclasses.replace(config, llm=dataclasses.replace(config.llm, **changes))
 
 
@@ -56,28 +57,29 @@ def test_openai_option_turns_on_wider_context_and_sub_queries(monkeypatch):
     assert (option.related_score_margin, option.max_related_chapters) == (4.0, 3)
 
 
-def test_free_option_keeps_sub_queries_off(monkeypatch):
+def test_free_option_has_a_small_planner(monkeypatch):
     monkeypatch.setenv("LLM_OPTION", "free")
     option = resolve_llm_option(ROOT)
-    assert option.sub_queries == 0
-    assert option.question_chunks == 0
+    # It reads the question, but its searches are not run: they would add up to a second.
+    assert (option.sub_queries, option.max_extra_chunks) == (2, 0)
+    assert (option.question_chunks, option.planner_earlier_answers) == (0, 3)
     assert (option.top_k_rerank, option.max_chunks_per_chapter) == (6, 3)
 
 
-def test_plan_queries_parses_cleans_and_limits():
-    reply = json.dumps({"queries": ["N-glycan  attachment", "O-glycan attachment", "", 7,
-                                    "N-glycan  attachment", "consensus sequon", "extra"]})
+def test_planned_queries_are_cleaned_and_limited():
+    reply = json.dumps({"stands_alone": True, "queries": ["N-glycan  attachment", "O-glycan attachment", "", 7,
+                                                          "N-glycan  attachment", "consensus sequon", "extra"]})
     gen = generator([reply], sub_queries=3)
-    assert gen.plan_queries("Compare N- and O-glycosylation") == [
+    assert gen.plan_alone("Compare N- and O-glycosylation").queries == [
         "N-glycan attachment", "O-glycan attachment", "consensus sequon",
     ]
 
 
-def test_plan_queries_is_off_or_safe_on_errors():
-    gen = generator([], sub_queries=0)
-    assert gen.plan_queries("q") == []
-    assert generator([RuntimeError("timeout")], sub_queries=4).plan_queries("q") == []
-    assert generator(["not json"], sub_queries=4).plan_queries("q") == []
+def test_topic_is_added_if_the_planner_leaves_it_out_of_the_question():
+    reply = ('{"stands_alone": false, "refers_to": [1], "ask": "", "question": "Tell me about my first chat", '
+             '"names_topic": false, "queries": ["chitin organisms"]}')
+    plan = generator([reply]).plan_message("Tell me about my first chat", "1. What is chitin?")
+    assert plan.question == "Tell me about my first chat (chitin organisms)" and plan.refers_to == [1]
 
 
 def test_planner_uses_low_effort_copy_of_the_model(monkeypatch):
@@ -126,8 +128,8 @@ class FakeGenerator:
         self.sub_queries = sub_queries
         self.context = None
 
-    def plan_queries(self, question):
-        return self.sub_queries
+    def plan_alone(self, question, misspelled=()):
+        return MessagePlan(False, question, True, self.sub_queries)
 
     def generate(self, question, context, history=""):
         self.context = context
@@ -138,7 +140,9 @@ def make_pipeline(results, plan, **changes):
     pipeline = RAGPipeline.__new__(RAGPipeline)
     pipeline.config = config_with(**changes)
     pipeline.query_processor = QueryProcessor()
-    pipeline.hyphens = SimpleNamespace(restore=lambda text: text.replace("Nglycan", "N-glycan"))
+    pipeline.hyphens = SimpleNamespace(
+        restore=lambda text: text.replace("Nglycan", "N-glycan"), words=WordIndex()
+    )
     pipeline.catalog = load_catalog(ROOT)
     pipeline.retriever = FakeRetriever(results)
     pipeline.reranker = FakeReranker()
@@ -236,7 +240,7 @@ def test_ask_restores_lost_hyphens_for_search_planner_and_model():
     results = {"What is an N-glycan?": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
     pipeline = make_pipeline(results, ["part"], sub_queries=4)
     seen = []
-    pipeline.generator.plan_queries = lambda q: seen.append(q) or ["part"]
+    pipeline.generator.plan_alone = lambda q: seen.append(q) or MessagePlan(False, q, True, ["part"])
     generate = pipeline.generator.generate
     pipeline.generator.generate = lambda q, c, h="": seen.append(q) or generate(q, c, h)
     typed = "What is an Nglycan?"
@@ -313,21 +317,42 @@ def test_planning_runs_during_the_search_in_the_context_of_the_request():
     def plan(question):
         seen.append(request.get())
         started.set()
-        return ["part"]
+        return MessagePlan(False, question, True, ["part"])
 
     def rank(query, documents, **kwargs):
         assert started.wait(5)  # would never be set if planning waited for all the scores
         return rerank(query, documents, **kwargs)
 
-    pipeline.generator.plan_queries, pipeline.reranker.rerank = plan, rank
+    pipeline.generator.plan_alone, pipeline.reranker.rerank = plan, rank
     request.set("mine")
     response = pipeline.ask("q")
     assert seen == ["mine"] and "part chunk" in pipeline.generator.context
     assert list(response.step_seconds) == ["search", "planning", "more_search", "answer", "total"]
 
 
-@pytest.mark.parametrize("first,final,calls", [(-9, -9, 0), (-9, 3, 1), (3, 3, 1)])
-def test_refused_questions_make_no_planner_call_and_others_one(first, final, calls):
+def test_planner_that_only_reads_the_question_starts_with_the_search_and_adds_nothing():
+    results = {"q": [doc("main chunk", 9)], "part": [doc("part chunk", 10)]}
+    pipeline = make_pipeline(results, ["part"], sub_queries=2, max_extra_chunks=0, question_chunks=1)
+    started = threading.Event()
+    retrieve = pipeline.retriever.retrieve
+
+    def plan(question):
+        started.set()
+        return MessagePlan(False, question, True, ["part"])
+
+    def search(*args, **kwargs):
+        assert started.wait(5)
+        return retrieve(*args, **kwargs)
+
+    pipeline.generator.plan_alone, pipeline.retriever.retrieve = plan, search
+    pipeline.ask("q")
+    assert "main chunk" in pipeline.generator.context and "part chunk" not in pipeline.generator.context
+    pipeline.generator.plan_alone = lambda q: MessagePlan(True, q, False, [])
+    assert not pipeline.ask("q").in_scope  # an incomplete question is still asked back
+
+
+@pytest.mark.parametrize("first,final", [(-9, -9), (-9, 3), (3, 3)])
+def test_every_question_makes_one_planner_call(first, final):
     """Also when the first few passages are poor and a later one is good."""
     from rag.gate import RetrievalGate
 
@@ -336,5 +361,63 @@ def test_refused_questions_make_no_planner_call_and_others_one(first, final, cal
     pipeline.reranker.score = lambda q, docs, known: [(d, first) for d in docs]
     pipeline.reranker.rerank = lambda q, docs, routed_chapters=None, known=None: [(d, final) for d in docs]
     planned = []
-    pipeline.generator.plan_queries = lambda q: planned.append(q) or ["part"]
-    assert pipeline.ask("q").in_scope == bool(calls) and len(planned) == calls
+    pipeline.generator.plan_alone = lambda q: planned.append(q) or MessagePlan(False, q, True, ["part"])
+    assert pipeline.ask("q").in_scope == (final > 0) and len(planned) == 1
+
+
+def chat_pipeline(plan, results):
+    pipeline = make_pipeline(results, ["not used"], sub_queries=4)
+    pipeline.generator.plan_message = lambda q, conversation, misspelled=(): plan
+    pipeline.generator.asked = []
+    generate = pipeline.generator.generate
+    pipeline.generator.generate = lambda q, c, h="": pipeline.generator.asked.append(q) or generate(q, c, h)
+    return pipeline
+
+
+def ask_in_chat(pipeline, typed="Why not?"):
+    return pipeline.ask(f"{typed} + previous", routing_text=typed, history="User: x", question=typed,
+                        condense=True, conversation="1. x")
+
+
+def test_follow_up_is_searched_and_answered_as_a_full_question():
+    full = "Why don't humans make Neu5Gc?"
+    pipeline = chat_pipeline(MessagePlan(True, full, False, ["part"]),
+                             {full: [doc("main chunk", 9)], "part": [doc("part chunk", 10)]})
+    response = ask_in_chat(pipeline)
+    assert pipeline.retriever.queries[0][0] == full and "part chunk" in pipeline.generator.context
+    assert pipeline.generator.asked == [f"Why not?\n\n(In full: {full})"]
+    assert response.names_topic is False
+    assert "follow_up" in response.step_seconds and "planning" not in response.step_seconds
+
+
+def test_new_question_recognised_with_the_conversation_is_used_as_typed():
+    typed = "Does it matter what chitin is?"
+    pipeline = chat_pipeline(MessagePlan(False, typed, True, ["part"]),
+                             {typed: [doc("main chunk", 9)], "part": [doc("part chunk", 10)]})
+    response = ask_in_chat(pipeline, typed)
+    assert pipeline.retriever.queries[0][0] == typed and pipeline.generator.asked == [typed]
+    assert response.names_topic is True
+
+
+def test_failed_plan_falls_back_to_the_message_with_the_previous_question():
+    pipeline = chat_pipeline(None, {"Why not? + previous": [doc("main chunk", 9)], "not used": []})
+    response = ask_in_chat(pipeline)
+    assert pipeline.retriever.queries[0][0] == "Why not? + previous"
+    assert response.in_scope and response.names_topic is None
+
+
+def test_model_gets_only_the_past_answers_that_the_planner_names():
+    full = "How do heparan sulfate and chitin compare?"
+    results = {full: [doc("main chunk", 9)], "part": []}
+    past = {1: ("What is heparan sulfate?", "HS answer"), 2: ("What is Notch?", "Notch answer"),
+            3: ("What is chitin?", "Chitin answer")}
+    seen = []
+    for numbers in ([1, 3, 9], []):
+        pipeline = chat_pipeline(MessagePlan(True, full, False, ["part"], numbers), results)
+        generate = pipeline.generator.generate
+        pipeline.generator.generate = lambda q, c, h="": seen.append(h) or generate(q, c, h)
+        pipeline.ask("x", routing_text="x", history="User: x", question="x", condense=True,
+                     conversation="1. x", past_answers=past)
+        assert "answer" not in pipeline.generator.context  # conversation, not a source
+    assert "HS answer" in seen[0] and "Chitin answer" in seen[0] and "Notch answer" not in seen[0]
+    assert seen[1] == "User: x"

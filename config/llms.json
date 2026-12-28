@@ -19,7 +19,11 @@
       "history_turns": 3,
       "rewrite_follow_ups": true,
       "related_score_margin": 4.0,
-      "max_related_chapters": 3
+      "max_related_chapters": 3,
+      "sub_queries": 2,
+      "max_extra_chunks": 0,
+      "planner_earlier_answers": 3,
+      "note": "The planner (sub_queries) reads each question: spelling, follow-ups, off-topic or unclear. max_extra_chunks 0: its searches are not run, because they took 0.5 to 1.0 s and tokens that a free Groq key counts. Differences from the paid option: docs/choose-llm.md."
     },
     "openai": {
       "display_name": "OpenAI (paid)",
