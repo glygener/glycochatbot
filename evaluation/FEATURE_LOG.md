@@ -153,6 +153,30 @@ The latest, not yet committed, round targets **completeness**. Its goal is that 
 | Welcome text and "Who are you" answer name only *Essentials of Glycobiology*, the one source at present | `apps/frontend_react/src/data/json/chatbotData.json`, `apps/backend/src/session/about.py` | tutor introduction and interface tests |
 | Chat list shows the latest 100 chats instead of 30 (backend, so in Streamlit too) | `apps/backend/src/session/store.py` | database test with 105 chats |
 
+### Natural tone in the prompt (December 28, not yet committed)
+
+The system prompt (`prompts/openai/system.txt`, with the same text in `apps/backend/src/rag/prompts.py`) now asks for the voice of a tutor in every answer:
+- plain, connected sentences, without catalogue wording such as "is identified as" or "a named example";
+- questions about "the most X" open with "There isn't one ..." when no source names one, and say it only once;
+- structures stay in the notation of the sources, and notation is explained only when asked;
+- cautions such as "early evidence" and "appears to" stay with their fact.
+
+A version with three sample questions and answers in the prompt (milk oligosaccharides, penicillin and vancomycin, *H. pylori*) was tested as well and not adopted: it gave no measurable gain over the rules alone and made the prompt about 550 words longer.
+
+11 example queries, 3 answers each, judged blind by gpt-6-luna:
+
+| | Old prompt | Rules only (adopted) | Rules and samples |
+|---|---|---|---|
+| Natural tone (1-5) | 4.06 | 4.27 | 4.21 |
+| Useful (1-5) | 4.76 | 4.67 | 4.67 |
+| Grounded (1-5) | 4.91 | 4.91 | 4.85 |
+| Expected facts stated, of 159 | 129 | 136 | 136 |
+| Answers with stiff phrases, of 33 | 3 | 0 | 0 |
+
+The 15 graded questions were run with rules and samples, not with the adopted rules-only version. Two runs: book key 7.99 and 7.94, overall 8.27 and 7.93. The old prompt, one run: 7.78 and 8.13. The differences are within normal variation. An earlier rule asking for short sentences was dropped after a test in which fewer expected facts were stated. The 109 and 384 broad questions have not been run with this prompt.
+
+Results: `evaluation/results/tone_examples.json`, `tone_study_old.json`, `tone_study_1.json`, `tone_study_2.json`.
+
 ## 3. Scores against major changes
 
 ### Main timeline (15 graded + 384 broad questions, judge gpt-6-luna)
