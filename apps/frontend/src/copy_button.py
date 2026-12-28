@@ -85,17 +85,19 @@ export default function ({ data, parentElement }) {
 # Places the button outside the message, which gets room for it above.
 COPY_CSS = """
 <style>
-[data-testid="stChatMessage"] { position: relative; margin-top: 0.75rem; }
-[data-testid="stChatMessage"] [class*="st-key-copy_"] {
+[data-testid="stChatMessage"], [class*="st-key-understood_"] { position: relative; margin-top: 0.75rem; }
+:is([data-testid="stChatMessage"], [class*="st-key-understood_"]) [class*="st-key-copy_"] {
   position: absolute; top: -26px; right: 0; width: 24px; height: 24px;
 }
 /* An answer has no box of its own: its text starts 16px lower, and so does the button. */
 [data-testid="stChatMessage"] [class*="st-key-copy_answer_"] { top: -10px; }
-/* In the line below the question that says how it was understood */
-[data-testid="stChatMessage"] [class*="st-key-understood_"] { flex-wrap: nowrap; }
-[data-testid="stChatMessage"] [class*="st-key-understood_"] > :first-child { flex: 0 1 auto; min-width: 0; }
-[data-testid="stChatMessage"] [class*="st-key-copy_understood_"] { position: static; flex: none; }
-@media print { [data-testid="stChatMessage"] [class*="st-key-copy_"] { display: none; } }
+/* How the question was understood: a box like the question's, its text below the question's */
+[class*="st-key-understood_"] {
+  margin-top: 1.75rem;  /* its copy button is as far below the question as the answer's is below this box */
+  padding: 1.2rem 1rem 1.2rem 3.5rem; border-radius: 0.5rem; font-style: italic;
+  background: rgba(240, 242, 246, 0.5);
+}
+@media print { [class*="st-key-copy_"] { display: none; } }
 </style>
 """
 

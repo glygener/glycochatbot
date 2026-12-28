@@ -49,6 +49,7 @@ class MessageRecord:
     failed: bool = False
     names_topic: bool | None = None
     searched_question: str | None = None
+    corrected_question: str | None = None
 
     @property
     def question_for_model(self) -> str:
@@ -204,6 +205,14 @@ class SessionStore:
                 (searched_question, message_id),
             )
 
+    def set_corrected_question(self, message_id: str, corrected_question: str) -> None:
+        """What the page shows next to the question: only its spelling and hyphens corrected."""
+        with connect() as conn:
+            conn.cursor().execute(
+                "UPDATE messages SET corrected_question = %s WHERE message_id = %s::uuid",
+                (corrected_question, message_id),
+            )
+
     def get_messages(self, session_id: str) -> list[MessageRecord]:
         with connect() as conn:
             cursor = conn.cursor()
@@ -211,7 +220,7 @@ class SessionStore:
                 """
                 SELECT message_id, session_id, role, content, token_count, input_tokens,
                        output_tokens, total_tokens, failed, names_topic, searched_question,
-                       citations_json, created_at
+                       corrected_question, citations_json, created_at
                 FROM messages
                 WHERE session_id = %s::uuid
                 ORDER BY created_at ASC
@@ -234,6 +243,7 @@ class SessionStore:
                 failed=row["failed"],
                 names_topic=row["names_topic"],
                 searched_question=row["searched_question"],
+                corrected_question=row["corrected_question"],
             )
             for row in rows
         ]

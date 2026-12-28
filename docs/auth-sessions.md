@@ -242,7 +242,8 @@ browser with chats from the browser modes cannot be deleted; block it instead.
 | `step_seconds` | JSONB | On the assistant's row, for answers from the book: how long each step took, see below. Never sent to the page |
 | `failed` | BOOLEAN | `TRUE` on the assistant's row when there is no answer: `content` is then the error message that the user saw. The model does not get it as earlier conversation |
 | `names_topic` | BOOLEAN | On the user's row, for textbook questions after the first: `FALSE` when the message names no topic itself ("Why not?"). Such messages are left out of the older questions that the planner gets. Empty otherwise |
-| `searched_question` | TEXT | On the user's row: the question as it was searched, only if that differs from `content` (hyphens restored, spelling corrected, follow-up completed). `content` always keeps what the user typed. Both are shown, this one as "Understood as: ..." below the question. Later planner and answer calls in the chat get this wording |
+| `searched_question` | TEXT | On the user's row: the question as it was searched, only if that differs from `content` (hyphens restored, spelling corrected, follow-up completed). `content` always keeps what the user typed. Never shown. Later planner and answer calls in the chat get this wording |
+| `corrected_question` | TEXT | On the user's row: `content` with only its spelling and hyphens corrected, if that was needed. Shown as "Understood as: ..." below the question |
 
 The three token columns are the numbers reported by the provider (OpenAI or Groq), added up over every model
 call for the answer: follow-up rewrite, search planning and the answer itself. They are 0 when the

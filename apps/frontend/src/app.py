@@ -389,12 +389,12 @@ def render_message(message: dict, key: str) -> None:
         st.markdown(message["content"])
         if question:
             copy_button(message["content"], "Copy question", f"question_{key}")
-            if searched := message.get("searched_question"):
-                with st.container(horizontal=True, gap="small", vertical_alignment="center", key=f"understood_{key}"):
-                    st.caption(f"Understood as: {chat_label(searched)}", width="content")
-                    copy_button(searched, "Copy understood question", f"understood_{key}")
         else:
             copy_button(message["content"], "Copy answer", f"answer_{key}")
+    if question and (corrected := message.get("corrected_question")):
+        with st.container(key=f"understood_{key}"):  # a box like the question's, see COPY_CSS
+            st.markdown(f"**Understood as:** {chat_label(corrected)}")
+            copy_button(corrected, "Copy understood question", f"understood_{key}")
 
 
 def refill(question: str) -> None:
@@ -559,6 +559,8 @@ def show_pending(client: GlygenApiClient, session_id: str | None) -> PendingAnsw
     # The backend may not have saved the question yet, or not at all.
     if not messages or messages[-1]["role"] != "user":
         messages.append(asked)
+    if pending.corrected_question:
+        messages[-1]["corrected_question"] = pending.corrected_question
     st.session_state.scroll_to = "question"
     return None if finished else pending
 
@@ -581,7 +583,9 @@ def wait_for_answer(pending: PendingAnswer, dialog: bool = False) -> None:
         with st.spinner(""):
             while not pending.done.wait(0.2 if status else 0):
                 # Using the session state lets Streamlit stop this run when something is clicked.
-                st.session_state.get("session_id")
+                asked = st.session_state.messages[-1]
+                if pending.corrected_question and not asked.get("corrected_question"):
+                    st.rerun()  # shows it below the question, see show_pending
                 if pending.status != status:
                     status = pending.status
                     label.markdown(status)

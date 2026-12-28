@@ -4,8 +4,8 @@
 
 * ``{"type": "stage", "stage": ...}``: ``searching`` (the book) or ``preparing`` (the model has the
   passages and has not written anything yet). Not sent for replies that need no search.
-* ``{"type": "searched_question", "searched_question": ...}``: how the question was understood, only
-  if that is not as typed (spelling corrected, follow-up completed).
+* ``{"type": "corrected_question", "corrected_question": ...}``: the question with its spelling and
+  hyphens corrected, only if that was needed.
 * ``{"type": "text", "text": ...}``: the whole answer so far, ready to show. Not only the new
   words, because earlier text can change: "(Ch. 9)" becomes "(Book 1, Ch. 9)" when the answer
   goes on to cite a second book.

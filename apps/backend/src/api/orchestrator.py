@@ -120,6 +120,8 @@ class ChatOrchestrator:
         if searched and searched.split() != question.split():
             # Next to the question, which stays as the user typed it.
             self.store.set_searched_question(asked.id, searched)
+        if response.corrected_question:
+            self.store.set_corrected_question(asked.id, response.corrected_question)
         return response
 
     def save_refused(self, session_id: str, question: str, owner: ChatOwner, message: str) -> None:
@@ -311,7 +313,7 @@ class ChatOrchestrator:
                     sources=sources,
                     created_at=message.created_at,
                     failed=message.failed,
-                    searched_question=message.searched_question,
+                    corrected_question=message.corrected_question,
                 )
             )
 
@@ -320,7 +322,7 @@ class ChatOrchestrator:
             messages=items,
             pending=pending and PendingAnswer(
                 question=pending.question, stage=pending.stage, text=pending.text,
-                searched_question=pending.searched_question,
+                corrected_question=pending.corrected_question,
             ),
         )
 

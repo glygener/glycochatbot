@@ -151,6 +151,7 @@ class MessagePlan:
     queries: list[str]
     refers_to: list[int] = dataclasses.field(default_factory=list)  # numbers of past questions
     off_topic: bool = False  # not about biology, chemistry or medicine: nothing to search for
+    corrected: str = ""  # a follow-up as typed, with only its spelling corrected
     ask: str = ""  # what to ask the user if the conversation does not show what is meant
 
 
@@ -372,6 +373,7 @@ class AnswerGenerator:
             queries=queries,
             off_topic=not queries,
             refers_to=self._question_numbers(data) if follow_up else [],
+            corrected=self._corrected(question, data, misspelled) if follow_up else "",
         )
 
     @staticmethod

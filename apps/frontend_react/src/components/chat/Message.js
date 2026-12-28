@@ -27,27 +27,31 @@ function joinLines(text) {
 }
 
 /**
- * searched: how the question was understood, if not as typed (spelling, or a follow-up made complete).
+ * corrected: the question with its spelling and hyphens corrected, if that was needed.
  * writing: the answer is not finished yet; no copy button, and not printed.
  */
-function Message({ role, content, searched, writing = false }) {
+function Message({ role, content, corrected, writing = false }) {
   const answer = useRef(null);
   if (role === "user") {
     const question = joinLines(content);
     return (
-      <div className="gg-message-row" data-role="user">
-        <div className="gg-message gg-question">
-          <span className="visually-hidden">You asked: </span>
-          {question}
+      <>
+        <div className="gg-message-row" data-role="user">
+          <div className="gg-message gg-question">
+            <span className="visually-hidden">You asked: </span>
+            {question}
+          </div>
+          <CopyButton label="Copy question" text={question} />
         </div>
-        <CopyButton label="Copy question" text={question} />
-        {searched && (
-          <div className="gg-understood">
-            <span>Understood as: {searched}</span>
-            <CopyButton label="Copy understood question" text={searched} />
+        {corrected && (
+          <div className="gg-message-row" data-role="understood">
+            <div className="gg-message gg-question gg-understood">
+              <b>Understood as:</b> {corrected}
+            </div>
+            <CopyButton label="Copy understood question" text={corrected} />
           </div>
         )}
-      </div>
+      </>
     );
   }
   return (

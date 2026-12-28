@@ -55,6 +55,9 @@ class FakeStore:
     def set_searched_question(self, message_id, searched_question):
         self.messages[-2].searched_question = searched_question
 
+    def set_corrected_question(self, message_id, corrected_question):
+        self.messages[-2].corrected_question = corrected_question
+
 
 class FakeRag:
     def __init__(self):
@@ -185,11 +188,12 @@ def test_question_is_saved_as_typed_and_the_searched_one_next_to_it():
                             ("What is chitin?", None)]:
         store = FakeStore()
         rag = SimpleNamespace(config=RAGConfig.from_env(ROOT), ask=lambda *a, **k: RAGResponse(
-            answer="x", in_scope=True, searched_question=searched))
+            answer="x", in_scope=True, searched_question=searched, corrected_question="Corrected?"))
         shown = ChatOrchestrator(store, rag=rag).chat("s", typed, "u")
         assert store.messages[0].content == typed == shown.question
         assert store.messages[0].searched_question == (searched if "kitin" in typed else None)
-        assert "searched_question" not in shown.model_dump()
+        assert store.messages[0].corrected_question == "Corrected?"
+        assert not {"searched_question", "corrected_question"} & set(shown.model_dump())
 
 
 def test_plan_message_reads_the_reply_and_is_safe_on_errors():

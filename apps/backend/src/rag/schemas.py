@@ -31,3 +31,5 @@ class RAGResponse(BaseModel):
     # The question as it was searched: spelling corrected, hyphens restored, a follow-up made
     # complete. Saved only if it differs from what the user typed.
     searched_question: str | None = Field(default=None, exclude=True)
+    # As typed, with only spelling and hyphens corrected; None if there was nothing to correct.
+    corrected_question: str | None = Field(default=None, exclude=True)

@@ -101,18 +101,8 @@
 .gg-message-row + .gg-message-row[data-role="user"] {
   margin-top: 10px; /* a little more room before the next question */
 }
-.gg-message-row + .gg-message-row[data-role="assistant"] {
+.gg-message-row + .gg-message-row:is([data-role="understood"], [data-role="assistant"]) {
   margin-top: 2px;
-}
-/* How the question was understood: below it, above the answer */
-.gg-understood {
-  order: -1; /* the row is upside down */
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #555;
-  font-size: 14px;
-  text-align: right;
 }
 /* Blue on the grey of the chat list, in a plain box like the answer */
 .gg-question {
@@ -122,6 +112,10 @@
   background: var(--gg-grey, #f5f5f5);
   color: var(--gg-blue);
   white-space: pre-wrap;
+}
+/* How the question was understood: a box like the question's, between it and the answer */
+.gg-understood {
+  font-style: italic;
 }
 .gg-answer {
   align-self: stretch;
@@ -561,7 +555,7 @@
     break-inside: avoid;
     break-after: avoid; /* stays with the start of its answer */
   }
-  :is(.gg-app, .gg-print-copy) .gg-message-row[data-role="user"] {
+  :is(.gg-app, .gg-print-copy) .gg-message-row:is([data-role="user"], [data-role="understood"]) {
     break-inside: avoid;
     break-after: avoid;
   }

@@ -5,7 +5,8 @@
 //   API_URL=http://127.0.0.1:8010 npm start
 //   INTERFACE_TOKEN=abc npm run mock       (the requests before sign-in need this token; npm start too)
 // PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
-// "off" is disabled. "Why not?" and "What is kitin?" are shown with how they were understood. Questions with "busy" or "fail" return those errors. Kept in memory only.
+// "off" is disabled. "Understood as" is shown for typos in common words (orgnisms, kitin)
+// and lost hyphens (Nglycan). Questions with "busy" or "fail" return those errors. Kept in memory only.
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 
@@ -45,6 +46,34 @@ const ANSWER = `**N-glycans** are attached to **asparagine** in the sequence *As
 - *Essentials of Glycobiology, Fourth Edition*, Chapter 39: Bacterial and Viral Infections
   https://www.ncbi.nlm.nih.gov/books/NBK579978/`;
 
+// Words that a typo is compared with; the backend uses the words of the books and asks a language model.
+const WORDS = `about added antigen antigens attached between binding biosynthesis blood cancer cells chitin
+chitosan comparison complex describe difference different disease diseases dolichol enzyme enzymes example
+explain fucose function functions galactose galectin galectins glucose glycan glycans glycoprotein
+glycoproteins glycosylation heparan heparin human humans hyaluronan important infection lectin lectins
+linkage mammals mannose mucin mucins organism organisms pathway plants protein proteins receptor receptors
+selectin selectins sialic sialidase siglec siglecs structure structures sugar sugars sulfate symptoms
+synthesis synthesized treatment types virus viruses where which`.split(/\s+/);
+
+/** One letter added, missing or wrong, or two swapped. */
+function oneTypo(word, right) {
+  if (Math.abs(word.length - right.length) > 1 || word === `${right}s` || right === `${word}s`) return false;
+  let n = 0;
+  while (n < word.length && word[n] === right[n]) n++;
+  const [a, b] = [word.slice(n), right.slice(n)];
+  return a.slice(1) === b || a === b.slice(1) || a.slice(1) === b.slice(1) || (a[0] === b[1] && a[1] === b[0] && a.slice(2) === b.slice(2));
+}
+
+/** Spelling and hyphens corrected as by the backend, roughly; follow-ups are not completed on the page. */
+const corrected = (question) =>
+  question
+    .replace(/\b([NO])(?=(glyc|linked|acetyl|GlcNAc|GalNAc)\w*)/g, "$1-")
+    .replace(/[a-z]{5,}/gi, (word) => {
+      const small = word.toLowerCase();
+      const right = small === "kitin" ? "chitin" : !WORDS.includes(small) && WORDS.find((known) => oneTypo(small, known));
+      return right ? (/^[A-Z]/.test(word) ? right[0].toUpperCase() + right.slice(1) : right) : word;
+    });
+
 class Refused extends Error {
   constructor(status, detail) {
     super();
@@ -60,6 +89,7 @@ function signIn(owner, details) {
 const nobody = { user_id: null, username: null, first_name: null, last_name: null, is_enabled: true };
 
 function login({ username = "" }) {
+  username = username.trim().toLowerCase(); // as the backend does
   if (mode !== "login") throw new Refused(403, { code: "login_off", message: "This chatbot does not use usernames." });
   if (username === "off") {
     throw new Refused(403, { code: "user_disabled", message: "The username @off is not enabled for the GlyGen Chatbot yet." });
@@ -82,6 +112,7 @@ async function handle(method, path, body, token, onProgress) {
   if (path === "/api/v1/auth/login") return login(body);
   if (path === "/api/v1/auth/register") {
     if (!/^\w{3,32}$/.test(body.username)) throw new Refused(400, "Username must be 3–32 characters and use only letters, numbers, or underscore.");
+    body.username = body.username.toLowerCase();
     if (users[body.username]) throw new Refused(400, "Username is already taken.");
     users[body.username] = { first_name: body.first_name, last_name: body.last_name };
     return login(body);
@@ -135,10 +166,10 @@ async function handle(method, path, body, token, onProgress) {
     };
     const noAnswer = "Something went wrong and there is no answer. Please try again in a few minutes.";
     add("user", body.question);
-    if (/^(why not|what is kitin)\?/i.test(body.question)) {
-      const full = /^why/i.test(body.question) ? "Why can humans not make the sugar N-glycolylneuraminic acid (Neu5Gc)?" : "What is chitin?";
-      chat.messages.at(-1).searched_question = full;
-      onProgress?.("searched_question", full);
+    const right = corrected(body.question);
+    if (right !== body.question) {
+      chat.messages.at(-1).corrected_question = right;
+      onProgress?.("corrected_question", right);
     }
     for (const stage of ["searching", "preparing"]) {
       onProgress?.("stage", stage);

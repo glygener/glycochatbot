@@ -24,7 +24,7 @@ class Answering:
     question: str
     stage: str | None = None
     text: str = ""
-    searched_question: str | None = None
+    corrected_question: str | None = None
 
     def follow(self, on_progress: Progress | None) -> Progress | None:
         """``on_progress`` that is remembered here too. None stays None: without streaming the
@@ -33,7 +33,7 @@ class Answering:
             return None
 
         def both(kind: str, value: str) -> None:
-            setattr(self, kind, value)  # "stage", "text" or "searched_question"
+            setattr(self, kind, value)  # "stage", "text" or "corrected_question"
             on_progress(kind, value)
 
         return both

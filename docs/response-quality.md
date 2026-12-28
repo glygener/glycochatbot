@@ -202,7 +202,7 @@ not have something:
 | Off-topic | "What is the capital of France?", then "And of Spain?" | Planner (plans no searches), and no passage fits | Only glycobiology questions |
 | First message without a topic | "Why not?", "What are the symptoms?" | First planner call | Needs more context: name the glycan, enzyme, pathway, organism, or disease |
 | Follow-up that nothing in the chat explains | "Explain the figure I uploaded", "What did we discuss in my other chat?" | Second planner call | A short question written by the planner for what is missing; the user can answer it in a few words ("I mean Gaucher disease") |
-| On topic, but no source answers it | "What is the melting point of sialic acid?" | Gate, or the answering model (`in_scope` false) | Could not find enough information, please add more context. The line "Understood as: ..." above it shows how a follow-up was read |
+| On topic, but no source answers it | "What is the melting point of sialic acid?" | Gate, or the answering model (`in_scope` false) | Could not find enough information, please add more context. |
 
 **How off-topic questions are recognised.** The first question of a chat is searched first. Only if no
 passage fits is the planner asked why (about 1.3 s in all, $0.08 per 1,000 such questions). Later in a
@@ -250,8 +250,11 @@ option has no planner and corrects nothing in a first question.
 **What is saved, and which wording is used.** `messages.content` always keeps the question as typed.
 If it was searched in another wording (hyphens restored, spelling corrected, or
 a follow-up completed), that wording is saved next to it in `messages.searched_question`.
-The page shows it below the question, as "Understood as: ..." with a copy button, as soon as the
-planner has it and before the answer starts. It is also printed.
+
+The page shows corrections only: if spelling or hyphens were corrected, "Understood as: ..." appears in a
+box of its own below the question, in italics and with a copy button, before the answer starts. It is
+also printed. This wording is saved in `messages.corrected_question`. The topic filled in for a follow-up
+("Which organisms make chitin?" for "Which organisms make it?") is not shown, as the user knows it.
 
 | | Wording used |
 |---|---|

@@ -113,6 +113,14 @@ def test_only_words_that_nobody_knows_may_be_misspelled():
     assert WordIndex([("1", "Chitin")]).unknown("Where is kitin?") == []  # no vocabulary: no guesses
 
 
+def test_corrected_follow_up_is_kept_apart_from_the_full_question():
+    reply = {"stands_alone": False, "question": "Which organisms make chitin?", "queries": ["x y z"],
+             "corrected": "Which organisms make it?"}
+    plan = planner(json.dumps(reply)).plan_message("Which orgnisms make it?", "1. What is chitin?", ["orgnisms"])
+    assert (plan.question, plan.corrected) == ("Which organisms make chitin?", "Which organisms make it?")
+    assert planner(json.dumps(reply)).plan_message("Which organisms make it?", "1. x").corrected == "Which organisms make it?"
+
+
 def test_planner_may_correct_only_the_misspelled_words():
     typed = "Where is kitin found?"
 
@@ -133,7 +141,7 @@ def test_misspelled_question_in_a_chat_is_corrected_before_the_search(typed, cal
     pipeline = pipeline_with({fixed: [doc("main chunk", 9)], "part": []}, plan, plan)
     pipeline.hyphens.words = WordIndex([("1", "chitin")], {"where", "makes"})
     response = ask_in_chat(pipeline, typed)
-    assert response.in_scope and response.searched_question == fixed and pipeline.calls == [(call, typed)]
+    assert response.searched_question == response.corrected_question == fixed and pipeline.calls == [(call, typed)]
     assert [q for q, _ in pipeline.retriever.queries][0] == fixed
     assert pipeline.generator.asked == [fixed]
 
@@ -206,14 +214,25 @@ def test_message_about_an_earlier_question_is_not_the_list_of_questions():
         assert classify_question(message) == QuestionType.TEXTBOOK_RAG
 
 
-@pytest.mark.parametrize("typed,shown", [("What is chitin?", []), ("Which sugar is added first?", [FULL])])
-def test_page_is_told_before_the_answer_how_a_question_is_understood(typed, shown):
-    first = alone(typed) if not shown else INCOMPLETE
-    pipeline = pipeline_with({typed: [doc("main chunk", 9)], FULL: [doc("main chunk", 9)], "part": []}, first,
-                             MessagePlan(True, FULL, False, ["part"]))
+@pytest.mark.parametrize("typed,fixed,shown", [
+    ("What is chitin?", "", []),
+    ("Which sugar is added first?", "", []),  # the user knows what the follow-up is about
+    ("Which suger is added first?", "Which sugar is added first?", ["Which sugar is added first?"]),
+    ("Which Nglycan is made first?", "", ["Which N-glycan is made first?"]),
+])
+def test_page_is_told_before_the_answer_what_was_corrected_but_not_the_topic(typed, fixed, shown):
+    follow_up = typed != "What is chitin?"
+    chunks = {q: [doc("main chunk", 9)] for q in (typed, *shown, FULL)}
+    pipeline = pipeline_with({**chunks, "part": []},
+                             INCOMPLETE if follow_up else alone(typed),
+                             MessagePlan(True, FULL, False, ["part"], corrected=fixed))
+    if fixed:
+        pipeline.hyphens.words = WordIndex([("1", "sugar")], {"which", "is", "added", "first"})
     generate, events = pipeline.generator.generate, []
     pipeline.generator.generate = lambda q, c, h="", on_text=None: generate(q, c, h)
-    pipeline.ask(typed, routing_text=typed, history="User: x", question=typed, condense=True, conversation="1. x",
-                 on_progress=lambda *event: events.append(event))
-    assert [text for kind, text in events if kind == "searched_question"] == shown
+    response = pipeline.ask(typed, routing_text=typed, history="User: x", question=typed, condense=True,
+                            conversation="1. x", on_progress=lambda *event: events.append(event))
+    assert response.searched_question == (FULL if follow_up else typed)
+    assert [text for kind, text in events if kind == "corrected_question"] == shown
+    assert response.corrected_question == (shown[0] if shown else None)
     assert events[-1] == ("stage", "preparing")

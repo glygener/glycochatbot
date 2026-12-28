@@ -21,6 +21,7 @@ class PendingAnswer:
         self.before = before  # ids of the messages the chat had when it was asked
         self.status = "Thinking..."
         self.text = ""
+        self.corrected_question: str | None = None  # if its spelling or hyphens were corrected
         self.answer: str | None = None
         self.error: Exception | None = None
         self.done = threading.Event()
@@ -48,3 +49,5 @@ class PendingAnswer:
             self.status = "Writing the answer..."
         elif event["type"] == "stage":
             self.status = STATUS.get(event["stage"], self.status)
+        elif event["type"] == "corrected_question":
+            self.corrected_question = event["corrected_question"]

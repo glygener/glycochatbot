@@ -136,6 +136,7 @@ class RAGPipeline:
         past_answers: dict[int, tuple[str, str]] | None = None,
         on_progress: Callable[[str, str], None] | None = None,
         timer: StageTimer | None = None,
+        as_typed: str | None = None,
     ) -> RAGResponse:
         """Answer ``question`` (default: ``user_query``).
 
@@ -151,8 +152,8 @@ class RAGPipeline:
         that ``history`` lacks or cuts short, by number; the model gets those that the planner says
         the message refers to, as conversation and not as a source.
 
-        ``on_progress`` gets ("stage", "searching"), then ("searched_question", ...) if the question
-        is not searched as typed, then ("stage", "preparing"), then
+        ``on_progress`` gets ("stage", "searching"), then ("corrected_question", ...) if its spelling
+        or hyphens were corrected, then ("stage", "preparing"), then
         ("text", answer so far) again and again while the answer is written, with the same
         references to chapters as the finished one.
         """
@@ -162,7 +163,7 @@ class RAGPipeline:
             on_progress("stage", "searching")
         # Hyphens lost in copy and paste ("Nglycan") are put back for the search, the
         # planner and the model; the saved chat keeps what the user typed.
-        as_typed = question or user_query
+        as_typed = as_typed or question or user_query
         user_query = self.hyphens.restore(user_query)
         routing_text = self.hyphens.restore(routing_text) if routing_text else routing_text
         question = self.hyphens.restore(question) if question else question
@@ -189,7 +190,7 @@ class RAGPipeline:
                 return self.ask(
                     user_query, routing_text=asked_routing, history=history, question=question,
                     condense=True, conversation=conversation, past_answers=past_answers,
-                    on_progress=on_progress, timer=timer,
+                    on_progress=on_progress, timer=timer, as_typed=as_typed,
                 )
 
             asked_routing, routing_text = routing_text, typed
@@ -227,8 +228,14 @@ class RAGPipeline:
         plan_text = routing_text if condense and routing_text else (question or query)
         names_topic = plan.names_topic if plan else True if alone else None
         searched = plan.question if plan else standalone or typed
-        if on_progress and searched.split() != as_typed.split():
-            on_progress("searched_question", searched)
+        # For the page: only corrections, not the topic filled in for a follow-up, which the user knows.
+        corrected = (plan.corrected if plan.follow_up else plan.question) if plan else ""
+        corrected = corrected or typed
+        if corrected.split() == as_typed.split():
+            corrected = None
+        if on_progress and corrected and read_alone:  # not again when it starts over as a follow-up
+            on_progress("corrected_question", corrected)
+        wordings = {"searched_question": searched, "corrected_question": corrected}
 
         def start_planning():
             # With this request's context: token counting and the visitor's address in the log.
@@ -268,7 +275,7 @@ class RAGPipeline:
                 timer.done("planning")
                 if read and read.follow_up:  # the first message of a chat
                     return self._ask_for_context(timer)
-            return _refusal(*_why_not(read), timer, names_topic=names_topic, searched_question=searched)
+            return _refusal(*_why_not(read), timer, names_topic=names_topic, **wordings)
 
         docs = [doc for doc, _ in ranked]
         main = {id(doc) for doc in docs}
@@ -358,7 +365,7 @@ class RAGPipeline:
                 "answer": answer,
                 "step_seconds": timer.seconds(),
                 "names_topic": names_topic,
-                "searched_question": searched,
+                **wordings,
             }
         )
 

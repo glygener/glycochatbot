@@ -600,17 +600,18 @@ test("streaming: the text is shown while it is written, then the finished answer
   expect(server.count("post /chat")).toBe(0);
 });
 
-test("a question that was not searched as typed says how it was understood, also while it is answered", async () => {
+test("a corrected question is shown below the typed one, also while it is answered", async () => {
   server = newServer("browser_history");
   const answer = streamAnswers();
   const user = openApp();
-  await user.type(await box(), "Why not?{Enter}");
+  await user.type(await box(), "What is kitin?{Enter}");
   await answer.ready();
   expect(screen.queryByText(/Understood as/)).toBeNull();
-  answer.write(JSON.stringify({ type: "searched_question", searched_question: "Why can humans not make it?" }) + "\n");
-  await screen.findByText("Understood as: Why can humans not make it?");
-  screen.getByText("Why not?", { selector: ".gg-question" }); // as typed
-  server.chats.s1[0].searched_question = "Why can humans not make it?"; // saved with the question
+  answer.write(JSON.stringify({ type: "corrected_question", corrected_question: "What is chitin?" }) + "\n");
+  await screen.findByText("Understood as:");
+  expect(document.querySelector(".gg-understood").textContent).toBe("Understood as: What is chitin?");
+  screen.getByText("What is kitin?", { selector: ".gg-question" }); // as typed
+  server.chats.s1[0].corrected_question = "What is chitin?"; // saved with the question
   answer.done("A lost gene.");
   await screen.findByText("A lost gene.");
   expect(screen.getAllByText(/Understood as/)).toHaveLength(1);

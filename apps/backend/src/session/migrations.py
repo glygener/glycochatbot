@@ -243,6 +243,11 @@ def _008_searched_question(cursor) -> None:
     cursor.execute("ALTER TABLE messages ADD COLUMN searched_question TEXT")
 
 
+def _009_corrected_question(cursor) -> None:
+    """The question with only its spelling and hyphens corrected, which is shown to the user."""
+    cursor.execute("ALTER TABLE messages ADD COLUMN corrected_question TEXT")
+
+
 MIGRATIONS: list[tuple[int, str, Callable]] = [
     (1, "base tables", _001_base_tables),
     (2, "browsers own their chats; browser_users table", _002_browsers_own_chats),
@@ -252,6 +257,7 @@ MIGRATIONS: list[tuple[int, str, Callable]] = [
     (6, "failed answers", _006_failed_answers),
     (7, "questions that name no topic", _007_names_topic),
     (8, "questions as they were searched", _008_searched_question),
+    (9, "corrected questions", _009_corrected_question),
 ]
 LATEST = MIGRATIONS[-1][0]
 

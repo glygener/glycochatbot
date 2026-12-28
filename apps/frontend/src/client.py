@@ -244,9 +244,10 @@ class GlygenApiClient:
                     return {"answer": last["content"]}
                 if time.monotonic() > end:
                     raise ApiError(0, TIMEOUT)
-                kind = "text" if pending.get("text") else "stage"  # the text says more
-                if pending.get(kind):
-                    on_event({"type": kind, kind: pending[kind]})
+                # The text says more than the stage.
+                for kind in ("corrected_question", "text" if pending.get("text") else "stage"):
+                    if pending.get(kind):
+                        on_event({"type": kind, kind: pending[kind]})
             time.sleep(1)
 
     def chat(self, session_id: str, question: str) -> dict:

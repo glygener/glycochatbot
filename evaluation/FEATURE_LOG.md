@@ -311,6 +311,10 @@ The 15 graded, 11 example and other 103 broad questions were not run again. The 
 
 This version counts as run 10 and example queries 2, not as a new run. Run 10 therefore stands for three improvements since run 9: the changes from the example queries, the tone of the prompt, and follow-up questions. The graded answers (145 of 150 and 102 of 110) were written by 359918d, before the follow-up change.
 
+Later the same day: "Understood as" got a box of its own, like the question's but in italics and with its copy button above it, in React (all modes and the widget) and Streamlit. Copying it from Streamlit into Word pasted the typed question; fixed. Streamlit showed it only once the answer was finished; now, like React, as soon as the planner has it (with `CHAT_STREAMING` on), also after a page refresh.
+
+"Understood as" now shows corrections only (spelling and hyphens). It showed completed follow-ups too, but the user knows what they are asking about. The corrected wording has a column of its own, `messages.corrected_question` (schema update 9); `searched_question` stays internal and is still used for the search and for later answers. Questions from before this update show no box.
+
 ### Free option brought up to date (December 28, not yet committed)
 
 The free option (Groq, gpt-oss-20b) had no planner and an older prompt. It now has:

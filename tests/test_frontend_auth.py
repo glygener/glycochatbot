@@ -550,6 +550,7 @@ def test_streamed_answer_is_shown_while_it_is_written(chats, monkeypatch):
 
     def chat_stream(self, sid, question, on_event):
         on_event({"type": "stage", "stage": "searching"})
+        on_event({"type": "corrected_question", "corrected_question": "What are glycans?"})
         on_event({"type": "text", "text": "Sugar"})
         assert finish.wait(10)
         chats["saved"][sid] += [{"role": "user", "content": question},
@@ -572,6 +573,8 @@ def test_streamed_answer_is_shown_while_it_is_written(chats, monkeypatch):
     at.chat_input[0].set_value("What?").run()
     assert [m.markdown[0].value for m in at.chat_message][-2:] == ["What?", "Sugar"]
     assert "Writing the answer..." in [m.value for m in at.markdown]
+    # Shown before the answer is finished, and once.
+    assert [m.value for m in at.markdown].count("**Understood as:** What are glycans?") == 1
     assert any('const target = "writing"' in e.proto.body for e in at.get("html"))
     assert at.chat_input[0].disabled
 
@@ -666,7 +669,8 @@ def test_refresh_while_a_question_is_answered(browser, monkeypatch, mode, ending
     browser["storage"]["glyco_username"] = "alice"
     browser["mode"] = mode
     question = {"id": "q", "role": "user", "content": "Slow one?"}
-    chat = {"messages": [question], "pending": {"question": "Slow one?", "stage": "preparing", "text": "Half"}}
+    chat = {"messages": [question], "pending": {"question": "Slow one?", "stage": "preparing", "text": "Half",
+                                               "corrected_question": "Slower one?"}}
     monkeypatch.setattr(client_module.GlygenApiClient, "list_sessions",
                         lambda self: [{"session_id": "s1", "preview": "Slow one?"}])
     monkeypatch.setattr(client_module.GlygenApiClient, "get_messages", lambda self, sid: dict(chat))
@@ -685,6 +689,7 @@ def test_refresh_while_a_question_is_answered(browser, monkeypatch, mode, ending
             break
         threading.Event().wait(0.01)
     assert (pending.text, pending.status) == ("Half", "Writing the answer...")
+    assert pending.corrected_question == "Slower one?"
 
     if ending != "lost":  # lost: the server was restarted
         chat["messages"] = [question, {"id": "a", "role": "assistant", "content": "The end", "failed": ending == "failed"}]

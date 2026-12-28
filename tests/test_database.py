@@ -179,11 +179,13 @@ def test_last_written_chat_is_first(empty):
     assert answer.token_count == message_tokens("Sugar chains.", '[{"source_id": 1}]')
     store.set_names_topic(saved.id, False)
     store.set_searched_question(saved.id, "Why do humans not make Neu5Gc?")
+    store.set_corrected_question(saved.id, "Why not Neu5Gc?")
     assert sql("SELECT content, searched_question FROM messages WHERE message_id = %s::uuid", (saved.id,)) == [
         [saved.content, "Why do humans not make Neu5Gc?"]]
     asked, answered = store.get_messages(first)[-2:]
     assert (asked.names_topic, answered.names_topic) == (False, None)
     assert (asked.question_for_model, answered.searched_question) == ("Why do humans not make Neu5Gc?", None)
+    assert (asked.corrected_question, answered.corrected_question) == ("Why not Neu5Gc?", None)
     assert (asked.input_tokens, asked.output_tokens, asked.total_tokens) == (5000, None, None)
     assert (answered.input_tokens, answered.output_tokens, answered.total_tokens) == (None, 500, 5500)
     assert answered.token_count == answer.token_count
