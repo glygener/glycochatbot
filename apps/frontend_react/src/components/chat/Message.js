@@ -2,6 +2,7 @@ import { memo, useRef } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import CopyButton from "./CopyButton";
+import { markCorrections } from "../../utils/corrections";
 
 // "~5 to ~10" must not become struck-through text.
 const PLUGINS = [[remarkGfm, { singleTilde: false }]];
@@ -34,6 +35,7 @@ function Message({ role, content, corrected, writing = false }) {
   const answer = useRef(null);
   if (role === "user") {
     const question = joinLines(content);
+    const understood = corrected && joinLines(corrected);
     return (
       <>
         <div className="gg-message-row" data-role="user">
@@ -43,12 +45,13 @@ function Message({ role, content, corrected, writing = false }) {
           </div>
           <CopyButton label="Copy question" text={question} />
         </div>
-        {corrected && (
+        {understood && (
           <div className="gg-message-row" data-role="understood">
             <div className="gg-message gg-question gg-understood">
-              <b>Understood as:</b> {corrected}
+              <b>Understood as:</b>{" "}
+              {markCorrections(question, understood).map(([text, changed], i) => (changed ? <b key={i}>{text}</b> : text))}
             </div>
-            <CopyButton label="Copy understood question" text={corrected} />
+            <CopyButton label="Copy understood question" text={understood} />
           </div>
         )}
       </>

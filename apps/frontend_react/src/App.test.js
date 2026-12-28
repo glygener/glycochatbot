@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import App from "./App";
 import ChatbotWidget, { useSideTab } from "./components/ChatbotWidget";
+import { markCorrections } from "./utils/corrections";
 
 // The token that the web server puts in the page; read when the app is loaded.
 vi.hoisted(() => {
@@ -616,6 +617,33 @@ test("a corrected question is shown below the typed one, also while it is answer
   await screen.findByText("A lost gene.");
   expect(screen.getAllByText(/Understood as/)).toHaveLength(1);
   screen.getByRole("button", { name: "Copy understood question" });
+});
+
+test("corrected words are bold, and lines broken in a PDF are joined as in the question", async () => {
+  server = newServer("browser_history");
+  const answer = streamAnswers();
+  const user = openApp();
+  await user.type(await box(), "Is kitin an Nglycan?{Enter}");
+  await answer.ready();
+  const corrected = "Is chitin\nan N-glycan?";
+  answer.write(JSON.stringify({ type: "corrected_question", corrected_question: corrected }) + "\n");
+  await screen.findByText("Understood as:");
+  const shown = document.querySelector(".gg-understood");
+  expect(shown.textContent).toBe("Understood as: Is chitin an N-glycan?");
+  expect([...shown.querySelectorAll("b")].map((b) => b.textContent)).toEqual(["Understood as:", "chitin", "N-glycan"]);
+  answer.done("No.");
+  await screen.findByText("No.");
+});
+
+test("only the words that were corrected are marked", () => {
+  const marked = (typed, corrected) =>
+    markCorrections(typed, corrected).filter(([, changed]) => changed).map(([text]) => text);
+  expect(marked("Where is it, and in (kitin)?", "Where is it, and in (chitin)?")).toEqual(["chitin"]);
+  expect(marked("Is kitin like chitin?", "Is chitin like chitin?")).toEqual(["chitin"]);
+  expect(marked("What are N glycans in blood", "What are N-glycans in blood?")).toEqual(["N-glycans"]);
+  expect(marked("which\norgnism", "Which organism")).toEqual(["organism"]);
+  const text = "Is  chitin\n\n(an N-glycan)?";
+  expect(markCorrections("Is kitin (an Nglycan)?", text).map(([piece]) => piece).join("")).toBe(text);
 });
 
 test("streaming: errors and a lost connection bring the question back; an expired token is renewed", async () => {

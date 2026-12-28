@@ -252,7 +252,8 @@ If it was searched in another wording (hyphens restored, spelling corrected, or
 a follow-up completed), that wording is saved next to it in `messages.searched_question`.
 
 The page shows corrections only: if spelling or hyphens were corrected, "Understood as: ..." appears in a
-box of its own below the question, in italics and with a copy button, before the answer starts. It is
+box of its own below the question, in italics with the corrected words in bold and with a copy button,
+before the answer starts. It is
 also printed. This wording is saved in `messages.corrected_question`. The topic filled in for a follow-up
 ("Which organisms make chitin?" for "Which organisms make it?") is not shown, as the user knows it.
 

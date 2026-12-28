@@ -1,5 +1,6 @@
 import json
 import re
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import streamlit as st
@@ -393,8 +394,8 @@ def render_message(message: dict, key: str) -> None:
             copy_button(message["content"], "Copy answer", f"answer_{key}")
     if question and (corrected := message.get("corrected_question")):
         with st.container(key=f"understood_{key}"):  # a box like the question's, see COPY_CSS
-            st.markdown(f"**Understood as:** {chat_label(corrected)}")
-            copy_button(corrected, "Copy understood question", f"understood_{key}")
+            st.markdown(f"**Understood as:** {mark_corrections(message['content'], corrected)}")
+            copy_button(" ".join(corrected.split()), "Copy understood question", f"understood_{key}")
 
 
 def refill(question: str) -> None:
@@ -429,6 +430,24 @@ def confirm_delete(client: GlygenApiClient, session_id: str) -> None:
                 if st.session_state.get("session_id") == session_id:
                     show_chat(None)
                 st.rerun()
+
+
+def mark_corrections(typed: str, corrected: str) -> str:
+    """The corrected question as Markdown, on one line, with the words that differ from the typed ones in bold."""
+
+    def parts(word: str) -> tuple[str, ...]:  # "(kitin)?" -> "(", "kitin", ")?"
+        return re.fullmatch(r"([\W_]*)(.*?)([\W_]*)", word).groups()
+
+    words = corrected.split()
+    before, after = ([parts(word)[1].lower() for word in text] for text in (typed.split(), words))
+    kept = set()
+    for block in SequenceMatcher(None, before, after, autojunk=False).get_matching_blocks():
+        kept.update(range(block.b, block.b + block.size))
+    shown = []
+    for i, word in enumerate(words):
+        start, middle, end = map(chat_label, parts(word))
+        shown.append(f"{start}**{middle}**{end}" if middle and i not in kept else start + middle + end)
+    return " ".join(shown)
 
 
 def chat_label(preview: str) -> str:

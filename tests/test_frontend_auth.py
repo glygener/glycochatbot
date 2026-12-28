@@ -574,7 +574,7 @@ def test_streamed_answer_is_shown_while_it_is_written(chats, monkeypatch):
     assert [m.markdown[0].value for m in at.chat_message][-2:] == ["What?", "Sugar"]
     assert "Writing the answer..." in [m.value for m in at.markdown]
     # Shown before the answer is finished, and once.
-    assert [m.value for m in at.markdown].count("**Understood as:** What are glycans?") == 1
+    assert [m.value for m in at.markdown].count("**Understood as:** What **are** **glycans**?") == 1
     assert any('const target = "writing"' in e.proto.body for e in at.get("html"))
     assert at.chat_input[0].disabled
 
@@ -782,3 +782,21 @@ def test_delete_dialog_works_while_a_question_is_answered(chats, monkeypatch, ch
     else:
         assert waits and at.chat_message[-1].markdown[0].value == "Slow one?"
     answer_now.set()
+
+
+def test_corrected_question_is_one_line_with_the_corrected_words_in_bold():
+    def shown(typed, corrected):
+        def script(typed, corrected):
+            import streamlit as st
+            from app import mark_corrections
+
+            st.text(mark_corrections(typed, corrected))
+
+        at = AppTest.from_function(script, args=(typed, corrected)).run()
+        assert not at.exception
+        return at.text[-1].value
+
+    assert shown("Is it\nin (kitin)?", "Is it\nin (chitin)?") == r"Is it in \(**chitin**\)?"
+    assert shown("Is kitin like chitin?", "Is chitin like chitin?") == "Is **chitin** like chitin?"
+    assert shown("which orgnism", "Which organism") == "Which **organism**"
+    assert shown("Is an Nglycan", "Is an N-glycan") == r"Is an **N\-glycan**"

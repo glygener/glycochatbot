@@ -57,7 +57,7 @@ synthesis synthesized treatment types virus viruses where which`.split(/\s+/);
 
 /** One letter added, missing or wrong, or two swapped. */
 function oneTypo(word, right) {
-  if (Math.abs(word.length - right.length) > 1 || word === `${right}s` || right === `${word}s`) return false;
+  if (Math.abs(word.length - right.length) > 1 || [`${right}s`, `${right}d`].includes(word) || [`${word}s`, `${word}d`].includes(right)) return false;
   let n = 0;
   while (n < word.length && word[n] === right[n]) n++;
   const [a, b] = [word.slice(n), right.slice(n)];

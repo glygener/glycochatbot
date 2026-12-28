@@ -315,6 +315,8 @@ Later the same day: "Understood as" got a box of its own, like the question's bu
 
 "Understood as" now shows corrections only (spelling and hyphens). It showed completed follow-ups too, but the user knows what they are asking about. The corrected wording has a column of its own, `messages.corrected_question` (schema update 9); `searched_question` stays internal and is still used for the search and for later answers. Questions from before this update show no box. Checked with the real planner: 7 of 7 typos corrected, 5 of them in follow-ups, and a correct follow-up left alone. A typo that is itself a known word ("lesson" for "lectin") is not corrected; see docs/response-quality.md.
 
+The corrected words are bold in "Understood as". In React the box kept the line breaks of text pasted from a PDF, which the question box joins; now both join them. Streamlit joined them on the page and now also when copying.
+
 ### Free option brought up to date (December 28, not yet committed)
 
 The free option (Groq, gpt-oss-20b) had no planner and an older prompt. It now has:
