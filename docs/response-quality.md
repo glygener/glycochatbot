@@ -245,7 +245,7 @@ books nor the embedding model know ("kitin", "selctins") may be misspelled. The 
 before the search and is asked to correct these words only, or to leave them if they may be real names
 ("quimbolase"). A reply that changes any other word is ignored. This also holds for the first question
 of a chat. Questions without such words get the same prompts as before and no extra wait. The free
-option has no planner and corrects nothing in a first question.
+option corrects them in the same way (not with `sub_queries` set to 0).
 
 **What is saved, and which wording is used.** `messages.content` always keeps the question as typed.
 If it was searched in another wording (hyphens restored, spelling corrected, or
@@ -255,6 +255,16 @@ The page shows corrections only: if spelling or hyphens were corrected, "Underst
 box of its own below the question, in italics and with a copy button, before the answer starts. It is
 also printed. This wording is saved in `messages.corrected_question`. The topic filled in for a follow-up
 ("Which organisms make chitin?" for "Which organisms make it?") is not shown, as the user knows it.
+
+| Typed after "What is chitin?" | Shown | Searched |
+|---|---|---|
+| Which organisms make it? | Nothing | Which organisms make chitin? |
+| Which orgnisms make it? | Which organisms make it? | Which organisms make chitin? |
+| What is heparan sulfte? | What is heparan sulfate? | What is heparan sulfate? |
+
+A typo that is itself a known word is not corrected. "How do lessons bind glycans?" is still answered
+about lectins, because the other words lead the search to the right passages. "What is a lesson?" is
+declined as off-topic.
 
 | | Wording used |
 |---|---|
