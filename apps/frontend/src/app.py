@@ -126,7 +126,8 @@ EXAMPLES = (
 # then shows the end of an answer. These scripts scroll explicitly instead. "question": the end
 # of the chat, with the question just sent (phones: also closes the keyboard). "answer", also
 # used when a chat opens: the last question with the start of its answer below it; on phones at
-# the top, on larger screens a quarter down, after the end of the previous answer. "writing":
+# the top, on larger screens a quarter down, after the end of the previous answer; further up
+# if the answer would otherwise start below the middle (long question, "Understood as"). "writing":
 # the same place, kept while the text grows until the reader scrolls. "written": the finished
 # answer, only moved to that place if the reader has not scrolled.
 SCROLL_JS = """
@@ -149,7 +150,11 @@ SCROLL_JS = """
     const covered = header ? header.getBoundingClientRect().height : 0;
     if (target !== "question") {
       // just below the top bar and the question's copy button, or a quarter down
-      box.scrollTop += top - (phone ? covered + 32 : box.clientHeight / 4);
+      const down = top - (phone ? covered + 32 : box.clientHeight / 4);
+      const all = [...doc.querySelectorAll('[data-testid="stChatMessage"], [class*="st-key-failed_"]')];
+      const answer = all[all.indexOf(message) + 1];
+      const start = answer && answer.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      box.scrollTop += answer ? Math.max(down, start - box.clientHeight / 2) : down;
     } else {
       box.scrollTop = box.scrollHeight;  // question (and "Thinking...") in view
     }

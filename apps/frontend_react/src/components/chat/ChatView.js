@@ -24,13 +24,14 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
 
   // While waiting, keep the new question in view. When an answer arrives or a chat opens, show
   // the last question in the flow of the conversation: the end of the previous answer above it,
-  // the start of its own answer below. An answer that is being written moves up to that place and
+  // the start of its own answer below, at the middle at the lowest: after a long question or
+  // with "Understood as" between them, the question moves further up for that. An answer that is being written moves up to that place and
   // then stays there, to be read from its start; it does not move once the reader scrolls.
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
     if (partial) written.current = true;
-    const leave = written.current && !following.current;
+    const leave = (written.current || (thinking && corrected)) && !following.current;
     if (!thinking) {
       written.current = false;
       following.current = true;
@@ -40,10 +41,13 @@ export default function ChatView({ chat, autoFocus = false, compact = false }) {
     const last = questions[questions.length - 1];
     if ((thinking && !partial) || !last) box.scrollTop = box.scrollHeight;
     else {
-      const above = box.clientHeight / 4;
-      box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - above;
+      const top = (row) => row.getBoundingClientRect().top - box.getBoundingClientRect().top;
+      let answer = last.nextElementSibling;
+      if (answer?.dataset.role === "understood") answer = answer.nextElementSibling;
+      const down = top(last) - box.clientHeight / 4;
+      box.scrollTop += answer ? Math.max(down, top(answer) - box.clientHeight / 2) : down;
     }
-  }, [messages, thinking, partial]);
+  }, [messages, thinking, partial, corrected]);
   const stopFollowing = () => {
     if (thinking) following.current = false;
   };

@@ -635,6 +635,41 @@ test("corrected words are bold, and lines broken in a PDF are joined as in the q
   await screen.findByText("No.");
 });
 
+test.each([
+  ["What is chitin?", null, 400], // the question a quarter down
+  ["What is kitin?", "What is chitin?", 550], // further up, so that the answer starts at the middle
+])("scrolls to the start of the answer: %s", async (question, corrected, position) => {
+  // Places in the conversation; the page is 400 high.
+  const places = { user: 500, understood: 600, assistant: corrected ? 750 : 580 };
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(400);
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1000);
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () {
+    const place = places[this.dataset?.role];
+    return { top: place ? place - document.querySelector(".gg-messages").scrollTop : 0 };
+  });
+  try {
+    server = newServer("browser_history");
+    const answer = streamAnswers();
+    const user = openApp();
+    await user.type(await box(), `${question}{Enter}`);
+    await answer.ready();
+    const page = document.querySelector(".gg-messages");
+    if (corrected) {
+      page.scrollTop = 0;
+      answer.write(JSON.stringify({ type: "corrected_question", corrected_question: corrected }) + "\n");
+      await screen.findByText("Understood as:");
+      expect(page.scrollTop).toBe(1000); // in view while waiting
+    }
+    answer.text("A sugar");
+    await screen.findByText("A sugar");
+    expect(page.scrollTop).toBe(position);
+    answer.done("A sugar chain.");
+    await screen.findByText("A sugar chain.");
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
 test("only the words that were corrected are marked", () => {
   const marked = (typed, corrected) =>
     markCorrections(typed, corrected).filter(([, changed]) => changed).map(([text]) => text);

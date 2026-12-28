@@ -317,6 +317,8 @@ Later the same day: "Understood as" got a box of its own, like the question's bu
 
 The corrected words are bold in "Understood as". In React the box kept the line breaks of text pasted from a PDF, which the question box joins; now both join them. Streamlit joined them on the page and now also when copying.
 
+Scrolling with "Understood as" (React and Streamlit): the box appeared below the visible part while waiting (React), and the answer could start below it, because only the question was placed (a quarter down). The page now scrolls when the box appears, and an answer starts at the middle at the lowest, also after a long question without a correction.
+
 ### Free option brought up to date (December 28, not yet committed)
 
 The free option (Groq, gpt-oss-20b) had no planner and an older prompt. It now has:
