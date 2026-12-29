@@ -50,13 +50,16 @@ settings in `config/llms.json` and in the prompt.
 
 **Same in both:** hyphen repair, spelling correction, the check whether a message is a follow-up,
 follow-ups made into a full question, separate replies for off-topic and unclear questions, "Understood
-as: ..." with its copy button, references, saved chats, limits per user, and the core answer rules
+as: ..." with its copy button, references, saved chats, limits per user,
+keyword search with the words of the question, no earlier answers with a complete question, preferences for a
+chat and styles for one answer ([response-quality.md](response-quality.md)), and the core answer rules
 (tutor tone, answer every part, only facts from the sources, no remarks on what is missing).
 
 | | `openai` (paid) | `free` (Groq) | Why, and what it means |
 |---|---|---|---|
 | Model | gpt-6-luna, high reasoning effort | gpt-oss-20b, low effort (set in `packages/llm/groq.py`) | A smaller model: simpler answers, more mistakes, and it follows the rules less strictly |
 | Planner | Reads the question and plans up to 4 searches, which are run | Only reads the question (`max_extra_chunks` 0) | The extra searches took 0.5 to 1.0 s. Without them, one part of a long question can lack a passage |
+| Instructions of the planner | With rules for splitting a question into searches | Without these rules; with examples of the reply for preferences and styles instead | The searches are not run, and the small model leaves out what the examples do not show |
 | Start of the planner, first question | Once a good passage is found | Together with the search | It adds almost no waiting time |
 | Passages for the answer | 12, plus up to 9 | 6 | Groq counts tokens per minute |
 | Passages per chapter | 6 | 3 | |
@@ -78,12 +81,16 @@ as: ..." with its copy button, references, saved chats, limits per user, and the
 | "What are the symptoms?" as first message | Guessed a disease | Asks for more context | Asks for more context |
 | Off-topic | "Could not find enough information" | "I can only help with glycobiology questions" | Same |
 
+With preferences and styles (one chat, December 28) the first question took 2.4 s and about 3,930 tokens in and
+490 out; later complete questions took 1.1 to 1.5 s.
+
 **Limits of a free Groq key.** Ours allowed 100 calls a day and 8,000 tokens a minute, for all users
 together. That is about 50 questions a day (100 first questions without the planner) and 2 a minute, so
 the free option suits trying the chatbot, not a class. The limits of a key are on its Groq account page.
 
 **Known limits of the free option:** a question with two parts can be refused if the passages cover only
-one, and an answer can still say that the sources do not describe something.
+one, and an answer can still say that the sources do not describe something. It follows wishes about style less closely, above all "in detail" when
+short answers are saved.
 
 To run it without the planner, set `sub_queries` to 0: one call for a first question and two later in a
 chat, but without spelling correction and the separate replies.

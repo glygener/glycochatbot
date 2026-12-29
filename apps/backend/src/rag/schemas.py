@@ -33,3 +33,6 @@ class RAGResponse(BaseModel):
     searched_question: str | None = Field(default=None, exclude=True)
     # As typed, with only spelling and hyphens corrected; None if there was nothing to correct.
     corrected_question: str | None = Field(default=None, exclude=True)
+    # All preferences of the user that hold from now on; None if the message changed nothing.
+    preferences: list[str] | None = Field(default=None, exclude=True)
+    only_preferences: bool = Field(default=False, exclude=True)  # nothing else was asked

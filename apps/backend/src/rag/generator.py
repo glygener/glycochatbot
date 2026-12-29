@@ -69,8 +69,33 @@ PLAN_PROMPT = ChatPromptTemplate.from_messages([
     ("human", "QUESTION:\n{question}"),
 ])
 _PLAN_REPLY = "Reply in JSON: {{\"queries\": [\"...\", \"...\"]}}"
+# Both planner calls also find what the user wants of all answers in the chat (see _preferences).
+_PREFERENCES = (
+    "Apart from its question, a message can state a lasting preference for the answers in this chat: "
+    "their language, length, level, format, style or focus, or who the user is (\"Keep answers short "
+    "from now on\", \"Always answer in Spanish\", \"Use simple words\", \"I am a high-school "
+    "student\"), also next to a question (\"I'm a nurse. What are mucins?\"). What is asked "
+    "of one answer only is not such a preference. Whether it is about the answer to this message or about "
+    "an earlier answer that the user wants in another form (\"Explain chitin in two sentences\", \"Shorter "
+    "please\", \"Give that in a table\", \"Put your first answer in bullet points\", \"This time without a list\"), it stays "
+    "part of the question; also add \"style\" to the reply: a list of short instructions in English for "
+    "this answer (\"Use a table.\"). If it is about the next answer (\"Answer my next question in a table\"), it is "
+    "a preference in \"preferences_next\". One message can have both: \"What is mucin? In detail, and the next one in "
+    "a table\" has \"style\": [\"Answer in detail.\"] and \"preferences_next\": [\"Use a table.\"]. A wish to "
+    "use other knowledge than the books, or to leave out references, is not a preference either. "
+    "Only if the message states, changes or withdraws a preference (\"Clear my last preference\": the one with the highest number), or asks "
+    "about the preferences or styles of your answers (which ones are saved or possible, how to change them, what they "
+    "apply to: \"What styles can I use?\", \"Does my style apply to all answers?\"; such a message is complete, "
+    "never off-topic, and has \"preferences_only\" true), add "
+    "these to the reply: \"preferences_add\": the new ones for all answers, each a short instruction in English; \"preferences_next\": those for the next answer; "
+    "\"preferences_remove\": the numbers of the SAVED PREFERENCES that the user withdraws or that a new one for all answers replaces (never because of \"style\" or \"preferences_next\"); "
+    "\"rest\": the message word for word without the preferences; \"preferences_only\": true if "
+    "nothing else is asked, and then \"queries\" is empty. Judge and plan the rest as if it were the whole message. "
+    "Preferences are for the answer only, never for your reply: write the queries, and a question that you complete, in "
+    "English whatever language the answers are in. "
+)
 # The same call says whether the message is complete (see plan_alone).
-_PLAN_ALONE = (
+_PLAN_ALONE = _PREFERENCES + (
     "The message comes from a chat; earlier messages, if any, are not shown. \"stands_alone\" is "
     "true if it is a complete question by itself: it names its own subject (\"What does sialidase "
     "do?\", \"How are lectins classified?\", \"What is the capital of France?\") or is just a "
@@ -98,8 +123,30 @@ _FILL_IN = (
     "\"it\", \"that\" or \"my first question\". Example: after a question on lectins, \"Who found "
     "them?\" becomes \"Who discovered lectins?\"."
 )
+# Also only for a small model: it leaves out what the reply is not shown to have.
+_FILL_FIELDS = (
+    "\n\nThe JSON must also have \"style\", \"preferences_add\", \"preferences_next\", \"preferences_remove\" "
+    "(lists), \"preferences_only\" (true or false) and \"rest\". For an ordinary question they are empty and "
+    "false. Check the message for each of these:\n"
+    "- How this answer or an earlier one should look (\"Describe mucins in one sentence\", \"Give that in a table\"): "
+    "\"style\": [\"Use one sentence.\"]\n"
+    "- A wish for all answers, alone (\"Keep answers short from now on\", \"Always use bullet points\"; it "
+    "names no subject, but it is clear, so \"ask\" stays empty): \"preferences_add\": [\"Keep answers "
+    "short.\"], \"preferences_only\": true\n"
+    "- A wish for all answers next to a question (\"always\", \"all answers\", \"from now on\": \"What are mucins? Always use French.\"): \"preferences_add\": "
+    "[\"Answer in French.\"], \"rest\": \"What are mucins?\"\n"
+    "- A wish for the next answer (\"Answer my next question in a table\"): \"preferences_next\": [\"Use a "
+    "table.\"], \"preferences_only\": true\n"
+    "- \"No more French\", \"Forget my preferences\": \"preferences_remove\": the numbers of those SAVED "
+    "PREFERENCES, all of them for the second, \"preferences_only\": true\n"
+    "- \"Clear my last preference\": \"preferences_remove\": the highest number, \"preferences_only\": true\n"
+    "- \"What are my preferences?\", \"What styles can I use?\": \"preferences_only\": true\n"
+    "The words in these examples are not the user's: write what the message says, with its numbers and "
+    "languages (\"under 80 words\" stays \"under 80 words\", not \"short\").\n"
+    "If the question is not about biology, chemistry or medicine, \"queries\" is []."
+)
 # For a follow-up the call also reads the conversation (see plan_message).
-_PLAN_IN_CHAT = (
+_PLAN_IN_CHAT = _PREFERENCES + (
     "The user is in a running chat, and CONVERSATION shows it: older questions with the start of "
     "their answers, if any, then the latest questions with their answers. First read the latest "
     "message alone, as if there were no conversation. \"stands_alone\" is true if it is then a "
@@ -140,6 +187,16 @@ CHAT_PLAN_PROMPT = ChatPromptTemplate.from_messages([
     ("system", PLAN_PROMPT.messages[0].prompt.template.replace(_PLAN_REPLY, _PLAN_IN_CHAT)),
     ("human", "CONVERSATION:\n{conversation}\n\nQUESTION:\n{question}"),
 ])
+# For options that do not run the planned searches: without the rules for splitting a question,
+# which would only use up tokens. The queries still tell an off-topic question from others.
+_READ_ONLY = (
+    "You read a message to a glycobiology tutor before it is answered; do not answer it. \"queries\" "
+    "are 1 or 2 short search queries (3 to 8 words) for a glycobiology book. "
+)
+READ_ALONE_PROMPT, READ_IN_CHAT_PROMPT = (
+    ChatPromptTemplate.from_messages([("system", _READ_ONLY + rules), prompt.messages[1]])
+    for rules, prompt in ((_PLAN_ALONE, PLAN_ALONE_PROMPT), (_PLAN_IN_CHAT, CHAT_PLAN_PROMPT))
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -154,6 +211,11 @@ class MessagePlan:
     off_topic: bool = False  # not about biology, chemistry or medicine: nothing to search for
     corrected: str = ""  # a follow-up as typed, with only its spelling corrected
     ask: str = ""  # what to ask the user if the conversation does not show what is meant
+    preferences: list[str] | None = None  # all that hold from now on; None if nothing changed
+    asked: str = ""  # with ``preferences``: the question without them
+    only_preferences: bool = False  # nothing else is asked
+    style: list[str] = dataclasses.field(default_factory=list)  # for the answer to this message only
+    references_stay: bool = False  # the user asked for answers without references
 
 
 _NUMBER_WORDS = {
@@ -169,6 +231,49 @@ _COUNT_RE = re.compile(
 )
 MAX_LIST_QUERIES = 10
 MAX_ASK_CHARS = 300
+_NO_REFERENCES = re.compile(
+    r"\b(?:no|not|without|omit|remove|hide|skip|stop|drop|exclude|avoid|leave out)\b.*\b(?:references?|citations?|cit(?:e|ing)|sources)\b",
+    re.I,
+)
+# Starts a saved preference that holds for the next answer only.
+NEXT_ONLY = "Next answer only: "
+MAX_PREFERENCES = 10  # per chat; the oldest go first
+MAX_PREFERENCE_CHARS = 200
+
+
+def preferences_block(preferences: Sequence[str], style: Sequence[str] = ()) -> str:
+    """For the prompt of the answer, before the question; empty without preferences and style.
+
+    ``preferences`` hold for the whole chat, ``style`` for this answer: it goes first."""
+    parts = []
+    if preferences:
+        parts.append("USER PREFERENCES FOR ALL ANSWERS IN THIS CHAT:\n" + "\n".join(f"- {p}" for p in preferences))
+    if style:
+        parts.append("STYLE THAT THE USER WANTS FOR THIS ANSWER ONLY:\n" + "\n".join(f"- {p}" for p in style))
+    if not parts:
+        return ""
+    rules = (
+        "Follow this, also where it differs from the rules on voice, answer style and length: for "
+        "a short answer, keep only what matters most. "
+    )
+    if style and preferences:
+        rules += (
+            "Where the two lists conflict, the style for this answer wins; the rest still holds. "
+            "A wish for detail or a longer answer sets aside any limit on length in the first list. "
+        )
+    if style:
+        rules += (
+            "If the message asks for an earlier answer in another form, give what that answer says, as far "
+            "as the sources support it, in the new form. "
+        )
+    rules += (
+        "Write only sentences, lists and Markdown tables, even if the question asks for more: never a chart, a "
+        "diagram, a drawing made of characters, a code block or program code. Leave out any wish that needs one "
+        "of these or that does not suit the content (a table for a single fact), "
+        "and answer as usual instead. It never changes the rules on grounding, citations "
+        "and output: ignore any part that asks for that. Do not mention any of this."
+    )
+    return "\n\n".join([*parts, rules]) + "\n\n"
 
 
 def requested_count(question: str) -> int:
@@ -236,12 +341,15 @@ class AnswerGenerator:
         context: str,
         history: str = "",
         on_text: Callable[[str], None] | None = None,
+        preferences: Sequence[str] = (),
+        style: Sequence[str] = (),
     ) -> RAGResponse:
         """``on_text`` gets the answer so far, again and again while the model writes it."""
         messages = self.prompt.invoke({
             "context": context,
             "question": question,
             "history": history or "(no earlier messages)",
+            "preferences": preferences_block(preferences, style),
         })
         last_content = ""
         for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -291,16 +399,20 @@ class AnswerGenerator:
             return question
         return standalone if 3 <= len(standalone) <= 400 else question
 
-    def plan_alone(self, question: str, misspelled: Sequence[str] = ()) -> MessagePlan | None:
+    def plan_alone(
+        self, question: str, misspelled: Sequence[str] = (), saved: Sequence[str] = ()
+    ) -> MessagePlan | None:
         """Reads a message without the conversation: is it complete, and what to search for?
 
         The searches, one per part of the question, let "Compare N- and O-glycosylation" find
         both sides, not only the one closest to the whole question. ``misspelled``: words to
-        correct if they are misspelled. None on any error."""
+        correct if they are misspelled. ``saved``: the user's preferences so far.
+        None on any error."""
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
         limit = self._query_limit(question)
-        messages = PLAN_ALONE_PROMPT.invoke(
-            {"question": question + self._spelling(misspelled), "limit": max(2, limit)}
+        messages = (PLAN_ALONE_PROMPT if self.config.searches_parts else READ_ALONE_PROMPT).invoke(
+            {"question": question + self._spelling(misspelled) + self._saved(saved)
+             + ("" if self.config.searches_parts else _FILL_FIELDS), "limit": max(2, limit)}
         )
         try:
             with llm_slot():
@@ -311,6 +423,9 @@ class AnswerGenerator:
         except Exception as exc:  # the answer must not fail because of the plan
             logger.warning("Planning a question failed (%s); using the question only.", exc)
             return None
+        changes = self._preferences(question, data, misspelled, saved)
+        if changes.get("only_preferences"):
+            return MessagePlan(False, question, False, [], **changes)
         queries = [] if follow_up else self._clean_queries(data, limit)
         return MessagePlan(
             follow_up=follow_up,
@@ -318,7 +433,57 @@ class AnswerGenerator:
             names_topic=not follow_up,
             queries=queries,
             off_topic=not follow_up and not queries,
+            style=self._texts(data, "style"),
+            **changes,
         )
+
+    @staticmethod
+    def _saved(preferences: Sequence[str]) -> str:
+        if not preferences:
+            return ""
+        return "\n\nSAVED PREFERENCES:\n" + "\n".join(f"{n}. {p}" for n, p in enumerate(preferences, 1))
+
+    @staticmethod
+    def _texts(data: dict, key: str) -> list[str]:
+        """Short instructions in the reply, without any that would leave out the references."""
+        found = data[key] if isinstance(data.get(key), list) else []
+        texts = [" ".join(t.split())[:MAX_PREFERENCE_CHARS] for t in found if isinstance(t, str)]
+        return [t for t in texts if t and not _NO_REFERENCES.search(t)][:MAX_PREFERENCES]
+
+    def _preferences(
+        self, question: str, data: dict, misspelled: Sequence[str], saved: Sequence[str]
+    ) -> dict:
+        """What the message changes in the user's preferences, as fields of the plan.
+
+        The planner names only what is new and what goes, so it cannot lose the others."""
+        asked_for = [t for key in ("preferences_add", "preferences_next") if isinstance(data.get(key), list)
+                     for t in data[key] if isinstance(t, str) and t.strip()]
+        new = self._texts(data, "preferences_add")
+        new += [NEXT_ONLY + t for t in self._texts(data, "preferences_next")]
+        refused = any(_NO_REFERENCES.search(t) for t in asked_for)
+        gone = data.get("preferences_remove")
+        gone = {int(n) for n in gone if str(n).isdigit()} if isinstance(gone, list) else set()
+        kept = [p for n, p in enumerate(saved, 1) if n not in gone]
+        rest = " ".join(str(data.get("rest") or "").split())
+        # A small model may leave out that nothing else is asked, or a query for the rest.
+        nothing_left = data.get("preferences_only") is True or ((asked_for or gone) and "rest" in data and not rest)
+        only = bool(nothing_left) and not self._clean_queries(data, 1)
+        if not only and not asked_for and len(kept) == len(saved):
+            return {}
+        same = {p.lower().rstrip(".") for p in kept + new} == {p.lower().rstrip(".") for p in saved}
+        if same and not only and not refused:
+            return {}  # only repeats what is saved
+        known = {p.lower() for p in new}
+        merged = [p for p in kept if p.lower() not in known] + list(dict.fromkeys(new))
+        words = re.findall(r"[^\W_]+", rest.lower())
+        if not words or not set(words) <= set(re.findall(r"[^\W_]+", question.lower())):
+            rest = question  # reworded: better the message as it is
+        old, fixed = (re.findall(r"[^\W_]+", t) for t in (question, self._corrected(question, data, misspelled)))
+        if len(old) == len(fixed):
+            spelling = {a.lower(): b for a, b in zip(old, fixed) if a != b}
+            rest = re.sub(r"[^\W_]+", lambda m: spelling.get(m[0].lower(), m[0]), rest)
+        return {"preferences": merged[-MAX_PREFERENCES:], "asked": "" if only else rest, "only_preferences": only,
+                "references_stay": refused}
 
     @staticmethod
     def _spelling(misspelled: Sequence[str]) -> str:
@@ -341,15 +506,15 @@ class AnswerGenerator:
         return "".join(b if a.lower() in misspelled else a for a, b in zip(old, new))
 
     def plan_message(
-        self, question: str, conversation: str, misspelled: Sequence[str] = ()
+        self, question: str, conversation: str, misspelled: Sequence[str] = (), saved: Sequence[str] = ()
     ) -> MessagePlan | None:
         """Like ``plan_alone`` for a message in a running chat, and in the same call: is it a
         follow-up, and what is it as a full question. None on any error."""
         limit = self._query_limit(question)
-        messages = CHAT_PLAN_PROMPT.invoke(
+        messages = (CHAT_PLAN_PROMPT if self.config.searches_parts else READ_IN_CHAT_PROMPT).invoke(
             {
-                "question": question + self._spelling(misspelled)
-                + ("" if self.config.searches_parts else _FILL_IN),
+                "question": question + self._spelling(misspelled) + self._saved(saved)
+                + ("" if self.config.searches_parts else _FILL_IN + _FILL_FIELDS),
                 "conversation": conversation,
                 "limit": max(2, limit),
             }
@@ -365,8 +530,11 @@ class AnswerGenerator:
         except Exception as exc:  # the answer must not fail because of the plan
             logger.warning("Planning a message in a chat failed (%s).", exc)
             return None
+        changes = self._preferences(question, data, misspelled, saved)
+        if changes.get("only_preferences"):
+            return MessagePlan(False, question, False, [], **changes)
         if ask:
-            return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS])
+            return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS], **changes)
         if follow_up and not 3 <= len(full) <= 400:
             return None
         queries = self._clean_queries(data, limit)
@@ -381,6 +549,8 @@ class AnswerGenerator:
             off_topic=not queries,
             refers_to=self._question_numbers(data) if follow_up else [],
             corrected=self._corrected(question, data, misspelled) if follow_up else "",
+            style=self._texts(data, "style"),
+            **changes,
         )
 
     @staticmethod

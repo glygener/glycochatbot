@@ -177,6 +177,9 @@ def test_last_written_chat_is_first(empty):
                                step_seconds={"search": 2.13, "total": 9.5})
     store.set_input_tokens(saved.id, 5000)
     assert answer.token_count == message_tokens("Sugar chains.", '[{"source_id": 1}]')
+    assert store.get_preferences(first) == []
+    store.set_preferences(first, ["Answer in 'simple' words, β too."])
+    assert store.get_preferences(first) == ["Answer in 'simple' words, β too."] and store.get_preferences(second) == []
     store.set_names_topic(saved.id, False)
     store.set_searched_question(saved.id, "Why do humans not make Neu5Gc?")
     store.set_corrected_question(saved.id, "Why not Neu5Gc?")

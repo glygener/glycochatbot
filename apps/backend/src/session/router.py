@@ -15,6 +15,7 @@ class QuestionType(str, Enum):
     SESSION_NAME = "session_name"
     SESSION_RECAP = "session_recap"
     ABOUT_TUTOR = "about_tutor"
+    SESSION_PREFERENCES = "session_preferences"  # found by the planner, not by classify_question
     TEXTBOOK_RAG = "textbook_rag"
     OUT_OF_SCOPE = "out_of_scope"
 

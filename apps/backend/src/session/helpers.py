@@ -1,5 +1,6 @@
 import re
 
+from rag.pipeline import PREFERENCE_REPLIES
 from rag.source_meta import REFERENCE
 from session.memory import extract_display_name, is_likely_glyco_topic
 from session.router import QuestionType, classify_question
@@ -12,6 +13,19 @@ _FOLLOW_UP_RE = re.compile(
     r"|summari[sz]e|elaborate|tell me more|more detail|more about|for example|an example)\b",
     re.I,
 )
+
+
+def without_preference_messages(messages: list[MessageRecord]) -> list[MessageRecord]:
+    """Without the messages that only set or ask for preferences, and their replies: "your first
+    answer" and "explain it" mean an answer about the subject."""
+    kept: list[MessageRecord] = []
+    for message in messages:
+        if message.role == "assistant" and message.content.startswith(PREFERENCE_REPLIES):
+            if kept and kept[-1].role == "user":
+                kept.pop()
+        else:
+            kept.append(message)
+    return kept
 
 
 def enrich_query_with_history(question: str, messages: list[MessageRecord]) -> str:

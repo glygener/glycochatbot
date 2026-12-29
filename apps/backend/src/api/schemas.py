@@ -66,6 +66,7 @@ class ChatResponse(BaseModel):
     names_topic: bool | None = Field(default=None, exclude=True)
     searched_question: str | None = Field(default=None, exclude=True)
     corrected_question: str | None = Field(default=None, exclude=True)
+    preferences: list[str] | None = Field(default=None, exclude=True)
 
 
 class SessionCreateResponse(BaseModel):
@@ -145,4 +146,5 @@ def rag_to_chat(
         names_topic=rag.names_topic,
         searched_question=rag.searched_question,
         corrected_question=rag.corrected_question,
+        preferences=rag.preferences,
     )

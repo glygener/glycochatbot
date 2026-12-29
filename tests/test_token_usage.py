@@ -65,6 +65,7 @@ def test_question_gets_input_tokens_and_answer_gets_output_tokens():
         get_session=lambda sid, owner: SimpleNamespace(),
         get_messages=lambda sid: [],
         add_message=add_message,
+        get_preferences=lambda sid: [],
         set_input_tokens=read.__setitem__,
     )
 

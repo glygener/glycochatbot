@@ -49,6 +49,7 @@ def test_chat_answers_without_search_or_model():
         get_session=lambda *a, **k: SimpleNamespace(),
         get_messages=lambda *a, **k: [],
         add_message=lambda *a, **k: saved.append(k) or SimpleNamespace(id="m"),
+        get_preferences=lambda sid: [],
         set_input_tokens=lambda message_id, tokens: None,
     )
     rag = SimpleNamespace(config=None, ask=lambda *a, **k: pytest.fail("must not search"))

@@ -154,6 +154,24 @@ def test_misspelled_first_question_is_corrected_too():
     assert pipeline.ask("Where is kitin?").in_scope and pipeline.calls == [("alone", "Where is kitin?")]
 
 
+@pytest.mark.parametrize("first,plan,typed,words,kept", [
+    (alone("What is chitin?"), None, "What is chitin?", set(), False),
+    (None, MessagePlan(False, "What is chitin?", True, ["part"]), "What is chitin?", set(), False),
+    (alone("What is chitin?"), None, "What is kitin?", {"what"}, False),  # its spelling is corrected first
+    (INCOMPLETE, MessagePlan(True, FULL, False, ["part"]), "Which sugar is added first?", set(), True),
+    (None, None, "What is chitin?", set(), True),  # both calls failed: it may be a follow-up
+])
+def test_model_sees_the_chat_only_with_a_follow_up(first, plan, typed, words, kept):
+    pipeline = pipeline_with({q: [doc("main chunk", 9)] for q in ("What is chitin?", FULL, typed, f"{typed} + previous")} | {"part": []},
+                             first, plan)
+    if words:
+        pipeline.hyphens.words = WordIndex([("1", "chitin")], words)
+    generate, seen = pipeline.generator.generate, []
+    pipeline.generator.generate = lambda q, c, h="": seen.append(h) or generate(q, c, h)
+    assert ask_in_chat(pipeline, typed).in_scope
+    assert seen == ["User: x" if kept else ""]
+
+
 def off_topic(question, follow_up=False):
     return MessagePlan(follow_up, question, True, [], off_topic=True)
 

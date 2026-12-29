@@ -357,6 +357,85 @@ The gain on study questions is within the usual variation. Q15 stays the weakest
 
 Tried, not adopted: looking up only rare words (one right pig passage in the top 12, against three to five).
 
+**Run 10 and the second example set, answered by this version and graded again (commit d960321, 2026-12-28).** These grades replace all earlier ones for run 10 and the example questions.
+- Run 10: 9.53, 143 of 150: easy 10.00, medium 9.40, hard 9.20; 11 answers at 10, lowest 7. Level with run 9 (143). Lost: Q15 (3), Q6 (2), Q10 and Q13 (1 each), all missing details.
+- Example questions: 9.63, 106 of 110, none below 9. The pig question went from 5 to 10. Lost: siglecs (CD22, masking), glycosphingolipid (polyglycosylceramides) and both Sda questions, 1 each.
+- 14.1 s mean per answer in the test app (15 questions in one chat).
+
+Causes of the lost points, from the sources each answer was given:
+- Q15, methylation analysis: the passage was not among the sources, because the planner put branching and linkage in one search. Not caused by keyword search (same result without it) or by the rule for two searches (long questions get 2.9 searches, 2.8 before). In 20 new plans the passage was found 17 times.
+- Sda: asked alone, the longer, related structure is given as Sda in 0 of 20 answers. In the graded chat, after the answer to "What is the function of Sda", it is in 10 of 10 answers to "What is the Sda epitope": the model repeats the mistake of its earlier answer.
+
+Tried on Q15, no effect: telling the planner to give things named side by side a search each (17 of 20 as well). Tried on Sda, worse: a prompt rule that a "related" structure is a different one (first Sda question in the chat: 9 of 10 wrong, 2 of 10 without the rule; second: 10 of 10 with and without).
+
+### Earlier answers only with a follow-up (December 28, not yet committed)
+
+A question that the planner finds complete is answered without the last 3 questions and answers (`rag/pipeline.py`). Follow-ups still get them, as do all messages if the planner fails. Reason: in the graded example questions the model repeated a mistake of its previous answer.
+
+| Same place in the graded chats, gpt-6-luna | With the last 3 answers | Without them |
+|---|---|---|
+| "What is the Sda epitope", after an answer with the wrong structure: wrong again | 10 of 10 | 1 of 10 |
+| "What is the function of Sda": wrong structure | 2 of 10 | 0 of 10 |
+| 15 study questions, book key / original key, mean of 2 runs | 8.01 / 8.23 | 8.12 / 8.23 |
+| Earlier messages sent to the model, typical | 2,577 characters | 0 |
+
+In 120 tries with 30 follow-ups the planner took none for a new question, and in 24 tries with 6 new questions none for a follow-up. A follow-up still gets the chat, so it can still repeat a mistake of the answer it refers to.
+
+### Preferences for a chat, and styles for one answer (December 28, not yet committed)
+
+**Preferences for the answers of a chat.** "Keep answers short from now on" or "Always answer in Spanish" is about every later answer, not about one question. Complete questions are answered without the earlier messages, so such a wish is kept separately:
+
+- The planner finds it, in the call it makes anyway, whether it is a message of its own or part of a question. It returns only what is new and which saved ones go, so it cannot lose the others.
+- The list is saved with the chat (`chat_sessions.preferences`, at most 10 of 200 characters) and given to the answering model with every question, just before it. It goes before the rules on style and length, but not before those on grounding, citations and output.
+- A question with a preference is searched without it, and searches stay in English whatever the language of the answers. This starts the search again, so such a message takes 1 to 3 seconds longer.
+- A message with only a preference gets a short reply that lists what is kept, without a search result or a call of the answering model.
+- Answers without references cannot be asked for.
+- It needs the planner: with `sub_queries` 0 nothing is kept.
+
+**Style for one answer.** It is used once and goes before the preferences of the chat; those that do not conflict still hold.
+
+| The user writes | Used for |
+|---|---|
+| "Give that in a table", "Shorter please" | The last answer, given again in the new form |
+| "Put your first answer in bullet points", "Give the answer about chitin in Spanish" | That earlier answer, which the model then gets in full |
+| "Explain chitin in two sentences" | The answer to this message |
+| "Answer my next question in a table" | The next answer. Saved with the preferences as "Next answer only: ..." and removed after that answer; a refused question does not use it up |
+
+"Clear my last preference" removes the newest saved one and answers "Cleared: ..." with what is left; "Clear all my
+preferences" answers that all are cleared. Questions about styles ("What styles can I use?", "Does my style apply to
+all answers?") get the list and a short explanation, not the off-topic reply. Right in 19 of 19 such messages and
+look-alikes with gpt-6-luna (one try each); not yet tried with the free model.
+
+Messages that only set or ask for preferences are not counted as questions: "your first answer" is the first
+answer about the subject.
+
+An earlier answer in a new form is written again from the book passages, with new references; the old message stays as it is. A style that does not suit the content, or that text cannot show (a pie chart), is left out without a comment.
+
+**Tests** (gpt-6-luna):
+
+| | Result |
+|---|---|
+| Ordinary questions and lasting preferences told apart (41 messages, 3 tries each) | 121 of 123 |
+| Previous, current, next or an older answer recognised (19 messages, 4 tries each) | 75 of 76 |
+| Follow-ups taken for new questions | 0 of 120 |
+| "In detail", with "under 40 words" saved (3 tries) | 130 to 138 words |
+| "Explain it in detail, at least 200 words", with "under 50 words" saved | 240 words; 58 before styles were read separately (1 try each) |
+| Planned searches per study question | 3.31 (3.22 before preferences) |
+
+**Free option.** It has the same preferences and styles. Its small model left out most of them with the paid
+option's instructions (7 of 12 messages right), so it gets examples of the reply instead of the rules for
+splitting a question. After that, 21 of 22 test messages were right in their last try. This is one try each, not
+all with the final wording, because a free key allows few calls a day. In a chat of 8 messages a table of the last
+answer, short answers from then on and one answer in Spanish worked. Weaker than the paid option: "Explain it in
+detail" gave 88 words after 77 with "Keep answers short." saved, and of two wishes in one message ("in detail, and
+the next one as bullet points") only the second was found.
+"Always keep answers under 40 words" as a first message got the reply for an unclear question; the instructions
+were changed for it, but this is not yet tested with the free model.
+
+Known limits: "I'm a teacher" next to a question is often not kept (1 of 3); as a message of its own such a role is. "Draw a diagram" can still give a small drawing made of characters.
+
+Needs database update 010 (column `chat_sessions.preferences`).
+
 ## 3. Scores against major changes
 
 ### Main timeline (15 graded + 384 broad questions, judge gpt-6-luna)

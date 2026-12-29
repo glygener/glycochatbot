@@ -137,6 +137,7 @@ def test_a_refused_question_stays_in_the_chat(ask, monkeypatch, path):
     store = SimpleNamespace(
         get_session=lambda sid, owner: object() if owner.browser_id != "stranger" else None,
         add_message=add_message,
+        get_preferences=lambda sid: [],
         set_input_tokens=lambda message_id, count: tokens.append((message_id, count)),
     )
     orchestrator = ChatOrchestrator(store, SimpleNamespace(config=None))

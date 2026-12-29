@@ -225,6 +225,7 @@ browser_uuids --< browser_users >-- users
 | `title` | VARCHAR(500) | |
 | `is_active`, `ended_at` | | `FALSE` and the time, once the user deletes the chat |
 | `created_at` | TIMESTAMPTZ | Needed to place a new chat that has no messages yet |
+| `preferences` | JSONB | What the user asked of all answers in this chat, as a list of short instructions (`["Keep answers short."]`); `[]` if nothing. One that starts with "Next answer only: " is removed after that answer. See [response-quality.md](response-quality.md) |
 
 A check (`chat_sessions_owner`) makes sure every chat has the owner its mode needs. Because of it a
 browser with chats from the browser modes cannot be deleted; block it instead.

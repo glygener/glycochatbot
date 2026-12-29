@@ -74,7 +74,7 @@ HUMAN_PROMPT = """CONVERSATION SO FAR:
 CONTEXT:
 {context}
 
-QUESTION:
+{preferences}QUESTION:
 {question}
 
 Respond with the JSON object only."""

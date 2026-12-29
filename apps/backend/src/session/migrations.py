@@ -248,6 +248,12 @@ def _009_corrected_question(cursor) -> None:
     cursor.execute("ALTER TABLE messages ADD COLUMN corrected_question TEXT")
 
 
+def _010_chat_preferences(cursor) -> None:
+    """What the user asked of all answers in a chat, as a list of short instructions.
+    Those for the next answer only start with "Next answer only: "."""
+    cursor.execute("ALTER TABLE chat_sessions ADD COLUMN preferences JSONB NOT NULL DEFAULT '[]'")
+
+
 MIGRATIONS: list[tuple[int, str, Callable]] = [
     (1, "base tables", _001_base_tables),
     (2, "browsers own their chats; browser_users table", _002_browsers_own_chats),
@@ -258,6 +264,7 @@ MIGRATIONS: list[tuple[int, str, Callable]] = [
     (7, "questions that name no topic", _007_names_topic),
     (8, "questions as they were searched", _008_searched_question),
     (9, "corrected questions", _009_corrected_question),
+    (10, "preferences for the answers of a chat", _010_chat_preferences),
 ]
 LATEST = MIGRATIONS[-1][0]
 

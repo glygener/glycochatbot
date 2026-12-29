@@ -710,6 +710,7 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 - Retrieve top-20 → BGE rerank top-5 → confidence gate
 - Groq grounded JSON answers + page citations (or OpenAI when `LLM_OPTION=openai`)
 - Session memory (name, recap, follow-ups) in Postgres
+- Preferences for the answers of a chat ("Keep answers short", "Answer in Spanish"), kept with the chat
 - Sign-in with a username, or none at all, set with `CHAT_ACCESS_MODE`
 - Answers shown while they are written, or when they are complete, set with `CHAT_STREAMING`
 - Copy button on every question and answer; answers keep their formatting in programs such as Word
@@ -896,6 +897,13 @@ In `single_chat` and `widget` mode there is one conversation, without a sidebar.
 | "What is glycosylation?" | Full RAG + page citation |
 | "Tell me more about that" | Follow-up with prior context |
 | "What did I ask?" | Session recap |
+| "Keep answers short from now on", "Always answer in Spanish", "I am a high-school student" | Kept for all later answers of this chat; can also be added to a question |
+| "No more Spanish", "Answers can be long again", "Forget my preferences" | Changes or removes them |
+| "What are my preferences?", "What styles can I use?" | Lists them and says how to set, use once and clear them |
+| "Clear my last preference" | Removes the newest one, also one for the next answer, and lists what is left |
+| "Clear all my preferences" | Removes all of them |
+| "Give that in a table", "Put your first answer in bullet points", "What is chitin? In two sentences." | For that answer only; goes before the preferences of the chat |
+| "Answer my next question in a table" | For the next answer only |
 | "Tell me about what I mentioned first" | Answers about the first question of the chat |
 | "Why not?" as the first message | Asks for more context |
 | "What's the weather?" | Out-of-scope refusal |
@@ -914,7 +922,7 @@ Normalize → similarity k=20 plus keyword search (10) → BGE top-5 → gate (m
 
 ### Question types
 
-`textbook_rag` | `session_name` | `session_recap` | `out_of_scope`
+`textbook_rag` | `session_name` | `session_recap` | `session_preferences` | `out_of_scope`
 
 ### Default models
 

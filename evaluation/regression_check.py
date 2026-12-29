@@ -133,9 +133,9 @@ def build_pipeline(overrides: list[str], system_prompt: str | None):
     seen = threading.local()
     generate = pipeline.generator.generate
 
-    def recording_generate(question, context, history=""):
+    def recording_generate(question, context, history="", **options):
         seen.context = context
-        return generate(question, context, history)
+        return generate(question, context, history, **options)
 
     pipeline.generator.generate = recording_generate
     return pipeline, seen

@@ -157,6 +157,7 @@ def api(monkeypatch):
         get_session=lambda sid, owner: SimpleNamespace() if sid == "s" else None,
         get_messages=lambda sid: [],
         add_message=lambda sid, **m: saved.append(m) or SimpleNamespace(id=len(saved)),
+        get_preferences=lambda sid: [],
         set_input_tokens=lambda *a: None,
     )
 

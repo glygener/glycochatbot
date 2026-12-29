@@ -213,6 +213,24 @@ class SessionStore:
                 (corrected_question, message_id),
             )
 
+    def get_preferences(self, session_id: str) -> list[str]:
+        """What the user asked of all answers in this chat ("Keep answers short")."""
+        with connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT preferences FROM chat_sessions WHERE session_id = %s::uuid", (session_id,)
+            )
+            row = fetchone(cursor)
+        found = row["preferences"] if row else None
+        return json.loads(found) if isinstance(found, str) else found or []
+
+    def set_preferences(self, session_id: str, preferences: list[str]) -> None:
+        with connect() as conn:
+            conn.cursor().execute(
+                "UPDATE chat_sessions SET preferences = %s::jsonb WHERE session_id = %s::uuid",
+                (json.dumps(preferences, ensure_ascii=False), session_id),
+            )
+
     def get_messages(self, session_id: str) -> list[MessageRecord]:
         with connect() as conn:
             cursor = conn.cursor()

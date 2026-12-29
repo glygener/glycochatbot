@@ -28,7 +28,8 @@ def chats():
         return message
 
     store = SimpleNamespace(get_session=lambda sid, owner: saved.get(sid) is not None or None, add_message=add,
-                            get_messages=lambda sid: list(saved[sid]), set_input_tokens=lambda *a: None)
+                            get_messages=lambda sid: list(saved[sid]), set_input_tokens=lambda *a: None,
+                            get_preferences=lambda sid: [])
     go, reached = {}, {}
 
     def ask(query, routing_text=None, on_progress=None, **kwargs):

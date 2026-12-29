@@ -61,6 +61,7 @@ def test_prompt_files_render():
         "context": "[SOURCE 1 | Chapter 9: N-Glycans]\ntext",
         "question": "q",
         "history": "User: what are n-glycans\nAssistant: N-glycans are ...",
+        "preferences": "",
     })
     text = messages.to_string()
     assert "SOURCE 1" in text and "JSON" in text

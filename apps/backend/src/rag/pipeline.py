@@ -1,9 +1,10 @@
 import logging
 import os
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
+from functools import partial
 
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
@@ -14,7 +15,7 @@ from rag.config import RAGConfig
 from rag.context_builder import build_context, source_name
 from rag.follow_ups import points_back
 from rag.gate import RetrievalGate
-from rag.generator import AnswerGenerator, MessagePlan, requested_count
+from rag.generator import NEXT_ONLY, AnswerGenerator, MessagePlan, requested_count
 from rag.hyphens import HyphenRestorer
 from rag.overlap import keep_rest, trim_overlaps
 from rag.partial_answer import close_emphasis, readable
@@ -59,6 +60,39 @@ def _why_not(plan: MessagePlan | None) -> tuple[str, str]:
     if plan and plan.follow_up:
         return NOT_FOUND_AS_UNDERSTOOD, reason
     return NOT_FOUND_ANSWER, reason
+
+
+_NOW_KEPT, _STILL_KEPT = "Got it. In this chat, I will keep to this:", "In this chat, I keep to this:"
+_CLEARED, _ALL_CLEARED = "Cleared: ", "All your preferences in this chat are cleared."
+_NONE_SAVED = "There are no preferences saved in this chat."
+_REFERENCES_STAY = "The references stay in every answer, because they show where each fact comes from."
+_HOW = (
+    "You can tell me how long the answers should be, in which language, for which level, or in which form "
+    '(sentences, bullet points or a table). Say "from now on" for all answers in this chat, or "Answer my '
+    'next question in a table" for one. To remove them, say "Clear my last preference" or "Clear all my preferences".'
+)
+# How the reply to a message that is only about preferences starts (see session.helpers).
+PREFERENCE_REPLIES = (_NOW_KEPT, _STILL_KEPT, _CLEARED, _ALL_CLEARED, _NONE_SAVED, _REFERENCES_STAY)
+
+
+def _preferences_reply(plan: MessagePlan, before: Sequence[str], timer: StageTimer) -> RAGResponse:
+    """For a message that only states, changes, clears or asks about the user's preferences."""
+    now = plan.preferences or []
+    changed = list(now) != list(before)
+    cleared = [p for p in before if p not in now]
+    kept = "\n".join(f"- {p}" for p in now)
+    if not changed:
+        answer = f"{_STILL_KEPT}\n\n{kept}\n\n{_HOW}" if now else f"{_NONE_SAVED} {_HOW}"
+    elif not now:
+        answer = f"{_ALL_CLEARED} I will answer in my usual way again."
+    elif set(now) <= set(before):
+        answer = f"{_CLEARED}{' '.join(cleared)}\n\n{_STILL_KEPT}\n\n{kept}"
+    else:
+        answer = f"{_NOW_KEPT}\n\n{kept}"
+    if plan.references_stay:
+        answer = f"{answer}\n\n{_REFERENCES_STAY}" if changed else _REFERENCES_STAY
+    return RAGResponse(answer=answer, confidence="high", preferences=now, only_preferences=True,
+                       names_topic=False, step_seconds=timer.seconds())
 
 
 def _refusal(answer: str, reason: str, timer: StageTimer, **fields) -> RAGResponse:
@@ -138,12 +172,15 @@ class RAGPipeline:
         on_progress: Callable[[str, str], None] | None = None,
         timer: StageTimer | None = None,
         as_typed: str | None = None,
+        preferences: Sequence[str] = (),
+        plan: MessagePlan | None = None,
     ) -> RAGResponse:
         """Answer ``question`` (default: ``user_query``).
 
         ``user_query`` drives retrieval (it may carry the previous question for
         follow-ups); ``history`` is the recent conversation, shown to the model only to
-        resolve references such as "it" or "that".
+        resolve references such as "it" or "that", and not with a question that the planner
+        finds complete on its own.
 
         ``condense`` is for a message in a running chat. Unless it plainly points back ("Why
         not?"), it is handled like a first question, planned without the conversation during the
@@ -152,6 +189,12 @@ class RAGPipeline:
         search and the model get the message as a full question. ``past_answers`` has the questions and answers
         that ``history`` lacks or cuts short, by number; the model gets those that the planner says
         the message refers to, as conversation and not as a source.
+
+        ``preferences`` is what the user asked of all answers in this chat. The planner finds
+        changes to them in the message; the response then has the new list. If the message also
+        also holds what is meant for the next answer only (``NEXT_ONLY``): it is used up by the first
+        answer after it. If the message also
+        asks something, it starts again with ``plan`` set, to search without the preferences.
 
         ``on_progress`` gets ("stage", "searching"), then ("corrected_question", ...) if its spelling
         or hyphens were corrected, then ("stage", "preparing"), then
@@ -169,14 +212,15 @@ class RAGPipeline:
         routing_text = self.hyphens.restore(routing_text) if routing_text else routing_text
         question = self.hyphens.restore(question) if question else question
         query = self.query_processor.process(user_query)
-        plan = standalone = None
+        standalone = None
+        saved = {"saved": preferences} if preferences else {}
         alone = None  # the plan of a message in a chat, made without the conversation
         in_chat = condense and history and self.config.rewrite_follow_ups
         typed = question or query
         # Usually none. Otherwise the planner corrects them first, so this message is searched later.
         misspelled = self.hyphens.words.unknown(typed) if self.config.sub_queries > 0 else []
         if misspelled and read_alone and not (in_chat and points_back(typed)):
-            plan = self.generator.plan_alone(typed, misspelled)
+            plan = self.generator.plan_alone(typed, misspelled, **saved)
             timer.done("planning")
             if plan and plan.follow_up:
                 if not in_chat:
@@ -185,19 +229,19 @@ class RAGPipeline:
         if plan:
             query, routing_text, question = self._as_planned(typed, plan)
         elif in_chat and self.config.sub_queries > 0 and read_alone and not misspelled and not points_back(typed):
-            alone = self._planners.submit(copy_context().run, self.generator.plan_alone, typed)
+            alone = self._planners.submit(copy_context().run, partial(self.generator.plan_alone, typed, **saved))
 
             def as_follow_up() -> RAGResponse:
                 return self.ask(
                     user_query, routing_text=asked_routing, history=history, question=question,
                     condense=True, conversation=conversation, past_answers=past_answers,
-                    on_progress=on_progress, timer=timer, as_typed=as_typed,
+                    on_progress=on_progress, timer=timer, as_typed=as_typed, preferences=preferences,
                 )
 
             asked_routing, routing_text = routing_text, typed
             query = self.query_processor.process(typed)
         elif in_chat and self.config.sub_queries > 0:
-            plan = self.generator.plan_message(typed, conversation or history, misspelled)
+            plan = self.generator.plan_message(typed, conversation or history, misspelled, **saved)
             if plan and plan.follow_up:
                 logger.info("follow-up: %r -> %r", typed, plan.question)
                 query = self.query_processor.process(plan.question)
@@ -213,13 +257,15 @@ class RAGPipeline:
                 query, routing_text, question = self._as_planned(typed, plan)
             timer.done("follow_up")
             if plan and plan.ask:
-                return _refusal(*_why_not(plan), timer, names_topic=False)
+                return _refusal(*_why_not(plan), timer, names_topic=False, preferences=plan.preferences)
         elif in_chat:  # no planner with this model: a call of its own
             standalone = self.generator.condense(question or query, history)
             logger.info("follow-up rewritten: %r -> %r", question or query, standalone)
             query = self.query_processor.process(standalone)
             routing_text = standalone
             timer.done("follow_up")
+        if plan and plan.only_preferences:
+            return _preferences_reply(plan, preferences, timer)
         # Route on the user's own question first; fall back to the enriched query so that
         # follow-ups ("tell me more about it") inherit the earlier question's chapter.
         routed = self.catalog.match_query(routing_text) if routing_text else []
@@ -228,7 +274,7 @@ class RAGPipeline:
         planning = alone  # the LLM splits the question while the CPU goes on searching
         plan_text = routing_text if condense and routing_text else (question or query)
         names_topic = plan.names_topic if plan else True if alone else None
-        searched = plan.question if plan else standalone or typed
+        searched = (not plan.follow_up and plan.asked or plan.question) if plan else standalone or typed
         # For the page: only corrections, not the topic filled in for a follow-up, which the user knows.
         corrected = (plan.corrected if plan.follow_up else plan.question) if plan else ""
         corrected = corrected or typed
@@ -237,10 +283,13 @@ class RAGPipeline:
         if on_progress and corrected and read_alone:  # not again when it starts over as a follow-up
             on_progress("corrected_question", corrected)
         wordings = {"searched_question": searched, "corrected_question": corrected}
+        holds = preferences  # from now on
+        if plan and plan.preferences is not None:
+            holds = wordings["preferences"] = plan.preferences
 
         def start_planning():
             # With this request's context: token counting and the visitor's address in the log.
-            return self._planners.submit(copy_context().run, self.generator.plan_alone, plan_text)
+            return self._planners.submit(copy_context().run, partial(self.generator.plan_alone, plan_text, **saved))
 
         scores_known: dict[str, float] = {}
         if self.config.sub_queries > 0 and not self.config.searches_parts and plan is None and not alone:
@@ -262,11 +311,24 @@ class RAGPipeline:
             [(source_name(d), round(s, 2)) for d, s in ranked],
         )
 
+        def with_preferences(read: MessagePlan | None) -> RAGResponse | None:
+            """The response, if the message turns out to change the user's preferences."""
+            if read is None or read is plan or read.preferences is None or read.follow_up:
+                return None
+            if read.only_preferences:
+                return _preferences_reply(read, preferences, timer)
+            return self.ask(  # searched so far with the preferences as part of the question
+                user_query, routing_text=routing_text, question=question, on_progress=on_progress,
+                timer=timer, as_typed=as_typed, preferences=preferences, plan=read,
+            )
+
         def is_follow_up(read: MessagePlan | None) -> bool:
             return read is None or read.follow_up  # None: the call failed, so read the chat
 
         if alone and alone.done() and is_follow_up(alone.result()):
             return as_follow_up()  # known early: no further search for the message alone
+        if alone and alone.done() and (response := with_preferences(alone.result())):
+            return response
         if not self.gate.passes(ranked, scores_are_calibrated=self.reranker.gate_applies):
             if alone and is_follow_up(alone.result()):
                 return as_follow_up()
@@ -274,6 +336,8 @@ class RAGPipeline:
             if read is None and self.config.sub_queries > 0 and (alone or not in_chat):
                 read = (alone or planning or start_planning()).result()
                 timer.done("planning")
+                if response := with_preferences(read):
+                    return response
                 if read and read.follow_up:  # the first message of a chat
                     return self._ask_for_context(timer)
             return _refusal(*_why_not(read), timer, names_topic=names_topic, **wordings)
@@ -281,6 +345,7 @@ class RAGPipeline:
         docs = [doc for doc, _ in ranked]
         main = {id(doc) for doc in docs}
         sub_queries: list[str] = []
+        style = plan.style if plan else []
         score_of = {id(doc): score for doc, score in ranked}
         if self.config.sub_queries > 0:
             if plan is None:
@@ -292,9 +357,12 @@ class RAGPipeline:
             )
             if plan is None:
                 read = planning.result()
+                style = read.style if read else []
                 if alone and is_follow_up(read):
                     return as_follow_up()
                 timer.done("planning")
+                if response := with_preferences(read):
+                    return response
                 if read and read.follow_up:  # the first message of a chat
                     return self._ask_for_context(timer)
                 sub_queries = read.queries if read else []
@@ -341,8 +409,20 @@ class RAGPipeline:
         if on_progress:
             on_progress("stage", "preparing")
             streaming = {"on_text": show}
+        # Meant for this answer: kept from before this message, not stated in it.
+        once = [p for p in preferences if p.startswith(NEXT_ONLY) and p in holds]
+        if lasting := [p for p in holds if not p.startswith(NEXT_ONLY)]:
+            streaming["preferences"] = lasting
+        if style := [p.removeprefix(NEXT_ONLY) for p in once] + style:
+            streaming["style"] = style
+        if alone or (plan and not plan.follow_up):
+            # A complete question is answered as in a new chat: with the last answers at hand,
+            # the model repeats their mistakes. (A follow-up never gets here with ``alone``.)
+            history = ""
         response = self.generator.generate(question or query, context, history, **streaming)
         timer.done("writing" if writing else "answer")
+        if once and response.in_scope:
+            wordings["preferences"] = [p for p in holds if p not in once]
         logger.info("answered after %s", timer)
         if not response.in_scope and response.answer == response.refusal_reason:
             # The model only gave a reason ("not covered"); the reader is told what would help.
@@ -379,10 +459,10 @@ class RAGPipeline:
 
     def _as_planned(self, typed: str, plan: MessagePlan) -> tuple[str, str, str]:
         """Search query, text for chapter routing and question for the model of a complete question."""
-        if plan.question == typed:
-            return self.query_processor.process(typed), typed, typed
-        logger.info("spelling: %r -> %r", typed, plan.question)
-        return self.query_processor.process(plan.question), plan.question, plan.question
+        asked = plan.asked or plan.question  # without the user's preferences
+        if asked != typed:
+            logger.info("question: %r -> %r", typed, asked)
+        return self.query_processor.process(asked), asked, asked
 
     def _search_deeper(
         self, question: str, routed: list[int], known: dict[str, float] | None = None

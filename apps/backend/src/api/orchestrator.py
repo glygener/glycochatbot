@@ -23,6 +23,7 @@ from session.helpers import (
     extract_display_name,
     format_history,
     past_answers,
+    without_preference_messages,
 )
 from session.memory import build_recap_answer, is_name_statement
 from session.router import QuestionType, classify_question
@@ -122,6 +123,8 @@ class ChatOrchestrator:
             self.store.set_searched_question(asked.id, searched)
         if response.corrected_question:
             self.store.set_corrected_question(asked.id, response.corrected_question)
+        if response.preferences is not None:
+            self.store.set_preferences(session_id, response.preferences)
         return response
 
     def save_refused(self, session_id: str, question: str, owner: ChatOwner, message: str) -> None:
@@ -251,6 +254,9 @@ class ChatOrchestrator:
         on_progress: Callable[[str, str], None] | None = None,
     ) -> ChatResponse:
         streaming = {"on_progress": on_progress} if on_progress else {}
+        if preferences := self.store.get_preferences(session_id):
+            streaming["preferences"] = preferences
+        prior_messages = without_preference_messages(prior_messages)
         enriched = enrich_query_with_history(question, prior_messages)
         history = build_conversation_history(prior_messages, self.config.history_turns)
         if history:
@@ -273,7 +279,8 @@ class ChatOrchestrator:
         return rag_to_chat(
             session_id,
             question,
-            QuestionType.TEXTBOOK_RAG.value,
+            (QuestionType.SESSION_PREFERENCES if rag_response.only_preferences
+             else QuestionType.TEXTBOOK_RAG).value,
             rag_response,
         )
 

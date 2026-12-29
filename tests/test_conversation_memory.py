@@ -55,6 +55,9 @@ class FakeStore:
     def set_searched_question(self, message_id, searched_question):
         self.messages[-2].searched_question = searched_question
 
+    def get_preferences(self, sid):
+        return []
+
     def set_corrected_question(self, message_id, corrected_question):
         self.messages[-2].corrected_question = corrected_question
 
