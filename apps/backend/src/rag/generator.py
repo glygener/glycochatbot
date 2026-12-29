@@ -123,16 +123,17 @@ _FILL_IN = (
     "\"it\", \"that\" or \"my first question\". Example: after a question on lectins, \"Who found "
     "them?\" becomes \"Who discovered lectins?\"."
 )
-# Also only for a small model: it leaves out what the reply is not shown to have.
+# Also only for a small model: it leaves out what the reply is not shown to have. This belongs in the
+# system message: next to the question, the model took it for a part of what the user wrote.
 _FILL_FIELDS = (
     "\n\nThe JSON must also have \"style\", \"preferences_add\", \"preferences_next\", \"preferences_remove\" "
     "(lists), \"preferences_only\" (true or false) and \"rest\". For an ordinary question they are empty and "
     "false. Check the message for each of these:\n"
     "- How this answer or an earlier one should look (\"Describe mucins in one sentence\", \"Give that in a table\"): "
     "\"style\": [\"Use one sentence.\"]\n"
-    "- A wish for all answers, alone (\"Keep answers short from now on\", \"Always use bullet points\"; it "
-    "names no subject, but it is clear, so \"ask\" stays empty): \"preferences_add\": [\"Keep answers "
-    "short.\"], \"preferences_only\": true\n"
+    "- A wish for all answers, alone (\"Always use bullet points\", \"Keep answers under 80 words from now on\"; it "
+    "names no subject, but it is clear, so \"ask\" stays empty): \"preferences_add\": [\"Use bullet points.\"] or "
+    "[\"Keep answers under 80 words.\"], \"preferences_only\": true\n"
     "- A wish for all answers next to a question (\"always\", \"all answers\", \"from now on\": \"What are mucins? Always use French.\"): \"preferences_add\": "
     "[\"Answer in French.\"], \"rest\": \"What are mucins?\"\n"
     "- A wish for the next answer (\"Answer my next question in a table\"): \"preferences_next\": [\"Use a "
@@ -194,7 +195,7 @@ _READ_ONLY = (
     "are 1 or 2 short search queries (3 to 8 words) for a glycobiology book. "
 )
 READ_ALONE_PROMPT, READ_IN_CHAT_PROMPT = (
-    ChatPromptTemplate.from_messages([("system", _READ_ONLY + rules), prompt.messages[1]])
+    ChatPromptTemplate.from_messages([("system", _READ_ONLY + rules + _FILL_FIELDS), prompt.messages[1]])
     for rules, prompt in ((_PLAN_ALONE, PLAN_ALONE_PROMPT), (_PLAN_IN_CHAT, CHAT_PLAN_PROMPT))
 )
 
@@ -411,14 +412,13 @@ class AnswerGenerator:
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
         limit = self._query_limit(question)
         messages = (PLAN_ALONE_PROMPT if self.config.searches_parts else READ_ALONE_PROMPT).invoke(
-            {"question": question + self._spelling(misspelled) + self._saved(saved)
-             + ("" if self.config.searches_parts else _FILL_FIELDS), "limit": max(2, limit)}
+            {"question": question + self._spelling(misspelled) + self._saved(saved), "limit": max(2, limit)}
         )
         try:
             with llm_slot():
                 message = self._get_planner().invoke(messages)
             record_usage(message)
-            data = self._pick_payload(self._content_text(message))
+            data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
             follow_up = data["stands_alone"] is not True
         except Exception as exc:  # the answer must not fail because of the plan
             logger.warning("Planning a question failed (%s); using the question only.", exc)
@@ -436,6 +436,21 @@ class AnswerGenerator:
             style=self._texts(data, "style"),
             **changes,
         )
+
+    def _style_for_now(self, question: str, data: dict) -> dict:
+        """For a small model, which takes a style of this answer ("Give that in a table") for one of
+        the next answer, or names it for both. Every later answer would come in the wrong form."""
+        later = data.get("preferences_next")
+        if self.config.searches_parts or data.get("preferences_only") is True or not isinstance(later, list):
+            return data
+        now = self._texts(data, "style")
+        if data.get("stands_alone") is not True and self._question_numbers(data) and not re.search(r"\bnext\b", question, re.I):
+            now += self._texts(data, "preferences_next")  # an earlier answer in another form
+            later = []
+        known = {t.lower().rstrip(".") for t in now}
+        later = [t for t in later if " ".join(str(t).split()).lower().rstrip(".") not in known]
+        unique = {t.lower().rstrip("."): t for t in reversed(now)}
+        return {**data, "style": list(unique.values())[::-1], "preferences_next": later}
 
     @staticmethod
     def _saved(preferences: Sequence[str]) -> str:
@@ -468,6 +483,11 @@ class AnswerGenerator:
         # A small model may leave out that nothing else is asked, or a query for the rest.
         nothing_left = data.get("preferences_only") is True or ((asked_for or gone) and "rest" in data and not rest)
         only = bool(nothing_left) and not self._clean_queries(data, 1)
+        if only and len(new) == 1 and not self.config.searches_parts:
+            # A small model may copy an example ("short") in place of the user's number.
+            if not set(re.findall(r"\d+", question)) <= set(re.findall(r"\d+", new[0])):
+                text = " ".join(question.split())[:MAX_PREFERENCE_CHARS]
+                new = [NEXT_ONLY + text if new[0].startswith(NEXT_ONLY) else text]
         if not only and not asked_for and len(kept) == len(saved):
             return {}
         same = {p.lower().rstrip(".") for p in kept + new} == {p.lower().rstrip(".") for p in saved}
@@ -514,7 +534,7 @@ class AnswerGenerator:
         messages = (CHAT_PLAN_PROMPT if self.config.searches_parts else READ_IN_CHAT_PROMPT).invoke(
             {
                 "question": question + self._spelling(misspelled) + self._saved(saved)
-                + ("" if self.config.searches_parts else _FILL_IN + _FILL_FIELDS),
+                + ("" if self.config.searches_parts else _FILL_IN),
                 "conversation": conversation,
                 "limit": max(2, limit),
             }
@@ -523,7 +543,7 @@ class AnswerGenerator:
             with llm_slot():
                 message = self._get_planner().invoke(messages)
             record_usage(message)
-            data = self._pick_payload(self._content_text(message))
+            data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
             follow_up = data["stands_alone"] is not True
             full = " ".join(str(data.get("question") or "").split())
             ask = " ".join(str(data.get("ask") or "").split()) if follow_up else ""
@@ -541,12 +561,18 @@ class AnswerGenerator:
         if follow_up and queries and full.lower() == " ".join(question.lower().split()):
             # The planner found the topic but left it out of the question.
             full = f"{full} ({', '.join(queries)})"
+        # A small model may leave out the queries when an earlier answer is wanted in another form
+        # ("Give that in a table"). Its full question is searched, and answered as usual.
+        other_form = (
+            not self.config.searches_parts and follow_up
+            and bool(self._question_numbers(data) and self._texts(data, "style"))
+        )
         return MessagePlan(
             follow_up=follow_up,
             question=full if follow_up else self._corrected(question, data, misspelled),
             names_topic=not follow_up or data.get("names_topic") is not False,
             queries=queries,
-            off_topic=not queries,
+            off_topic=not queries and not other_form,
             refers_to=self._question_numbers(data) if follow_up else [],
             corrected=self._corrected(question, data, misspelled) if follow_up else "",
             style=self._texts(data, "style"),

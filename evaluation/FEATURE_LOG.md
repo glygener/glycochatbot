@@ -381,6 +381,12 @@ A question that the planner finds complete is answered without the last 3 questi
 
 In 120 tries with 30 follow-ups the planner took none for a new question, and in 24 tries with 6 new questions none for a follow-up. A follow-up still gets the chat, so it can still repeat a mistake of the answer it refers to.
 
+**Graded again with this version (commit 21174cd, 2026-12-29).** These grades replace all earlier ones for run 10 and the example questions.
+- Run 10: 9.73, 146 of 150: easy 10.00, medium 9.60, hard 9.60; 12 answers at 10, lowest 8. Best so far (run 9: 143); no answer lower than in any earlier run. Lost: Q6 (2), Q13 and Q15 (1 each), all missing details.
+- Example questions: 9.63, 106 of 110, none below 9. Both Sda answers give the structure of the book now. Lost, 1 each: COSMC (O-GalNAc synthesis), CD22 (siglecs), polyglycosylceramides (glycosphingolipid), the name CT antigen (Sda epitope).
+- 16.3 s mean per answer in the test app, first words after 13.1 s (15 questions in one chat).
+- From the passages each answer was given: Weibel-Palade bodies, COSMC and polyglycosylceramides were not among them, CD22 only by name; the alpha rule (Q6) and the CT antigen were there and not used.
+
 ### Preferences for a chat, and styles for one answer (December 28, not yet committed)
 
 **Preferences for the answers of a chat.** "Keep answers short from now on" or "Always answer in Spanish" is about every later answer, not about one question. Complete questions are answered without the earlier messages, so such a wish is kept separately:
@@ -404,7 +410,8 @@ In 120 tries with 30 follow-ups the planner took none for a new question, and in
 "Clear my last preference" removes the newest saved one and answers "Cleared: ..." with what is left; "Clear all my
 preferences" answers that all are cleared. Questions about styles ("What styles can I use?", "Does my style apply to
 all answers?") get the list and a short explanation, not the off-topic reply. Right in 19 of 19 such messages and
-look-alikes with gpt-6-luna (one try each); not yet tried with the free model.
+look-alikes with gpt-6-luna (one try each). With the free model, both clearing messages and "What styles can I
+use?" were right (one try each).
 
 Messages that only set or ask for preferences are not counted as questions: "your first answer" is the first
 answer about the subject.
@@ -429,8 +436,11 @@ all with the final wording, because a free key allows few calls a day. In a chat
 answer, short answers from then on and one answer in Spanish worked. Weaker than the paid option: "Explain it in
 detail" gave 88 words after 77 with "Keep answers short." saved, and of two wishes in one message ("in detail, and
 the next one as bullet points") only the second was found.
-"Always keep answers under 40 words" as a first message got the reply for an unclear question; the instructions
-were changed for it, but this is not yet tested with the free model.
+"Always keep answers under 40 words" as a first message got the reply for an unclear question; with changed
+instructions it is saved, and so is the wish in "What is chitin? Always answer in German." (one try each). For "Give that in a table" the
+small model named the table for the next answer, or for both, and planned no search. It is now used for this answer
+only, and the full question ("Give main types of lectins in a table") is searched and answered as usual: right in 2 of
+2 new tries, with the whole answer in one of them.
 
 Known limits: "I'm a teacher" next to a question is often not kept (1 of 3); as a message of its own such a role is. "Draw a diagram" can still give a small drawing made of characters.
 

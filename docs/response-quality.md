@@ -254,7 +254,8 @@ In 120 tries with 30 follow-ups the planner took none for a new question, and in
 "Clear my last preference" removes the newest saved one and answers "Cleared: ..." with what is left; "Clear all my
 preferences" answers that all are cleared. Questions about styles ("What styles can I use?", "Does my style apply to
 all answers?") get the list and a short explanation, not the off-topic reply. Right in 19 of 19 such messages and
-look-alikes with gpt-6-luna (one try each); not yet tried with the free model.
+look-alikes with gpt-6-luna (one try each). With the free model, both clearing messages and "What styles can I
+use?" were right (one try each).
 
 Messages that only set or ask for preferences are not counted as questions: "your first answer" is the first
 answer about the subject.
@@ -279,8 +280,11 @@ all with the final wording, because a free key allows few calls a day. In a chat
 answer, short answers from then on and one answer in Spanish worked. Weaker than the paid option: "Explain it in
 detail" gave 88 words after 77 with "Keep answers short." saved, and of two wishes in one message ("in detail, and
 the next one as bullet points") only the second was found.
-"Always keep answers under 40 words" as a first message got the reply for an unclear question; the instructions
-were changed for it, but this is not yet tested with the free model.
+"Always keep answers under 40 words" as a first message got the reply for an unclear question; with changed
+instructions it is saved, and so is the wish in "What is chitin? Always answer in German." (one try each). For "Give that in a table" the
+small model named the table for the next answer, or for both, and planned no search. It is now used for this answer
+only, and the full question ("Give main types of lectins in a table") is searched and answered as usual: right in 2 of
+2 new tries, with the whole answer in one of them.
 
 Known limits: "I'm a teacher" next to a question is often not kept (1 of 3); as a message of its own such a role is. "Draw a diagram" can still give a small drawing made of characters.
 

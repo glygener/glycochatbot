@@ -161,6 +161,41 @@ def test_small_model_may_not_say_that_nothing_else_is_asked():
     assert not plan("Why not?", saved=[SHORT], **reply).only_preferences
 
 
+def test_number_that_a_small_model_leaves_out_is_kept(monkeypatch):
+    monkeypatch.setenv("LLM_OPTION", "free")
+    reply = {"queries": [], "preferences_only": True, "rest": ""}
+    typed = "Always keep answers under 40 words"
+    assert plan(typed, preferences_add=[SHORT], **reply).preferences == [typed]
+    assert plan(typed, preferences_add=["Keep answers under 40 words."], **reply).preferences == ["Keep answers under 40 words."]
+    assert plan("Next answer in 3 sentences", preferences_next=[SHORT], **reply).preferences == [NEXT_ONLY + "Next answer in 3 sentences"]
+    assert plan("Forget the 40 words", saved=[SHORT], preferences_remove=[1], **reply).preferences == []
+
+
+def test_table_for_this_answer_is_not_kept_for_the_next_by_a_small_model(monkeypatch):
+    """The reply of gpt-oss-20b to "Give that in a table": the style twice, or for the next answer, and no queries."""
+    table = "Use a table."
+    reply = {"stands_alone": False, "refers_to": [2], "question": "Give the main types of lectins in a table",
+             "names_topic": True, "queries": [], "style": [table], "preferences_next": [table],
+             "preferences_only": False, "rest": "Give that in a table"}
+    monkeypatch.setenv("LLM_OPTION", "free")
+    read = planner(reply).plan_message("Give that in a table", "2. x")
+    assert (read.style, read.preferences, read.off_topic) == ([table], None, False)
+    assert read.question == reply["question"]  # searched, and answered as usual
+    # Its other reply to the same message: named for the next answer only.
+    read = planner({**reply, "style": []}).plan_message("Give that in a table", "2. x")
+    assert (read.style, read.preferences, read.off_topic) == ([table], None, False)
+    both = "Give that in a table, and the next one short"
+    read = planner({**reply, "preferences_next": [SHORT]}).plan_message(both, "2. x")
+    assert (read.style, read.preferences) == ([table], [NEXT_ONLY + SHORT])
+    alone = {"style": [table], "preferences_next": [table], "saved": [SHORT]}
+    assert plan("Explain chitin in a table", **alone).preferences is None
+    # Meant for the next answer only, and another style than now: kept.
+    assert plan("My next answer in a table", saved=[SHORT], preferences_next=[table], queries=[], preferences_only=True,
+                rest="").preferences == [SHORT, NEXT_ONLY + table]
+    assert plan("What is chitin? In a table, and the next one short", style=[table],
+                preferences_next=[SHORT]).preferences == [NEXT_ONLY + SHORT]
+
+
 def test_option_without_planned_searches_gets_the_shorter_prompt(monkeypatch):
     for option, words in (("free", True), ("openai", False)):
         monkeypatch.setenv("LLM_OPTION", option)
@@ -168,6 +203,7 @@ def test_option_without_planned_searches_gets_the_shorter_prompt(monkeypatch):
         invoke = generator._planner.invoke
         generator._planner.invoke = lambda m, invoke=invoke, asked=asked: asked.append(m.to_string()) or invoke(m)
         assert generator.plan_alone("What is chitin?").queries == ["x y z"]
+        assert asked[0].endswith("QUESTION:\nWhat is chitin?")  # instructions here were taken for the user's words
         assert ("The JSON must also have" in asked[0]) is words and ("one for each distinct part" in asked[0]) is not words
 
 
