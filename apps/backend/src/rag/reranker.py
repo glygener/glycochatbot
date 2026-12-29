@@ -19,8 +19,8 @@ CHAPTER_BOOST = 3.0
 class BGEReranker:
     """Cross-encoder reranking with chapter boosting and chapter diversity.
 
-    The model named in config/llms.json -> reranker.model is loaded lazily on the first
-    question. The default is the small ``cross-encoder/ms-marco-MiniLM-L-6-v2`` (~90 MB);
+    The model named in config/llms.json -> reranker.model is loaded with the first
+    search, at the start of the API. The default is the small ``cross-encoder/ms-marco-MiniLM-L-6-v2`` (~90 MB);
     ``BAAI/bge-reranker-base`` (~1.1 GB) ranks better but exhausted memory on small hosts.
     Set ``ranking_strategy`` to ``"none"`` to skip the model entirely. If the model cannot
     be loaded, retrieval order is kept and the error is logged, so chat keeps working.

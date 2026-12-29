@@ -165,6 +165,15 @@ class RAGPipeline:
         # instead of slowing everyone down.
         self._cpu_slots = threading.BoundedSemaphore(_env_int("RAG_CPU_SLOTS", 4))
 
+    def warm_up(self) -> None:
+        """One search without a model call: loads what would otherwise load with the first question."""
+        try:
+            query = self.query_processor.process(self.hyphens.restore("What is an N-glycan?"))
+            found = self.retriever.retrieve(query, routed_chapters=[])
+            self.reranker.rerank(query, found)
+        except Exception:  # the first question tries again
+            logger.warning("Trial search failed", exc_info=True)
+
     def ask(
         self,
         user_query: str,
@@ -226,7 +235,8 @@ class RAGPipeline:
         # The same for a message in another language: it is searched in English.
         foreign = plan is None and self.config.sub_queries > 0 and other_language(typed)
         misspelled = self.hyphens.words.unknown(typed) if self.config.sub_queries > 0 and not foreign else []
-        if (misspelled or foreign) and read_alone and not (in_chat and points_back(typed)):
+        # In a chat, a message in another language is read with the chat at once: one call, not two.
+        if (misspelled or foreign) and read_alone and not (in_chat and (foreign or points_back(typed))):
             plan = self.generator.plan_alone(typed, misspelled, **saved, **({"translate": True} if foreign else {}))
             timer.done("planning")
             if plan and plan.follow_up:

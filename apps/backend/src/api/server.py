@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from api.answer_stream import BUSY, FAILED
 from api.auth import auth_secret, interface_token
+from api.dependencies import load_rag_in_background
 from api.log_file import FORMAT, start_log_file
 from api.routes import auth, chat, health, sessions, status
 from api.visitor import VisitorIP
@@ -48,6 +49,7 @@ async def startup() -> None:
         _api_threads(),
         get_pool().max_size,
     )
+    load_rag_in_background()
 
 
 @app.on_event("shutdown")

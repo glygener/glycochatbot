@@ -6,5 +6,5 @@ from api.orchestrator import ChatOrchestrator
 
 @lru_cache
 def get_orchestrator() -> ChatOrchestrator:
-    # RAG models load on the first textbook question, not when listing chats.
+    # Does not wait for the RAG models, which are loaded in the background (see server.py).
     return ChatOrchestrator(get_session_store())

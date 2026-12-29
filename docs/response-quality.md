@@ -82,7 +82,7 @@ This measures retrieval, not the generated text. Answer wording still depends on
 
 1. Put the PDF in the `corpus` folder (or set `CORPUS_PATH`).
 2. Re-ingest: `docker compose -f docker-compose.ingest.yml up --build`. Check the log says `chapter coverage: 60/60`.
-3. Rebuild the app: `docker compose -f docker-compose.streamlit.app.yml up --build`. The first question downloads the reranker (~90 MB) into the `hf_cache` volume.
+3. Rebuild the app: `docker compose -f docker-compose.streamlit.app.yml up --build`. The first start downloads the reranker (~90 MB) into the `hf_cache` volume.
 4. Ask "what are n-glycans", "what are o-glycans" and "what are fungi"; they should cite Chapters 9, 10 and 23 with `NBK579964`, `NBK579921` and `NBK579942`.
 
 ## Further recommendations (not implemented)
@@ -139,7 +139,7 @@ search by meaning returned general ones and cell lines called "Pig mutant".
   corrected ("porcin" is searched as "porcine"). A follow-up is searched with its full wording. The planner's own searches go by meaning only.
 - It adds up to 10 candidates (`keyword_candidates` in `config/llms.json`; 0 turns it off). The reranker chooses among
   all candidates, so the number of passages for the model stays the same. Study questions are left out of the keyword index.
-- The index is built in memory with the first question after a start (about 0.2 s), and again when a book is added. No model call and no new ingestion.
+- The index is built in memory at the start of the backend (about 0.2 s), and again when a book is added. No model call and no new ingestion.
 - Limit: a typo that is itself a word of the book is not corrected. "pigg" (the gene PIGG) stays "pigg".
 
 348 single questions with a known chapter, search only (right chapter first / in the top 6 / in the top 12):
@@ -293,7 +293,8 @@ language found nothing and was refused. Since December 29, 2026:
 
 1. The script and frequent words show that a message is not English (`rag/language.py`, no model call). In doubt
    it counts as English.
-2. The planner reads such a message before the search, not during it. In the same call it returns the question in
+2. The planner reads such a message before the search, not during it, and in a chat together with the
+   conversation, so one call is enough for follow-ups too. In this call it returns the question in
    English, the language of the answer, and the reply for the case that there is no answer.
 3. The English question is searched. The answering model gets the user's own question with the English one, and is
    told the language to answer in. "Responde en inglés" or a saved preference for a language goes first.

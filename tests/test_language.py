@@ -188,7 +188,7 @@ def test_replies_without_an_answer_are_in_the_language_of_the_question():
 def test_question_is_searched_in_english_and_answered_in_its_language(in_chat):
     typed, english = "¿Qué es la quitina?", "What is chitin?"
     read = MessagePlan(False, typed, True, ["part"], english=english, language="Spanish", reply="No.")
-    pipeline = pipeline_with({typed: [doc("noise", 1)], english: [doc("main chunk", 9)], "part": []}, read)
+    pipeline = pipeline_with({typed: [doc("noise", 1)], english: [doc("main chunk", 9)], "part": []}, read, read)
     seen = recording(pipeline)
     response = ask_in_chat(pipeline, typed) if in_chat else pipeline.ask(typed)
     assert seen == [(f"{typed}\n\n(In English: {english})", "", [], ["Answer in Spanish."])]
@@ -202,7 +202,7 @@ def test_follow_up_in_another_language_gets_the_chat_once():
     seen = recording(pipeline)
     typed = "¿Por qué ocurre en los humanos?"
     assert ask_in_chat(pipeline, typed).in_scope
-    assert [kind for kind, _ in pipeline.calls] == ["alone", "chat"]
+    assert [kind for kind, _ in pipeline.calls] == ["chat"]
     assert seen[0][0].startswith(typed) and FULL in seen[0][0] and seen[0][3] == ["Answer in Spanish."]
 
 
@@ -214,6 +214,8 @@ def test_question_about_the_chatbot_in_another_language(in_chat):
     assert read.about and read.reply == "Hablo 31 idiomas."
     assert not planner({**reply, "reply": ""}).plan_alone(typed, translate=True).about
     pipeline = pipeline_with({}, read)
+    if in_chat:
+        pipeline.generator.plan_message = lambda *a, **k: read
     response = ask_in_chat(pipeline, typed) if in_chat else pipeline.ask(typed)
     assert response.about and response.in_scope and response.answer == "Hablo 31 idiomas."
     assert pipeline.retriever.queries == []
