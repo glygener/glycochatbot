@@ -87,7 +87,6 @@ This measures retrieval, not the generated text. Answer wording still depends on
 
 ## Further recommendations (not implemented)
 
-- **Hybrid search**: add BM25 keyword search alongside vectors for exact terms (gene names like `MGAT5`, `ST6GAL1`, abbreviations such as CDG).
 - **Better embeddings**: `BAAI/bge-small-en-v1.5` or a biomedical model (e.g. `pritamdeka/S-PubMedBert-MS-MARCO`) instead of MiniLM; requires re-ingestion.
 - **Stronger reranker** where memory allows: `BAAI/bge-reranker-base` (set `reranker.model`; re-check `min_rerank_score`).
 - **Section-aware chunking**: split on the textbook's ALL-CAPS section headings and keep figure captions with their figure references.
@@ -128,6 +127,34 @@ Moving figure captions next to the sentence that cites them (`captions = "with_r
 slightly helped exact-term questions, too few to tell. Inline stays the default.
 
 Changing `ingest.chunking` requires re-running ingestion.
+
+## Hybrid search (evaluated)
+
+Since December 28, 2026, the user's question is searched in two ways: by meaning (vectors) and by its
+words (BM25, `apps/backend/src/rag/keywords.py`). Keyword search weighs a word by how rare it is: "pig" is in
+27 passages and "glycan" in about 2,000, so for "are there glycans in pig" it finds the passages on pigs, while the
+search by meaning returned general ones and cell lines called "Pig mutant".
+
+- It uses only the words of the question, after lost hyphens and misspelled words have been
+  corrected ("porcin" is searched as "porcine"). A follow-up is searched with its full wording. The planner's own searches go by meaning only.
+- It adds up to 10 candidates (`keyword_candidates` in `config/llms.json`; 0 turns it off). The reranker chooses among
+  all candidates, so the number of passages for the model stays the same. Study questions are left out of the keyword index.
+- The index is built in memory with the first question after a start (about 0.2 s), and again when a book is added. No model call and no new ingestion.
+- Limit: a typo that is itself a word of the book is not corrected. "pigg" (the gene PIGG) stays "pigg".
+
+348 single questions with a known chapter, search only (right chapter first / in the top 6 / in the top 12):
+
+| Keyword candidates | Result | MRR | Mean reranker score of the 12 | Seconds |
+|---|---|---|---|---|
+| 0 (before) | 306 / 335 / 342 | 0.912 | 0.89 | 0.59 |
+| **10 (default)** | 302 / 337 / 342 | 0.907 | 1.43 | 0.69 |
+| 20 | 301 / 339 / 342 | 0.907 | 1.59 | 0.87 |
+
+These questions name their chapter's topic, so there was little to gain. The gain is in short questions
+on a detail: for three wordings of the pig question, no right passage was in the top 12 before and three or more are now.
+15 off-topic questions scored about the same (highest change: -11.0 to -9.2, limit -5.0).
+
+The planner also gives at least two searches for every complete question. It had given a single one to 53% of tries with 11 short questions, now to none.
 
 ## Conversation memory (evaluated)
 

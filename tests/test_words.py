@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from langchain_core.documents import Document
 
 from rag import words
+from rag.keywords import KeywordIndex, terms
 from rag.retriever import VectorRetriever
 from rag.words import WordIndex, best_uses
 
@@ -28,12 +29,33 @@ class Store:
         return [Document(page_content=TEXTS["1"], metadata={})]
 
     def get(self, ids, include):
-        return {"documents": [TEXTS[i] for i in ids], "metadatas": [{"section": SECTIONS.get(i)} for i in ids]}
+        return {"ids": list(ids), "documents": [TEXTS[i] for i in ids], "metadatas": [{"section": SECTIONS.get(i)} for i in ids]}
 
 
 def test_retriever_adds_passages_with_a_missed_word():
-    config = SimpleNamespace(top_k_retrieval=5, top_k_routed=2)
+    config = SimpleNamespace(top_k_retrieval=5, top_k_routed=2, keyword_candidates=2)
     found = VectorRetriever(Store(), config, "Book", lambda: WordIndex(TEXTS.items())).retrieve("quimbolase")
     assert [d.page_content for d in found] == [TEXTS["1"], TEXTS["3"], TEXTS["2"]]
     broken = VectorRetriever(Store(), config, "Book", lambda: 1 / 0)
     assert len(broken.retrieve("quimbolase")) == 1  # the lookup never breaks a question
+
+
+def test_keyword_search_puts_passages_with_the_rare_word_first():
+    texts = {"1": "Glycans of glycans and more glycans.", "2": "Glycans in pigs and humans.",
+             "3": "Pig organs carry glycans.", "4": "Lectins bind glycans."}
+    index = KeywordIndex(texts.items())
+    assert index.search("Are there glycans in a pig?", 2) == ["2", "3"]  # "pigs" counts as "pig"
+    assert index.search("Are there glycans in a pig?", 9)[2:] == ["1", "4"]
+    assert index.search("What is there?", 5) == index.search("horse", 5) == KeywordIndex().search("pig", 5) == []
+    assert terms("What does Siglec-7 do with sialic acids across cells?") == ["siglec", "7", "sialic", "acid", "across", "cell"]
+
+
+def test_retriever_adds_keyword_matches_after_the_search_by_meaning():
+    config = SimpleNamespace(top_k_retrieval=5, top_k_routed=2, keyword_candidates=2)
+
+    def found(index, **options):
+        return [d.page_content for d in VectorRetriever(Store(), config, "Book", WordIndex, index).retrieve("zinc", **options)]
+
+    index = KeywordIndex(TEXTS.items())
+    assert found(lambda: index) == [TEXTS["1"], TEXTS["3"]]
+    assert found(lambda: index, keywords=0) == found(lambda: 1 / 0) == [TEXTS["1"]]  # off, or failed

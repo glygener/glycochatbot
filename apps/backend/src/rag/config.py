@@ -70,6 +70,10 @@ class RAGConfig:
         return self.llm.top_k_routed
 
     @property
+    def keyword_candidates(self) -> int:
+        return self.llm.keyword_candidates
+
+    @property
     def max_chunks_per_chapter(self) -> int:
         return self.llm.max_chunks_per_chapter
 

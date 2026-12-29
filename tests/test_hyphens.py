@@ -53,7 +53,8 @@ class FakeStore:
     def get(self, include, limit, offset):
         self.reads += 1
         page = self.docs[offset:offset + limit]
-        return {"ids": [str(offset + i) for i in range(len(page))], "documents": page}
+        return {"ids": [str(offset + i) for i in range(len(page))], "documents": page,
+                "metadatas": [None] * len(page)}
 
 
 def test_a_book_added_later_is_learned_without_a_restart(monkeypatch):

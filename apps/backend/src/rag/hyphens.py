@@ -18,6 +18,7 @@ from collections import Counter, defaultdict
 from collections.abc import Collection, Iterable
 from typing import NamedTuple
 
+from rag.keywords import KeywordIndex
 from rag.words import WordIndex
 
 logger = logging.getLogger(__name__)
@@ -99,7 +100,8 @@ def add_hyphens(text: str, terms: Terms) -> str:
 class HyphenRestorer:
     """Restores hyphens using the terms in the search index.
 
-    The same reading of the index also fills ``words``, used to look up rare names.
+    The same reading of the index also fills ``words``, used to look up rare names, and
+    ``keywords``, for the keyword search.
     """
 
     def __init__(self, vectorstore, known_words: Collection[str] = frozenset()) -> None:
@@ -108,6 +110,7 @@ class HyphenRestorer:
         self._lock = threading.Lock()
         self._terms = NO_TERMS
         self.words = WordIndex()
+        self.keywords = KeywordIndex()
         self._count = -1
         self._checked = 0.0
         self._refresh()
@@ -129,8 +132,12 @@ class HyphenRestorer:
             if count == self._count:
                 return
             passages = list(self._passages())
-            self._terms = learn_terms(text for _, text in passages)
-            self.words = WordIndex(passages, self._known_words)
+            self._terms = learn_terms(text for _, text, _ in passages)
+            self.words = WordIndex(((i, text) for i, text, _ in passages), self._known_words)
+            # Study questions repeat the words of a question without answering it.
+            self.keywords = KeywordIndex(
+                (i, text) for i, text, section in passages if section != "study_guide"
+            )
             self._count = count
             logger.info("learned %s hyphenated terms from %s passages", len(self._terms.joined), count)
         except Exception:  # a helper for search must never break the answer
@@ -138,11 +145,15 @@ class HyphenRestorer:
         finally:
             self._lock.release()
 
-    def _passages(self) -> Iterable[tuple[str, str]]:
+    def _passages(self) -> Iterable[tuple[str, str, str | None]]:
+        """Id, text and section of every passage."""
         offset = 0
         while True:
-            page = self._vectorstore.get(include=["documents"], limit=PAGE_SIZE, offset=offset)
-            yield from zip(page["ids"], page["documents"])
+            page = self._vectorstore.get(
+                include=["documents", "metadatas"], limit=PAGE_SIZE, offset=offset
+            )
+            for passage_id, text, meta in zip(page["ids"], page["documents"], page["metadatas"]):
+                yield passage_id, text, (meta or {}).get("section")
             if len(page["documents"]) < PAGE_SIZE:
                 return
             offset += PAGE_SIZE

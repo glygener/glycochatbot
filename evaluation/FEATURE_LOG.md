@@ -332,6 +332,31 @@ The free option (Groq, gpt-oss-20b) had no planner and an older prompt. It now h
 
 First questions take 1.6 s, as before (2.7 s with the planned searches, so these were left out). They now take 2 calls instead of 1, and a free Groq key allowed 100 calls a day. Checked with 11 messages per version and 7 more after the last fixes; not graded. The paid option's prompts and settings are unchanged. All differences: `docs/choose-llm.md`.
 
+### Hybrid search and at least two planned searches (December 28, not yet committed)
+
+**Reason: the grades of the version with the follow-up planner (commit 298f741).** Run 10: 9.46, 142 of 150 (359918d: 145). Example questions: 8.72, 96 of 110 (359918d: 102). "are there glycans in pig" got 5: the answer never mentioned pigs. Asked 10 times each, 359918d or older named pigs in 8 answers, 298f741 in 4. Causes:
+- The main search found no passage on pigs, in both versions; its best one was about cell lines called "Pig mutant".
+- The planner's searches used to make up for it, but the new planner call gave a single search for short questions more often: 53% of 66 tries, against 21% before. The tests of the follow-up change had not looked at this.
+
+**Changes.** (1) Keyword search (BM25) with the words of the corrected question adds 10 candidates to the search by meaning, in both model options; the reranker chooses (`docs/response-quality.md`, "Hybrid search"). (2) The planner is told to give at least two searches: a single one in 0 of 66 tries, off-topic messages (9 of 9) and follow-ups (9 of 9) still recognised. (3) If the planner changes a word besides the misspelled ones, the misspelled ones are still corrected (before, the whole correction was dropped).
+
+**Before and after (`hybrid_old.json`, `hybrid_new.json`; gpt-6-luna writes and judges).**
+
+| | 298f741 | New |
+|---|---|---|
+| Pig question, 10 answers: name pigs / alpha-Gal / Neu5Gc | 6 / 4 / 0 | 10 / 10 / 10 |
+| Pig question: answers the question, 1 to 5 | 4.50 | 5.00 |
+| "glycans in horses", 3 answers | 3 refused | 3 answered (answers 2.33, grounded 4.67) |
+| 10 example questions, twice: answers / grounded | 4.80 / 4.90 | 4.85 / 4.95 |
+| 15 study questions, 2 runs: book key | 8.02 (7.99, 8.05) | 8.15 (7.90, 8.39) |
+| Overall | 7.90 (7.80, 8.00) | 8.17 (8.13, 8.20) |
+| Errors listed, 30 answers | 4 | 3 |
+| Seconds, study questions | 16.5 | 17.0 |
+
+The gain on study questions is within the usual variation. Q15 stays the weakest: the passage on methylation analysis is found, but the answer often leaves it out. On the free option only the search was checked: 0.08 s more, and the passages on pigs, horses and fish are found. The 109 and 384 broad questions have not been run with answers.
+
+Tried, not adopted: looking up only rare words (one right pig passage in the top 12, against three to five).
+
 ## 3. Scores against major changes
 
 ### Main timeline (15 graded + 384 broad questions, judge gpt-6-luna)

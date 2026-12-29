@@ -100,9 +100,11 @@ class FakeRetriever:
     def __init__(self, results):
         self.results = results
         self.queries = []
+        self.keywords = []
 
-    def retrieve(self, query, routed_chapters=None, k=None):
+    def retrieve(self, query, routed_chapters=None, k=None, keywords=None):
         self.queries.append((query, k))
+        self.keywords.append(keywords)
         return self.results[query]
 
 

@@ -25,6 +25,8 @@ class LLMOption:
     ranking_strategy: str
     prompt_dir: str
     top_k_routed: int = 4
+    # Candidates that keyword search adds to those of the search by meaning. 0 turns it off.
+    keyword_candidates: int = 10
     max_chunks_per_chapter: int = 3
     request_timeout: float = 60.0
     history_turns: int = 3
@@ -110,6 +112,7 @@ def resolve_llm_option(project_root: Path) -> LLMOption:
         ranking_strategy=str(data.get("ranking_strategy") or "cross_encoder"),
         prompt_dir=str(data.get("prompt_dir") or f"prompts/{key}"),
         top_k_routed=int(data.get("top_k_routed", 4)),
+        keyword_candidates=int(data.get("keyword_candidates", 10)),
         max_chunks_per_chapter=int(data.get("max_chunks_per_chapter", 3)),
         request_timeout=float(data.get("request_timeout", 60.0)),
         history_turns=int(data.get("history_turns", 3)),

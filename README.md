@@ -910,7 +910,7 @@ Load PDF → chunk (1000/200) → embed → store in `glyco_corpus`.
 
 ### RAG
 
-Normalize → similarity k=20 → BGE top-5 → gate (min score -2.0) → selected LLM JSON → validate citations.
+Normalize → similarity k=20 plus keyword search (10) → BGE top-5 → gate (min score -2.0) → selected LLM JSON → validate citations.
 
 ### Question types
 

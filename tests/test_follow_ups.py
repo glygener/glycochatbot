@@ -132,6 +132,7 @@ def test_planner_may_correct_only_the_misspelled_words():
     assert question("Where is chitin found?", ()) == typed
     for other in ("", "In which organisms is chitin found?", "Where is chitin found? " + "And more. " * 5):
         assert question(other) == typed
+    assert question("Where is chitin located?") == "Where is chitin found?"  # only the allowed word
 
 
 @pytest.mark.parametrize("typed,call", [("Where is kitin?", "alone"), ("Where is kitin and who makes it?", "chat")])

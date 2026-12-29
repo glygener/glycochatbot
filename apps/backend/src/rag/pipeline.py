@@ -106,7 +106,8 @@ class RAGPipeline:
 
         self.hyphens = HyphenRestorer(vectorstore, _vocabulary(embeddings))
         self.retriever = VectorRetriever(
-            vectorstore, self.config, self.catalog.book_name, lambda: self.hyphens.words
+            vectorstore, self.config, self.catalog.book_name, lambda: self.hyphens.words,
+            lambda: self.hyphens.keywords,
         )
         self.reranker = BGEReranker(self.config)
         self.gate = RetrievalGate(self.config)
@@ -440,7 +441,8 @@ class RAGPipeline:
         def search(text: str) -> list[Document]:
             try:
                 return self.retriever.retrieve(
-                    text, routed_chapters=routed, k=candidates or self.config.sub_query_candidates
+                    text, routed_chapters=routed, k=candidates or self.config.sub_query_candidates,
+                    keywords=0,  # only for the user's own words, not for the planner's
                 )
             except Exception:  # a failed part must not break the answer
                 logger.exception("Sub-query search failed for %r", text)

@@ -79,6 +79,7 @@ _PLAN_ALONE = (
     "If it is false, leave \"queries\" empty. A complete question that is clearly not about "
     "biology, chemistry, medicine or their methods (\"What is the capital of France?\", \"Who won "
     "the match?\") still stands alone: answer true, with \"queries\" empty. "
+    "Any other complete question, also a short one, gets at least 2 queries that use different words. "
     "Reply in JSON: {{\"stands_alone\": true or false, \"queries\": [\"...\", \"...\"]}}"
 )
 PLAN_ALONE_PROMPT = ChatPromptTemplate.from_messages([
@@ -331,7 +332,13 @@ class AnswerGenerator:
             return question
         kept = set(re.findall(r"[^\W_]+", question.lower())) - set(misspelled)
         same = kept <= set(re.findall(r"[^\W_]+", text.lower()))
-        return text if same and abs(len(text) - len(question)) <= 5 * len(misspelled) else question
+        if same and abs(len(text) - len(question)) <= 5 * len(misspelled):
+            return text
+        # Another word was changed too ("pigg", a gene, to "pig"): take over only the allowed ones.
+        old, new = re.split(r"([^\W_]+)", question), re.split(r"([^\W_]+)", text)
+        if len(old) != len(new):
+            return question
+        return "".join(b if a.lower() in misspelled else a for a, b in zip(old, new))
 
     def plan_message(
         self, question: str, conversation: str, misspelled: Sequence[str] = ()
