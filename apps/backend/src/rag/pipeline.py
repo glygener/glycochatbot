@@ -17,6 +17,7 @@ from rag.follow_ups import points_back
 from rag.gate import RetrievalGate
 from rag.generator import NEXT_ONLY, AnswerGenerator, MessagePlan, requested_count
 from rag.hyphens import HyphenRestorer
+from rag.language import back_to_english, other_language
 from rag.overlap import keep_rest, trim_overlaps
 from rag.partial_answer import close_emphasis, readable
 from rag.processor import QueryProcessor
@@ -55,8 +56,10 @@ def _why_not(plan: MessagePlan | None) -> tuple[str, str]:
     if plan and plan.ask:
         return plan.ask, "The question needs more context."
     if plan and plan.off_topic:
-        return OFF_TOPIC_ANSWER, "Question is outside glycobiology."
+        return plan.reply or OFF_TOPIC_ANSWER, "Question is outside glycobiology."
     reason = "No passage answers the question."
+    if plan and plan.reply:
+        return plan.reply, reason
     if plan and plan.follow_up:
         return NOT_FOUND_AS_UNDERSTOOD, reason
     return NOT_FOUND_ANSWER, reason
@@ -91,6 +94,8 @@ def _preferences_reply(plan: MessagePlan, before: Sequence[str], timer: StageTim
         answer = f"{_NOW_KEPT}\n\n{kept}"
     if plan.references_stay:
         answer = f"{answer}\n\n{_REFERENCES_STAY}" if changed else _REFERENCES_STAY
+    if plan.reply and changed:  # the message is in another language
+        answer = plan.reply
     return RAGResponse(answer=answer, confidence="high", preferences=now, only_preferences=True,
                        names_topic=False, step_seconds=timer.seconds())
 
@@ -218,17 +223,20 @@ class RAGPipeline:
         in_chat = condense and history and self.config.rewrite_follow_ups
         typed = question or query
         # Usually none. Otherwise the planner corrects them first, so this message is searched later.
-        misspelled = self.hyphens.words.unknown(typed) if self.config.sub_queries > 0 else []
-        if misspelled and read_alone and not (in_chat and points_back(typed)):
-            plan = self.generator.plan_alone(typed, misspelled, **saved)
+        # The same for a message in another language: it is searched in English.
+        foreign = plan is None and self.config.sub_queries > 0 and other_language(typed)
+        misspelled = self.hyphens.words.unknown(typed) if self.config.sub_queries > 0 and not foreign else []
+        if (misspelled or foreign) and read_alone and not (in_chat and points_back(typed)):
+            plan = self.generator.plan_alone(typed, misspelled, **saved, **({"translate": True} if foreign else {}))
             timer.done("planning")
             if plan and plan.follow_up:
                 if not in_chat:
-                    return self._ask_for_context(timer)
+                    return self._ask_for_context(timer, plan.reply)
                 plan = None
         if plan:
             query, routing_text, question = self._as_planned(typed, plan)
-        elif in_chat and self.config.sub_queries > 0 and read_alone and not misspelled and not points_back(typed):
+        elif (in_chat and self.config.sub_queries > 0 and read_alone and not misspelled and not foreign
+              and not points_back(typed)):
             alone = self._planners.submit(copy_context().run, partial(self.generator.plan_alone, typed, **saved))
 
             def as_follow_up() -> RAGResponse:
@@ -241,7 +249,9 @@ class RAGPipeline:
             asked_routing, routing_text = routing_text, typed
             query = self.query_processor.process(typed)
         elif in_chat and self.config.sub_queries > 0:
-            plan = self.generator.plan_message(typed, conversation or history, misspelled, **saved)
+            plan = self.generator.plan_message(
+                typed, conversation or history, misspelled, **saved, **({"translate": True} if foreign else {})
+            )
             if plan and plan.follow_up:
                 logger.info("follow-up: %r -> %r", typed, plan.question)
                 query = self.query_processor.process(plan.question)
@@ -264,6 +274,9 @@ class RAGPipeline:
             query = self.query_processor.process(standalone)
             routing_text = standalone
             timer.done("follow_up")
+        if plan and plan.about:
+            return RAGResponse(answer=plan.reply, confidence="high", about=True, names_topic=False,
+                               searched_question=plan.english or None, step_seconds=timer.seconds())
         if plan and plan.only_preferences:
             return _preferences_reply(plan, preferences, timer)
         # Route on the user's own question first; fall back to the enriched query so that
@@ -274,7 +287,7 @@ class RAGPipeline:
         planning = alone  # the LLM splits the question while the CPU goes on searching
         plan_text = routing_text if condense and routing_text else (question or query)
         names_topic = plan.names_topic if plan else True if alone else None
-        searched = (not plan.follow_up and plan.asked or plan.question) if plan else standalone or typed
+        searched = (plan.english or not plan.follow_up and plan.asked or plan.question) if plan else standalone or typed
         # For the page: only corrections, not the topic filled in for a follow-up, which the user knows.
         corrected = (plan.corrected if plan.follow_up else plan.question) if plan else ""
         corrected = corrected or typed
@@ -346,6 +359,10 @@ class RAGPipeline:
         main = {id(doc) for doc in docs}
         sub_queries: list[str] = []
         style = plan.style if plan else []
+        if plan and plan.language:
+            style = [*style, f"Answer in {plan.language}."]
+        elif plan and plan.follow_up and not holds and history and back_to_english(typed, history):
+            style = [*style, "Answer in English."]
         score_of = {id(doc): score for doc, score in ranked}
         if self.config.sub_queries > 0:
             if plan is None:
@@ -451,10 +468,10 @@ class RAGPipeline:
         )
 
     @staticmethod
-    def _ask_for_context(timer: StageTimer) -> RAGResponse:
+    def _ask_for_context(timer: StageTimer, reply: str = "") -> RAGResponse:
         """For a first message that points to something the chat does not have ("Why not?")."""
         return _refusal(
-            MORE_CONTEXT_ANSWER, "The question needs more context.", timer, names_topic=False
+            reply or MORE_CONTEXT_ANSWER, "The question needs more context.", timer, names_topic=False
         )
 
     def _as_planned(self, typed: str, plan: MessagePlan) -> tuple[str, str, str]:
@@ -462,6 +479,9 @@ class RAGPipeline:
         asked = plan.asked or plan.question  # without the user's preferences
         if asked != typed:
             logger.info("question: %r -> %r", typed, asked)
+        if plan.english:  # the model still sees the user's own words, and answers in their language
+            logger.info("in English: %r -> %r", asked, plan.english)
+            return self.query_processor.process(plan.english), plan.english, f"{asked}\n\n(In English: {plan.english})"
         return self.query_processor.process(asked), asked, asked
 
     def _search_deeper(

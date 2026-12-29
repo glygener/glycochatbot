@@ -288,6 +288,53 @@ only, and the full question ("Give main types of lectins in a table") is searche
 
 Known limits: "I'm a teacher" next to a question is often not kept (1 of 3); as a message of its own such a role is. "Draw a diagram" can still give a small drawing made of characters.
 
+**Questions in other languages.** The book and both search models are in English, so a question in another
+language found nothing and was refused. Since December 29, 2026:
+
+1. The script and frequent words show that a message is not English (`rag/language.py`, no model call). In doubt
+   it counts as English.
+2. The planner reads such a message before the search, not during it. In the same call it returns the question in
+   English, the language of the answer, and the reply for the case that there is no answer.
+3. The English question is searched. The answering model gets the user's own question with the English one, and is
+   told the language to answer in. "Responde en inglés" or a saved preference for a language goes first.
+
+This also holds for follow-ups, styles and preferences. An English follow-up after an answer in another language is
+answered in English, unless a preference is saved. The chat keeps the question as typed; the English one is in
+`messages.searched_question` and is not shown as a correction. Chapter names stay in English. Spelling is not
+checked in other languages.
+
+"What languages do you support?" gets a fixed list in English without a model call. Asked in another language, it is
+answered in that language by the planner call alone, as is "Who are you?".
+
+| Checked with gpt-6-luna, December 29 | Result |
+|---|---|
+| A question on the book in 30 languages, one each | 30 of 30 answered in the language of the question |
+| "Which languages do you support?" in the same 30 languages | 30 of 30, in 2.3 to 4.4 s |
+| Follow-ups, table, preferences, off-topic, no topic, "answer in English" (12 messages) | 12 of 12 as intended |
+| Preferences in 8 languages, 9 messages, 3 tries each | 27 of 27 saved |
+| Follow-ups in another language than the question before (8 pairs of languages, 2 tries each) | 16 of 16 in the language of the follow-up |
+| English questions taken for another language (632 test and 114 chat questions) | 0 |
+| Planner prompts for 379 English questions, before and after | Identical: same time, cost and answers |
+
+The answers were checked for language and topic, not graded. Time and cost of three questions, asked twice in each way:
+
+| Question, answer | Mean time | Tokens in, out | Per 1,000 messages |
+|---|---|---|---|
+| English, English | 9.8 s | 8,525, 994 | $1.35 |
+| English, Spanish (saved preference) | 9.7 s | 8,747, 859 | $1.30 |
+| English, Spanish (asked for in the question) | 8.6 s | 8,613, 903 | $1.31 |
+| English, Hindi (saved preference) | 9.9 s | 8,737, 964 | $1.36 |
+| Spanish, Spanish | 10.5 s | 9,057, 1,036 | $1.42 |
+| Hindi, Hindi | 10.9 s | 8,994, 919 | $1.36 |
+
+A question in another language needs the planner before the search, about 1 s more. Other differences are within
+the variation from call to call.
+
+The free option uses the same steps. Its small model was asked 8 messages in 6 languages, and all replies were in the
+right one.
+
+Languages in Latin script that are not in the list may be taken for English and refused.
+
 **Questions without an answer.** Four cases get four replies, and none of them says that a book does
 not have something:
 

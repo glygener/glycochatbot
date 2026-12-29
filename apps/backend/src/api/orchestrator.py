@@ -13,7 +13,7 @@ from llm.usage import track_usage
 from rag.config import RAGConfig
 from rag.pipeline import RAGPipeline
 from rag.schemas import RAGResponse
-from session.about import ABOUT_ANSWER
+from session.about import about_answer
 from session.helpers import (
     build_name_question_answer,
     build_conversation_history,
@@ -227,7 +227,7 @@ class ChatOrchestrator:
             session_id=session_id,
             question=question,
             question_type=QuestionType.ABOUT_TUTOR.value,
-            answer=ABOUT_ANSWER,
+            answer=about_answer(question),
             confidence="high",
             in_scope=True,
             sources=[],
@@ -279,7 +279,8 @@ class ChatOrchestrator:
         return rag_to_chat(
             session_id,
             question,
-            (QuestionType.SESSION_PREFERENCES if rag_response.only_preferences
+            (QuestionType.ABOUT_TUTOR if rag_response.about
+             else QuestionType.SESSION_PREFERENCES if rag_response.only_preferences
              else QuestionType.TEXTBOOK_RAG).value,
             rag_response,
         )

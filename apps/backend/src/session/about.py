@@ -8,6 +8,8 @@ apps/frontend/src/app.py (Streamlit).
 
 import re
 
+from rag.language import LANGUAGES, LANGUAGES_ANSWER
+
 ABOUT_ANSWER = (
     "I am **GlyGen Tutor**, an AI glycobiology tutor. My answers come from "
     "the textbook *Essentials of Glycobiology, Fourth Edition*.\n\n"
@@ -17,7 +19,8 @@ ABOUT_ANSWER = (
     "- **Compare topics**, such as N-linked and O-linked glycosylation\n"
     "- **Connect glycans to health and disease**, such as congenital disorders of glycosylation\n\n"
     "My answers point to the chapters they come from, so you can read further. You can "
-    "also ask follow-up questions about an earlier answer.\n\n"
+    "also ask follow-up questions about an earlier answer, and ask in other languages, "
+    "such as Spanish, Hindi, or Chinese.\n\n"
     "To get started, try asking: *What are N-glycans, and why are they important?*"
 )
 
@@ -51,8 +54,36 @@ _ABOUT_RE = re.compile(
 )
 
 
+# "What languages do you support?", "Can I ask in a language other than English?": only words of such
+# a question, so "Answer in Spanish from now on" and "Which language is the book in?" go on as usual.
+_LANGUAGE_WORDS = frozenset(
+    "what which how many all any other another different the a in is are do does did can could you u your i we "
+    "one than from also supported support supports speak speaks understand understands know available ask asked "
+    "question questions be use write type chat answer reply respond talk to me with besides and or there "
+    "language languages glygen tutor this chatbot bot app please tell hi hello".split()
+) | {name.lower() for name in LANGUAGES}
+_ASKS_LANGUAGE = re.compile(r"^(?:(?:hi|hello) )?(?:what|which|how many|in (?:what|which)|do|does|can|could|are|is|tell)\b")
+_SPEAKS = re.compile(r"\b(?:do|does|can|could) (?:you|u|glygen tutor|this chatbot) (?:also )?(?:speak|understand|support|know)\b")
+
+
+def is_language_question(question: str) -> bool:
+    """True when the whole message asks which languages the tutor understands."""
+    text = " ".join(re.sub(r"[^\w\s]", " ", (question or "").lower()).split())
+    words = text.split()
+    if not words or not set(words) <= _LANGUAGE_WORDS or not _ASKS_LANGUAGE.match(text):
+        return False
+    named = any(name.lower() in words for name in LANGUAGES)
+    return bool({"language", "languages"} & set(words)) or named and bool(_SPEAKS.search(text))
+
+
+def about_answer(question: str) -> str:
+    return LANGUAGES_ANSWER if is_language_question(question) else ABOUT_ANSWER
+
+
 def is_about_question(question: str) -> bool:
-    """True when the whole message asks who the tutor is or what it can do."""
+    """True when the whole message asks who the tutor is, what it can do or which languages it knows."""
+    if is_language_question(question):
+        return True
     text = re.sub(r"['’`]", "", question or "")
     text = " ".join(re.sub(r"[^\w\s]", " ", text).split())
     return bool(_ABOUT_RE.fullmatch(text))

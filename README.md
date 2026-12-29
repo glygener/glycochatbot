@@ -894,6 +894,8 @@ In `single_chat` and `widget` mode there is one conversation, without a sidebar.
 |---------|----------|
 | "My name is Alex" | Saves name (no LLM) |
 | "Who are you?", "What can you do?" | Introduces the tutor (no LLM) |
+| "What languages do you support?", "Do you speak Spanish?" | Lists the languages (no LLM) |
+| "¿Qué es la quitina?", "什么是N-聚糖？", "¿Qué idiomas hablas?" | Searches in English, answers in the language of the question |
 | "What is glycosylation?" | Full RAG + page citation |
 | "Tell me more about that" | Follow-up with prior context |
 | "What did I ask?" | Session recap |

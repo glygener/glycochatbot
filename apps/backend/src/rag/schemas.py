@@ -36,3 +36,4 @@ class RAGResponse(BaseModel):
     # All preferences of the user that hold from now on; None if the message changed nothing.
     preferences: list[str] | None = Field(default=None, exclude=True)
     only_preferences: bool = Field(default=False, exclude=True)  # nothing else was asked
+    about: bool = Field(default=False, exclude=True)  # asks about the chatbot itself, in another language

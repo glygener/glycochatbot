@@ -14,6 +14,7 @@ from llm.pool import llm_slot
 from llm.registry import create_chat_llm
 from llm.usage import record_usage
 from rag.config import RAGConfig
+from rag.language import LANGUAGES_ANSWER
 from rag.partial_answer import answer_so_far
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
 from rag.schemas import RAGResponse
@@ -117,11 +118,34 @@ _SPELLING = (
     "only these words changed to the correct spelling. Leave a word as it is if it may be a real "
     "name. Use the correct spelling in the queries."
 )
+# Only for a question in another language: the books are in English.
+_IN_ENGLISH = (
+    "\n\nThis message is not in English. The JSON must then always have four more fields, also if \"stands_alone\" is "
+    "false. \"language\": the English name of the language that the answer should be in: the language of the message, "
+    "unless the message or a saved preference asks for another one. \"english\": the message as a complete English "
+    "question, without wishes for the answers, with the English scientific terms of glycobiology and, for a "
+    "follow-up, with its topic from the conversation. \"about\": true only if the message asks about you, the "
+    "chatbot: who you are, what you can do, or which languages you know. \"reply\": what the user gets if there is no "
+    "answer from the book, translated completely into that language. It is one of these texts:\n"
+    "- \"about\" is true: \"I am **GlyGen Tutor**, an AI glycobiology tutor. " + LANGUAGES_ANSWER.replace("\n\n", " ") + "\"\n"
+    "- off-topic: \"I can only help with glycobiology questions. Please ask a glycobiology question.\"\n"
+    "- the topic is not known: \"I need a little more context to answer this. Please ask the full question and "
+    "name what it is about.\"\n"
+    "- any other message: \"I could not find enough information to answer this question. Please add more context, for "
+    "example the glycan, enzyme, pathway, organism, or disease.\"\n"
+    "A wish for all later answers (\"from now on\", \"always\") goes into \"preferences_add\", in English, as with an "
+    "English message; then also return \"saved\": \"Got it. I will keep to this in this chat.\" in that language.\n"
+    "Write the queries in English, and \"ask\" in the language of the message. Judge whether the message stands alone "
+    "as you would in English. Never leave \"reply\" in English, unless \"language\" is English: translate all of it."
+)
 # Only for a small model that leaves "it" in the question (options without searches for parts).
 _FILL_IN = (
     "\n\nFor a follow-up, \"question\" must not be the message itself: write the topic in place of "
     "\"it\", \"that\" or \"my first question\". Example: after a question on lectins, \"Who found "
     "them?\" becomes \"Who discovered lectins?\"."
+)
+_FILL_IN_ENGLISH = (
+    " The same holds for \"english\": not \"When did that happen?\" but \"When did humans lose the CMAH gene?\"."
 )
 # Also only for a small model: it leaves out what the reply is not shown to have. This belongs in the
 # system message: next to the question, the model took it for a part of what the user wrote.
@@ -217,6 +241,10 @@ class MessagePlan:
     only_preferences: bool = False  # nothing else is asked
     style: list[str] = dataclasses.field(default_factory=list)  # for the answer to this message only
     references_stay: bool = False  # the user asked for answers without references
+    english: str = ""  # a question in another language, in English: this is searched
+    language: str = ""  # of the answer, if the message is not in English
+    reply: str = ""  # then also: what to say in this language if there is no answer
+    about: bool = False  # then also: asks about the chatbot itself; ``reply`` answers it
 
 
 _NUMBER_WORDS = {
@@ -232,6 +260,7 @@ _COUNT_RE = re.compile(
 )
 MAX_LIST_QUERIES = 10
 MAX_ASK_CHARS = 300
+MAX_REPLY_CHARS = 2000
 _NO_REFERENCES = re.compile(
     r"\b(?:no|not|without|omit|remove|hide|skip|stop|drop|exclude|avoid|leave out)\b.*\b(?:references?|citations?|cit(?:e|ing)|sources)\b",
     re.I,
@@ -401,18 +430,21 @@ class AnswerGenerator:
         return standalone if 3 <= len(standalone) <= 400 else question
 
     def plan_alone(
-        self, question: str, misspelled: Sequence[str] = (), saved: Sequence[str] = ()
+        self, question: str, misspelled: Sequence[str] = (), saved: Sequence[str] = (),
+        translate: bool = False,
     ) -> MessagePlan | None:
         """Reads a message without the conversation: is it complete, and what to search for?
 
         The searches, one per part of the question, let "Compare N- and O-glycosylation" find
         both sides, not only the one closest to the whole question. ``misspelled``: words to
         correct if they are misspelled. ``saved``: the user's preferences so far.
+        ``translate``: the message is not in English, so the plan also has it in English.
         None on any error."""
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
         limit = self._query_limit(question)
         messages = (PLAN_ALONE_PROMPT if self.config.searches_parts else READ_ALONE_PROMPT).invoke(
-            {"question": question + self._spelling(misspelled) + self._saved(saved), "limit": max(2, limit)}
+            {"question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate else "")
+             + self._saved(saved), "limit": max(2, limit)}
         )
         try:
             with llm_slot():
@@ -425,7 +457,9 @@ class AnswerGenerator:
             return None
         changes = self._preferences(question, data, misspelled, saved)
         if changes.get("only_preferences"):
-            return MessagePlan(False, question, False, [], **changes)
+            return MessagePlan(False, question, False, [], reply=self._reply(data, "saved") if translate else "", **changes)
+        if translate and (about := self._about(question, data)):
+            return about
         queries = [] if follow_up else self._clean_queries(data, limit)
         return MessagePlan(
             follow_up=follow_up,
@@ -434,8 +468,32 @@ class AnswerGenerator:
             queries=queries,
             off_topic=not follow_up and not queries,
             style=self._texts(data, "style"),
+            english=self._english(data) if translate and not follow_up else "",
+            language=self._language(data) if translate else "",
+            reply=self._reply(data) if translate else "",
             **changes,
         )
+
+    @staticmethod
+    def _reply(data: dict, key: str = "reply") -> str:
+        return str(data.get(key) or "").strip()[:MAX_REPLY_CHARS]
+
+    def _about(self, question: str, data: dict) -> MessagePlan | None:
+        """For a question in another language about the chatbot itself: nothing to search for."""
+        if data.get("about") is not True or not self._reply(data):
+            return None
+        return MessagePlan(False, question, False, [], english=self._english(data), language=self._language(data),
+                           reply=self._reply(data), about=True)
+
+    @staticmethod
+    def _english(data: dict) -> str:
+        return " ".join(str(data.get("english") or "").split())[:400]
+
+    @staticmethod
+    def _language(data: dict) -> str:
+        """The name of a language ("Spanish", "Brazilian Portuguese"), or nothing."""
+        name = " ".join(str(data.get("language") or "").split())
+        return name if re.fullmatch(r"[A-Za-z][A-Za-z ()-]{1,39}", name) else ""
 
     def _style_for_now(self, question: str, data: dict) -> dict:
         """For a small model, which takes a style of this answer ("Give that in a table") for one of
@@ -526,15 +584,17 @@ class AnswerGenerator:
         return "".join(b if a.lower() in misspelled else a for a, b in zip(old, new))
 
     def plan_message(
-        self, question: str, conversation: str, misspelled: Sequence[str] = (), saved: Sequence[str] = ()
+        self, question: str, conversation: str, misspelled: Sequence[str] = (), saved: Sequence[str] = (),
+        translate: bool = False,
     ) -> MessagePlan | None:
         """Like ``plan_alone`` for a message in a running chat, and in the same call: is it a
-        follow-up, and what is it as a full question. None on any error."""
+        follow-up, and what is it as a full question (in English)? None on any error."""
         limit = self._query_limit(question)
         messages = (CHAT_PLAN_PROMPT if self.config.searches_parts else READ_IN_CHAT_PROMPT).invoke(
             {
-                "question": question + self._spelling(misspelled) + self._saved(saved)
-                + ("" if self.config.searches_parts else _FILL_IN),
+                "question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate else "")
+                + self._saved(saved)
+                + ("" if self.config.searches_parts else _FILL_IN + (_FILL_IN_ENGLISH if translate else "")),
                 "conversation": conversation,
                 "limit": max(2, limit),
             }
@@ -545,14 +605,16 @@ class AnswerGenerator:
             record_usage(message)
             data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
             follow_up = data["stands_alone"] is not True
-            full = " ".join(str(data.get("question") or "").split())
+            full = (self._english(data) if translate else "") or " ".join(str(data.get("question") or "").split())
             ask = " ".join(str(data.get("ask") or "").split()) if follow_up else ""
         except Exception as exc:  # the answer must not fail because of the plan
             logger.warning("Planning a message in a chat failed (%s).", exc)
             return None
         changes = self._preferences(question, data, misspelled, saved)
         if changes.get("only_preferences"):
-            return MessagePlan(False, question, False, [], **changes)
+            return MessagePlan(False, question, False, [], reply=self._reply(data, "saved") if translate else "", **changes)
+        if translate and (about := self._about(question, data)):
+            return about
         if ask:
             return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS], **changes)
         if follow_up and not 3 <= len(full) <= 400:
@@ -576,6 +638,9 @@ class AnswerGenerator:
             refers_to=self._question_numbers(data) if follow_up else [],
             corrected=self._corrected(question, data, misspelled) if follow_up else "",
             style=self._texts(data, "style"),
+            english=self._english(data) if translate and not follow_up else "",
+            language=self._language(data) if translate else "",
+            reply=self._reply(data) if translate else "",
             **changes,
         )
 

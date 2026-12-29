@@ -38,8 +38,8 @@ def pipeline_with(results, first, plan=None, score=lambda q: 5.0):
     """Notes in ``calls`` which planner call read which message."""
     pipeline = chat_pipeline(None, results)
     pipeline.calls = []
-    pipeline.generator.plan_alone = lambda q, words=(): pipeline.calls.append(("alone", q)) or first
-    pipeline.generator.plan_message = lambda q, c, words=(): pipeline.calls.append(("chat", q)) or plan
+    pipeline.generator.plan_alone = lambda q, words=(), translate=False: pipeline.calls.append(("alone", q)) or first
+    pipeline.generator.plan_message = lambda q, c, words=(), translate=False: pipeline.calls.append(("chat", q)) or plan
     pipeline.gate = RetrievalGate(pipeline.config)
     pipeline.reranker.score = lambda q, docs, known: [(d, score(q)) for d in docs]
     pipeline.reranker.rerank = lambda q, docs, routed_chapters=None, known=None: [(d, score(q)) for d in docs]
