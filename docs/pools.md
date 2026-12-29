@@ -73,8 +73,8 @@ time the version with pools was slower (14.7 s against 10.5 s). So the pools cle
 for full answers there is no certain gain.
 
 The percentages are for different steps and must not be added up. Streaming (`CHAT_STREAMING`,
-[422a175](https://github.com/glygener/glycochatbot/commit/422a175)) does not make answers faster, but the reader sees the first words after about half of the
-time (9.4 of 17.6 s on average, 15 questions).
+[422a175](https://github.com/glygener/glycochatbot/commit/422a175)) does not make answers faster, but the reader sees the first words after about 80% of the
+time (13.1 of 16.3 s on average, 15 questions in one chat). Until then, status lines show the progress.
 
 ## Sizing
 

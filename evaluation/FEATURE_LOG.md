@@ -384,7 +384,7 @@ In 120 tries with 30 follow-ups the planner took none for a new question, and in
 **Graded again with this version (commit 21174cd, 2026-12-29).** These grades replace all earlier ones for run 10 and the example questions.
 - Run 10: 9.73, 146 of 150: easy 10.00, medium 9.60, hard 9.60; 12 answers at 10, lowest 8. Best so far (run 9: 143); no answer lower than in any earlier run. Lost: Q6 (2), Q13 and Q15 (1 each), all missing details.
 - Example questions: 9.63, 106 of 110, none below 9. Both Sda answers give the structure of the book now. Lost, 1 each: COSMC (O-GalNAc synthesis), CD22 (siglecs), polyglycosylceramides (glycosphingolipid), the name CT antigen (Sda epitope).
-- 16.3 s mean per answer in the test app, first words after 13.1 s (15 questions in one chat).
+- 16.3 s mean per answer in the test app, first words after 13.1 s (15 questions in one chat). The times to the first words in earlier entries (8.0 s and 9.4 s) are only the last step before writing; from the question they were 12.7 s and 14.6 s.
 - From the passages each answer was given: Weibel-Palade bodies, COSMC and polyglycosylceramides were not among them, CD22 only by name; the alpha rule (Q6) and the CT antigen were there and not used.
 
 ### Preferences for a chat, and styles for one answer (December 28, not yet committed)
