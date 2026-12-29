@@ -331,8 +331,13 @@ The answers were checked for language and topic, not graded. Time and cost of th
 A question in another language needs the planner before the search, about 1 s more. Other differences are within
 the variation from call to call.
 
-The free option uses the same steps. Its small model was asked 8 messages in 6 languages, and all replies were in the
-right one.
+The free option uses the same steps, with instructions of its own. Its small model took instructions next to the
+question for a part of it, left refusals and confirmations in English, and once wrote an answer of its own in place of
+a refusal. So its instructions are in the system message, and these replies are fixed texts in 30 languages
+(`rag/replies.py`, not checked by native speakers). A follow-up whose topic the model leaves out gets it from the
+planned queries. Of 12 messages, 7 were handled as intended before; the other 5 are now planned as intended (one try
+each, because a free key allows few calls a day), and the two of them that need the book are answered from it. Answers of the small model in other languages can have more errors
+in the facts: one in Arabic gave chitin an α1-4 linkage instead of β1-4.
 
 Languages in Latin script that are not in the list may be taken for English and refused.
 

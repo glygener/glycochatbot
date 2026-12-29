@@ -14,9 +14,10 @@ from llm.pool import llm_slot
 from llm.registry import create_chat_llm
 from llm.usage import record_usage
 from rag.config import RAGConfig
-from rag.language import LANGUAGES_ANSWER
+from rag.language import LANGUAGES_ANSWER, other_language
 from rag.partial_answer import answer_so_far
 from rag.prompts import HUMAN_PROMPT, SYSTEM_PROMPT
+from rag.replies import NOT_FOUND, OFF_TOPIC, SAVED, reply_in
 from rag.schemas import RAGResponse
 
 logger = logging.getLogger(__name__)
@@ -144,9 +145,21 @@ _FILL_IN = (
     "\"it\", \"that\" or \"my first question\". Example: after a question on lectins, \"Who found "
     "them?\" becomes \"Who discovered lectins?\"."
 )
-_FILL_IN_ENGLISH = (
-    " The same holds for \"english\": not \"When did that happen?\" but \"When did humans lose the CMAH gene?\"."
+# In place of _IN_ENGLISH for a small model. It wrote its own answer as the "reply", or left it in English,
+# so the replies are fixed texts (see replies.py). It judges a message better by its translation.
+# For the system message too, for the same reason as _FILL_FIELDS below.
+_IN_ENGLISH_SMALL = (
+    "\n\nThe message is not in English. The JSON must start with two more fields: \"language\", the English name of "
+    "the language that the answer should be in (the language of the message, unless the message or a saved preference "
+    "asks for another one), and \"english\", only the user's message translated into English, with the English scientific terms of "
+    "glycobiology. Then fill all other fields as if the user had typed that English text: \"Always answer in "
+    "Spanish\" is a wish for all answers (\"preferences_add\": [\"Answer in Spanish.\"], \"preferences_only\": true), "
+    "\"Put it in a table\" is about an earlier answer (\"style\": [\"Use a table.\"]). Write \"question\" and the "
+    "queries in English. Also add \"about\": true only if the message asks about you, the chatbot: who you are, what "
+    "you can do, or which languages you know. Only then add \"reply\", with this text translated completely into the "
+    "language of the message: \"I am **GlyGen Tutor**, an AI glycobiology tutor. " + LANGUAGES_ANSWER.replace("\n\n", " ") + "\""
 )
+_POINTS = re.compile(r"\b(?:it|its|that|this|they|them|their|those|these)\b", re.I)
 # Also only for a small model: it leaves out what the reply is not shown to have. This belongs in the
 # system message: next to the question, the model took it for a part of what the user wrote.
 _FILL_FIELDS = (
@@ -443,14 +456,16 @@ class AnswerGenerator:
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
         limit = self._query_limit(question)
         messages = (PLAN_ALONE_PROMPT if self.config.searches_parts else READ_ALONE_PROMPT).invoke(
-            {"question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate else "")
+            {"question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate and self.config.searches_parts else "")
              + self._saved(saved), "limit": max(2, limit)}
         )
         try:
             with llm_slot():
-                message = self._get_planner().invoke(messages)
+                message = self._get_planner().invoke(self._instructed(messages, translate))
             record_usage(message)
             data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
+            if translate and not self.config.searches_parts:
+                data = self._fixed_replies(data)
             follow_up = data["stands_alone"] is not True
         except Exception as exc:  # the answer must not fail because of the plan
             logger.warning("Planning a question failed (%s); using the question only.", exc)
@@ -473,6 +488,34 @@ class AnswerGenerator:
             reply=self._reply(data) if translate else "",
             **changes,
         )
+
+    def _instructed(self, messages, translate: bool):
+        """The messages, for a small model with what it must know about another language."""
+        if not translate or self.config.searches_parts:
+            return messages
+        system, *others = messages.to_messages()
+        return [system.model_copy(update={"content": system.content + _IN_ENGLISH_SMALL}), *others]
+
+    def _fixed_replies(self, data: dict) -> dict:
+        """For a small model: replies that it does not write itself, and a follow-up with its topic."""
+        language = self._language(data)
+        queries = self._clean_queries(data, 2)
+        if "stands_alone" not in data and data.get("preferences_only") is True:
+            data = {**data, "stands_alone": True}  # nothing is missing
+        if data.get("about") is True:
+            reply = self._reply(data) or LANGUAGES_ANSWER
+        else:
+            off_topic = data.get("stands_alone") is True and not queries
+            reply = reply_in(language, OFF_TOPIC if off_topic else NOT_FOUND)
+        english = re.sub(r"^question:\s*", "", self._english(data), flags=re.I)  # copied from the prompt
+        if data.get("stands_alone") is not True:
+            full = " ".join(str(data.get("question") or "").split())
+            if full and not _POINTS.search(full) and not other_language(full):
+                english = full
+            elif _POINTS.search(english) and queries:
+                english = f"{english} ({', '.join(queries)})"
+        ask = data.get("ask") and (reply_in(language, NOT_FOUND) or data["ask"])
+        return {**data, "english": english, "ask": ask, "reply": reply, "saved": reply_in(language, SAVED)}
 
     @staticmethod
     def _reply(data: dict, key: str = "reply") -> str:
@@ -592,18 +635,20 @@ class AnswerGenerator:
         limit = self._query_limit(question)
         messages = (CHAT_PLAN_PROMPT if self.config.searches_parts else READ_IN_CHAT_PROMPT).invoke(
             {
-                "question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate else "")
+                "question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate and self.config.searches_parts else "")
                 + self._saved(saved)
-                + ("" if self.config.searches_parts else _FILL_IN + (_FILL_IN_ENGLISH if translate else "")),
+                + ("" if self.config.searches_parts else _FILL_IN),
                 "conversation": conversation,
                 "limit": max(2, limit),
             }
         )
         try:
             with llm_slot():
-                message = self._get_planner().invoke(messages)
+                message = self._get_planner().invoke(self._instructed(messages, translate))
             record_usage(message)
             data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
+            if translate and not self.config.searches_parts:
+                data = self._fixed_replies(data)
             follow_up = data["stands_alone"] is not True
             full = (self._english(data) if translate else "") or " ".join(str(data.get("question") or "").split())
             ask = " ".join(str(data.get("ask") or "").split()) if follow_up else ""

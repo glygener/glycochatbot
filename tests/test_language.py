@@ -142,6 +142,11 @@ SPANISH = {"stands_alone": True, "queries": ["chitin structure"], "language": "S
            "english": "What is chitin?", "reply": "No encontré información."}
 
 
+@pytest.fixture(autouse=True)
+def openai_option(monkeypatch):
+    monkeypatch.setenv("LLM_OPTION", "openai")  # see test_language_free.py for the other one
+
+
 def test_other_languages_are_recognised():
     assert [q for texts in [*OTHER.values(), SHORT] for q in texts if not other_language(q)] == []
     assert {*OTHER, "English"} == set(LANGUAGES)  # the list that users are told
