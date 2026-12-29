@@ -11,6 +11,15 @@ for sub in ("packages", "apps/backend/src", "apps/ingestion/src"):
 
 os.environ.setdefault("AUTH_SECRET", "only-for-the-tests-0123456789abcdef")
 
+# The tests give the same result with and without a .env file in the project folder. Replaced here,
+# before the app's modules import it.
+try:
+    import dotenv
+except ImportError:
+    pass
+else:
+    dotenv.load_dotenv = lambda *args, **kwargs: False
+
 # Heavy optional dependencies are stubbed when absent so the logic tests stay fast.
 for name, attrs in {
     "chromadb": {"HttpClient": object, "PersistentClient": object},
