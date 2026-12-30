@@ -698,7 +698,29 @@ Student (Browser)
 └─────────┘
 ```
 
-Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local handler → save to Postgres → return answer with page citation.
+Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local handler → save to Postgres → return answer with chapter references.
+
+### How a question is answered
+
+```mermaid
+flowchart TD
+    Q["Question"] --> K{"Which kind?"}
+    K -->|"question in English"| S["Search the book by meaning and by keyword,<br/>rank the passages"]
+    K -->|"follow-up, unknown word<br/>or another language"| P1["Planner first: full question in English,<br/>spelling, language of the answer"]
+    P1 --> S
+    S --> G{"Good match?"}
+    G -->|"no"| R["Say so, or ask for context,<br/>in the language of the question"]
+    G -->|"yes"| P2["Planned searches, one per part<br/>(paid option only)"]
+    P2 --> A["Model writes the answer from the passages,<br/>in the language of the question"]
+    A --> C["Chapter references and links"]
+```
+
+For an English question the planner works while the book is searched, so it adds little waiting time. Later in a chat it
+also says whether a message is a follow-up.
+
+**Free option:** the same steps with a smaller model and fewer passages. The planner only reads the question; its searches
+are not run. See [docs/choose-llm.md](docs/choose-llm.md#what-differs-between-the-free-and-the-paid-option). Details of
+every step: [docs/response-quality.md](docs/response-quality.md).
 
 ---
 
@@ -707,8 +729,9 @@ Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local hand
 - Two interfaces over HTTP to FastAPI: Streamlit, and React in GlyGen style
 - Chat widget for other web pages (React)
 - PDF ingest → Chroma (`glyco_corpus`)
-- Retrieve top-20 → BGE rerank top-5 → confidence gate
-- Groq grounded JSON answers + page citations (or OpenAI when `LLM_OPTION=openai`)
+- Search by meaning and by keyword → MiniLM reranking → confidence gate
+- Answers only from the book, with chapter references (Groq, or OpenAI when `LLM_OPTION=openai`)
+- Questions in 31 languages, answered in the language of the question ([docs/response-quality.md](docs/response-quality.md))
 - Session memory (name, recap, follow-ups) in Postgres
 - Preferences for the answers of a chat ("Keep answers short", "Answer in Spanish"), kept with the chat
 - Sign-in with a username, or none at all, set with `CHAT_ACCESS_MODE`

@@ -51,7 +51,7 @@ settings in `config/llms.json` and in the prompt.
 **Same in both:** hyphen repair, spelling correction, the check whether a message is a follow-up,
 follow-ups made into a full question, separate replies for off-topic and unclear questions, "Understood
 as: ..." with its copy button, references, saved chats, limits per user,
-keyword search with the words of the question, no earlier answers with a complete question, preferences for a
+questions in other languages, keyword search with the words of the question, no earlier answers with a complete question, preferences for a
 chat and styles for one answer ([response-quality.md](response-quality.md)), and the core answer rules
 (tutor tone, answer every part, only facts from the sources, no remarks on what is missing).
 
@@ -64,6 +64,7 @@ chat and styles for one answer ([response-quality.md](response-quality.md)), and
 | Passages for the answer | 12, plus up to 9 | 6 | Groq counts tokens per minute |
 | Passages per chapter | 6 | 3 | |
 | Search for each item of a list ("the nine ...") | Yes | No | |
+| Refusals and confirmations in other languages | Translated by the planner | Fixed texts (`rag/replies.py`) | The small model left them in English or wrote an answer of its own |
 | Earlier answers the planner sees in part (`planner_earlier_answers`) | 10 | 3 | Older questions are still listed, without their answer |
 | No source answers the question | The model must say so and not write other facts | Softer rule | With the strict rule the small model refused questions that it could answer in part |
 | Prompt | Full rules | Short version | Not in the free prompt: rules for lists of a set number of items, whole definitions, exceptions and rarer forms, citing the main chapter, and the list of phrases to avoid |

@@ -16,6 +16,9 @@ variables (defaults in `docker-compose.base.yml`); none needs changing for a sma
 | Processes | uvicorn worker processes | `BACKEND_WORKERS` | 1 | — |
 | Postgres server | Connection limit | `POSTGRES_MAX_CONNECTIONS` | 200 | — |
 
+The search models, word lists and index are loaded in the background when the backend starts (about 10 s on the server). A
+question that arrives meanwhile waits for them.
+
 ## How many users at the same time
 
 There is no fixed number of users: people read and type most of the time. What counts is how many
