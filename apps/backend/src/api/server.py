@@ -3,6 +3,8 @@ import os
 
 import anyio.to_thread
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -66,6 +68,30 @@ async def pool_timeout(request: Request, exc: Exception) -> JSONResponse:
         content={"detail": BUSY},
         headers={"Retry-After": "5"},
     )
+
+
+def _names_field(error: dict) -> str:
+    """What is wrong with one field of a request, for the visitor: "Username needs to have ..."."""
+    if not isinstance(error["loc"][-1], str) or len(error["loc"]) < 2:
+        return error["msg"]  # about the whole request
+    field = error["loc"][-1].replace("_", " ").capitalize()
+    limits = error.get("ctx") or {}
+    if error["type"] in ("string_too_short", "string_too_long"):
+        short = error["type"] == "string_too_short"
+        count = limits["min_length" if short else "max_length"]
+        return f"{field} needs to have at {'least' if short else 'most'} {count} character{'' if count == 1 else 's'}."
+    if error["type"] == "missing":
+        return f"{field} is required."
+    if error["type"] == "string_type":
+        return f"{field} needs to be text."
+    return f"{field}: {error['msg']}"
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """As FastAPI's own reply, but ``msg``, which both interfaces show, names the field."""
+    errors = [{**error, "msg": _names_field(error)} for error in jsonable_encoder(exc.errors())]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.exception_handler(Exception)
