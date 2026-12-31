@@ -1,7 +1,7 @@
 """Answers that are being made, so that a page can show them again after a refresh.
 
 An answer is finished and saved also when the page that asked is gone. Until then
-``GET /chatbot_api/sessions/{id}/messages`` says so in ``pending``, with the text so far, and the page
+``GET /chatbot_api/sessions/messages/{id}`` says so in ``pending``, with the text so far, and the page
 asks again until it is done.
 """
 

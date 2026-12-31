@@ -54,7 +54,7 @@ function newServer(mode) {
         items.push({ id: `${items.length}`, role: "assistant", content: `**Answer** to ${data.question}` });
         return { answer: `**Answer** to ${data.question}` };
       }
-      const id = url.split("/")[2];
+      const id = url.split("/")[3];
       if (!this.chats[id]) fail(404, "Session not found.");
       if (method === "delete") {
         delete this.chats[id];
@@ -359,7 +359,7 @@ test("an answer that arrives after switching chats does not appear in the other 
   server.chats = { s1: [{ id: "a", role: "user", content: "First chat" }], s2: [] };
   let finish;
   server.override["post /chat"] = () => new Promise((resolve) => (finish = () => resolve({ answer: "LATE" })));
-  server.override["get /sessions/s2/messages"] = () => ({ messages: finish ? [{ id: "l", role: "assistant", content: "LATE" }] : [] });
+  server.override["get /sessions/messages/s2"] = () => ({ messages: finish ? [{ id: "l", role: "assistant", content: "LATE" }] : [] });
   const user = openApp();
   await user.type(await box(), "Slow{Enter}");
   await screen.findByText("Thinking...");
@@ -367,7 +367,7 @@ test("an answer that arrives after switching chats does not appear in the other 
   await waitFor(() => expect(screen.getAllByText("First chat")).toHaveLength(2)); // list and message
   expect(screen.queryByText("Thinking...")).toBeNull();
   finish();
-  await waitFor(() => expect(server.count("get /sessions/s2/messages")).toBe(2));
+  await waitFor(() => expect(server.count("get /sessions/messages/s2")).toBe(2));
   expect(screen.queryByText("LATE")).toBeNull();
 });
 
@@ -759,7 +759,7 @@ test.each(["login", "browser_history"])("%s: a refresh shows an answer that is s
   server.chats = { s1: [question], s2: [{ id: "o", role: "user", content: "Other chat" }] };
   sessionStorage.setItem("glyco_open_chat", "s1");
   let pending = { question: "Slow one", stage: "searching", text: "" };
-  server.override["get /sessions/s1/messages"] = () => ({ messages: [...server.chats.s1], pending });
+  server.override["get /sessions/messages/s1"] = () => ({ messages: [...server.chats.s1], pending });
   const user = openApp();
   await screen.findByText("Searching the book...");
   pending = { ...pending, stage: "preparing", text: "Half of it" };
@@ -772,16 +772,16 @@ test.each(["login", "browser_history"])("%s: a refresh shows an answer that is s
   pending = null;
   await screen.findByText("The whole answer", {}, { timeout: 3000 });
   expect(screen.queryByText("Half of it")).toBeNull();
-  const looks = server.count("get /sessions/s1/messages");
+  const looks = server.count("get /sessions/messages/s1");
   await new Promise((resolve) => setTimeout(resolve, 1200));
-  expect(server.count("get /sessions/s1/messages")).toBe(looks); // no more looking
+  expect(server.count("get /sessions/messages/s1")).toBe(looks); // no more looking
 });
 
 test("a refresh explains when the answer was lost", async () => {
   server = newServer("browser_history");
   server.chats = { s1: [{ id: "q", role: "user", content: "Slow one" }] };
   let pending = { question: "Slow one", stage: null, text: "" };
-  server.override["get /sessions/s1/messages"] = () => ({ messages: [...server.chats.s1], pending });
+  server.override["get /sessions/messages/s1"] = () => ({ messages: [...server.chats.s1], pending });
   openApp();
   await screen.findByText("Thinking...");
   pending = null; // the server was restarted
@@ -801,7 +801,7 @@ async function refreshSingleChat(path) {
     chat.push({ id: "n", role: "user", content: "New one" });
     return new Promise(() => {});
   };
-  server.override["get /sessions/s1/messages"] = () => ({ messages: [...chat], pending });
+  server.override["get /sessions/messages/s1"] = () => ({ messages: [...chat], pending });
   await user.type(await box(), "New one{Enter}");
   await screen.findByText("Thinking...");
   cleanup();

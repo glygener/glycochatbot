@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    # Long timeout: counting tokens of many old messages can keep a statement waiting.
+    # Long timeout: an update of many messages can keep a statement waiting.
     def connect():
         return connect_direct(timeout=600)
 

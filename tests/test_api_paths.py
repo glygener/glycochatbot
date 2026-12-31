@@ -16,7 +16,7 @@ REACT = ROOT / "apps/frontend_react"
 sys.path.insert(0, str(ROOT / "apps/frontend/src"))
 import client as streamlit_client  # noqa: E402
 
-READING = ["/auth/mode", "/auth/me", "/sessions/list", "/sessions/{session_id}/messages"]
+READING = ["/auth/mode", "/auth/me", "/sessions/list", "/sessions/messages/{session_id}"]
 CHANGING = ["/auth/login", "/auth/register", "/auth/browser", "/sessions/create", "/chat", "/chat/stream"]
 
 
@@ -31,9 +31,10 @@ def test_each_address_has_one_purpose():
     api = {path: how for path, how in methods().items() if path.startswith("/chatbot_api")}
     expected = {f"/chatbot_api{path}": {"GET", "POST"} for path in READING}
     expected |= {f"/chatbot_api{path}": {"POST"} for path in CHANGING}
-    expected["/chatbot_api/sessions/{session_id}/delete"] = {"DELETE", "POST"}
+    expected["/chatbot_api/sessions/delete/{session_id}"] = {"DELETE", "POST"}
     assert api == expected
     assert set(methods()) - set(api) == {"/", "/health", "/health/ready", "/status"}
+    assert not [path for path in api if "}/" in path]  # an id is always the last part
 
 
 def test_both_methods_give_the_same_answer(monkeypatch):

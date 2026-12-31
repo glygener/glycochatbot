@@ -37,8 +37,8 @@ def list_sessions(owner: ChatOwner = Depends(get_current_owner)) -> list[Session
     ]
 
 
-@router.delete("/{session_id}/delete")
-@router.post("/{session_id}/delete")  # some networks block DELETE
+@router.delete("/delete/{session_id}")
+@router.post("/delete/{session_id}")  # some networks block DELETE
 def delete_session(
     session_id: str,
     owner: ChatOwner = Depends(get_current_owner),
@@ -49,8 +49,8 @@ def delete_session(
     return {"deleted": True}
 
 
-@router.get("/{session_id}/messages", response_model=SessionMessagesResponse)
-@router.post("/{session_id}/messages", response_model=SessionMessagesResponse)
+@router.get("/messages/{session_id}", response_model=SessionMessagesResponse)
+@router.post("/messages/{session_id}", response_model=SessionMessagesResponse)
 def get_messages(
     session_id: str,
     owner: ChatOwner = Depends(get_current_owner),

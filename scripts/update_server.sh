@@ -39,15 +39,10 @@ for name in POSTGRES_USER POSTGRES_PASSWORD AUTH_SECRET INTERFACE_TOKEN; do
   grep -q "^$name=." .env || { echo "$name is not set in .env; run scripts/setup_env.sh first." >&2; exit 1; }
 done
 
-. scripts/move_to_new_names.sh
-
 # The interface to use: the one named above, otherwise the running one.
 container() {  # id of a service's running container, if any
-  local project
-  for project in "$NEW" "$OLD"; do
-    docker ps -q --filter "label=com.docker.compose.project=$project" --filter name=glycochatbot- \
-      --filter "label=com.docker.compose.service=$1"
-  done
+  docker ps -q --filter label=com.docker.compose.project=glygen-chatbot \
+    --filter "label=com.docker.compose.service=$1"
 }
 if [ -z "$UI" ]; then
   UI="streamlit"
@@ -78,20 +73,6 @@ if [ "$CHECK" = 0 ]; then
   compose build $BUILD
 fi
 
-case "$(move_needed)" in
-  no) ;;
-  yes)
-    [ "$CHECK" = 0 ] || { echo "An update will copy the data to the new Docker names (see README)."; exit 0; }
-    echo "== Stop the app and copy its data to the new Docker names"
-    trap '[ "$MOVED" = 0 ] || move_undo' EXIT  # whatever fails from here on
-    move_data
-    OTHER="" ;;
-  *)
-    echo "The app was already started with the new Docker names and has data there: $(move_needed)." >&2
-    echo "Nothing was changed. See README, Names in Docker." >&2
-    exit 1 ;;
-esac
-
 echo "== Check the database schema"
 compose up -d --wait postgres
 status=0
@@ -100,6 +81,11 @@ scripts/set_db_login.sh --check || new_login=1
 if [ "$new_login" = 1 ]; then
   # The schema can only be checked with a login that works, so this is an update in any case.
   [ "$CHECK" = 0 ] || { echo "An update will set it."; exit 0; }
+  if ! compose exec -T postgres sh -c 'psql -X -q -U "$POSTGRES_USER" -d glycochat -c "SELECT 1"' </dev/null >/dev/null 2>&1; then
+    echo "The database has no user with the POSTGRES_USER of .env; nothing was changed. If you changed it," >&2
+    echo "stop the backend and run scripts/set_db_login.sh OLD_NAME first." >&2
+    exit 1
+  fi
   status=3
 fi
 [ "$new_login" = 1 ] || compose run --rm --no-deps -T migrate python -m session.migrate --check </dev/null || status=$?
@@ -116,7 +102,6 @@ if [ "$status" = 3 ]; then
   compose stop $SERVICES
   [ -z "$OTHER" ] || docker stop "$OTHER" >/dev/null
   restart_old() {
-    [ "$MOVED" = 0 ] || return 0  # move_undo does it
     if [ "$login_changed" = 1 ]; then
       echo "The update failed. The chats are safe, also in $backup. The app stays stopped, because the" >&2
       echo "previous version does not know the new database login. Run this script again." >&2
@@ -133,10 +118,7 @@ if [ "$status" = 3 ]; then
   umask 077
   mkdir -p backups
   backup="backups/glycochat-$(date +%Y%m%d-%H%M%S).dump"
-  # The database may still have the user name of earlier versions.
-  compose exec -T postgres sh -c '
-    psql -X -q -U "$POSTGRES_USER" -d glycochat -c "SELECT 1" >/dev/null 2>&1 || POSTGRES_USER=glyco
-    exec pg_dump -U "$POSTGRES_USER" -d glycochat -Fc' </dev/null > "$backup"
+  compose exec -T postgres sh -c 'exec pg_dump -U "$POSTGRES_USER" -d glycochat -Fc' </dev/null > "$backup"
   compose exec -T postgres pg_restore --list < "$backup" >/dev/null  # readable backup?
   echo "Saved $backup ($(du -h "$backup" | cut -f1))"
 
@@ -153,5 +135,4 @@ fi
 echo "== Start the app"
 [ -z "$OTHER" ] || docker stop "$OTHER" >/dev/null  # frees the port
 compose up -d --wait $SERVICES
-[ "$MOVED" = 0 ] || move_finish
 echo "Done. Now running: $(git log --oneline -1 2>/dev/null || echo 'unknown version')"

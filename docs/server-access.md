@@ -55,20 +55,9 @@ scripts/setup_env.sh
 
 makes random values for `POSTGRES_USER`, `POSTGRES_PASSWORD`, `AUTH_SECRET` and
 the
-[page token](auth-sessions.md#page-token) (it replaces the ones of
-earlier versions, which were public), adds new settings, and lets only you read the file (`chmod 600`).
+[page token](auth-sessions.md#page-token) (it replaces
+example values), adds new settings, and lets only you read the file (`chmod 600`).
 It shows no values and changes none that you have set. Keep a copy of `.env` in a safe place.
-
-### A server from before this change
-
-```bash
-git pull
-scripts/setup_env.sh
-scripts/update_server.sh --no-pull
-```
-
-`update_server.sh` stops the app, saves a backup, gives the database the new login, and starts the app.
-Users and chats stay. Everyone's page signs in again by itself, because `AUTH_SECRET` is new.
 
 ### Changing them later
 

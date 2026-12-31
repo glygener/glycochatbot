@@ -210,7 +210,7 @@ What the browser keeps, with Streamlit and React:
 ### Answers that are not finished yet
 
 An answer is finished and saved also when the page is closed. Meanwhile the backend keeps in memory which chats have
-a question in work (`api/in_progress.py`), and `GET /sessions/{id}/messages` returns it as `pending`. A page that
+a question in work (`api/in_progress.py`), and `GET /sessions/messages/{id}` returns it as `pending`. A page that
 loads such a chat asks again every second until the answer is there. What differs is how the page finds the chat:
 
 | While an answer is being made | `login` | `browser_history` | `single_chat`, widget |
@@ -368,9 +368,7 @@ database is unchanged and the previous version starts again. A plain
 To change the schema, add a function to the end of `MIGRATIONS` in
 `apps/backend/src/session/migrations.py`. Never edit one that has been released.
 
-To go back to the version before an update, restore its backup and start the old code. To go back to
-a version from before the database login was in `.env`, first give the database its old login again: such a
-version has it in `docker-compose.base.yml`.
+To go back to the version before an update, restore its backup and start the old code:
 
 ```bash
 docker stop glycochatbot-streamlit glycochatbot-backend   # with React: glycochatbot-frontend
@@ -380,8 +378,8 @@ git checkout PREVIOUS_COMMIT
 docker compose -f docker-compose.streamlit.app.yml up --build -d   # with React: docker-compose.react.app.yml
 ```
 
-In versions before the compose files were split, the Streamlit file is called `docker-compose.app.yml`,
-and the React command needs `react` at the end.
+Entries 1 to 9 of `schema_migrations` are combined in number 10, which makes all tables of a new
+database. A backup from before number 10 has to be updated with version `8e267b4` first.
 
 Chats written after the backup are lost. Without Docker, run `python -m session.migrate` before
 starting the API.
@@ -437,8 +435,8 @@ docker compose -f docker-compose.base.yml up -d postgres
 | GET, POST | `/chatbot_api/auth/me` | Sign-in token | Who is signed in |
 | GET, POST | `/chatbot_api/sessions/list` | Sign-in token | The list of chats, each with id, time and preview; empty in `single_chat` |
 | POST | `/chatbot_api/sessions/create` | Sign-in token | Creates a chat; returns only its id and time |
-| GET, POST | `/chatbot_api/sessions/{id}/messages` | Sign-in token | The messages of a chat, and `pending` |
-| DELETE, POST | `/chatbot_api/sessions/{id}/delete` | Sign-in token | Delete a chat |
+| GET, POST | `/chatbot_api/sessions/messages/{id}` | Sign-in token | The messages of a chat, and `pending` |
+| DELETE, POST | `/chatbot_api/sessions/delete/{id}` | Sign-in token | Delete a chat |
 | POST | `/chatbot_api/chat` | Sign-in token | Ask a question; the reply comes when the answer is complete |
 | POST | `/chatbot_api/chat/stream` | Sign-in token | The same, [sent while it is written](react-frontend.md#answers-while-they-are-written) |
 | GET | `/health`, `/health/ready` | None, only on the server itself | Health checks |

@@ -125,7 +125,7 @@ without JSON mode 673 pieces, from 0.3 to 0.9 s; one try each), so JSON mode sta
   `single_chat` and the widget then show only that question and its answer, nothing from before it, and
   the next refresh starts an empty chat; until then the tab remembers the chat's id. The widget loads the
   question when it is opened, not before, on any page of the site; an answer that arrives while it is
-  closed, or after the visitor went to another page, is kept until it was seen. `GET /sessions/{id}/messages` has
+  closed, or after the visitor went to another page, is kept until it was seen. `GET /sessions/messages/{id}` has
   it in `pending`, and the page asks every second until it is done. Several chats can be answered at once.
 - With or without streaming, how long each step took is saved with the answer, in
   `messages.step_seconds` ([auth-sessions.md](auth-sessions.md)). Users do not see it.

@@ -19,9 +19,7 @@ from session.store import SessionStore  # noqa: E402
 from session.tokens import count_tokens, message_tokens  # noqa: E402
 from session.users import UserStore  # noqa: E402
 
-ALICE, BOB = str(uuid.uuid4()), str(uuid.uuid4())
-CITATIONS = '[{"source_id": 6, "chapter_name": "N-Glycans", "excerpt": "\\u03b2"}]'
-B1, B2, B3 = (str(uuid.uuid4()) for _ in range(3))
+B1, B2 = (str(uuid.uuid4()) for _ in range(2))
 
 
 def sql(text, args=()):
@@ -43,76 +41,74 @@ def empty(monkeypatch):
     db.init_db.cache_clear()
 
 
-def old_database():
-    """A database as the previous version left it, with chats from every mode."""
-    with db.connect_direct() as conn:
-        migrations._001_base_tables(conn.cursor())
-    for uid, name, kind, enabled in (
-        (ALICE, "alice", "user", True), (BOB, "bob", "user", False),
-        (str(uuid.uuid4()), "browser_" + uuid.UUID(B1).hex, "browser", True),
-        (str(uuid.uuid4()), "browser_" + uuid.UUID(B2).hex, "browser", False),
-        (str(uuid.uuid4()), "browser_" + uuid.UUID(B3).hex, "browser", True),
-    ):
-        sql("INSERT INTO users (user_id, username, first_name, last_name, account_type, is_enabled)"
-            " VALUES (%s::uuid, %s, 'F', 'L', %s, %s)", (uid, name, kind, enabled))
-    sql("INSERT INTO browser_uuids (browser_id, user_id) VALUES (%s::uuid, %s::uuid)", (B1, ALICE))
-    sql("INSERT INTO browser_uuids (browser_id) VALUES (%s::uuid)", (B2,))  # B3 has no row
-    for username in ("alice", "browser_" + uuid.UUID(B1).hex, "browser_" + uuid.UUID(B3).hex):
-        sid = str(uuid.uuid4())
-        sql("INSERT INTO chat_sessions (session_id, user_id, title, user_display_name)"
-            " SELECT %s::uuid, user_id, username, 'Al' FROM users WHERE username = %s", (sid, username))
-        for role, text in (("user", "What are N-glycans?"), ("assistant", "<|endoftext|> α2-3 " * 40)):
-            sql("INSERT INTO messages (message_id, session_id, role, content, question_type, citations_json)"
-                " VALUES (%s::uuid, %s::uuid, %s, %s, 'textbook_rag', %s)",
-                (str(uuid.uuid4()), sid, role, text, CITATIONS if role == "assistant" else None))
+TABLES = ("users", "browser_uuids", "browser_users", "chat_sessions", "messages")
 
 
-def test_upgrade_keeps_every_chat_and_moves_it_to_its_owner(empty, capsys):
-    old_database()
+def fill():
+    """One signed-in and one browser chat, with a question and an answer each."""
+    users, store = UserStore(), SessionStore()
+    alice = users.register("alice", "A", "L")
+    users.touch_browser(B1, alice.user_id)
+    for owner in (ChatOwner("login", user=alice, browser_id=B1), ChatOwner("browser_history", browser_id=B1)):
+        chat = store.create_session(owner).id
+        store.add_message(chat, "user", "What are N-glycans?")
+        store.add_message(chat, "assistant", "Sugar chains.", [{"source_id": 1}])
+
+
+def contents():
+    return {table: sql(f"SELECT t::text FROM {table} t ORDER BY 1") for table in TABLES}
+
+
+def test_database_with_the_ten_earlier_updates_keeps_its_data(empty, capsys):
+    migrate.main([])
+    for number in range(1, 10):
+        sql("INSERT INTO schema_migrations (version, name) VALUES (%s, 'earlier')", (number,))
+    fill()
+    entry, before = sql("SELECT * FROM schema_migrations WHERE version = 10"), contents()
+    assert migrate.main(["--check"]) == 0
+    for _ in range(2):
+        capsys.readouterr()
+        assert migrate.main([]) == 0
+        assert "Already up to date" in capsys.readouterr().out
+        assert sql("SELECT * FROM schema_migrations") == entry  # 1 to 9 are gone, 10 stays
+        assert contents() == before and all(before.values())
+    db.init_db()
+
+
+@pytest.mark.parametrize("entries", [0, 9])
+def test_database_from_before_update_10_is_left_alone(empty, entries):
+    sql("CREATE TABLE users (username TEXT)")
+    if entries:
+        sql("CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT)")
+        sql("INSERT INTO schema_migrations SELECT n, 'earlier' FROM generate_series(1, 9) n")
     assert migrate.main(["--check"]) == migrate.PENDING
     with pytest.raises(migrations.SchemaError):
         db.init_db()  # the app refuses to start on the old schema
-    assert migrate.main([]) == 0 and migrate.main([]) == 0
-    assert "Already up to date" in capsys.readouterr().out
-    assert migrate.main(["--check"]) == 0
-
-    assert sql("SELECT username, is_enabled FROM users ORDER BY 1") == [["alice", True], ["bob", False]]
-    assert [[str(b), str(u)] for b, u in sql("SELECT browser_id, user_id FROM browser_users")] == [[B1, ALICE]]
-    assert {str(b): on for b, on in sql("SELECT browser_id, is_active FROM browser_uuids")} == {
-        B1: True, B2: False, B3: True}  # a disabled stand-in user is a blocked browser
-    assert sql("SELECT COUNT(*) FROM messages") == [[6]]
-    rows = sql("SELECT role, content, citations_json, token_count, input_tokens, output_tokens,"
-               " total_tokens FROM messages")
-    for role, text, citations, tokens, *usage in rows:
-        extra = count_tokens(CITATIONS) if role == "assistant" else 0
-        assert (citations is not None) == (extra > 0) and usage == [None] * 3
-        assert tokens == count_tokens(text) + extra > 0
-
-    db.init_db()
-    store, alice = SessionStore(), UserStore().get_by_username("alice")
-    titles = lambda owner: [s.preview for s in store.list_sessions(owner)]  # noqa: E731
-    assert len(titles(ChatOwner("login", user=alice))) == 1
-    assert len(titles(ChatOwner("browser_history", browser_id=B1))) == 1
-    assert len(titles(ChatOwner("browser_history", browser_id=B3))) == 1
-    assert titles(ChatOwner("browser_history", browser_id=B2)) == []
-
-    question = "How do N-glycans differ? " * 10  # longer than the list is wide: the tooltip has it all
-    owner = ChatOwner("login", user=alice)
-    for text, shown in ((question, question), ("x" * 1001, "x" * 1000 + "...")):
-        store.add_message(store.create_session(owner).id, "user", text)
-        assert shown in titles(owner)
-
-
-def test_failed_update_changes_nothing(empty):
-    old_database()
-    sql("INSERT INTO users (user_id, username, first_name, last_name, account_type)"
-        " VALUES (%s::uuid, 'odd', 'F', 'L', 'browser')", (str(uuid.uuid4()),))
-    before = sql("SELECT COUNT(*) FROM users")
-    with pytest.raises(migrations.SchemaError):
+    with pytest.raises(migrations.SchemaError, match="8e267b4"):
         migrate.main([])
-    assert sql("SELECT COUNT(*) FROM users") == before
-    assert sql("SELECT to_regclass('browser_users') IS NULL") == [[True]]
-    assert sql("SELECT MAX(version) FROM schema_migrations") == [[1]]
+    assert sql("SELECT to_regclass('messages') IS NULL") == [[True]]
+    if entries:
+        assert sql("SELECT COUNT(*) FROM schema_migrations") == [[9]]
+
+
+def test_next_update_and_one_that_fails(empty, monkeypatch):
+    migrate.main([])
+    fill()
+    before = contents()
+
+    def good(cursor):
+        cursor.execute("CREATE TABLE extra (n INTEGER)")
+
+    def bad(cursor):
+        cursor.execute("DELETE FROM messages")
+        raise RuntimeError("stop")
+
+    steps = [*migrations.MIGRATIONS, (11, "good", good), (12, "bad", bad)]
+    monkeypatch.setattr(migrations, "MIGRATIONS", steps)
+    with pytest.raises(RuntimeError):
+        migrations.apply_migrations(db.connect_direct)
+    assert sql("SELECT version FROM schema_migrations ORDER BY 1") == [[10], [11]]
+    assert contents() == before
 
 
 def test_newer_database_is_left_alone(empty):
@@ -159,6 +155,16 @@ def test_list_shows_the_latest_100_chats(empty):
     assert [s.id for s in store.list_sessions(owner)] == chats[:4:-1]  # newest first
     store.add_message(chats[0], "user", "What are N-glycans?")  # a question brings a chat back
     assert [s.id for s in store.list_sessions(owner)][:2] == [chats[0], chats[-1]]
+
+
+def test_list_has_the_whole_first_question(empty):
+    migrate.main([])
+    UserStore().touch_browser(B1)
+    store, owner = SessionStore(), ChatOwner("browser_history", browser_id=B1)
+    question = "How do N-glycans differ? " * 10  # longer than the list is wide: the tooltip has it all
+    for text, shown in ((question, question), ("x" * 1001, "x" * 1000 + "...")):
+        store.add_message(store.create_session(owner).id, "user", text)
+        assert shown in [s.preview for s in store.list_sessions(owner)]
 
 
 def test_last_written_chat_is_first(empty):

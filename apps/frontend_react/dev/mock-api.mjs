@@ -141,11 +141,11 @@ async function handle(method, path, body, token, onProgress) {
       .filter((c) => c.owner === who.owner && c.mode === mode)
       .map((c) => ({ session_id: c.id, created_at: c.created_at, preview: c.messages[0]?.content ?? "New chat" }));
   }
-  if ((m = path.match(/^\/chatbot_api\/sessions\/([\w-]+)\/messages$/))) {
+  if ((m = path.match(/^\/chatbot_api\/sessions\/messages\/([\w-]+)$/))) {
     const { messages, pending = null } = mine(m[1]);
     return { session_id: m[1], messages, pending };
   }
-  if ((m = path.match(/^\/chatbot_api\/sessions\/([\w-]+)\/delete$/))) {
+  if ((m = path.match(/^\/chatbot_api\/sessions\/delete\/([\w-]+)$/))) {
     chats.splice(chats.indexOf(mine(m[1])), 1);
     return { deleted: true };
   }

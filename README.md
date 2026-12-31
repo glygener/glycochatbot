@@ -453,22 +453,7 @@ Images and containers are named after what they do:
 | `streamlit` | `glycochatbot-streamlit` | `glycochatbot-streamlit` |
 | `react` | `glycochatbot-frontend` | `glycochatbot-frontend` |
 
-`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is called `glygen-chatbot`. The data volumes have fixed names in the compose files (`glygen_chatbot_postgres_data` and so on): with other names the app would start with an empty database.
-
-#### Names in Docker before December 31, 2026
-
-The project and its volumes were called `glygen`. Docker cannot rename volumes, so the first update to the new names copies them and then deletes the old ones. Do it with the script, not with `docker compose up`, which would not copy anything:
-
-```bash
-git pull
-scripts/update_server.sh --no-pull
-```
-
-- The app is stopped while the volumes are copied, usually for less than a minute.
-- If something fails, the previous version is started again with its own data.
-- The old volumes are deleted only when the new version runs and a backup of the database is saved in `backups/`.
-- Later updates skip this step.
-- If `.env` has `GLYGEN_API_URL` or `GLYGEN_API_POOL_SIZE` with a value of your own, rename them to `GLYGEN_CHATBOT_API_URL` and `GLYGEN_CHATBOT_API_POOL_SIZE`.
+`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is called `glygen-chatbot` and its network `glygen_chatbot_default`. The data volumes have fixed names in the compose files (`glygen_chatbot_postgres_data` and so on): with other names the app would start with an empty database.
 
 ### Step 1 — Install and start Docker Desktop
 
@@ -670,7 +655,6 @@ docker compose -f docker-compose.base.yml down -v --remove-orphans
 | `docker-compose.react.app.yml` | The base plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `scripts/setup_env.sh` | Prepares `.env`: random database login and secrets, the user the app runs as, new settings |
-| `scripts/move_to_new_names.sh` | Used by `update_server.sh` to copy data from the volumes with the earlier names |
 | `scripts/set_db_login.sh` | Gives an existing database the login of `.env`; `update_server.sh` runs it when needed |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
@@ -788,8 +772,8 @@ every step: [docs/response-quality.md](docs/response-quality.md).
 | `GET` | `/status` | Models and collection in use (only on the server itself) |
 | `POST` | `/chatbot_api/sessions/create` | Create a chat |
 | `GET` | `/chatbot_api/sessions/list` | List the chats |
-| `GET` | `/chatbot_api/sessions/{id}/messages` | History |
-| `DELETE` | `/chatbot_api/sessions/{id}/delete` | Delete a chat |
+| `GET` | `/chatbot_api/sessions/messages/{id}` | History |
+| `DELETE` | `/chatbot_api/sessions/delete/{id}` | Delete a chat |
 | `POST` | `/chatbot_api/chat` | Ask a question |
 | `POST` | `/chatbot_api/chat/stream` | The same, sent while the answer is written (`CHAT_STREAMING`) |
 

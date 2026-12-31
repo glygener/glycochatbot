@@ -24,8 +24,8 @@ AFTER_SIGN_IN = [
     ("GET", "/chatbot_api/auth/me"),
     ("GET", "/chatbot_api/sessions/list"),
     ("POST", "/chatbot_api/sessions/create"),
-    ("GET", "/chatbot_api/sessions/x/messages"),
-    ("DELETE", "/chatbot_api/sessions/x/delete"),
+    ("GET", "/chatbot_api/sessions/messages/x"),
+    ("DELETE", "/chatbot_api/sessions/delete/x"),
     ("POST", "/chatbot_api/chat"),
     ("POST", "/chatbot_api/chat/stream"),
 ]

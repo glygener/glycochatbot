@@ -2,8 +2,8 @@
 # docker-compose.streamlit.app.yml and docker-compose.react.app.yml; start one of those.
 #
 # Images and containers are named glycochatbot-<service>. The project is "glygen-chatbot".
-# The data volumes have fixed names, see the end of this file: with other names the app would start
-# with an empty database.
+# The network and the data volumes have fixed names, see the end of this file: with other volume names
+# the app would start with an empty database.
 #
 # Logins and secrets are in .env only, which scripts/setup_env.sh prepares. Ports that start with
 # 127.0.0.1 can be reached from the server itself only; from elsewhere through SSH, see
@@ -168,6 +168,10 @@ services:
       retries: 5
       start_period: 60s
     restart: unless-stopped
+
+networks:
+  default:
+    name: glygen_chatbot_default
 
 volumes:
   chroma_data:

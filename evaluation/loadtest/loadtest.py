@@ -175,7 +175,7 @@ async def test_db(levels):
             results.append(res)
             await asyncio.sleep(2)
         for sid in sessions:
-            await client.delete(f"{API}/chatbot_api/sessions/{sid}/delete", headers=headers)
+            await client.delete(f"{API}/chatbot_api/sessions/delete/{sid}", headers=headers)
     return results
 
 
@@ -211,7 +211,7 @@ async def test_chat(levels):
             print(json.dumps({k: v for k, v in res.items() if k != "containers_after"}))
             results.append(res)
             for sid in sessions:
-                await client.delete(f"{API}/chatbot_api/sessions/{sid}/delete", headers=headers)
+                await client.delete(f"{API}/chatbot_api/sessions/delete/{sid}", headers=headers)
             await asyncio.sleep(3)
     return results
 

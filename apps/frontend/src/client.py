@@ -210,7 +210,7 @@ class GlygenApiClient:
     def delete_session(self, session_id: str) -> dict:
         response = _call(
             "DELETE",
-            self._url(f"/sessions/{session_id}/delete"),
+            self._url(f"/sessions/delete/{session_id}"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -219,7 +219,7 @@ class GlygenApiClient:
     def get_messages(self, session_id: str) -> dict:
         response = _call(
             "GET",
-            self._url(f"/sessions/{session_id}/messages"),
+            self._url(f"/sessions/messages/{session_id}"),
             headers=self._headers(auth=True),
             timeout=10,
         )

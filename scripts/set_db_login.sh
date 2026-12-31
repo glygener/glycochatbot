@@ -2,8 +2,8 @@
 # Give an existing database the login of .env (POSTGRES_USER and POSTGRES_PASSWORD). Postgres only
 # reads these when it creates a new database. Chats are not touched.
 #
-#   scripts/set_db_login.sh            set it; "glyco" is the user name of earlier versions
-#   scripts/set_db_login.sh OLD_NAME   if you change POSTGRES_USER again later: its last value
+#   scripts/set_db_login.sh            set the password
+#   scripts/set_db_login.sh OLD_NAME   if you changed POSTGRES_USER too: its last value
 #   scripts/set_db_login.sh --check    change nothing; exit code 3 if it is not set yet
 #
 # Stop the backend first and start it afterwards; scripts/update_server.sh does all of it.
@@ -22,11 +22,15 @@ login_works() {
 if login_works; then echo "The database has the login of .env."; exit 0; fi
 if [ "${1:-}" = --check ]; then echo "The database does not have the login of .env yet."; exit 3; fi
 
-compose exec -T -e OLD="${1:-glyco}" postgres sh -s <<'IN_CONTAINER'
+compose exec -T -e OLD="${1:-}" postgres sh -s <<'IN_CONTAINER'
 set -eu
 export PGOPTIONS="-c client_min_messages=warning -c log_statement=none -c log_min_error_statement=panic"
 sql() { psql -X -q -v ON_ERROR_STOP=1 -d glycochat -U "$@"; }
 if ! sql "$POSTGRES_USER" -c "SELECT 1" >/dev/null 2>&1; then
+  if [ -z "$OLD" ]; then
+    echo "The database has no user with the POSTGRES_USER of .env. Run scripts/set_db_login.sh OLD_NAME" >&2
+    exit 1
+  fi
   # A user cannot rename itself: a second one does it and is removed again. It has no
   # password, so nobody can use it from outside of the container.
   sql "$OLD" -c "DROP ROLE IF EXISTS rename_helper" -c "CREATE ROLE rename_helper SUPERUSER LOGIN"
