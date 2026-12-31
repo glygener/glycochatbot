@@ -6,6 +6,7 @@ another language: they go on exactly as before.
 """
 
 import re
+from collections.abc import Sequence
 
 # Only words that other languages do not share ("in", "is", "me", "to" and "on" are left out).
 _ENGLISH = frozenset(
@@ -57,6 +58,19 @@ LANGUAGES_ANSWER = (
     "Other languages may also work.\n\nI answer in the language of your question. My answers come from the English "
     "textbook *Essentials of Glycobiology, Fourth Edition*."
 )
+_OTHER_NAMES = ("Mandarin", "Cantonese", "Flemish")  # also for listed languages
+
+
+def not_listed(language: str) -> str:
+    """For a question without an answer, in a language that was not tested; nothing for the others."""
+    if not language or any(name in language for name in (*LANGUAGES, *_OTHER_NAMES)):
+        return ""
+    return (
+        f"Your question seems to be in {language}, which may not be supported. You can ask your questions in "
+        f"{len(LANGUAGES)} languages: {', '.join(LANGUAGES[:-1])}, and {LANGUAGES[-1]}."
+    )
+
+
 # Letters of other scripts. Greek is no sign by itself: α and β are part of glycan names.
 _SCRIPT = re.compile(
     r"[\u0400-\u052f\u0530-\u08ff\u0900-\u0dff\u0e00-\u0fff\u1000-\u10ff\u1100-\u11ff\u1200-\u137f"
@@ -76,6 +90,29 @@ def other_language(text: str) -> bool:
         return False
     other = signs + sum(w in _WEAK for w in words) + 2 * ("¿" in text) + bool(_STARTS.match(text))
     return other > english and (other >= 2 or english == 0)
+
+
+_SENTENCE = re.compile(r"[.?!;\n]+")
+_QUOTED = re.compile(r"[\"“«][^\"”»]*[\"”»]|(?<!\w)['‘][^'’]*['’](?!\w)")
+
+
+def in_doubt(text: str, unknown: Sequence[str] = ()) -> bool:
+    """True if ``text`` may be in another language, so that the planner has to decide.
+
+    ``unknown``: its words that neither the books nor the embedding model know ("N-glicanos?"). Such
+    a message waits for the planner anyway, because of its spelling. False if the main question is
+    in English ("What are lectins? Responde en español")."""
+    if other_language(text):
+        return False
+    english = other = 0
+    for sentence in _SENTENCE.split(_QUOTED.sub(" ", text)):
+        words = [w.lower() for w in _WORD.findall(sentence)]
+        plain = sum(w in _ENGLISH for w in words)
+        signs = sum(2 if w in _SURE else 1 for w in words if w in _SURE or w in _OTHER or _RARE.search(w))
+        if plain >= 2 and not signs:
+            return False
+        english, other = english + plain, other + signs
+    return bool(unknown) and not english or other >= 2 and 2 * other >= english
 
 
 def back_to_english(message: str, history: str) -> bool:

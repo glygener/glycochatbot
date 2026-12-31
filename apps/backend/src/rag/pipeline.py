@@ -15,9 +15,9 @@ from rag.config import RAGConfig
 from rag.context_builder import build_context, source_name
 from rag.follow_ups import points_back
 from rag.gate import RetrievalGate
-from rag.generator import NEXT_ONLY, AnswerGenerator, MessagePlan, requested_count
+from rag.generator import DOUBT, NEXT_ONLY, AnswerGenerator, MessagePlan, requested_count
 from rag.hyphens import HyphenRestorer
-from rag.language import back_to_english, other_language
+from rag.language import back_to_english, in_doubt, not_listed, other_language
 from rag.overlap import keep_rest, trim_overlaps
 from rag.partial_answer import close_emphasis, readable
 from rag.processor import QueryProcessor
@@ -51,18 +51,26 @@ NOT_FOUND_AS_UNDERSTOOD = (
 )
 
 
+def _with_note(reply: str, plan: MessagePlan | None) -> str:
+    """The reply to a question without an answer; in a language that is not listed, with a note on it."""
+    note = not_listed(plan.language) if plan else ""
+    return f"{reply}\n\n{note}" if note else reply
+
+
 def _why_not(plan: MessagePlan | None) -> tuple[str, str]:
-    """The reply to a question that is not answered, and the reason for the log."""
-    if plan and plan.ask:
-        return plan.ask, "The question needs more context."
-    if plan and plan.off_topic:
-        return plan.reply or OFF_TOPIC_ANSWER, "Question is outside glycobiology."
+    """The reply to a question that is not answered, and the reason for the log.
+
+    ``plan.reply`` is in the user's language; without one, the reply is in English."""
     reason = "No passage answers the question."
-    if plan and plan.reply:
-        return plan.reply, reason
-    if plan and plan.follow_up:
-        return NOT_FOUND_AS_UNDERSTOOD, reason
-    return NOT_FOUND_ANSWER, reason
+    if plan and plan.ask:
+        reply, reason = plan.ask, "The question needs more context."
+    elif plan and plan.off_topic:
+        reply, reason = plan.reply or OFF_TOPIC_ANSWER, "Question is outside glycobiology."
+    elif plan and plan.reply:
+        reply = plan.reply
+    else:
+        reply = NOT_FOUND_AS_UNDERSTOOD if plan and plan.follow_up else NOT_FOUND_ANSWER
+    return _with_note(reply, plan), reason
 
 
 _NOW_KEPT, _STILL_KEPT = "Got it. In this chat, I will keep to this:", "In this chat, I keep to this:"
@@ -235,17 +243,20 @@ class RAGPipeline:
         # The same for a message in another language: it is searched in English.
         foreign = plan is None and self.config.sub_queries > 0 and other_language(typed)
         misspelled = self.hyphens.words.unknown(typed) if self.config.sub_queries > 0 and not foreign else []
+        # If the app cannot tell, the planner decides, also before the search.
+        doubt = plan is None and self.config.sub_queries > 0 and not foreign and in_doubt(typed, misspelled)
+        translate = {"translate": True} if foreign else {"translate": DOUBT} if doubt else {}
         # In a chat, a message in another language is read with the chat at once: one call, not two.
-        if (misspelled or foreign) and read_alone and not (in_chat and (foreign or points_back(typed))):
-            plan = self.generator.plan_alone(typed, misspelled, **saved, **({"translate": True} if foreign else {}))
+        if (misspelled or foreign or doubt) and read_alone and not (in_chat and (foreign or points_back(typed))):
+            plan = self.generator.plan_alone(typed, misspelled, **saved, **translate)
             timer.done("planning")
             if plan and plan.follow_up:
                 if not in_chat:
-                    return self._ask_for_context(timer, plan.reply)
+                    return self._ask_for_context(timer, _with_note(plan.reply or MORE_CONTEXT_ANSWER, plan))
                 plan = None
         if plan:
             query, routing_text, question = self._as_planned(typed, plan)
-        elif (in_chat and self.config.sub_queries > 0 and read_alone and not misspelled and not foreign
+        elif (in_chat and self.config.sub_queries > 0 and read_alone and not misspelled and not foreign and not doubt
               and not points_back(typed)):
             alone = self._planners.submit(copy_context().run, partial(self.generator.plan_alone, typed, **saved))
 
@@ -260,7 +271,7 @@ class RAGPipeline:
             query = self.query_processor.process(typed)
         elif in_chat and self.config.sub_queries > 0:
             plan = self.generator.plan_message(
-                typed, conversation or history, misspelled, **saved, **({"translate": True} if foreign else {})
+                typed, conversation or history, misspelled, **saved, **translate
             )
             if plan and plan.follow_up:
                 logger.info("follow-up: %r -> %r", typed, plan.question)

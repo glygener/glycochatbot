@@ -139,6 +139,14 @@ _IN_ENGLISH = (
     "Write the queries in English, and \"ask\" in the language of the message. Judge whether the message stands alone "
     "as you would in English. Never leave \"reply\" in English, unless \"language\" is English: translate all of it."
 )
+# In place of the first sentence, if the app cannot tell (see ``in_doubt`` in language.py).
+_IN_DOUBT = (
+    "This message may be in another language than English. First decide, and always return \"not_english\": true if it "
+    "is in another language, or if its main question is; false if its main question is in English, or if it is English "
+    "with a misspelled word. A term alone counts as English if it is only misspelled (\"kitin\"), but not if it is the "
+    "word of another language (\"glicanos\"). If it is false, add none of the further fields described here. If it is true, "
+)
+DOUBT = "doubt"  # for ``translate``
 # Only for a small model that leaves "it" in the question (options without searches for parts).
 _FILL_IN = (
     "\n\nFor a follow-up, \"question\" must not be the message itself: write the topic in place of "
@@ -444,19 +452,20 @@ class AnswerGenerator:
 
     def plan_alone(
         self, question: str, misspelled: Sequence[str] = (), saved: Sequence[str] = (),
-        translate: bool = False,
+        translate: bool | str = False,
     ) -> MessagePlan | None:
         """Reads a message without the conversation: is it complete, and what to search for?
 
         The searches, one per part of the question, let "Compare N- and O-glycosylation" find
         both sides, not only the one closest to the whole question. ``misspelled``: words to
         correct if they are misspelled. ``saved``: the user's preferences so far.
-        ``translate``: the message is not in English, so the plan also has it in English.
+        ``translate``: the message is not in English, so the plan also has it in English; with
+        DOUBT it may be, and the planner decides.
         None on any error."""
         # "the nine most common ..." gets one search per expected item (see PLAN_PROMPT).
         limit = self._query_limit(question)
         messages = (PLAN_ALONE_PROMPT if self.config.searches_parts else READ_ALONE_PROMPT).invoke(
-            {"question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate and self.config.searches_parts else "")
+            {"question": question + self._spelling(misspelled) + self._other_language(translate)
              + self._saved(saved), "limit": max(2, limit)}
         )
         try:
@@ -464,6 +473,9 @@ class AnswerGenerator:
                 message = self._get_planner().invoke(self._instructed(messages, translate))
             record_usage(message)
             data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
+            if translate == DOUBT:
+                translate = data.get("not_english") is True
+                misspelled = () if translate else misspelled
             if translate and not self.config.searches_parts:
                 data = self._fixed_replies(data)
             follow_up = data["stands_alone"] is not True
@@ -489,12 +501,23 @@ class AnswerGenerator:
             **changes,
         )
 
-    def _instructed(self, messages, translate: bool):
+    def _other_language(self, translate: bool | str) -> str:
+        """What the planner must know about a message in another language, next to the message."""
+        if not translate or not self.config.searches_parts:
+            return ""
+        if translate == DOUBT:
+            return _IN_ENGLISH.replace("This message is not in English. The", _IN_DOUBT + "the")
+        return _IN_ENGLISH
+
+    def _instructed(self, messages, translate: bool | str):
         """The messages, for a small model with what it must know about another language."""
         if not translate or self.config.searches_parts:
             return messages
         system, *others = messages.to_messages()
-        return [system.model_copy(update={"content": system.content + _IN_ENGLISH_SMALL}), *others]
+        text = _IN_ENGLISH_SMALL
+        if translate == DOUBT:
+            text = text.replace("The message is not in English. The", _IN_DOUBT + "the")
+        return [system.model_copy(update={"content": system.content + text}), *others]
 
     def _fixed_replies(self, data: dict) -> dict:
         """For a small model: replies that it does not write itself, and a follow-up with its topic."""
@@ -628,14 +651,14 @@ class AnswerGenerator:
 
     def plan_message(
         self, question: str, conversation: str, misspelled: Sequence[str] = (), saved: Sequence[str] = (),
-        translate: bool = False,
+        translate: bool | str = False,
     ) -> MessagePlan | None:
         """Like ``plan_alone`` for a message in a running chat, and in the same call: is it a
         follow-up, and what is it as a full question (in English)? None on any error."""
         limit = self._query_limit(question)
         messages = (CHAT_PLAN_PROMPT if self.config.searches_parts else READ_IN_CHAT_PROMPT).invoke(
             {
-                "question": question + self._spelling(misspelled) + (_IN_ENGLISH if translate and self.config.searches_parts else "")
+                "question": question + self._spelling(misspelled) + self._other_language(translate)
                 + self._saved(saved)
                 + ("" if self.config.searches_parts else _FILL_IN),
                 "conversation": conversation,
@@ -647,6 +670,9 @@ class AnswerGenerator:
                 message = self._get_planner().invoke(self._instructed(messages, translate))
             record_usage(message)
             data = self._style_for_now(question, self._pick_payload(self._content_text(message)))
+            if translate == DOUBT:
+                translate = data.get("not_english") is True
+                misspelled = () if translate else misspelled
             if translate and not self.config.searches_parts:
                 data = self._fixed_replies(data)
             follow_up = data["stands_alone"] is not True
@@ -661,7 +687,8 @@ class AnswerGenerator:
         if translate and (about := self._about(question, data)):
             return about
         if ask:
-            return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS], **changes)
+            return MessagePlan(True, question, False, [], ask=ask[:MAX_ASK_CHARS],
+                               language=self._language(data) if translate else "", **changes)
         if follow_up and not 3 <= len(full) <= 400:
             return None
         queries = self._clean_queries(data, limit)

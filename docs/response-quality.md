@@ -291,13 +291,29 @@ Known limits: "I'm a teacher" next to a question is often not kept (1 of 3); as 
 **Questions in other languages.** The book and both search models are in English, so a question in another
 language found nothing and was refused. Since December 29, 2026:
 
-1. The script and frequent words show that a message is not English (`rag/language.py`, no model call). In doubt
-   it counts as English.
+1. The script and frequent words show whether a message is English (`rag/language.py`, no model call). This is
+   needed before the search: an English question is searched at once, another one waits for its translation. In
+   doubt the planner decides, before the search: a message without common English words that has a word unknown to the book
+   and the search model ("N-glicanos?", "Lektine"), or an even mix of two languages. If the main question is in
+   English, the message is English ("What are N-glycans? Responde en español", "Hola, what are lectins?").
 2. The planner reads such a message before the search, not during it, and in a chat together with the
    conversation, so one call is enough for follow-ups too. In this call it returns the question in
    English, the language of the answer, and the reply for the case that there is no answer.
 3. The English question is searched. The answering model gets the user's own question with the English one, and is
    told the language to answer in. "Responde en inglés" or a saved preference for a language goes first.
+
+Only the question is translated, by the planner, for the search; there is no separate translation service. The answer is
+not a translation: the model reads the English passages and writes in the user's language. A first question,
+step by step:
+
+| Step | In English | In another language, e.g. "¿Qué son los N-glicanos?" |
+|---|---|---|
+| Planner | Runs during the search and adds searches | Runs before the search; also returns "What are N-glycans?" and "Spanish" |
+| Search and ranking | With the words of the question | With "What are N-glycans?" |
+| Passages | English | English |
+| The answering model gets | Question, passages | Question as typed, its English version, passages, "Answer in Spanish." |
+| Answer | Written in English | Written in Spanish; chapter names in English |
+| Nothing found in the book | The app's reply in English | The same reply in Spanish, prepared by the planner |
 
 This also holds for follow-ups, styles and preferences. An English follow-up after an answer in another language is
 answered in English, unless a preference is saved. The chat keeps the question as typed; the English one is in
@@ -339,7 +355,14 @@ planned queries. Of 12 messages, 7 were handled as intended before; the other 5 
 each, because a free key allows few calls a day), and the two of them that need the book are answered from it. Answers of the small model in other languages can have more errors
 in the facts: one in Arabic gave chitin an α1-4 linkage instead of β1-4.
 
-Languages in Latin script that are not in the list may be taken for English and refused.
+A question in a language that is not in the list is answered if possible. If there is no answer, the reply is the usual
+message in that language, or in English if there is none, and below it a note in English: the language may not be
+supported, with the list of the 31 languages.
+
+Checked on December 30: of 511 English questions (394 test, 117 chat) the planner has to decide on 2, both "I am ..."
+with a name; the others go on as before. In 8 doubtful messages gpt-6-luna named the right language every time, and took
+typing errors ("kitin?") for English; Hindi in Latin letters and Swahili were answered in the same language. The free
+model took "N-glicanos?", "Lektine" and an even mix of Spanish and English for English, and found the topic in each.
 
 **Questions without an answer.** Four cases get four replies, and none of them says that a book does
 not have something:

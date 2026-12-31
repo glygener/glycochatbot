@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from rag.generator import MessagePlan
-from rag.language import LANGUAGES, LANGUAGES_ANSWER, other_language
+from rag.generator import DOUBT, MessagePlan
+from rag.language import LANGUAGES, LANGUAGES_ANSWER, in_doubt, not_listed, other_language
 from rag.pipeline import NOT_FOUND_ANSWER, OFF_TOPIC_ANSWER, _why_not
 from session.about import about_answer, is_about_question
 from test_follow_ups import FULL, ask_in_chat, doc, pipeline_with
@@ -157,7 +157,7 @@ def test_english_questions_are_never_taken_for_another_language():
         asked = {v for row in csv.DictReader(f) for k, v in row.items() if k and "question" in k.lower() and v}
     asked |= {"Why?", "mucin types", "de novo synthesis of CMP-Neu5Ac", "Guillain-Barré syndrome and gangliosides",
               "α2-3 or β1-4?", "Km of OGT", "Sialyl Tn", "Lewis a and Le x", "ER to Golgi", "Who was van Leeuwenhoek?", "What does the Greek word γλυκύς mean?", "Structure of Sda", "Neu5Gc in vivo", ""}
-    assert len(asked) > 300 and [q for q in asked if other_language(q)] == []
+    assert len(asked) > 300 and [q for q in asked if other_language(q) or in_doubt(q)] == []
 
 
 def test_planner_is_asked_for_english_only_with_another_language():
@@ -265,3 +265,55 @@ def test_english_follow_up_after_another_language_is_answered_in_english(history
     pipeline.ask("When did that happen?", history=history, question="When did that happen?", condense=True,
                  conversation="1. x", **({"preferences": saved} if saved else {}))
     assert (seen[0][3] if len(seen[0]) > 3 else None) == style
+
+
+@pytest.mark.parametrize("question, unknown", [
+    ("N-glicanos?", ["glicanos"]), ("Lektine", ["lektine"]), ("N-glycans kya hote hain?", ["hain", "hote"]),
+    ("Lektini ni nini?", ["lektini", "nini"]), ("kitin?", ["kitin"]), ("Qué son los N-glycans and how are they made?", []),
+])
+def test_planner_decides_in_doubt(question, unknown):
+    assert in_doubt(question, unknown) and not other_language(question)
+
+
+@pytest.mark.parametrize("question, unknown", [
+    ("What are N-glycans? Responde en español", ["español", "responde"]), ("Hola, what are lectins?", ["hola"]),
+    ("What does the word 'quitina' mean?", ["quitina"]), ("What is kitin?", ["kitin"]), ("mucin types", []), ("chitin", []),
+    ("¿Qué es la quitina?", ["quitina"]),  # plainly Spanish: nothing to decide
+])
+def test_no_doubt_if_the_main_question_is_in_english(question, unknown):
+    assert not in_doubt(question, unknown)
+
+
+def test_plan_of_a_doubtful_message():
+    asked = []
+    def read(reply, typed):
+        generator = planner(reply)
+        invoke = generator._planner.invoke
+        generator._planner.invoke = lambda m: asked.append(m.to_string()) or invoke(m)
+        return generator.plan_alone(typed, ["kitin"], translate=DOUBT)
+    spanish = read({**SPANISH, "not_english": True, "corrected": "chitin"}, "kitin")
+    assert (spanish.english, spanish.language, spanish.question) == ("What is chitin?", "Spanish", "kitin")
+    english = read({**SPANISH, "not_english": False, "corrected": "chitin"}, "kitin")
+    assert (english.english, english.language, english.reply, english.question) == ("", "", "", "chitin")
+    assert "may be in another language" in asked[0] and "This message is not in English" not in asked[0]
+
+
+@pytest.mark.parametrize("in_chat", [True, False])
+def test_doubtful_message_is_planned_before_the_search(in_chat):
+    typed, english = "Qué son los N-glycans and how are they made?", "What is chitin?"
+    read = MessagePlan(False, typed, True, ["part"], english=english, language="Spanish", reply="No.")
+    pipeline = pipeline_with({typed: [doc("noise", 1)], english: [doc("main chunk", 9)], "part": []}, read, read)
+    recording(pipeline)
+    response = ask_in_chat(pipeline, typed) if in_chat else pipeline.ask(typed)
+    assert response.searched_question == english
+    assert typed not in [q for q, *_ in pipeline.retriever.queries]
+
+
+def test_language_that_is_not_listed_is_named_only_without_an_answer():
+    assert [not_listed(name) for name in (*LANGUAGES, "Brazilian Portuguese", "Mandarin Chinese", "")] == [""] * (len(LANGUAGES) + 3)
+    read = planner({**SPANISH, "language": "Swahili", "reply": "Samahani."}).plan_alone("Lektini ni nini?", translate=True)
+    reply = _why_not(read)[0]
+    assert reply.startswith("Samahani.\n\nYour question seems to be in Swahili, which may not be supported.")
+    assert all(name in reply for name in LANGUAGES)
+    asks = {**SPANISH, "stands_alone": False, "language": "Swahili", "ask": "Nini?"}
+    assert "Swahili" in _why_not(planner(asks).plan_message("Nini?", "1. x", translate=True))[0]
