@@ -7,7 +7,7 @@
 #
 # With CHAT_ACCESS_MODE=widget in .env the home page is a sample page with the chat widget. This
 # mode is for React only; Streamlit then works as in single_chat mode.
-name: glygen
+name: glygen_chatbot
 
 include:
   - docker-compose.base.yml
@@ -25,11 +25,11 @@ services:
       - "${REACT_PORT:-9980}:80"
     environment:
       TZ: America/New_York
-      API_URL: http://backend:8000
+      GLYGEN_CHATBOT_API_URL: http://backend:8000
       INTERFACE_TOKEN: ${INTERFACE_TOKEN:?run scripts/setup_env.sh once}
       WIDGET_ALLOWED_SITES: ${WIDGET_ALLOWED_SITES:-https://glygen.org https://*.glygen.org http://localhost:*}
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx_health"]
       interval: 15s
       timeout: 5s
       retries: 5

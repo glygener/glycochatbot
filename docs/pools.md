@@ -12,7 +12,7 @@ variables (defaults in `docker-compose.base.yml`); none needs changing for a sma
 | Search threads | Threads for sub-question searches | `RAG_SEARCH_THREADS` | 16 | Searches queue |
 | LLM calls | Calls running at once to OpenAI/Groq | `LLM_MAX_CONCURRENCY` | 32 | Wait up to `LLM_SLOT_TIMEOUT` (60 s), then HTTP 503 |
 | OpenAI HTTP | Keep-alive TLS connections to the API, shared by the answer model and planner | `LLM_MAX_CONNECTIONS` | 100 | Calls queue for a connection |
-| Frontend → backend | Keep-alive HTTP connections shared by all browser tabs | `GLYGEN_API_POOL_SIZE` | 100 | Calls queue for a connection |
+| Frontend → backend | Keep-alive HTTP connections shared by all browser tabs | `GLYGEN_CHATBOT_API_POOL_SIZE` | 100 | Calls queue for a connection |
 | Processes | uvicorn worker processes | `BACKEND_WORKERS` | 1 | — |
 | Postgres server | Connection limit | `POSTGRES_MAX_CONNECTIONS` | 200 | — |
 

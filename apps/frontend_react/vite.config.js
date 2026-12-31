@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-const API_URL = process.env.API_URL || "http://127.0.0.1:8000";
+const API_URL = process.env.GLYGEN_CHATBOT_API_URL || "http://127.0.0.1:8000";
 
 // Does in development what nginx does on a server (nginx/default.conf.template).
 const pageToken = {

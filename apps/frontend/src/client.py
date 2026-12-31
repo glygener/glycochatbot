@@ -67,7 +67,7 @@ def _http() -> requests.Session:
     if _session is None:
         with _session_lock:
             if _session is None:
-                size = int(os.getenv("GLYGEN_API_POOL_SIZE", "100"))
+                size = int(os.getenv("GLYGEN_CHATBOT_API_POOL_SIZE", "100"))
                 session = requests.Session()
                 adapter = requests.adapters.HTTPAdapter(pool_connections=4, pool_maxsize=size)
                 session.mount("http://", adapter)
@@ -90,7 +90,7 @@ class GlygenApiClient:
     def __init__(
         self, base_url: str | None = None, timeout: float = 300.0, forwarded_for: str | None = None
     ) -> None:
-        self.base_url = (base_url or os.getenv("GLYGEN_API_URL", "http://127.0.0.1:8000")).rstrip("/")
+        self.base_url = (base_url or os.getenv("GLYGEN_CHATBOT_API_URL", "http://127.0.0.1:8000")).rstrip("/")
         self.timeout = timeout or 300.0
         self.token: str | None = None
         self.forwarded_for = forwarded_for  # the visitor's address, see the backend's api/visitor.py

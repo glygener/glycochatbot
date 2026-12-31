@@ -12,7 +12,7 @@ COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 # Fills in NGINX_LOCAL_RESOLVERS (Docker's DNS server) for the template.
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 # The backend, as seen from this container.
-ENV API_URL=http://backend:8000
+ENV GLYGEN_CHATBOT_API_URL=http://backend:8000
 # INTERFACE_TOKEN of .env; empty if the backend does not ask for one.
 ENV INTERFACE_TOKEN=""
 # Sites that may show the widget, besides this one (CSP frame-ancestors syntax).

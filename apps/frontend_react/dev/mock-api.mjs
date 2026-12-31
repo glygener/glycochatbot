@@ -2,7 +2,7 @@
 //   npm run mock                          (port 8010, login mode, user "demo")
 //   MOCK_MODE=single_chat npm run mock
 //   MOCK_STREAMING=true npm run mock       (answers are shown while they are written)
-//   API_URL=http://127.0.0.1:8010 npm start
+//   GLYGEN_CHATBOT_API_URL=http://127.0.0.1:8010 npm start
 //   INTERFACE_TOKEN=abc npm run mock       (the requests before sign-in need this token; npm start too)
 // PUT /mock/mode/browser_history (or login, single_chat, widget) switches the mode while it runs. Usernames: "demo" works,
 // "off" is disabled. "Understood as" is shown for typos in common words (orgnisms, kitin)

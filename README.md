@@ -249,7 +249,7 @@ HF_TOKEN=hf_your_token_here
 GROQ_API_KEY=gsk_your_groq_key_here
 OPENAI_API_KEY=sk_your_openai_key_here
 LLM_OPTION=free
-GLYGEN_API_URL=http://127.0.0.1:8000
+GLYGEN_CHATBOT_API_URL=http://127.0.0.1:8000
 # How users reach the chat (issue #36). Use the number or the name:
 #   0 = login           - sign in with a username; chats follow the username (default)
 #   1 = browser_history - no sign-in; chats are kept per browser and shown after a refresh
@@ -289,7 +289,7 @@ LLM_SLOT_TIMEOUT=60
 LLM_MAX_CONNECTIONS=100
 BACKEND_WORKERS=1
 POSTGRES_MAX_CONNECTIONS=200
-GLYGEN_API_POOL_SIZE=100
+GLYGEN_CHATBOT_API_POOL_SIZE=100
 ```
 
 `CHAT_ACCESS_MODE` chooses how users reach the chat. Set either the number or the name:
@@ -411,7 +411,7 @@ streamlit run app.py
 
 Open **http://localhost:8501**
 
-Streamlit calls the backend at `GLYGEN_API_URL` (default `http://127.0.0.1:8000`).
+Streamlit calls the backend at `GLYGEN_CHATBOT_API_URL` (default `http://127.0.0.1:8000`).
 
 **React** (needs [Node](https://nodejs.org/) 22.12 or newer): open a **second** terminal, then:
 
@@ -423,7 +423,7 @@ npm start
 
 Open **http://localhost:5173**
 
-It calls the backend at `API_URL` (default `http://127.0.0.1:8000`).
+It calls the backend at `GLYGEN_CHATBOT_API_URL` (default `http://127.0.0.1:8000`).
 
 ---
 
@@ -439,7 +439,7 @@ Use this path if you want the full setup in containers, with either interface.
 | `docker-compose.streamlit.app.yml` | C3 ChromaDB + C2 Backend + C4 Streamlit | Every time you use the app with Streamlit |
 | `docker-compose.react.app.yml` | C3 ChromaDB + C2 Backend + C5 React | Every time you use the app with React |
 
-All share the named volume `glygen_chroma_data` so the app can read the index built by ingest.
+All share the named volume `glygen_chatbot_chroma_data` so the app can read the index built by ingest.
 
 Images and containers are named after what they do:
 
@@ -453,9 +453,22 @@ Images and containers are named after what they do:
 | `streamlit` | `glycochatbot-streamlit` | `glycochatbot-streamlit` |
 | `react` | `glycochatbot-frontend` | `glycochatbot-frontend` |
 
-`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is still called `glygen`: the data volumes are named after it, so renaming it would start the app with an empty database.
+`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is called `glygen_chatbot`, and the data volumes are named after it (`glygen_chatbot_postgres_data` and so on): with another project name the app would start with an empty database.
 
-On a server that still has the earlier `glygen-...` names, the next start or update replaces those containers and keeps all data. The old images stay on the disk until you delete them with `docker rmi`.
+#### Names in Docker before December 31, 2026
+
+The project and its volumes were called `glygen`. Docker cannot rename volumes, so the first update to the new names copies them and then deletes the old ones. Do it with the script, not with `docker compose up`, which would not copy anything:
+
+```bash
+git pull
+scripts/update_server.sh --no-pull
+```
+
+- The app is stopped while the volumes are copied, usually for less than a minute.
+- If something fails, the previous version is started again with its own data.
+- The old volumes are deleted only when the new version runs and a backup of the database is saved in `backups/`.
+- Later updates skip this step.
+- If `.env` has `GLYGEN_API_URL` or `GLYGEN_API_POOL_SIZE` with a value of your own, rename them to `GLYGEN_CHATBOT_API_URL` and `GLYGEN_CHATBOT_API_POOL_SIZE`.
 
 ### Step 1 — Install and start Docker Desktop
 
@@ -508,7 +521,7 @@ What this does:
 - Runs `python -m ingestion.pipeline` once
 - Detects all 60 chapters plus the glossary and study guide, and drops the table of contents and index
 - Prints `chapter coverage: N/60`. **If N is below 60, the corpus is incomplete** and questions on the missing chapters cannot be answered or cited
-- Writes embeddings into volume `glygen_chroma_data`
+- Writes embeddings into volume `glygen_chatbot_chroma_data`
 - Ingestion container exits when finished (`restart: "no"`)
 
 > **Re-ingest after upgrading to this version.** Older setups indexed `data/converted/glycobiology.txt`, which only contains chapters 1–6, so chapters 7–60 (for example Chapter 9 N-Glycans, Chapter 10 O-GalNAc Glycans and Chapter 23 Fungi) were never searchable. See [`docs/response-quality.md`](docs/response-quality.md).
@@ -534,7 +547,7 @@ docker compose -f docker-compose.react.app.yml up --build
 | http://localhost:8000/docs | Interactive API docs |
 | http://localhost:8001 | ChromaDB (debug); like the API and Postgres, only from the server itself, see [docs/server-access.md](docs/server-access.md) |
 
-Streamlit is configured with `GLYGEN_API_URL=http://backend:8000` inside Docker, and React with `API_URL=http://backend:8000`. Both files include `docker-compose.base.yml`, so they share the backend, the database and all data.
+Inside Docker, Streamlit and React both find the backend at `GLYGEN_CHATBOT_API_URL=http://backend:8000`. Both files include `docker-compose.base.yml`, so they share the backend, the database and all data.
 
 #### Switch between Streamlit and React
 
@@ -637,7 +650,7 @@ How it compares with the Docker commands:
 docker compose -f docker-compose.base.yml down --remove-orphans
 ```
 
-This stops everything, also React. It keeps the Docker volumes: users and chats (`glygen_postgres_data`), the book index (`glygen_chroma_data`), downloaded models (`glygen_hf_cache`) and `glygen_chat_data`.
+This stops everything, also React. It keeps the Docker volumes: users and chats (`glygen_chatbot_postgres_data`), the book index (`glygen_chatbot_chroma_data`), downloaded models (`glygen_chatbot_hf_cache`) and `glygen_chatbot_chat_data`.
 
 > **Warning:** adding `-v` permanently deletes all of these, including every user account and chat, and makes no backup. Never use it on a server with real users.
 
@@ -657,6 +670,7 @@ docker compose -f docker-compose.base.yml down -v --remove-orphans
 | `docker-compose.react.app.yml` | The base plus the React frontend (and its chat widget) — see [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `scripts/update_server.sh` | Starts or updates the app, with a database backup |
 | `scripts/setup_env.sh` | Prepares `.env`: random database login and secrets, the user the app runs as, new settings |
+| `scripts/move_to_new_names.sh` | Used by `update_server.sh` to copy data from the volumes with the earlier names |
 | `scripts/set_db_login.sh` | Gives an existing database the login of `.env`; `update_server.sh` runs it when needed |
 | `apps/ingestion/Dockerfile` | Ingest image (load → embed → Chroma) |
 | `apps/backend/Dockerfile` | FastAPI + RAG image |
@@ -677,7 +691,7 @@ Student (Browser)
 │   - Chat input       │
 │   - Session sidebar  │
 └──────────┬───────────┘
-           │  HTTP (GLYGEN_API_URL or API_URL)
+           │  HTTP (GLYGEN_CHATBOT_API_URL)
            ▼
 ┌──────────────────────┐
 │  FastAPI Backend     │  api/server.py
@@ -844,7 +858,7 @@ glycochatbot/
 | `GROQ_API_KEY` | Yes for `LLM_OPTION=free` | Backend | Groq — [create key](https://console.groq.com/keys) |
 | `OPENAI_API_KEY` | Yes for `LLM_OPTION=openai` | Backend | OpenAI — [create key](https://platform.openai.com/api-keys) |
 | `LLM_OPTION` | No (default `free`) | Backend | Key in `config/llms.json`: `free` or `openai` |
-| `GLYGEN_API_URL` | Streamlit | Streamlit UI | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
+| `GLYGEN_CHATBOT_API_URL` | Streamlit, React | Both interfaces | Backend URL (`http://127.0.0.1:8000` local; `http://backend:8000` in Docker) |
 | `REACT_PORT` | No (default `9980`, as Streamlit) | React UI | Port of the React UI in Docker. More settings, also for the widget: [`docs/react-frontend.md`](docs/react-frontend.md) |
 | `CHROMA_HOST` / `CHROMA_PORT` | Docker | Ingest, Backend | Set by compose; omit for local embedded Chroma |
 | `CORPUS_PATH` | No | Ingestion | Folder of PDFs, or a single PDF, in the project root (default `corpus`). Replaces `CORPUS_FILE`, which is no longer read |
@@ -878,7 +892,7 @@ glycochatbot/
 | `LLM_MAX_CONNECTIONS` | `100` | Keep-alive HTTPS connections to OpenAI, shared by all model clients |
 | `BACKEND_WORKERS` | `1` | uvicorn processes; each loads its own models (~1.3 GB) and pools |
 | `POSTGRES_MAX_CONNECTIONS` | `200` | Postgres connection limit; keep above `BACKEND_WORKERS` × `DATABASE_POOL_SIZE` + 10 |
-| `GLYGEN_API_POOL_SIZE` | `100` | Keep-alive connections from the Streamlit UI to the backend |
+| `GLYGEN_CHATBOT_API_POOL_SIZE` | `100` | Keep-alive connections from the Streamlit UI to the backend |
 
 See [`docs/choose-llm.md`](docs/choose-llm.md) for the JSON catalog and prompt folders.
 
@@ -1010,7 +1024,7 @@ Only `data/.gitkeep` is kept so the folder exists after clone. You must add the 
 | Missing `HF_TOKEN` / `GROQ_API_KEY` | Create keys at HuggingFace and Groq links above; put them in `.env` |
 | Missing `OPENAI_API_KEY` with `LLM_OPTION=openai` | Set `OPENAI_API_KEY` or switch back to `LLM_OPTION=free` |
 | PDF not found | Place `Essential_of_Glycobiology_4E_EPUB_V5_InterVenn.pdf` in the `corpus` folder |
-| Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_API_URL=http://127.0.0.1:8000` |
+| Streamlit can't reach backend | Local: start uvicorn first; set `GLYGEN_CHATBOT_API_URL=http://127.0.0.1:8000` |
 | React shows "The chatbot is not available right now" | The backend is not running or still loading: check `docker compose -f docker-compose.base.yml logs backend`. Local: start it on port 8000 first |
 | `port is already allocated` on 9980 | Streamlit and React use the same port: stop the one that is running first ([switch](#switch-between-streamlit-and-react)) |
 | React compose file gives an error about `include` | Update Docker; it needs Docker Compose 2.24 or newer |

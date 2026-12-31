@@ -70,8 +70,8 @@ def container_stats() -> dict:
     stats = {}
     for line in out.splitlines():
         name, cpu, mem = line.split("|")
-        if name.startswith("glygen-"):
-            stats[name.replace("glygen-", "").replace("-1", "")] = {"cpu": cpu, "mem": mem.split(" / ")[0]}
+        if name.startswith("glycochatbot-"):
+            stats[name.replace("glycochatbot-", "")] = {"cpu": cpu, "mem": mem.split(" / ")[0]}
     return stats
 
 

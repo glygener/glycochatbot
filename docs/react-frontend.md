@@ -303,11 +303,11 @@ Needs Node 22.12 or newer (Docker builds bring their own).
 cd apps/frontend_react
 npm install
 npm run mock                                 # stand-in backend: no database, no LLM calls
-API_URL=http://127.0.0.1:8010 npm start      # in a second terminal: http://localhost:5173
+GLYGEN_CHATBOT_API_URL=http://127.0.0.1:8010 npm start   # in a second terminal: http://localhost:5173
 npm test
 ```
 
-Without `API_URL`, `npm start` uses the real backend on port 8000; start it with the
+Without `GLYGEN_CHATBOT_API_URL`, `npm start` uses the real backend on port 8000; start it with the
 backend's [page token](auth-sessions.md#page-token) in the environment. `dev/mock-api.mjs` explains how to
 switch the mock's mode and make it return errors.
 
