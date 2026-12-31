@@ -104,52 +104,52 @@ async function handle(method, path, body, token, onProgress) {
     setMode(m[1]);
     return { mode, widget };
   }
-  const beforeSignIn = /^\/api\/v1\/auth\/(mode|login|register|browser)$/.test(path);
+  const beforeSignIn = /^\/chatbot_api\/auth\/(mode|login|register|browser)$/.test(path);
   if (beforeSignIn && process.env.INTERFACE_TOKEN && token !== process.env.INTERFACE_TOKEN) {
     throw new Refused(403, { code: "page_outdated", message: "This page is out of date. Please refresh it." });
   }
-  if (path === "/api/v1/auth/mode") return { mode, show_history: mode !== "single_chat", widget, streaming: STREAMING };
-  if (path === "/api/v1/auth/login") return login(body);
-  if (path === "/api/v1/auth/register") {
+  if (path === "/chatbot_api/auth/mode") return { mode, show_history: mode !== "single_chat", widget, streaming: STREAMING };
+  if (path === "/chatbot_api/auth/login") return login(body);
+  if (path === "/chatbot_api/auth/register") {
     if (!/^\w{3,32}$/.test(body.username)) throw new Refused(400, "Username must be 3–32 characters and use only letters, numbers, or underscore.");
     body.username = body.username.toLowerCase();
     if (users[body.username]) throw new Refused(400, "Username is already taken.");
     users[body.username] = { first_name: body.first_name, last_name: body.last_name };
     return login(body);
   }
-  if (path === "/api/v1/auth/browser") {
+  if (path === "/chatbot_api/auth/browser") {
     if (mode === "login") throw new Refused(403, { code: "browser_access_off", message: "This chatbot requires signing in with a username." });
     return signIn(body.browser_id, nobody);
   }
 
   const who = tokens.get(token);
   if (!who || who.mode !== mode) throw new Refused(401, "Please reload the page.");
-  if (path === "/api/v1/auth/me") return who.mode === "login" ? user(who.owner) : nobody; // Streamlit
+  if (path === "/chatbot_api/auth/me") return who.mode === "login" ? user(who.owner) : nobody; // Streamlit
   const mine = (id) => {
     const chat = chats.find((c) => c.id === id && c.owner === who.owner && c.mode === mode);
     if (!chat) throw new Refused(404, "Session not found.");
     return chat;
   };
-  if (path === "/api/v1/sessions" && method === "POST") {
+  if (path === "/chatbot_api/sessions/create") {
     const chat = { id: randomUUID(), owner: who.owner, mode, messages: [], created_at: new Date().toISOString() };
     chats.unshift(chat);
     return { session_id: chat.id, created_at: chat.created_at };
   }
-  if (path === "/api/v1/sessions") {
+  if (path === "/chatbot_api/sessions/list") {
     if (mode === "single_chat") return [];
     return chats
       .filter((c) => c.owner === who.owner && c.mode === mode)
       .map((c) => ({ session_id: c.id, created_at: c.created_at, preview: c.messages[0]?.content ?? "New chat" }));
   }
-  if ((m = path.match(/^\/api\/v1\/sessions\/([\w-]+)\/messages$/))) {
+  if ((m = path.match(/^\/chatbot_api\/sessions\/([\w-]+)\/messages$/))) {
     const { messages, pending = null } = mine(m[1]);
     return { session_id: m[1], messages, pending };
   }
-  if (method === "DELETE" && (m = path.match(/^\/api\/v1\/sessions\/([\w-]+)$/))) {
+  if ((m = path.match(/^\/chatbot_api\/sessions\/([\w-]+)\/delete$/))) {
     chats.splice(chats.indexOf(mine(m[1])), 1);
     return { deleted: true };
   }
-  if (path === "/api/v1/chat" || path === "/api/v1/chat/stream") {
+  if (path === "/chatbot_api/chat" || path === "/chatbot_api/chat/stream") {
     const chat = mine(body.session_id);
     const add = (role, content, failed = false) =>
       chat.messages.push({ id: randomUUID(), role, content, sources: [], created_at: new Date().toISOString(), failed });
@@ -208,7 +208,7 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(data));
   };
   if (req.method === "OPTIONS") return reply(200, {});
-  if (req.url === "/api/v1/chat/stream") {
+  if (req.url === "/chatbot_api/chat/stream") {
     const send = (event) => {
       if (!res.headersSent) {
         res.writeHead(200, { "Content-Type": "application/x-ndjson", "Access-Control-Allow-Origin": "*", "X-Accel-Buffering": "no" });

@@ -17,7 +17,7 @@ Same username on another browser loads the same sessions (owned by `user_id` in 
 
 ## Access modes (`CHAT_ACCESS_MODE`)
 
-Set in `.env` for the backend; the UI asks the backend (`GET /api/v1/auth/mode`) which mode is on.
+Set in `.env` for the backend; the UI asks the backend (`GET /chatbot_api/auth/mode`) which mode is on.
 
 | Value | Sign-in | Past chats | Log out / New chat | Chats belong to |
 |---|---|---|---|---|
@@ -27,33 +27,33 @@ Set in `.env` for the backend; the UI asks the backend (`GET /api/v1/auth/mode`)
 | `widget` (or `3`), React only | None | As `single_chat` | As `single_chat` | As `single_chat` |
 
 `widget` is `single_chat` with another home page in React: a sample page with the
-[chat widget](react-frontend.md#chat-widget). `GET /api/v1/auth/mode` then answers
+[chat widget](react-frontend.md#chat-widget). `GET /chatbot_api/auth/mode` then answers
 `{"mode": "single_chat", "show_history": false, "widget": true}`, and tokens and chats are stored as
 `single_chat`. Streamlit does not use it and shows its normal `single_chat` page.
 
 The browser id is the random `glyco_browser_id` kept in localStorage. In the two browser modes chats
 belong to the browser id itself; no user is created. `single_chat` chats are stored but never shown,
 not even after switching to `browser_history`. `/login` and `/register` are refused in the browser
-modes, and `/api/v1/auth/browser` is refused in `login` mode. A token works only in the mode it was
+modes, and `/chatbot_api/auth/browser` is refused in `login` mode. A token works only in the mode it was
 issued in, so open pages sign in again after the server's mode changes.
 
 ## The two bearer tokens
 
 The API knows two tokens. Each request sends one of them, as `Authorization: Bearer <token>`:
 
-| | [Page token](#page-token-interface_token) | [Sign-in token](#sign-in-token) |
+| | [Page token](#page-token) | [Sign-in token](#sign-in-token) |
 |---|---|---|
 | Shows | That the request comes from the chatbot's page | Which user or browser is asking |
-| Value | `INTERFACE_TOKEN` of `.env`, the same for all visitors and modes | Made by the backend for each visitor, signed with `AUTH_SECRET` |
+| Value | One random value for the server, the same for all visitors and modes | Made by the backend for each visitor, signed with `AUTH_SECRET` |
 | Looks like (made-up examples) | `4f9a1c...`, 48 random characters | `eyJhbGci...`, a longer text (JWT) in three parts with dots between them |
-| Changes | Only when `INTERFACE_TOKEN` is changed | With each sign-in, also after a page refresh |
-| Kept on the server | In `.env` | Nowhere; the backend only checks the signature |
-| Sent with | The requests up to sign-in: `/auth/mode`, `/auth/login`, `/auth/register`, `/auth/browser`, and `/status` | All others: `/chat`, `/chat/stream`, `/sessions`, `/auth/me` |
-| Checked | Is it the value in `.env`? | Signature, expiry date, access mode, and whether the user or browser exists and is not turned off |
+| Changes | Only when it is changed on the server | With each sign-in, also after a page refresh |
+| Kept on the server | In the server's settings | Nowhere; the backend only checks the signature |
+| Sent with | The requests up to sign-in: `/auth/mode`, `/auth/login`, `/auth/register`, `/auth/browser` | All others: `/chat`, `/chat/stream`, `/sessions`, `/auth/me` |
+| Checked | Is it the value of the server? | Signature, expiry date, access mode, and whether the user or browser exists and is not turned off |
 | If it is wrong | 403 `page_outdated` | 401, and the page signs in again; 403 if turned off |
 
 In order: the page sends the page token and the username (or browser id), gets a sign-in token, and sends
-only that from then on. The health checks (`/health`, `/health/ready`) need no token.
+only that from then on. `/health`, `/health/ready` and `/status` need no token; they can only be reached on the server itself.
 
 The two never have the same value, and one is refused in place of the other. For example, Anna and Ben
 both open the chatbot:
@@ -65,13 +65,13 @@ both open the chatbot:
 Both are not sent together, because the page token is needed to get a sign-in token in the first place. A
 second check would add almost nothing: whoever has one of the tokens can read the page token in the page.
 
-## Page token (`INTERFACE_TOKEN`)
+## Page token
 
 One token for all visitors, in every mode, so that the API answers the chatbot's pages and not
-programs that call it directly. `scripts/setup_env.sh` makes a random value in `.env`.
+programs that call it directly. `scripts/setup_env.sh` makes a random value.
 
-- The page sends it as bearer token with the requests before sign-in: `mode`, `login`, `register`,
-  `browser` and `status`. Without it the API answers 403 (`page_outdated`).
+- The page sends it as bearer token with the requests before sign-in: `mode`, `login`, `register`
+  and `browser`. Without it the API answers 403 (`page_outdated`).
 - These requests give out the visitor's own [sign-in token](#sign-in-token), which all others need. So
   without the page token nobody can ask a question.
 - React: the web server writes it into the page when it sends it, so it is not in the code or the built
@@ -82,7 +82,7 @@ programs that call it directly. `scripts/setup_env.sh` makes a random value in `
 stops simple bots, not somebody who wants to get in. The [request limit](#request-limit) and a spending
 limit with the LLM provider do the rest.
 
-To change it, empty `INTERFACE_TOKEN=` in `.env`, run `scripts/setup_env.sh` and start the app again
+To change it, empty its value in the server's settings, run `scripts/setup_env.sh` and start the app again
 (`docker compose -f docker-compose.react.app.yml up -d`). Open pages go on until they have to sign in
 again; then they ask for a refresh. To make everybody sign in again at once, change `AUTH_SECRET` too.
 Outside of Docker, a backend without the setting does not check, and says so in its log.
@@ -188,6 +188,42 @@ So users stay signed in because the browser remembers the username, not because 
 `AUTH_SECRET` to a long random value, as `scripts/setup_env.sh` does: whoever knows it could make a
 valid token. The backend does not start without it. Changing it makes all current tokens invalid; open
 pages sign in again.
+
+## How a chat is kept between requests
+
+HTTP remembers nothing from one request to the next, and no connection stays open for a chat. Each request brings
+its own [sign-in token](#sign-in-token) (who is asking) and the `session_id` (which chat); the backend loads the
+earlier messages from Postgres. So a chat goes on after a page refresh or a restart of the backend.
+
+The backend makes the `session_id`: with **New chat**, or with the first question if no chat is open. In
+`single_chat` always with the first question.
+
+What the browser keeps, with Streamlit and React:
+
+| Name | Storage | Lasts | Used for |
+|---|---|---|---|
+| `glyco_username` | localStorage: all tabs of the browser | Until **Log out** | Signing in again after a refresh (`login`) |
+| `glyco_browser_id` | localStorage | Until the browser data is cleared | The browser id |
+| `glyco_open_chat` | sessionStorage: one tab | Until the tab is closed | The chat to open after a refresh (`login`, `browser_history`) |
+| `glyco_waiting_chat` | sessionStorage | Until the answer is there, or the tab is closed | The chat whose question is waiting (`single_chat`, widget) |
+
+### Answers that are not finished yet
+
+An answer is finished and saved also when the page is closed. Meanwhile the backend keeps in memory which chats have
+a question in work (`api/in_progress.py`), and `GET /sessions/{id}/messages` returns it as `pending`. A page that
+loads such a chat asks again every second until the answer is there. What differs is how the page finds the chat:
+
+| While an answer is being made | `login` | `browser_history` | `single_chat`, widget |
+|---|---|---|---|
+| The tab is refreshed | Shown | Shown | Shown: only this question and its answer |
+| The tab or browser is closed, and the page opened again | Shown, from the chat list | Shown, from the chat list | Not shown: an empty chat |
+| Another browser | Shown, with the same username | Not shown | Not shown |
+
+A browser that restores a closed tab may bring back its sessionStorage, and with it the waiting question.
+
+**Several tabs.** In every mode, each tab can have a chat of its own, and several questions can be answered at the same
+time. In `login` and `browser_history` all these chats are in the list, so each tab can open any of them; there one
+tab can also have several chats waiting. In `single_chat` a tab knows only its own chat.
 
 ## Tables
 
@@ -392,17 +428,33 @@ docker compose -f docker-compose.base.yml up -d postgres
 
 ## API
 
-| Method | Path | Auth |
-|--------|------|------|
-| POST | `/api/v1/auth/register` | Page token |
-| POST | `/api/v1/auth/login` | Page token (login mode) |
-| POST | `/api/v1/auth/browser` | Page token (browser modes) |
-| GET | `/api/v1/auth/mode` | Page token |
-| GET | `/api/v1/status` | Page token |
-| GET | `/api/v1/auth/me` | Sign-in token |
-| POST/GET/DELETE | `/api/v1/sessions` | Sign-in token |
-| POST | `/api/v1/chat` | Sign-in token |
-| POST | `/api/v1/chat/stream` | Sign-in token |
+| Method | Path | Token | Purpose |
+|--------|------|------|---------|
+| GET, POST | `/chatbot_api/auth/mode` | Page token | Access mode, and whether answers are streamed |
+| POST | `/chatbot_api/auth/login` | Page token | Sign in with a username (`login` mode) |
+| POST | `/chatbot_api/auth/register` | Page token | Create a user (`login` mode) |
+| POST | `/chatbot_api/auth/browser` | Page token | Sign-in token for this browser (browser modes) |
+| GET, POST | `/chatbot_api/auth/me` | Sign-in token | Who is signed in |
+| GET, POST | `/chatbot_api/sessions/list` | Sign-in token | The list of chats, each with id, time and preview; empty in `single_chat` |
+| POST | `/chatbot_api/sessions/create` | Sign-in token | Creates a chat; returns only its id and time |
+| GET, POST | `/chatbot_api/sessions/{id}/messages` | Sign-in token | The messages of a chat, and `pending` |
+| DELETE, POST | `/chatbot_api/sessions/{id}/delete` | Sign-in token | Delete a chat |
+| POST | `/chatbot_api/chat` | Sign-in token | Ask a question; the reply comes when the answer is complete |
+| POST | `/chatbot_api/chat/stream` | Sign-in token | The same, [sent while it is written](react-frontend.md#answers-while-they-are-written) |
+| GET | `/health`, `/health/ready` | None, only on the server itself | Health checks |
+| GET | `/status` | None, only on the server itself | Models and search index in use |
+
+Each address has one purpose, whichever of its methods is used. The interfaces use the first one. Signing in, creating a
+chat and asking a question take only POST: with GET, usernames and questions could end up in addresses and so in logs, and a browser may
+repeat a GET request by itself.
+
+`/health` and `/status` stay inside the server in two ways: Docker opens the backend's port only for the server
+itself (`127.0.0.1:8000`), and React's web server passes on only what begins with `/chatbot_api/`. From outside, these two
+addresses show the chatbot's page. With Streamlit the whole API stays inside.
+
+The addresses used to begin with `/api/v1`. After the update, pages that are still open have to be refreshed once. A web
+server in front that has a rule for `/api/` needs one for `/chatbot_api/`; one that passes on everything under the
+app's path needs no change.
 
 ## Local run
 

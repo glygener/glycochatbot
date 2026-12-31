@@ -8,6 +8,7 @@ import requests
 import requests.adapters
 
 
+API_PATH = "/chatbot_api"  # as in the backend's api/server.py
 NO_ANSWER = "Something went wrong and there is no answer. Please try again in a few minutes."
 TIMEOUT = "The answer is taking too long. Please try again."
 NOT_REACHED = "The chatbot could not be reached. Please try again in a few minutes."
@@ -98,7 +99,7 @@ class GlygenApiClient:
         self.token = token
 
     def _url(self, path: str) -> str:
-        return f"{self.base_url}{path}"
+        return f"{self.base_url}{API_PATH}{path}"
 
     def _headers(self, auth: bool = False) -> dict[str, str]:
         headers: dict[str, str] = {"X-Forwarded-For": self.forwarded_for} if self.forwarded_for else {}
@@ -137,7 +138,7 @@ class GlygenApiClient:
             payload["user_agent"] = user_agent
         response = _call(
             "POST",
-            self._url("/api/v1/auth/register"),
+            self._url("/auth/register"),
             headers=self._headers(),
             json=payload,
             timeout=15,
@@ -157,7 +158,7 @@ class GlygenApiClient:
             payload["user_agent"] = user_agent
         response = _call(
             "POST",
-            self._url("/api/v1/auth/login"),
+            self._url("/auth/login"),
             headers=self._headers(),
             json=payload,
             timeout=15,
@@ -167,12 +168,12 @@ class GlygenApiClient:
     def access_mode(self) -> dict:
         """{"mode": "login" | "browser_history" | "single_chat", "show_history": bool,
         "streaming": bool}"""
-        return _call("GET", self._url("/api/v1/auth/mode"), headers=self._headers(), timeout=10).json()
+        return _call("GET", self._url("/auth/mode"), headers=self._headers(), timeout=10).json()
 
     def browser_login(self, browser_id: str, user_agent: str | None = None) -> dict:
         response = _call(
             "POST",
-            self._url("/api/v1/auth/browser"),
+            self._url("/auth/browser"),
             headers=self._headers(),
             json={"browser_id": browser_id, "user_agent": user_agent},
             timeout=15,
@@ -182,7 +183,7 @@ class GlygenApiClient:
     def me(self) -> dict:
         response = _call(
             "GET",
-            self._url("/api/v1/auth/me"),
+            self._url("/auth/me"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -191,7 +192,7 @@ class GlygenApiClient:
     def create_session(self) -> dict:
         response = _call(
             "POST",
-            self._url("/api/v1/sessions"),
+            self._url("/sessions/create"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -200,7 +201,7 @@ class GlygenApiClient:
     def list_sessions(self) -> list[dict]:
         response = _call(
             "GET",
-            self._url("/api/v1/sessions"),
+            self._url("/sessions/list"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -209,7 +210,7 @@ class GlygenApiClient:
     def delete_session(self, session_id: str) -> dict:
         response = _call(
             "DELETE",
-            self._url(f"/api/v1/sessions/{session_id}"),
+            self._url(f"/sessions/{session_id}/delete"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -218,7 +219,7 @@ class GlygenApiClient:
     def get_messages(self, session_id: str) -> dict:
         response = _call(
             "GET",
-            self._url(f"/api/v1/sessions/{session_id}/messages"),
+            self._url(f"/sessions/{session_id}/messages"),
             headers=self._headers(auth=True),
             timeout=10,
         )
@@ -253,7 +254,7 @@ class GlygenApiClient:
     def chat(self, session_id: str, question: str) -> dict:
         response = _call(
             "POST",
-            self._url("/api/v1/chat"),
+            self._url("/chat"),
             headers=self._headers(auth=True),
             json={"session_id": session_id, "question": question},
             timeout=self.timeout,
@@ -265,7 +266,7 @@ class GlygenApiClient:
         (see the backend's api/answer_stream.py)."""
         with _call(
             "POST",
-            self._url("/api/v1/chat/stream"),
+            self._url("/chat/stream"),
             headers=self._headers(auth=True),
             json={"session_id": session_id, "question": question},
             timeout=self.timeout,

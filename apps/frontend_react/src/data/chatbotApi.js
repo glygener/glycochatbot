@@ -140,9 +140,9 @@ export function createApi({ renew, onBlocked } = {}) {
     login: (body) => first({ method: "post", url: "/auth/login", data: body }),
     register: (body) => first({ method: "post", url: "/auth/register", data: body }),
     browserLogin: (body) => first({ method: "post", url: "/auth/browser", data: body }),
-    createSession: () => secured({ method: "post", url: "/sessions" }),
-    listSessions: () => secured({ url: "/sessions" }),
-    deleteSession: (id) => secured({ method: "delete", url: `/sessions/${id}` }),
+    createSession: () => secured({ method: "post", url: "/sessions/create" }),
+    listSessions: () => secured({ url: "/sessions/list" }),
+    deleteSession: (id) => secured({ method: "delete", url: `/sessions/${id}/delete` }),
     /** { messages, pending }; pending: { question, stage, text } of an answer that is still being made. */
     getChat: (id) => secured({ url: `/sessions/${id}/messages` }),
     getMessages: async (id) => (await secured({ url: `/sessions/${id}/messages` })).messages,

@@ -38,12 +38,12 @@ function newServer(mode) {
       }
       if (key === "post /auth/browser") return signedIn({ username: null });
       if (headers?.Authorization !== `Bearer ${this.validToken}`) fail(401, "Please reload the page.");
-      if (key === "post /sessions") {
+      if (key === "post /sessions/create") {
         const id = `s${Object.keys(this.chats).length + 1}`;
         this.chats[id] = [];
         return { session_id: id };
       }
-      if (key === "get /sessions") {
+      if (key === "get /sessions/list") {
         return Object.entries(this.chats)
           .reverse()
           .map(([id, items]) => ({ session_id: id, preview: items[0]?.content ?? "New chat" }));
@@ -114,7 +114,7 @@ test("login: sign in, ask, and stay signed in after a refresh; only the username
   openApp();
   await screen.findByText("Hello, Ada!");
   await screen.findByText("Answer"); // the last chat is open again
-  expect(server.count("post /sessions")).toBe(1); // opening the page never creates a chat
+  expect(server.count("post /sessions/create")).toBe(1); // opening the page never creates a chat
 });
 
 test.each(["login", "browser_history", "single_chat"])("%s: the page's token before sign-in, the visitor's after", async (mode) => {
@@ -283,13 +283,13 @@ test("single_chat: no list; one conversation that starts with the first question
   const input = await box();
   screen.getByRole("heading", { name: "GlyGen Chatbot" });
   expect(screen.queryByRole("navigation", { name: "Your chats" })).toBeNull();
-  expect(server.count("post /sessions")).toBe(0);
+  expect(server.count("post /sessions/create")).toBe(0);
   await user.type(input, "One{Enter}");
   await screen.findByText("to One", { exact: false });
   await user.type(input, "Two{Enter}");
   await screen.findByText("to Two", { exact: false });
-  expect(server.count("post /sessions")).toBe(1);
-  expect(server.count("get /sessions")).toBe(0);
+  expect(server.count("post /sessions/create")).toBe(1);
+  expect(server.count("get /sessions/list")).toBe(0);
 });
 
 test("the chat list can be hidden; Print includes it only while it is visible", async () => {
@@ -503,9 +503,9 @@ test("a double click on New chat starts one chat", async () => {
   const user = openApp();
   await box();
   await user.dblClick(await screen.findByRole("button", { name: "New chat" }));
-  await waitFor(() => expect(server.count("post /sessions")).toBe(1));
+  await waitFor(() => expect(server.count("post /sessions/create")).toBe(1));
   await user.click(screen.getAllByRole("button", { name: "New chat" })[0]);
-  expect(server.count("post /sessions")).toBe(1); // the open chat is still empty
+  expect(server.count("post /sessions/create")).toBe(1); // the open chat is still empty
   expect(document.activeElement).toBe(await box());
 });
 
@@ -542,7 +542,7 @@ function streamAnswers() {
   let sender;
   vi.stubGlobal("fetch", async (url, { headers, body }) => {
     const data = JSON.parse(body);
-    server.calls.push({ key: `post ${url.replace(/.*\/api\/v1/, "")}`, data, token: headers.Authorization });
+    server.calls.push({ key: `post ${url.replace(/.*\/chatbot_api/, "")}`, data, token: headers.Authorization });
     if (headers.Authorization !== `Bearer ${server.validToken}`) {
       return new Response(JSON.stringify({ detail: "Please reload the page." }), { status: 401 });
     }
@@ -826,7 +826,7 @@ test.each(["/", "/widget"])("single chat at %s: a refresh shows only a question 
   await screen.findByText("to Third one", { exact: false });
   screen.getByText("The new answer");
   expect(screen.queryByText(/Old one/)).toBeNull();
-  expect(server.count("post /sessions")).toBe(1);
+  expect(server.count("post /sessions/create")).toBe(1);
 
   cleanup(); // answered: another refresh starts an empty chat
   openApp(path);

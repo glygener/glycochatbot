@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends
+"""Which models and search index are in use. Like the health checks only for the server itself: not
+under /chatbot_api, so React's web server does not pass it on."""
 
-from api.auth import require_interface
+from fastapi import APIRouter
+
 from api.schemas import StatusResponse
 from api.service import get_orchestrator
 
-router = APIRouter(prefix="/api/v1", tags=["status"])
+router = APIRouter(tags=["status"])
 
 
-@router.get("/status", response_model=StatusResponse, dependencies=[Depends(require_interface)])
+@router.get("/status", response_model=StatusResponse)
 def status() -> StatusResponse:
-    data = get_orchestrator().get_status()
-    return StatusResponse(**data)
+    return StatusResponse(**get_orchestrator().get_status())

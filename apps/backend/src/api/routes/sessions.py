@@ -11,16 +11,18 @@ from api.schemas import (
 from api.service import get_orchestrator
 from session.owner import ChatOwner
 
-router = APIRouter(prefix="/api/v1/sessions", tags=["sessions"])
+# Each address has one purpose. Those that only read take GET and POST, with the same reply.
+router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 
-@router.post("", response_model=SessionCreateResponse)
+@router.post("/create", response_model=SessionCreateResponse)
 def create_session(owner: ChatOwner = Depends(get_current_owner)) -> SessionCreateResponse:
     session = get_session_store().create_session(owner)
     return SessionCreateResponse(session_id=session.id, created_at=session.created_at)
 
 
-@router.get("", response_model=list[SessionSummaryResponse])
+@router.get("/list", response_model=list[SessionSummaryResponse])
+@router.post("/list", response_model=list[SessionSummaryResponse])
 def list_sessions(owner: ChatOwner = Depends(get_current_owner)) -> list[SessionSummaryResponse]:
     if not access.shows_history():
         return []  # single_chat: past chats are kept but never shown
@@ -35,7 +37,8 @@ def list_sessions(owner: ChatOwner = Depends(get_current_owner)) -> list[Session
     ]
 
 
-@router.delete("/{session_id}")
+@router.delete("/{session_id}/delete")
+@router.post("/{session_id}/delete")  # some networks block DELETE
 def delete_session(
     session_id: str,
     owner: ChatOwner = Depends(get_current_owner),
@@ -47,6 +50,7 @@ def delete_session(
 
 
 @router.get("/{session_id}/messages", response_model=SessionMessagesResponse)
+@router.post("/{session_id}/messages", response_model=SessionMessagesResponse)
 def get_messages(
     session_id: str,
     owner: ChatOwner = Depends(get_current_owner),

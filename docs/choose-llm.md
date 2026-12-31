@@ -17,13 +17,14 @@ LLM_OPTION=free
 
 Restart the backend after changing `LLM_OPTION`. Ingestion does not need a restart for this value.
 
-Confirm the active model:
+Confirm the active model, on the server itself:
 
-```text
-GET http://127.0.0.1:8000/api/v1/status      (header "Authorization: Bearer ", then INTERFACE_TOKEN of .env)
+```bash
+curl http://127.0.0.1:8000/status
 ```
 
-The response includes `llm_option`, `llm_provider`, and `llm_model`.
+The response includes `llm_option`, `llm_provider`, and `llm_model`. Like `/health`, this address cannot be reached
+from outside the server.
 
 ## Configuration file
 
@@ -35,9 +36,9 @@ Each option stores:
 - `prompt_dir`
 - `chunk_size` / `chunk_overlap` (documented per LLM; ingest uses the `ingest` block instead)
 - `top_k_retrieval` / `top_k_rerank` / `min_rerank_score`
-- `ranking_strategy` (`bge` — not used to pick an LLM ranker)
+- `ranking_strategy` (`cross_encoder`, or `none` to skip reranking; the LLM never ranks)
 
-The `ingest` block is always used for embedding generation (MiniLM). The `reranker` block records BGE; the chat LLM is not used for ranking.
+The `ingest` block is always used for embedding generation (MiniLM). The `reranker` block sets the ranking model (`cross-encoder/ms-marco-MiniLM-L-6-v2`); the chat LLM is not used for ranking.
 
 Optional override: `LLM_CONFIG_PATH` pointing at another JSON file.
 
@@ -64,6 +65,7 @@ chat and styles for one answer ([response-quality.md](response-quality.md)), and
 | Passages for the answer | 12, plus up to 9 | 6 | Groq counts tokens per minute |
 | Passages per chapter | 6 | 3 | |
 | Search for each item of a list ("the nine ...") | Yes | No | |
+| Answers while they are written (`CHAT_STREAMING`) | Appear bit by bit | Appear in one piece | Groq sends a JSON reply only when it is complete, after about 1 s ([details](react-frontend.md#answers-while-they-are-written)) |
 | Refusals and confirmations in other languages | Translated by the planner | Fixed texts (`rag/replies.py`) | The small model left them in English or wrote an answer of its own |
 | Earlier answers the planner sees in part (`planner_earlier_answers`) | 10 | 3 | Older questions are still listed, without their answer |
 | No source answers the question | The model must say so and not write other facts | Softer rule | With the strict rule the small model refused questions that it could answer in part |
@@ -121,12 +123,12 @@ prompts/
 | `apps/backend/src/rag/config.py` | Reads `LLM_OPTION` + `config/llms.json` |
 | `apps/ingestion/` | Chunk/embed settings from the JSON `ingest` block; **ignores** `LLM_OPTION` |
 | `apps/backend/src/rag/pipeline.py` | Retrieval embeddings stay MiniLM |
-| `apps/backend/src/rag/reranker.py` | Still BGE only |
+| `apps/backend/src/rag/reranker.py` | Same ranking model for both options |
 | `.env.example` | Documents `LLM_OPTION`, `OPENAI_API_KEY` |
 | Docker backend/ingest images | Copy `config/` (and `prompts/` for backend) |
 
 ## What stays the same
 
 - Ingest and query embeddings: `sentence-transformers/all-MiniLM-L6-v2`
-- Reranking: `BAAI/bge-reranker-base`
+- Reranking: `cross-encoder/ms-marco-MiniLM-L-6-v2`
 - UI, sessions, Chroma collection, citation JSON schema

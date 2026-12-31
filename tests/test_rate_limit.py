@@ -40,7 +40,7 @@ def ask(clock, monkeypatch):
         app.dependency_overrides, get_current_owner, lambda: ChatOwner("single_chat", browser_id=who["id"])
     )
 
-    def send(browser="b1", address=HOME, path="/api/v1/chat", question=" "):
+    def send(browser="b1", address=HOME, path="/chatbot_api/chat", question=" "):
         who["id"] = browser
         body = {"session_id": "x", "question": question}
         return client.post(path, json=body, headers={"X-Forwarded-For": address})
@@ -53,7 +53,7 @@ def accepted(answer):
     return answer.status_code != 429
 
 
-@pytest.mark.parametrize("path", ["/api/v1/chat", "/api/v1/chat/stream"])
+@pytest.mark.parametrize("path", ["/chatbot_api/chat", "/chatbot_api/chat/stream"])
 def test_a_browser_has_ten_questions_a_minute(ask, clock, path):
     for _ in range(10):
         assert accepted(ask(path=path))
@@ -120,12 +120,12 @@ def test_sign_in_routes_are_limited_too(clock, monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_ADDRESS", "1")
     client = TestClient(app, client=("172.20.0.5", 1))
     for n, path in enumerate(("login", "register", "browser")):
-        codes = [client.post(f"/api/v1/auth/{path}", json={}, headers={"X-Forwarded-For": f"198.51.100.{n}"}).status_code
+        codes = [client.post(f"/chatbot_api/auth/{path}", json={}, headers={"X-Forwarded-For": f"198.51.100.{n}"}).status_code
                  for _ in range(2)]
         assert codes == [422, 429], path  # {} is not a valid sign-in, so the database is not asked
 
 
-@pytest.mark.parametrize("path", ["/api/v1/chat", "/api/v1/chat/stream"])
+@pytest.mark.parametrize("path", ["/chatbot_api/chat", "/chatbot_api/chat/stream"])
 def test_a_refused_question_stays_in_the_chat(ask, monkeypatch, path):
     monkeypatch.setenv("RATE_LIMIT_VISITOR", "1")
     saved, tokens = [], []

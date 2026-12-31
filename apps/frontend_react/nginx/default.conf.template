@@ -22,7 +22,7 @@ server {
     }
 
     # Only the chatbot's API is reachable from outside. Answers can take a minute or more.
-    location ^~ /api/ {
+    location ^~ /chatbot_api/ {
         set $backend ${API_URL};
         proxy_pass $backend;
         proxy_http_version 1.1;

@@ -9,7 +9,7 @@ from api.schemas import ChatRequest, ChatResponse
 from api.service import get_orchestrator
 from session.owner import ChatOwner
 
-router = APIRouter(prefix="/api/v1", tags=["chat"])
+router = APIRouter(tags=["chat"])
 
 
 @router.post("/chat", response_model=ChatResponse)

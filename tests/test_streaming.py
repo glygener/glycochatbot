@@ -178,7 +178,7 @@ def api(monkeypatch):
     app.dependency_overrides[get_current_owner] = lambda: ChatOwner("single_chat", browser_id="b")
 
     def post(path, sid="s", question="What are N-glycans?"):
-        return TestClient(app).post(f"/api/v1/{path}", json={"session_id": sid, "question": question})
+        return TestClient(app).post(f"/{path}", json={"session_id": sid, "question": question})
 
     return SimpleNamespace(post=post, state=state)
 

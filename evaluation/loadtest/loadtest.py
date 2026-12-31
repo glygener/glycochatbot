@@ -112,11 +112,11 @@ def summarise(level, latencies, errors, wall, extra):
 
 async def token(client: httpx.AsyncClient) -> str:
     page = {"Authorization": f"Bearer {os.environ.get('INTERFACE_TOKEN', '')}"}  # the value in .env
-    r = await client.post(f"{API}/api/v1/auth/login", headers=page, json={"username": USERNAME})
+    r = await client.post(f"{API}/chatbot_api/auth/login", headers=page, json={"username": USERNAME})
     if r.status_code == 401:
-        await client.post(f"{API}/api/v1/auth/register", headers=page, json={
+        await client.post(f"{API}/chatbot_api/auth/register", headers=page, json={
             "first_name": "Load", "last_name": "Test", "username": USERNAME})
-        r = await client.post(f"{API}/api/v1/auth/login", headers=page, json={"username": USERNAME})
+        r = await client.post(f"{API}/chatbot_api/auth/login", headers=page, json={"username": USERNAME})
     r.raise_for_status()
     return r.json()["access_token"]
 
@@ -157,11 +157,11 @@ async def test_db(levels):
         headers = {"Authorization": f"Bearer {await token(client)}"}
         sessions = []
         for _ in range(max(levels)):
-            r = await client.post(f"{API}/api/v1/sessions", headers=headers)
+            r = await client.post(f"{API}/chatbot_api/sessions/create", headers=headers)
             sessions.append(r.json()["session_id"])
 
         async def req(w, i):
-            r = await client.post(f"{API}/api/v1/chat", headers=headers,
+            r = await client.post(f"{API}/chatbot_api/chat", headers=headers,
                                   json={"session_id": sessions[w], "question": f"My name is {_letters(i)}"})
             if r.status_code != 200:
                 raise RuntimeError(f"HTTP {r.status_code}")
@@ -175,7 +175,7 @@ async def test_db(levels):
             results.append(res)
             await asyncio.sleep(2)
         for sid in sessions:
-            await client.delete(f"{API}/api/v1/sessions/{sid}", headers=headers)
+            await client.delete(f"{API}/chatbot_api/sessions/{sid}/delete", headers=headers)
     return results
 
 
@@ -196,11 +196,11 @@ async def test_chat(levels):
             offset += level
             sessions = []
             for _ in batch:
-                r = await client.post(f"{API}/api/v1/sessions", headers=headers)
+                r = await client.post(f"{API}/chatbot_api/sessions/create", headers=headers)
                 sessions.append(r.json()["session_id"])
 
             async def req(w, i, batch=batch, sessions=sessions):
-                r = await client.post(f"{API}/api/v1/chat", headers=headers,
+                r = await client.post(f"{API}/chatbot_api/chat", headers=headers,
                                       json={"session_id": sessions[i], "question": batch[i]})
                 if r.status_code != 200:
                     raise RuntimeError(f"HTTP {r.status_code}")
@@ -211,7 +211,7 @@ async def test_chat(levels):
             print(json.dumps({k: v for k, v in res.items() if k != "containers_after"}))
             results.append(res)
             for sid in sessions:
-                await client.delete(f"{API}/api/v1/sessions/{sid}", headers=headers)
+                await client.delete(f"{API}/chatbot_api/sessions/{sid}/delete", headers=headers)
             await asyncio.sleep(3)
     return results
 

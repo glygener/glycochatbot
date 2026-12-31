@@ -70,6 +70,49 @@ backend after a change:
 docker compose -f docker-compose.react.app.yml up -d backend
 ```
 
+| | Without streaming | With streaming |
+|---|---|---|
+| Endpoint | `POST /chatbot_api/chat` | `POST /chatbot_api/chat/stream` |
+| Reply | One JSON object at the end | One JSON object per line, over one open connection |
+| Call to the answer model | `invoke()` | `stream()`; tokens are counted too (`stream_usage`) |
+| First words | With the whole answer | After 13.1 s of 16.3 s (mean of 15 answers) |
+
+```text
+{"type": "stage", "stage": "searching"}
+{"type": "stage", "stage": "preparing"}
+{"type": "text", "text": "An N-glycan is"}
+{"type": "text", "text": "An N-glycan is a sugar chain linked to"}
+{"type": "done", "answer": "...", "sources": [...]}
+```
+
+How it goes through the app:
+
+1. The model writes JSON. The backend reads the answer from the part that has arrived (`rag/partial_answer.py`), hides a
+   half-finished source marker, and sends an update at most every 0.1 s. The planner's call is not streamed.
+2. Each `text` line has the whole answer so far, not only the new words, because earlier text can still change:
+   "(Ch. 9)" becomes "(Book 1, Ch. 9)" when a second book is cited. An `error` line takes the place of `done` if there
+   is no answer (`api/answer_stream.py`).
+3. The page learns from `/auth/mode` whether to stream. React reads the lines as they arrive and replaces the text;
+   Streamlit does the same on its server.
+
+It is one request and one response either way, over ordinary HTTP. Without streaming the connection stays silent until
+the answer is complete (the page and nginx wait up to 5 minutes). With streaming the status "200" is sent at once and
+the response goes on until `done`, which is why a later error comes as a line and not as a status. Nobody asks for the
+next piece; three loops wait for it:
+
+| Loop | Reads from | Passes on to | Ends with |
+|---|---|---|---|
+| Request thread of the backend | The model's connection | A queue | The model's last piece |
+| Sender of the backend | The queue | The page's connection | `done` or `error` |
+| Page | Its connection; keeps a half line until the rest is there | The chat on the screen | `done` or `error` |
+
+The queue lets the backend receive and send at the same time. If the page is closed, only the sender stops; the thread
+goes on and saves the answer.
+
+With the free option the messages before the answer appear as well, but the text comes in one piece: Groq sends a
+reply in JSON mode only when it is complete. The model needs about 1 s for it (3,000 characters: one piece after 1.2 s;
+without JSON mode 673 pieces, from 0.3 to 0.9 s; one try each), so JSON mode stays, which makes the reply safer to read.
+
 - Search, prompt and the finished answer are the same either way. The first words come earlier; the
   whole answer takes about as long as before. The sources are added when the answer is complete.
 - Until the first words, the page says what is being done: "Searching the book...", then "Preparing
@@ -194,11 +237,11 @@ Then add the address of the chatbot server to `src/envVariables.js`, and `REACT_
 its Dockerfile next to the other addresses:
 
 ```js
-export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9980/api/v1";
+export const CHATBOT_API = process.env.REACT_APP_CHATBOT_API || "http://localhost:9980/chatbot_api";
 ```
 
-Next to it goes the chatbot server's [page token](auth-sessions.md#page-token-interface_token), from its
-`.env` through `REACT_APP_CHATBOT_TOKEN`:
+Next to it goes the chatbot server's [page token](auth-sessions.md#page-token), through
+`REACT_APP_CHATBOT_TOKEN`:
 
 ```js
 export const CHATBOT_TOKEN = process.env.REACT_APP_CHATBOT_TOKEN || "";
@@ -237,7 +280,7 @@ Before using it on a public site:
   directly, which the backend allows from any site.
 - The widget needs no sign-in, so anyone who can open it can use LLM credit. The
   [request limit](auth-sessions.md#request-limit) keeps one visitor from using much of it; the
-  [page token](auth-sessions.md#page-token-interface_token) stops only simple bots. Set a spending limit with the LLM provider, or a request limit in the web server
+  [page token](auth-sessions.md#page-token) stops only simple bots. Set a spending limit with the LLM provider, or a request limit in the web server
   in front of it.
 
 ## Settings
@@ -249,7 +292,7 @@ Optional, in `.env` or the shell:
 | `REACT_PORT` | `9980` | Port of the React frontend; the default is also Streamlit's port |
 | `WIDGET_ALLOWED_SITES` | `https://glygen.org https://*.glygen.org http://localhost:*` | Sites that may show the widget, separated by spaces |
 
-The web server (nginx) in the container passes `/api/` on to the backend; nothing else of the backend
+The web server (nginx) in the container passes `/chatbot_api/` on to the backend; nothing else of the backend
 is reachable through it.
 
 ## Develop
@@ -264,8 +307,8 @@ API_URL=http://127.0.0.1:8010 npm start      # in a second terminal: http://loca
 npm test
 ```
 
-Without `API_URL`, `npm start` uses the real backend on port 8000; start it with the backend's
-`INTERFACE_TOKEN` in the environment. `dev/mock-api.mjs` explains how to
+Without `API_URL`, `npm start` uses the real backend on port 8000; start it with the
+backend's [page token](auth-sessions.md#page-token) in the environment. `dev/mock-api.mjs` explains how to
 switch the mock's mode and make it return errors.
 
 | Path | |

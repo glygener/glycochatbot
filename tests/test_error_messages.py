@@ -25,7 +25,7 @@ NAMES = {"first_name": "Ada", "last_name": "Lee"}
 def test_errors_name_the_field(monkeypatch, path, sent, message):
     monkeypatch.delenv("INTERFACE_TOKEN", raising=False)
     monkeypatch.setenv("CHAT_ACCESS_MODE", "login")
-    answer = TestClient(app).post(f"/api/v1/auth/{path}", json=sent)
+    answer = TestClient(app).post(f"/chatbot_api/auth/{path}", json=sent)
     assert answer.status_code == 422
     detail = answer.json()["detail"]
     assert [error["msg"] for error in detail] == [message]
@@ -34,5 +34,5 @@ def test_errors_name_the_field(monkeypatch, path, sent, message):
 
 def test_an_error_about_the_whole_request_stays_as_it_is(monkeypatch):
     monkeypatch.delenv("INTERFACE_TOKEN", raising=False)
-    answer = TestClient(app).post("/api/v1/auth/login", content="{", headers={"Content-Type": "application/json"})
+    answer = TestClient(app).post("/chatbot_api/auth/login", content="{", headers={"Content-Type": "application/json"})
     assert answer.status_code == 422 and answer.json()["detail"][0]["msg"] == "JSON decode error"

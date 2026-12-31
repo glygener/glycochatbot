@@ -15,20 +15,19 @@ TOKEN = "page-token-for-the-tests"
 MODES = ["login", "browser_history", "single_chat", "widget"]
 PERSON = {"username": "ada_l", "first_name": "Ada", "last_name": "Lee"}
 BEFORE_SIGN_IN = [
-    ("GET", "/api/v1/auth/mode", None),
-    ("GET", "/api/v1/status", None),
-    ("POST", "/api/v1/auth/login", {"username": "ada_l"}),
-    ("POST", "/api/v1/auth/register", PERSON),
-    ("POST", "/api/v1/auth/browser", {"browser_id": "3f2b8c1e-9d4a-4e6b-8a1f-2c3d4e5f6a7b"}),
+    ("GET", "/chatbot_api/auth/mode", None),
+    ("POST", "/chatbot_api/auth/login", {"username": "ada_l"}),
+    ("POST", "/chatbot_api/auth/register", PERSON),
+    ("POST", "/chatbot_api/auth/browser", {"browser_id": "3f2b8c1e-9d4a-4e6b-8a1f-2c3d4e5f6a7b"}),
 ]
 AFTER_SIGN_IN = [
-    ("GET", "/api/v1/auth/me"),
-    ("GET", "/api/v1/sessions"),
-    ("POST", "/api/v1/sessions"),
-    ("GET", "/api/v1/sessions/x/messages"),
-    ("DELETE", "/api/v1/sessions/x"),
-    ("POST", "/api/v1/chat"),
-    ("POST", "/api/v1/chat/stream"),
+    ("GET", "/chatbot_api/auth/me"),
+    ("GET", "/chatbot_api/sessions/list"),
+    ("POST", "/chatbot_api/sessions/create"),
+    ("GET", "/chatbot_api/sessions/x/messages"),
+    ("DELETE", "/chatbot_api/sessions/x/delete"),
+    ("POST", "/chatbot_api/chat"),
+    ("POST", "/chatbot_api/chat/stream"),
 ]
 
 
@@ -55,7 +54,7 @@ def test_requests_before_sign_in_need_the_token(api, monkeypatch, mode, method, 
 @pytest.mark.parametrize("mode", MODES)
 def test_the_page_gets_an_answer(api, monkeypatch, mode):
     monkeypatch.setenv("CHAT_ACCESS_MODE", mode)
-    answer = api.get("/api/v1/auth/mode", headers=bearer(TOKEN))
+    answer = api.get("/chatbot_api/auth/mode", headers=bearer(TOKEN))
     assert answer.status_code == 200 and answer.json()["widget"] == (mode == "widget")
 
 
@@ -72,7 +71,7 @@ def test_health_needs_no_token(api):
 
 def test_without_a_setting_nothing_is_asked_for(monkeypatch):
     monkeypatch.setenv("INTERFACE_TOKEN", " ")
-    assert TestClient(app).get("/api/v1/auth/mode").status_code == 200
+    assert TestClient(app).get("/chatbot_api/auth/mode").status_code == 200
 
 
 def test_streamlit_sends_it_until_the_visitor_has_a_token(monkeypatch):

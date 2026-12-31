@@ -1,6 +1,6 @@
 """Answers sent while they are written, when ``CHAT_STREAMING`` is on in ``.env``.
 
-``POST /api/v1/chat/stream`` replies with one JSON object per line:
+``POST /chatbot_api/chat/stream`` replies with one JSON object per line:
 
 * ``{"type": "stage", "stage": ...}``: ``searching`` (the book) or ``preparing`` (the model has the
   passages and has not written anything yet). Not sent for replies that need no search.
@@ -9,7 +9,7 @@
 * ``{"type": "text", "text": ...}``: the whole answer so far, ready to show. Not only the new
   words, because earlier text can change: "(Ch. 9)" becomes "(Book 1, Ch. 9)" when the answer
   goes on to cite a second book.
-* ``{"type": "done", ...}``: the finished answer, the same as ``POST /api/v1/chat`` returns.
+* ``{"type": "done", ...}``: the finished answer, the same as ``POST /chatbot_api/chat`` returns.
 * ``{"type": "error", "status": ..., "detail": ...}``: what ``/chat`` would have failed with.
 
 The model's reasoning is never part of it. Both interfaces ask ``/auth/mode`` whether to use this

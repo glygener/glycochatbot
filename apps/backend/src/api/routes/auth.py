@@ -18,7 +18,7 @@ from session.browser_info import describe_browser
 from session.owner import ChatOwner
 from session.users import UserRecord, UserStore
 
-router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"])
 FROM_PAGE = [Depends(require_interface)]
 SIGN_IN = [*FROM_PAGE, Depends(limit_sign_ins)]
 
@@ -44,6 +44,7 @@ def _auth_response(user: UserRecord | None, browser_id: str | None = None) -> Au
 
 
 @router.get("/mode", response_model=AccessModeResponse, dependencies=FROM_PAGE)
+@router.post("/mode", response_model=AccessModeResponse, dependencies=FROM_PAGE)
 def mode() -> AccessModeResponse:
     """How this deployment lets users in (CHAT_ACCESS_MODE) and whether answers are shown while
     they are written (CHAT_STREAMING); read by the UI on start-up."""
@@ -124,5 +125,6 @@ def _is_uuid(value: str) -> bool:
 
 
 @router.get("/me", response_model=UserResponse)
+@router.post("/me", response_model=UserResponse)
 def me(owner: ChatOwner = Depends(get_current_owner)) -> UserResponse:
     return _user_response(owner.user)

@@ -18,6 +18,6 @@ export default defineConfig({
   plugins: [react({ include: /\/src\/.*\.js$/ }), pageToken],
   esbuild: { loader: "jsx", include: /\/src\/.*\.js$/, exclude: [] },
   optimizeDeps: { esbuildOptions: { loader: { ".js": "jsx" } } },
-  server: { port: 5173, proxy: { "/api": { target: API_URL, timeout: 300000 } } },
+  server: { port: 5173, proxy: { "/chatbot_api": { target: API_URL, timeout: 300000 } } },
   test: { environment: "jsdom", globals: true, include: ["src/**/*.test.js"] },
 });

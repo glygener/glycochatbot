@@ -21,6 +21,8 @@ logging.basicConfig(level=logging.INFO, format=FORMAT)
 start_log_file()
 logger = logging.getLogger("api")
 
+API_PATH = "/chatbot_api"
+
 app = FastAPI(
     title="GlyGen Chatbot API",
     description="RAG chatbot for Essentials of Glycobiology, Fourth Edition, with session memory.",
@@ -122,9 +124,8 @@ app.add_middleware(VisitorIP)  # added last, so it runs first
 
 app.include_router(health.router)
 app.include_router(status.router)
-app.include_router(auth.router)
-app.include_router(sessions.router)
-app.include_router(chat.router)
+for part in (auth, sessions, chat):
+    app.include_router(part.router, prefix=API_PATH)
 
 
 def main() -> None:

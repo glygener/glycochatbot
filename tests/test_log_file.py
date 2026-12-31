@@ -37,14 +37,14 @@ def test_log_goes_to_the_file_of_the_day(start, tmp_path, monkeypatch):
     monkeypatch.setattr(access, "propagate", False)  # as uvicorn sets it
     monkeypatch.setattr(access, "level", logging.INFO)
     logging.getLogger("rag.pipeline").warning("answered β")
-    access.info('%s - "%s %s HTTP/%s" %d', "1.2.3.4", "POST", "/api/v1/chat", "1.1", 200)
+    access.info('%s - "%s %s HTTP/%s" %d', "1.2.3.4", "POST", "/chatbot_api/chat", "1.1", 200)
     access.info('%s - "%s %s HTTP/%s" %d', "1.2.3.4", "GET", "/health", "1.1", 200)
     try:
         raise ValueError("broken")
     except ValueError:
         logging.getLogger("api").exception("Unhandled error")
     text = (folder / f"backend-{date.today()}.log").read_text(encoding="utf-8")
-    assert "WARNING - rag.pipeline: answered β\n" in text and text.count("/api/v1/chat") == 1
+    assert "WARNING - rag.pipeline: answered β\n" in text and text.count("/chatbot_api/chat") == 1
     assert "/health" not in text and "ValueError: broken" in text
 
 

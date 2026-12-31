@@ -40,7 +40,7 @@ GlyGen AI Chatbot answers glycobiology questions using only passages retrieved f
 | **Users and chats** | Postgres |
 | **Vectors** | ChromaDB (embedded locally, or HTTP server in Docker) |
 | **LLM** | Groq (free default) or OpenAI, selected by `LLM_OPTION` |
-| **Embeddings / rerank** | HuggingFace MiniLM + BGE reranker |
+| **Embeddings / rerank** | HuggingFace MiniLM + MiniLM cross-encoder |
 
 **Main Docker containers (optional):**
 
@@ -698,7 +698,7 @@ Student (Browser)
 └─────────┘
 ```
 
-Each chat message: UI → `POST /api/v1/chat` → classify → RAG or local handler → save to Postgres → return answer with chapter references.
+Each chat message: UI → `POST /chatbot_api/chat` → classify → RAG or local handler → save to Postgres → return answer with chapter references.
 
 ### How a question is answered
 
@@ -770,14 +770,14 @@ every step: [docs/response-quality.md](docs/response-quality.md).
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `GET` | `/health` | Chroma + DB readiness |
-| `GET` | `/api/v1/status` | Model / collection info |
-| `POST` | `/api/v1/sessions` | Create session |
-| `GET` | `/api/v1/sessions` | List sessions |
-| `GET` | `/api/v1/sessions/{id}/messages` | History |
-| `DELETE` | `/api/v1/sessions/{id}` | Delete a chat |
-| `POST` | `/api/v1/chat` | Ask a question |
-| `POST` | `/api/v1/chat/stream` | The same, sent while the answer is written (`CHAT_STREAMING`) |
+| `GET` | `/health` | Chroma + DB readiness (only on the server itself) |
+| `GET` | `/status` | Models and collection in use (only on the server itself) |
+| `POST` | `/chatbot_api/sessions/create` | Create a chat |
+| `GET` | `/chatbot_api/sessions/list` | List the chats |
+| `GET` | `/chatbot_api/sessions/{id}/messages` | History |
+| `DELETE` | `/chatbot_api/sessions/{id}/delete` | Delete a chat |
+| `POST` | `/chatbot_api/chat` | Ask a question |
+| `POST` | `/chatbot_api/chat/stream` | The same, sent while the answer is written (`CHAT_STREAMING`) |
 
 The chat endpoints need a sign-in token; see [`docs/auth-sessions.md`](docs/auth-sessions.md#api).
 
@@ -791,7 +791,7 @@ The chat endpoints need a sign-in token; see [`docs/auth-sessions.md`](docs/auth
 | API | FastAPI + Uvicorn |
 | LLM | Groq `openai/gpt-oss-20b` (default) or OpenAI `gpt-6-luna` |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
-| Reranker | `BAAI/bge-reranker-base` |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
 | Vector DB | ChromaDB |
 | Users and chats | Postgres 16 |
 | PDF | PyPDF / LangChain |
@@ -854,7 +854,7 @@ glycochatbot/
 | `DATABASE_URL` | Set by compose | Backend | Postgres connection URL; in `.env` for running the backend without Docker |
 | `APP_UID`, `APP_GID`, `APP_USER` | Yes | Backend, ingestion | User and group of the server that they run as, and the name of the account if `scripts/setup_env.sh` created one; the user owns the log files. Set by that script. See [`docs/server-access.md`](docs/server-access.md#users-inside-the-containers) |
 | `AUTH_SECRET` | Yes | Backend | Secret that signs sign-in tokens; made by `scripts/setup_env.sh`. No default |
-| `INTERFACE_TOKEN` | Yes | Backend, React, Streamlit | Sent by the chatbot's pages, so that programs cannot call the API directly ([details](docs/auth-sessions.md#page-token-interface_token)); made by `scripts/setup_env.sh`. No default |
+| Page token | Yes | Backend, React, Streamlit | Sent by the chatbot's pages, so that programs cannot call the API directly ([details](docs/auth-sessions.md#page-token)); made by `scripts/setup_env.sh`. No default |
 | `RATE_LIMIT_VISITOR` | No | Backend | Questions per minute of one username or browser ([details](docs/auth-sessions.md#request-limit)). Default 10; 0 = no limit |
 | `RATE_LIMIT_ADDRESS` | No | Backend | Questions per minute from one network address, and as many sign-ins. Default 60; 0 = no limit |
 | `TRUSTED_PROXIES` | No | Backend | Address of a reverse proxy on another computer; empty if there is none or it is on the same server ([details](docs/auth-sessions.md#web-server-in-front-of-the-chatbot)) |
@@ -943,7 +943,7 @@ Load PDF → chunk (1000/200) → embed → store in `glyco_corpus`.
 
 ### RAG
 
-Normalize → similarity k=20 plus keyword search (10) → BGE top-5 → gate (min score -2.0) → selected LLM JSON → validate citations.
+Normalize → similarity k=20 plus keyword search (10) → MiniLM cross-encoder, best 12 (free option: 6) → gate (min score -5.0) → selected LLM JSON → validate citations.
 
 ### Question types
 
@@ -954,10 +954,10 @@ Normalize → similarity k=20 plus keyword search (10) → BGE top-5 → gate (m
 | Setting | Value |
 |---------|-------|
 | Embedding | `all-MiniLM-L6-v2` (always; not switched by `LLM_OPTION`) |
-| Reranker | `bge-reranker-base` (always BGE) |
+| Reranker | `ms-marco-MiniLM-L-6-v2` (`reranker.model` in `config/llms.json`; not switched by `LLM_OPTION`) |
 | LLM (default) | Groq `openai/gpt-oss-20b` when `LLM_OPTION` is unset or `free` |
 | LLM (paid) | OpenAI `gpt-6-luna` when `LLM_OPTION=openai` |
-| Temperature | `0.0` |
+| Temperature | `0.0` with the free option; not set for `gpt-6-luna` |
 
 ---
 
