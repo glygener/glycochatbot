@@ -1,9 +1,10 @@
 # Used by update_server.sh, once per server: the Docker project was called "glygen" and is now
-# "glygen_chatbot". Docker cannot rename volumes, so the users, chats, index and models are copied
-# to volumes with the new names. The old volumes are only read, and deleted at the very end, when the
-# new version runs and a backup is saved. Can be removed once every server has been updated.
+# "glygen-chatbot", with volumes glygen_chatbot_... Docker cannot rename volumes, so the users, chats,
+# index and models are copied to new ones. The old volumes are only read, and deleted at the very end,
+# when the new version runs and a backup is saved. Can be removed once every server has been updated.
 OLD=glygen
-NEW=glygen_chatbot
+NEW=glygen-chatbot
+NEW_VOLUMES=glygen_chatbot
 MOVED=0  # 1 from the moment the app is stopped until move_finish
 MOVE_RUNNING=""
 
@@ -20,13 +21,13 @@ move_needed() {
   for part in postgres_data chroma_data hf_cache; do  # these three: it is this app, not another one
     volume_exists "${OLD}_$part" || { echo no; return; }
   done
-  volume="${NEW}_postgres_data"
+  volume="${NEW_VOLUMES}_postgres_data"
   if volume_exists "$volume" && is_copy "$volume" \
     && with_volumes -v "$volume:/new" postgres:16-alpine -c '[ ! -e /new/copy_unfinished ]'; then
     echo no; return
   fi
   for part in postgres_data chroma_data chat_data hf_cache; do
-    volume="${NEW}_$part"
+    volume="${NEW_VOLUMES}_$part"
     if volume_exists "$volume" && ! is_copy "$volume" \
       && with_volumes -v "$volume:/new" postgres:16-alpine -c '[ -n "$(ls -A /new)" ]'; then
       echo "$volume"; return
@@ -40,7 +41,7 @@ remove_copies() {
   list=$(new_containers)
   [ -z "$list" ] || docker rm -f $list >/dev/null
   for part in postgres_data chroma_data chat_data hf_cache; do
-    ! volume_exists "${NEW}_$part" || docker volume rm "${NEW}_$part" >/dev/null
+    ! volume_exists "${NEW_VOLUMES}_$part" || docker volume rm "${NEW_VOLUMES}_$part" >/dev/null
   done
 }
 
@@ -56,17 +57,17 @@ move_data() {
       echo "Another container still uses ${OLD}_$part." >&2
       return 1
     fi
-    echo "Copying ${OLD}_$part to ${NEW}_$part"
+    echo "Copying ${OLD}_$part to ${NEW_VOLUMES}_$part"
     docker volume create --label "copied_from=${OLD}_$part" \
-      --label "com.docker.compose.project=$NEW" --label "com.docker.compose.volume=$part" "${NEW}_$part" >/dev/null
-    with_volumes -v "${OLD}_$part:/old:ro" -v "${NEW}_$part:/new" postgres:16-alpine -c '
+      --label "com.docker.compose.project=$NEW" --label "com.docker.compose.volume=$part" "${NEW_VOLUMES}_$part" >/dev/null
+    with_volumes -v "${OLD}_$part:/old:ro" -v "${NEW_VOLUMES}_$part:/new" postgres:16-alpine -c '
       set -e
       cp -a /old/. /new/
       list() { cd "$1"; find . -type f -exec stat -c "%n %s %u:%g %a" {} + | sort; }
       list /old > /tmp/old; list /new > /tmp/new
       cmp /tmp/old /tmp/new'
   done
-  with_volumes -v "${NEW}_postgres_data:/new" postgres:16-alpine -c 'touch /new/copy_unfinished'
+  with_volumes -v "${NEW_VOLUMES}_postgres_data:/new" postgres:16-alpine -c 'touch /new/copy_unfinished'
   list=$(old_containers -a)
   for container in $list; do  # the new containers need their names
     name=$(docker inspect -f '{{.Name}}' "$container"); name=${name#/}
@@ -91,7 +92,7 @@ move_undo() {
 # The new version runs: save a backup, then delete the old containers and volumes.
 move_finish() {
   local list part backup
-  with_volumes -v "${NEW}_postgres_data:/new" postgres:16-alpine -c 'rm /new/copy_unfinished'
+  with_volumes -v "${NEW_VOLUMES}_postgres_data:/new" postgres:16-alpine -c 'rm /new/copy_unfinished'
   MOVED=0
   list=$(old_containers -a)
   [ -z "$list" ] || docker rm $list >/dev/null
@@ -108,5 +109,5 @@ move_finish() {
     ! volume_exists "${OLD}_$part" || docker volume rm "${OLD}_$part" >/dev/null \
       || echo "${OLD}_$part is still used by another container and was kept." >&2
   done
-  echo "The data is now in the volumes ${NEW}_...; the old ones are deleted."
+  echo "The data is now in the volumes ${NEW_VOLUMES}_...; the old ones are deleted."
 }

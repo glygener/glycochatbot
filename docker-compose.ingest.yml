@@ -1,5 +1,5 @@
 # Same project as docker-compose.base.yml, so both use the same chromadb container and volume.
-name: glygen_chatbot
+name: glygen-chatbot
 
 services:
   chromadb:
@@ -75,3 +75,4 @@ volumes:
   chroma_data:
     name: glygen_chatbot_chroma_data
   hf_cache:
+    name: glygen_chatbot_hf_cache

@@ -453,7 +453,7 @@ Images and containers are named after what they do:
 | `streamlit` | `glycochatbot-streamlit` | `glycochatbot-streamlit` |
 | `react` | `glycochatbot-frontend` | `glycochatbot-frontend` |
 
-`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is called `glygen_chatbot`, and the data volumes are named after it (`glygen_chatbot_postgres_data` and so on): with another project name the app would start with an empty database.
+`docker compose` commands use the service name, for example `logs -f backend`; `docker` commands use the container name, for example `docker logs glycochatbot-backend`. The Compose project is called `glygen-chatbot`. The data volumes have fixed names in the compose files (`glygen_chatbot_postgres_data` and so on): with other names the app would start with an empty database.
 
 #### Names in Docker before December 31, 2026
 

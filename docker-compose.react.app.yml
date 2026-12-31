@@ -7,7 +7,7 @@
 #
 # With CHAT_ACCESS_MODE=widget in .env the home page is a sample page with the chat widget. This
 # mode is for React only; Streamlit then works as in single_chat mode.
-name: glygen_chatbot
+name: glygen-chatbot
 
 include:
   - docker-compose.base.yml

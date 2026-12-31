@@ -3,7 +3,7 @@
 #   docker compose -f docker-compose.streamlit.app.yml up --build -d --remove-orphans
 #
 # --remove-orphans removes the React frontend if it is running: both use the same port.
-name: glygen_chatbot
+name: glygen-chatbot
 
 include:
   - docker-compose.base.yml

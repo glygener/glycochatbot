@@ -1,16 +1,16 @@
 # What both interfaces need: Postgres, ChromaDB, the database update and the backend. Included by
 # docker-compose.streamlit.app.yml and docker-compose.react.app.yml; start one of those.
 #
-# Images and containers are named glycochatbot-<service>. The project is "glygen_chatbot"; the
-# data volumes (glygen_chatbot_postgres_data, glygen_chatbot_chroma_data, ...) are named after it, so
-# another project name starts the app with an empty database.
+# Images and containers are named glycochatbot-<service>. The project is "glygen-chatbot".
+# The data volumes have fixed names, see the end of this file: with other names the app would start
+# with an empty database.
 #
 # Logins and secrets are in .env only, which scripts/setup_env.sh prepares. Ports that start with
 # 127.0.0.1 can be reached from the server itself only; from elsewhere through SSH, see
 # docs/server-access.md.
 #
 # TZ: logs, the names of the log files and the times shown by Postgres are in US Eastern time.
-name: glygen_chatbot
+name: glygen-chatbot
 
 services:
   postgres:
@@ -173,5 +173,8 @@ volumes:
   chroma_data:
     name: glygen_chatbot_chroma_data
   postgres_data:
+    name: glygen_chatbot_postgres_data
   chat_data:
+    name: glygen_chatbot_chat_data
   hf_cache:
+    name: glygen_chatbot_hf_cache
