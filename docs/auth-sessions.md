@@ -450,9 +450,9 @@ repeat a GET request by itself.
 itself (`127.0.0.1:8000`), and React's web server passes on only what begins with `/chatbot_api/`. From outside, these two
 addresses show the chatbot's page. With Streamlit the whole API stays inside.
 
-The addresses used to begin with `/api/v1`. After the update, pages that are still open have to be refreshed once. A web
-server in front that has a rule for `/api/` needs one for `/chatbot_api/`; one that passes on everything under the
-app's path needs no change.
+An id is always the last part of an address. A web server in front that passes on everything under the app's path
+needs no rule for the API; one with separate rules needs one for `/chatbot_api/`. If an update changes addresses, pages
+that are still open have to be refreshed once.
 
 ## Local run
 
