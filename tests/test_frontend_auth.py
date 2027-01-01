@@ -2,7 +2,7 @@
 
 The browser side (localStorage) is replaced by an in-memory dict, and the API client by a
 fake, so these tests check the app's decisions: what is stored, when the user is signed in
-automatically, and what logout removes.
+automatically, and what signing out removes.
 """
 
 import json
@@ -113,7 +113,7 @@ def test_login_form_saves_only_the_username(browser):
 def test_logout_removes_stored_username(browser):
     browser["storage"]["glyco_username"] = "alice"
     at = run_app()
-    logout = next(b for b in at.button if b.label == "Log out")
+    logout = next(b for b in at.button if b.label == "Sign out")
     logout.click()
     at.run()
     assert not signed_in(at)
@@ -157,7 +157,7 @@ def test_browser_history_mode_skips_login_and_shows_past_chats(browser, monkeypa
     at = run_app()
     assert not at.text_input  # no login form
     assert browser["browser_logins"] == ["browser-1"] and browser["logins"] == []
-    assert "Log out" not in labels(at)
+    assert "Sign out" not in labels(at)
     assert "New chat" in labels(at)
     assert any("Earlier chat" in label for label in labels(at))
     assert "glyco_username" not in browser["storage"]
@@ -171,7 +171,7 @@ def test_single_chat_mode_has_no_history_logout_or_new_chat(browser, monkeypatch
     at = run_app()
     assert not at.text_input
     assert browser["browser_logins"] == ["browser-1"]
-    assert not at.sidebar.button  # no Log out, no New chat, no past chats
+    assert not at.sidebar.button  # no Sign out, no New chat, no past chats
     assert not listed  # past chats are never requested
 
 

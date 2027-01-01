@@ -1,12 +1,12 @@
-"""Keep users signed in across page refreshes until they log out.
+"""Keep users signed in across page refreshes until they sign out.
 
 The browser stores only two values in localStorage:
 
-* ``glyco_username``: the signed-in username (removed on logout);
+* ``glyco_username``: the signed-in username (removed on sign-out);
 * ``glyco_browser_id``: a random id for this browser, sent to the API on login.
 
 Each tab also keeps the id of its open chat (``glyco_open_chat``) in sessionStorage, so a page
-refresh opens the same chat. It is gone when the tab closes, and removed on logout. In
+refresh opens the same chat. It is gone when the tab closes, and removed on sign-out. In
 ``single_chat`` it only keeps the chat whose question is waiting (``glyco_waiting_chat``).
 
 When the server's CHAT_ACCESS_MODE skips sign-in (``browser_history`` or ``single_chat``),
@@ -38,7 +38,7 @@ _storage_component = components.declare_component(
     path=str(Path(__file__).resolve().parent / "browser_storage"),
 )
 
-# Session keys cleared on logout.
+# Session keys cleared on sign-out.
 _AUTH_KEYS = (
     "access_token", "user", "session_id", "messages", "pending_username", "access_error",
     "stored_chat", "chat_error", "refill_question",
@@ -60,8 +60,8 @@ def show_blocked(exc: ApiError) -> None:
 def _storage(op: str, username: str | None = None) -> dict[str, Any] | None:
     """Run one storage operation in the browser; None until the browser has answered.
 
-    Each request gets its own widget key (bumped on logout), so an answer from before a
-    logout is never reused afterwards.
+    Each request gets its own widget key (bumped on sign-out), so an answer from before a
+    sign-out is never reused afterwards.
     """
     nonce = st.session_state.setdefault("storage_nonce", 0)
     key = f"glyco_storage_{op}_{nonce}_{username or ''}"

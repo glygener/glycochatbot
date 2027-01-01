@@ -206,7 +206,7 @@ test("a refresh opens the chat that was open; a new tab or a new sign-in the lat
   user = openApp();
   await waitFor(() => expect(shown()).toContain("Newer"));
 
-  await user.click(screen.getByText("LOG OUT"));
+  await user.click(screen.getByText("SIGN OUT"));
   await screen.findByLabelText("Username");
   expect(sessionStorage).toHaveLength(0);
 });
@@ -223,11 +223,11 @@ test("a pasted question is shown without line breaks inside its sentences", asyn
   );
 });
 
-test("login: log out forgets the user", async () => {
+test("login: sign out forgets the user", async () => {
   server = newServer("login");
   localStorage.setItem("glyco_username", "ada_l");
   const user = openApp();
-  await user.click(await screen.findByText("LOG OUT"));
+  await user.click(await screen.findByText("SIGN OUT"));
   await screen.findByLabelText("Username");
   expect(localStorage.getItem("glyco_username")).toBeNull();
 });
@@ -269,7 +269,7 @@ test("browser_history: no sign-in; chats are listed, and can be started and dele
   const list = await screen.findByRole("navigation", { name: "Your chats" });
   screen.getByRole("heading", { name: "GlyGen Chatbot" });
   await within(list).findByText("Old question");
-  expect(screen.queryByText("LOG OUT")).toBeNull();
+  expect(screen.queryByText("SIGN OUT")).toBeNull();
   await user.click(within(list).getByText("New chat"));
   await waitFor(() => expect(Object.keys(server.chats)).toEqual(["s1", "s2"]));
   await user.click(await within(list).findByLabelText("Delete chat: Old question"));

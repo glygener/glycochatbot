@@ -7,7 +7,7 @@ Username-only login, or no sign-in at all (see Access modes), with Postgres-back
 1. **Login** (`/`) — username only (no password). Register is **not** shown here.  
 2. **Register** (`/register`) — open manually; first name, last name, email, unique username. Creates user with `is_enabled=true`.  
 3. Login fails if `is_enabled=false` (Contact Administrator message).  
-4. Browser **localStorage** keeps the username (never the token) until **Log out**; reopening the app signs in again with it. Each tab also remembers the id of its open chat (sessionStorage), so a refresh opens the same chat; **Log out** forgets it.  
+4. Browser **localStorage** keeps the username (never the token) until **Sign out**; reopening the app signs in again with it. Each tab also remembers the id of its open chat (sessionStorage), so a refresh opens the same chat; **Sign out** forgets it.  
 5. Chat UI shows **Hello, {first_name}!**  
 6. Sidebar lists **only that user’s** sessions, the one they last asked a question in first (a chat without questions counts from when it was created). It shows the latest 100 (`limit` in `list_sessions`, `apps/backend/src/session/store.py`); older ones stay in the database  
 7. **New chat** / **Delete** (asks first) per session. A question goes on being answered while another chat is open  
@@ -19,7 +19,7 @@ Same username on another browser loads the same sessions (owned by `user_id` in 
 
 Set in `.env` for the backend; the UI asks the backend (`GET /chatbot_api/auth/mode`) which mode is on.
 
-| Value | Sign-in | Past chats | Log out / New chat | Chats belong to |
+| Value | Sign-in | Past chats | Sign out / New chat | Chats belong to |
 |---|---|---|---|---|
 | `login` (or `0`, default) | Username | Yes, in any browser | Both shown | The username |
 | `browser_history` (or `1`) | None | Yes, in this browser after a refresh | New chat only | This browser's id |
@@ -202,7 +202,7 @@ What the browser keeps, with Streamlit and React:
 
 | Name | Storage | Lasts | Used for |
 |---|---|---|---|
-| `glyco_username` | localStorage: all tabs of the browser | Until **Log out** | Signing in again after a refresh (`login`) |
+| `glyco_username` | localStorage: all tabs of the browser | Until **Sign out** | Signing in again after a refresh (`login`) |
 | `glyco_browser_id` | localStorage | Until the browser data is cleared | The browser id |
 | `glyco_open_chat` | sessionStorage: one tab | Until the tab is closed | The chat to open after a refresh (`login`, `browser_history`) |
 | `glyco_waiting_chat` | sessionStorage | Until the answer is there, or the tab is closed | The chat whose question is waiting (`single_chat`, widget) |
@@ -328,7 +328,7 @@ API gives the difference too.
 | `chat_sessions.ended_at` | When the user deletes the chat. Always empty for `single_chat` chats (and the widget), which users cannot delete |
 | `created_at` (in every table that has it) | Once, when the row is added |
 
-Closing the tab and logging out are not recorded, and asking a question does not change
+Closing the tab and signing out are not recorded, and asking a question does not change
 `last_seen_at`: it is the last time the chatbot was opened, not the last activity. For that, use the
 time of the newest message:
 

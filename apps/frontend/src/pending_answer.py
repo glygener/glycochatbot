@@ -25,7 +25,7 @@ class PendingAnswer:
         self.answer: str | None = None
         self.error: Exception | None = None
         self.done = threading.Event()
-        # A copy keeps this sign-in's token, also if the visitor logs out before the answer.
+        # A copy keeps this sign-in's token, also if the visitor signs out before the answer.
         args = (copy.copy(client), session_id)
         threading.Thread(target=self._ask, args=args, daemon=True).start()
 

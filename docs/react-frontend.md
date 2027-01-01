@@ -39,14 +39,14 @@ The interface asks the backend for its mode (`CHAT_ACCESS_MODE` in `.env`, see
 
 | Mode | What the visitor sees |
 |---|---|
-| `login` | Sign-in with a username, chat list, Log out. New users are sent to GlyGen's contact page; the administrator creates accounts at `/register`, which no page links to |
+| `login` | Sign-in with a username, chat list, Sign out. New users are sent to GlyGen's contact page; the administrator creates accounts at `/register`, which no page links to |
 | `browser_history` | No sign-in; this browser's chats are listed |
 | `single_chat` | One conversation, no list; a refresh starts an empty one, but shows a question that is still waiting, with its answer |
 | `widget` | A sample page with the [chat widget](#chat-widget), which works as in `single_chat`. For React only: Streamlit shows its normal `single_chat` page |
 
 As in Streamlit, the browser stores only the username and a random browser id, and each tab
 remembers the id of its open chat, so a refresh opens the same chat; a new tab opens the latest one,
-and Log out forgets it. An open chat shows its last question and the start of the answer. The access token
+and Sign out forgets it. An open chat shows its last question and the start of the answer. The access token
 stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
 
 ## Chat list and printing
@@ -59,6 +59,7 @@ stays in memory (see [Sign-in token](auth-sessions.md#sign-in-token)).
   with sources and links but without buttons and the question box. The chat list is included only if it is
   visible next to the chat. The widget has a print icon next to Start over; it prints only the conversation,
   not the page the widget is on.
+- **Small screens:** up to 640 px wide, PRINT and SIGN OUT in the title bar are icons without text.
 
 ## Answers while they are written
 

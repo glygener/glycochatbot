@@ -9,7 +9,7 @@ import Tip from "../chat/Tip";
 /**
  * The page title in the middle, in all modes. On small screens a button on the left opens the
  * chats (`onMenu`); in login mode the signed-in user is on the left. Print and, in login mode,
- * Log out are on the right.
+ * Sign out are on the right.
  */
 export default function TitleBar({ user, onSignOut, onMenu, onPrint, canPrint }) {
   return (
@@ -45,9 +45,9 @@ export default function TitleBar({ user, onSignOut, onMenu, onPrint, canPrint })
           </span>
         </Tip>
         {onSignOut && (
-          <Tip text="Log out">
-            <button type="button" className="gg-text-button" aria-label="Log out" onClick={onSignOut}>
-              <LogoutIcon fontSize="small" /> <span className="gg-button-label">LOG OUT</span>
+          <Tip text="Sign out">
+            <button type="button" className="gg-text-button" aria-label="Sign out" onClick={onSignOut}>
+              <LogoutIcon fontSize="small" /> <span className="gg-button-label">SIGN OUT</span>
             </button>
           </Tip>
         )}

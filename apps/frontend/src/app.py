@@ -461,7 +461,7 @@ def chat_label(preview: str) -> str:
 
 
 def render_sidebar(client: GlygenApiClient, mode: str) -> bool:
-    """Login mode: user, Log out, chats. browser_history: chats only. single_chat: none.
+    """Login mode: user, Sign out, chats. browser_history: chats only. single_chat: none.
     True if it opened the dialog that deletes a chat."""
     if mode == SINGLE_CHAT:
         return False
@@ -471,7 +471,7 @@ def render_sidebar(client: GlygenApiClient, mode: str) -> bool:
         if mode == LOGIN:
             st.write(f"**{user['first_name']} {user['last_name']}**")
             st.caption(f"@{user['username']}")
-            if st.button("Log out", use_container_width=True):
+            if st.button("Sign out", use_container_width=True):
                 sign_out()
                 st.rerun()
 

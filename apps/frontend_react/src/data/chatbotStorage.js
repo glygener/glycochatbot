@@ -1,5 +1,5 @@
 // The browser keeps only two values, the same ones as the Streamlit app: the signed-in
-// username (login mode, until Log out) and a random id for this browser. Each tab also remembers
+// username (login mode, until Sign out) and a random id for this browser. Each tab also remembers
 // the id of its open chat, for a page refresh; it is gone when the tab closes. Single chat and the
 // widget remember a chat only while its question is waiting for an answer.
 const USERNAME = "glyco_username";

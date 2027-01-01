@@ -1,9 +1,9 @@
 """How users reach the chatbot, set per deployment with ``CHAT_ACCESS_MODE`` in ``.env``.
 
 * ``login`` (default, also ``0``): users sign in with a username; chats belong to the user,
-  so the same username sees the same chats in any browser. Log out is shown.
+  so the same username sees the same chats in any browser. Sign out is shown.
 * ``browser_history`` (also ``1``): no sign-in. Chats belong to this browser's id (kept in
-  localStorage), so the browser sees its past chats after a refresh. No log out.
+  localStorage), so the browser sees its past chats after a refresh. No sign out.
 * ``single_chat`` (also ``2``): no sign-in and no history. The user sees one conversation;
   a page refresh starts an empty one. Chats are still stored under the browser id.
 * ``widget`` (also ``3``): for the React interface only, whose home page becomes a sample page

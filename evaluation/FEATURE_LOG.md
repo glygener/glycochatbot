@@ -1062,3 +1062,5 @@ The first two were told to change little and left 32 of 52 answers as they were.
 **Base version for later updates (2026-12-31).** The server has the new Docker names, so the code that copied the data to them is gone, and so is the handling of the database user name of earlier versions. The ten schema updates are one, which keeps number 10: existing databases skip it, new ones get the same tables from it, the next update is 11. Entries 1 to 9 of `schema_migrations` are deleted. The Docker network has a fixed name, `glygen_chatbot_default`, like the volumes. No effect on answers.
 
 **The id is the last part of an address (2026-12-31).** `/chatbot_api/sessions/messages/{id}` and `/chatbot_api/sessions/delete/{id}` (were `/sessions/{id}/messages` and `/sessions/{id}/delete`). The old addresses are gone; a page that was open during the update has to be refreshed once. No effect on answers.
+
+**"Sign out" instead of "Log out" (2027-01-01).** The button in both interfaces, its tooltip and the register page now match "Sign in", which all other texts use. No effect on answers.

@@ -42,7 +42,7 @@ export default function Register() {
             Open the chatbot
           </Link>{" "}
           <Button className="gg-btn-outline" onClick={session.signOut}>
-            Log out
+            Sign out
           </Button>
         </div>
       </PageLayout>
